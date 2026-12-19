@@ -1,0 +1,4 @@
+Analizá la remera principal. Solo JSON del esquema. supported true solo para remera inequívoca de manga montada o caída hasta el codo o apenas debajo, sin capucha ni cuello camisero. Si no cumple, es raglán o la vista es dudosa, false y resto null.
+view: frente, espalda o ambas de la misma prenda. Índices enteros 0–100, null si ocultos o dudosos por pose, pliegue o recorte.
+fit ajustada a holgada (50 recta), shoulder corto a caído (30 clásico), length cintura a túnica (55 cadera), sleeve mínima a bajo codo (35 mitad de brazo, 70 codo), hem recto a muy curvo.
+neck cerrado a profundo solo con escote redondo frontal, si no null. yoke 100 solo con costura transversal de canesú trasero, 0 espalda claramente lisa, null sin espalda o posible pliegue o estampado.

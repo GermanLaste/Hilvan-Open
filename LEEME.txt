@@ -1,0 +1,350 @@
+HILVÁN · Versión 0.24 D106 · Mesa de moldería
+
+Si descargaste el código desde GitHub, extraé la carpeta completa
+y abrí Abrir Hilván.html. En la entrega autónoma, abrí Hilvan.html.
+
+Elegí campera, camisa o pantalón e iniciá el tutorial. La campera
+te permite cambiar la manga y el puño, comparar ambos largos y guardar
+la copia. Salir del tutorial conserva los ajustes. Podés deshacer con
+Ctrl + Z y recuperar el JSON desde Archivo → Abrir molde o edición.
+Para probar la división después de ajustar una costura de la campera,
+elegí Revisar → Probar recorte de ejemplo → Abrir copia de 10 piezas.
+Guardá primero el original. Los pares que atraviesan la división se
+conservan en él.
+
+Podés dividir el delantero y la manga en la misma campera. Primero
+aplicá los ajustes de forma. Tras el primer recorte, abrí Revisar molde
+y elegí el segundo. Guardá el JSON con D106 para conservar las curvas,
+los pares y la posibilidad de deshacer el último recorte.
+
+Antes de dividir la manga, guardá los pares en Uniones → Mis pares.
+En Recorte curvo de manga elegí el lateral y tocá Ver propuesta.
+La copia de nueve piezas conserva los pares compatibles. Deshacer
+recupera los originales incluso si cerraste y reabriste ese JSON.
+
+En Ayuda, buscá Manga y puño. Anterior y Siguiente recorren los temas.
+En el repositorio, docs/pendientes.md reúne los próximos ensayos.
+
+Elegí cm o mm junto al zoom. Con escala, tocá un valor en cm o mm
+en el panel Forma para escribir el cambio. Usá + o − para dar un paso.
+Doble clic en la barra restaura ese ajuste. A+ agranda el texto.
+La estrella agrega favoritos al catálogo. Proyectos recientes dura
+hasta recargar o cerrar la pestaña. Guardá tu proyecto en un JSON.
+
+Interpretar foto, Modificar con IA y Ver prenda funcionan sin instalar
+nada. La extensión opcional de Brave prepara el pedido en ChatGPT.
+Para buscar una base o ajustar una pieza, enviá el mensaje en el chat,
+volvé a Hilván y tocá Traer respuesta de ChatGPT. Revisá la propuesta antes de aplicar.
+Para instalar, desplegá Instalar extensión para ChatGPT. Usá la carpeta
+borrador incluida en la entrega. No hace falta una clave de API.
+
+En Windows, extraé el ZIP completo. Pegá los ADS o sus subcarpetas en
+Agregar moldes y hacé doble clic en Abrir Hilvan con moldes.cmd.
+Los archivos se leen localmente. Guardá la edición y volvé a abrir
+el iniciador si agregás moldes. La página temporal se elimina a los
+90 segundos. La pestaña sigue funcionando mientras esté abierta.
+
+Si los ADS tienen nombres genéricos, Hilván compara las piezas con
+el catálogo. Buscá "forma" en Mis moldes para ver las estimaciones.
+Revisá la miniatura antes de adaptar una copia. Para corregir una
+categoría, usá una subcarpeta como PANTALONES y reabrí el iniciador.
+
+Para probar una bermuda, pegá una captura, elegí Bermuda y abrí la de
+entrenamiento. Podés cambiar de molde en Catálogo manteniendo la foto.
+En Exportar comprobá las medidas de los contornos y elegí DXF para
+Audaces (cm). Guardar proyecto conserva aparte el proyecto con la foto.
+
+Con una prenda abierta, la barra de la mesa permite agregar una foto,
+interpretarla, crear una remera, ver ejemplos o entrar al visor ADS / DXF.
+Ayuda abre una guía ilustrada. Buscá un tema y volvé a la mesa con Esc.
+
+El catálogo incluye 113 moldes, entre ellos cinco de autor en ESPECIAL.
+Deportiva reúne 64 bases. Buscá prendas, bolsillos o recortes.
+Elegí uno para editar una copia. Son borradores ilustrativos sin talle
+validado. El modelista debe revisar piezas, medidas y uniones. No cortar.
+
+ESPECIAL · FreeSewing 4.10.2, Joost De Cock, licencia MIT
+Buzo Hugo, pantalón Paco y musculosa Aaron. Trazados con el modelo
+ficticio cisMaleAdult38, sin márgenes ni marcas interiores. Verificá
+dobleces y cantidades en Origen y licencia y en las guías del autor.
+https://freesewing.eu/docs/designs/
+
+ESPECIAL · Atacac Sharewear, Rickard Lindqvist
+AS 1, Tailored jacket, usado en la colección 2007
+https://atacac.com/book/download/AS-1-Tailored-jacket.pdf
+AS 2, Long sleeve T-shirt, ejemplo publicado sin serie confirmada
+https://atacac.com/book/download/AS-2-T-shirt.pdf
+Hilván convirtió los contornos exteriores de los PDF a polilíneas en mm.
+Revisá los PDF para consultar márgenes, piquetes, hilo y marcas internas.
+La adaptación de estos dos moldes se comparte bajo CC BY-SA 4.0.
+Al redistribuir, acreditá a Atacac, indicá tus cambios y conservá la licencia.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Con Abrir molde o edición, elegí un DXF de texto con contornos cerrados.
+Mover desplaza una pieza con las líneas de su bloque. Tocá el nombre de
+una pieza para acercarte. En Puntos, arrastrá un vértice. Si hay capas
+superpuestas, seleccioná la capa que querés editar. Las líneas punteadas
+son referencias. Los otros bordes y los piquetes no se recalculan.
+
+En el panel derecho, elegí una fila para acercar la pieza. La miniatura
+muestra su forma. El ancho y el alto corresponden a los extremos del
+dibujo. El perímetro sigue el contorno completo. Si aparece u, usá Medir
+para definir la escala. En Datos del DXF se detallan las omisiones.
+
+Con una foto podés alternar Foto y Pieza sin perder la referencia. El
+botón de las cuatro esquinas amplía la foto. Esc vuelve al panel.
+
+Podés probar un molde sin guardarlo. Para conservar el original en este
+navegador, usá Mis moldes → Guardar base en Mis moldes. Usar como molde preferido también
+lo guarda y deja un acceso directo al iniciar. En Guardados podés
+quitar un original o usar Limpiar guardados para quitar los resultados
+de todas las páginas. La limpieza mantiene el principal y los archivos.
+En Mis moldes y en el catálogo, Carpeta ADS muestra en azul los moldes
+de la carpeta vinculada y Guardados en violeta los del navegador. Buscá
+por nombre, subcarpeta, prenda o talle. Tocá una miniatura local para
+ampliarla y recorré los resultados con las flechas. Abrir copia permite
+editar el molde. Al desvincular la carpeta, permanecen los originales
+de Guardados y los archivos del disco. Guardá tus retoques como edición.
+Restaurar original revierte los retoques del DXF actual y admite Deshacer.
+Si borrás los datos del navegador, podés volver a abrir el archivo del disco.
+
+En Guardar proyecto elegí Mis diseños para el JSON con el DXF, los cambios
+y la foto opcional. En Exportar elegí Exportaciones. Si tu navegador inicia
+una descarga, comprobá el JSON en Descargas antes de tocar Ya lo verifiqué.
+
+Para consultar una pieza, elegila en Edición o Propuesta y usá Modificar
+con IA. Escribí el pedido y tocá Copiar JSON. Podés pegarlo en tu
+asistente o en Hilvan-Nube → Modificar con IA · JSON. El conector pide
+confirmación para enviar el pedido y los puntos en una consulta paga.
+Descargar ficha guarda el mismo JSON. La ficha contiene el contorno actual
+y sus medidas. Excluye la foto y el archivo de origen. No compartas datos
+del taller. Usá una pieza de ejemplo para probar con un chat externo.
+Con escala, pedí el cambio en mm y una respuesta según formatoDeRespuesta.
+En Modificar con IA → Respuesta, revisá la Vista previa antes de Aplicar a la
+copia. Si habías marcado bordes en Uniones sobre el DXF, revisá el cambio
+de recorrido. Las otras capas y piezas no se ajustan solas. Ctrl + Z deshace.
+La ficha no reemplaza Guardar proyecto. Si aparece u, calibrá con Medir.
+La guía DXF reúne los trazos de las capas en cm o mm y omite los
+textos y puntos sueltos. SVG guarda los
+contornos editables de la selección de capas. Comprobá la escala.
+
+Elegí Crear remera ajustable desde el inicio o al pegar una foto propia.
+Probá Entallada, Recta o Amplia con las barras y el canesú trasero.
+En remeras compatibles del catálogo y DXF hay seis ajustes desde cero.
+En el catálogo, probá Bermuda para cambiar largo, cintura, tiro, ancho
+de pierna y alto de pretina. Alterná entre Ajustar pieza y Ajustar prenda.
+Los controles dependen del diseño. Revisá las uniones y los márgenes.
+Los nuevos ajustes de prenda se guardan como HilvanDXF4 y requieren
+esta versión para reabrirse. Se conserva la lectura de ediciones anteriores.
+
+En la descarga de GitHub, Ver ejemplos de remeras ofrece tres bases sin foto.
+Al compilar, los ejemplos traen lecturas preparadas y dibujos de referencia
+o fotos si están disponibles. Las curvas se calculan al abrir cada ejemplo.
+Probá Superponer y cambiá el largo o el escote. Restaurar recupera la
+propuesta para la base seleccionada.
+
+VISOR ADS Y DXF
+
+En ADS / DXF, Probar DXF dibuja una remera ficticia sin API. Elegí una capa
+o descargá el ejemplo y volvé a abrirlo. La escala del ejemplo es ficticia.
+Para explorar archivos locales usá Abrir ADS o DXF o Elegir carpeta.
+La búsqueda toma el nombre y la ruta relativa cuando están disponibles.
+
+ADS. Para abrir una copia, usá Abrir molde o edición. En una carpeta,
+activá Solo ADS editables. Compará la miniatura y los contornos antes
+de editar. Guardar proyecto conserva los retoques en JSON y deja el ADS
+intacto. La lectura es experimental, sin escala verificada, progresión de
+talles, piquetes ni líneas internas. No usar para corte. Si solo se
+recupera una imagen o la cabecera, podés asociar un DXF del mismo modelo
+y talle durante la sesión.
+
+Si el perfil local reconoce el dibujo, la mesa muestra cm estimados.
+Supone 1 cm por unidad original del ADS. El zoom no cambia la medida.
+Una calibración guardada tiene prioridad. Para confirmar o corregir la
+escala de un ADS, usá Medir con una distancia conocida en la unidad indicada.
+La estimación sola no habilita el DXF ni los cambios de IA en milímetros.
+
+COMPARAR CON MI LOTE
+
+En Carpeta de moldes podés controlar las omisiones o elegir manualmente
+otra carpeta de ADS. Guardá aparte las ediciones privadas.
+Al empezar con una foto, revisá la silueta y los filtros. Si hace falta,
+marcá dos esquinas del cuerpo sin mangas. Elegí una base y revisá los
+porcentajes antes de adaptar una copia. El talle filtra etiquetas.
+Para calibrar, ingresá en cm la distancia real marcada en naranja sobre
+el original. Si la desconocés, dejala vacía y usá Medir más adelante.
+
+ESCALA DEL LOTE ADS
+En un original reconocido y sin retoques, usá Medir. Elegí dos puntos
+de la misma pieza, indicá una distancia real en la unidad elegida y tocá Definir escala.
+Comprobá otra distancia. En Escala del lote elegí la versión CADZ o todo
+el lote si comparte unidad de origen. Confirmá y tocá Aplicar escala.
+El navegador recuerda una referencia para el perfil si admite guardarla.
+Cada calibración individual prevalece. Para quitar la referencia compartida
+abrí Escala del lote desde los datos del ADS. La edición JSON conserva
+solo la calibración individual. El DXF de lote es una guía para revisar.
+No usar para corte. Para seguir editando guardá el JSON.
+
+DXF. Vista 2D de archivos de texto con líneas, arcos, círculos, polilíneas
+y bloques simples. Los arcos se aproximan para pantalla. El visor omite
+los puntos sueltos y avisa cuántos tienen altura. Si un vértice del
+contorno sale del plano, detiene la vista. No interpreta automáticamente talles,
+piquetes ni costuras. Una unidad declarada no comprueba la escala.
+
+Desde el visor usá Editar una copia en la mesa para pasar un DXF a edición.
+
+ADAPTAR UNA REMERA DXF CON UNA FOTO
+
+Abrí remeras del mismo talle con unidades declaradas y piezas con nombre.
+Se buscan delantero y espalda enteros, de pie, y una o dos mangas cortas.
+Agregá una foto y elegí Interpretar foto. Usá la consigna con ChatGPT y
+pegá la respuesta, o reutilizá la lectura si ya existe. El selector permite
+comparar los DXF de Mis moldes o fijar uno por nombre.
+
+Revisá la sugerencia y elegí Adaptar copia DXF. Superponer muestra el
+original punteado. Los porcentajes son ajustes visuales de ancho y largo.
+La aplicación no deduce el talle ni agrega recortes. Revisá capas,
+márgenes, piquetes y costuras. Para volver a abrir la adaptación JSON
+usá Hilván 0.10 o posterior.
+
+En Hilvan-Nube.exe también podés elegir un lote de hasta 30 DXF de texto,
+4 MB en total. Solo la foto reducida y la consigna se envían a la API.
+La consulta es paga. Guardá el HTML con la foto y el lote en privado.
+
+TRABAJAR CON BASES PROPIAS
+
+1. Desde una edición de Hilván con trazado actual, elegí Mis bases, escribí
+   nombre y talle y pulsá Guardar base. El JSON guarda índices, retoques y
+   escala sin foto. No convierte moldes de Audaces.
+2. En Mis bases > Cargar bases elegí juntas las bases de un mismo talle.
+   El HTML admite también ediciones 0.3 y 0.4 actuales. Reemplaza el lote
+   de esta sesión y usa la última lectura disponible. Para comparar con
+   otra foto, usá Interpretar foto. Un cambio de referencia por sí solo
+   no vuelve a generar la propuesta.
+3. Para automatizar, en Hilvan-Nube.exe elegí el lote de archivos creados
+   con Guardar base (hasta 30 y 4 MB en total). Se mantiene durante la
+   sesión. Con lote hay una consulta paga para interpretar la foto. Los
+   moldes se comparan localmente por índices, sobre todo hombro y amplitud.
+   El HTML generado incluye la foto y el lote. Mantenelo en privado.
+4. Con bases propias se conservan la escala, los desplazamientos de los
+   puntos y la división de la espalda. Revisá el canesú y Uniones.
+   Los índices no se recalculan al mover puntos. Los retoques pueden
+   alterar los recorridos. Superponer muestra el original en naranja.
+   Fijá otra base en el selector si hace falta. Guardar proyecto incluye
+   solo la base elegida, su copia editada y la foto. Para volver a elegir
+   entre todas al reabrir, cargá el lote nuevamente.
+
+FOTO Y MOLDE
+
+Hacé una captura con Win + Mayús + S y pegala en Hilván con Ctrl + V.
+También podés arrastrar o elegir una imagen PNG, JPG o WebP de hasta 8 MB.
+Si empezás con la foto, se conserva al abrir el primer DXF o molde del
+catálogo. Una edición JSON recupera su propia foto. Con un molde abierto,
+Ctrl + Z deshace el cambio de referencia. Acercá con la
+rueda sobre la foto, arrastrá para recorrerla y hacé doble clic para
+encuadrarla. En la mesa elegí una pieza con Puntos y pulsá F para acercar.
+Todas encuadra el conjunto. Con una prenda abierta, Quitar foto permite
+guardar una edición sin imagen. Guardá los cambios antes de abrir otro molde.
+
+En DXF y Catálogo, Uniones (U) compara dos bordes. Elegí la capa y tocá
+dos vértices por recorrido, o escribí sus números debajo de la mesa.
+Otro lado elige el resto del contorno. La recta une los extremos.
+Si ves u, definí la escala con Medir. Revisá márgenes y embebido.
+Guardar proyecto conserva el par. Tras un retoque, volvé a Uniones.
+
+En las bases por foto, Uniones (U) compara hombros, costados, canesú y copa
+con las dos sisas. Elegí la unión debajo de la mesa. La diferencia absoluta
+se calcula sobre los tramos completos, incluso si agregás puntos. Izquierda
+y derecha se refieren al dibujo. Las piezas se editan por separado.
+Los ejemplos sin retoques parten de hombros y recorridos de costura igualados
+por geometría, sin embebido. El modelista decide la holgura de confección.
+Aun con una diferencia nula, hay que revisar la forma y las medidas.
+
+EDITAR Y RETOMAR
+
+En Puntos (V), arrastrá los cuadrados y los tiradores circulares.
+Podés mover con las flechas del teclado o ingresar X e Y y pulsar Aplicar.
+Espejo mueve el par simétrico de la misma pieza cuando lo encuentra.
+Insertar (I) agrega un vértice sobre el contorno. Mover (M) desplaza
+la pieza completa. Vista (H) mueve la mesa. Rueda para acercar y alejar.
+Ctrl+Z deshace y Ctrl+Y rehace. Cambiar de base recupera los retoques
+y la escala de esa base. Si lo hiciste por error, usá Deshacer.
+
+El tramo que parte del punto seleccionado se destaca en naranja. Su
+recorrido es una aproximación numérica. Medir (D) mide la distancia recta
+entre dos puntos. Las unidades u son de dibujo. Para calibrar, elegí dos
+puntos de referencia cuya distancia conozcas por una medida del taller.
+Ingresala en la unidad seleccionada (cm o mm) y pulsá Definir
+escala. Una referencia escala toda la mesa y
+no comprueba las demás medidas, costuras ni el calce.
+
+Usá Guardar proyecto (Ctrl+S) para guardar un JSON con la foto, los puntos,
+los tiradores, las posiciones y la escala. Para seguir otro día, abrí Hilvan.html
+y elegí Abrir molde o edición. Admite ediciones JSON anteriores. El historial de
+deshacer solo dura la sesión. Cada cambio de canesú usa sus piezas propias.
+Los bordes de piezas distintas no están vinculados. Revisalos tras cada cambio.
+
+SVG guarda los contornos visibles. Cuando la mesa está calibrada, el SVG
+declara las dimensiones del lienzo en milímetros. Con escala definida,
+elegí Exportar → DXF para Audaces (cm). Si te pide la unidad al importar,
+elegí centímetros. Compará el ancho y el alto de la pieza con los del panel.
+Para otros programas que usan milímetros, elegí DXF (mm). La mesa sigue
+en mm. Las dos guías aproximan curvas por segmentos y omiten metadatos
+de costura, piquetes e hilo.
+La flecha de orientación de pantalla es orientativa. No es DXF ASTM/AAMA
+ni un archivo nativo de Audaces. La importación en Audaces sigue sin probar.
+
+FOTOS NUEVAS
+
+Pegá la imagen al inicio y elegí una prenda para ver bases sin conexión.
+Para pedir una sugerencia, elegí Interpretar foto. Indicá la prenda y,
+si hay varias, aclará cuál por color o ubicación. Pegá la foto autorizada
+y después la consigna en un mismo mensaje de ChatGPT. Pegá el JSON en
+Hilván y revisá la sugerencia. Para las otras 23 categorías del catálogo,
+Aplicar ajustes de forma mueve las barras indicadas en una copia. Podés
+retocarlas o deshacer el conjunto con Ctrl+Z. Si hay una coincidencia en
+tu carpeta, aparece una tarjeta azul con la miniatura del ADS. Revisá el
+talle y los cambios calculados para esa copia. Elegí Adaptar copia ADS o
+Abrir copia ADS. Para ver alternativas, tocá Comparar respuesta con mis
+moldes. Verificá la escala.
+
+Para remeras compatibles pulsá Aplicar propuesta. Si la base está en automática
+se elige por reglas. Si fijaste una, se usa esa. Al aplicar se recuperan los
+retoques y la escala de la base elegida. Podés deshacerlo con Ctrl+Z durante la sesión.
+El HTML no transmite archivos. El chat recibe lo que le adjuntás.
+
+Automático en Windows. Abrí Hilvan-Nube.exe, ingresá una clave propia de
+OpenAI API con facturación habilitada si ya disponés de ella y elegí foto
+JPG o PNG y destino. Antes del envío se pide confirmación. No compartas
+la clave por chat. El ejecutable no la guarda en el resultado. También
+admite OPENAI_API_KEY si ya está configurada. Es un prototipo sin firma.
+Si la política del trabajo impide abrirlo, usá el HTML.
+
+Comprobar acceso consulta los datos del modelo con tu clave, sin foto.
+No verifica el saldo ni asegura que se pueda generar el borrador.
+Con ejemplos se envía la foto reducida a OpenAI en una consulta.
+La mesa elige la base en el equipo. Si activás la selección y revisión
+por IA, una segunda consulta recibe los atributos y tres fichas ficticias.
+Si falla, se mantiene la lectura para elegir localmente.
+No hay reintentos automáticos.
+Solo se ensayó el conector con respuestas simuladas.
+
+El resultado es otro HTML editable que incluye la foto. Para otra foto
+automática abrí el ejecutable nuevamente. Los retoques son locales.
+Guardar proyecto produce un JSON con foto y ajustes. Abrir edición lo
+restaura. Guardar SVG exporta solo la propuesta como dibujo vectorial.
+No envíes fotos privadas ni materiales del taller a servicios externos.
+
+ALCANCE
+
+Las tres bases de remera ajustable son geométricas y ficticias.
+La lectura experimental de ADS recupera contornos compatibles. Verificá
+la escala con medidas conocidas. El visor no reconstruye información
+interna ausente. Revisá márgenes y calce con el modelista. No cortar.
+Las curvas no están calibradas para confección. Una sugerencia de canesú
+es una hipótesis que puede desactivarse. Los índices no son centímetros.
+
+En GitHub se distribuyen fuentes y documentación. La compilación sin
+informe privado genera ejemplos sintéticos. En copias locales con fotos
+de muestra, consultá su procedencia antes de compartir cualquier archivo.
+Conservá los créditos y licencias de los moldes de autor.

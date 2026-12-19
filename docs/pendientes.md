@@ -1,0 +1,44 @@
+# Pendientes y próximas mejoras
+
+**Hilván 0.24** · 19/12/2026 · [Guía](guia.md) · [Cobertura de costuras](costuras.md) · [Proyecto](../README.md)
+
+## Cambios y comprobaciones digitales
+
+| Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
+|---|---|---|
+| Delantero y manga en una copia | Ocho combinaciones de orden, lateral y continuación por el panel. Cuatro pares con marcas y sentido, dos curvas, historial y descarga con reapertura idéntica. | [Recorte doble](../fuente/test-doble-edge.cjs) |
+| Ajustar antes de dividir | 88 pruebas con las once opciones a ±5 %, dos laterales y dos órdenes. Se probó también una marca insertada en la manga y cuatro archivos incompatibles. | [Ajustes previos](../fuente/test-doble-ajustes-edge.cjs) |
+| Medir un recorrido dividido | Totales A/B, tramos, sentido, inserción y reapertura después de ambos recortes. Solo se muestran las correspondencias completas. | [Recorridos entre paños](../fuente/test-tramos-edge.cjs) |
+| Recortar con teclado | Enter calcula, el foco pasa al error de altura, Escape vuelve al control y el foco regresa al dibujo tras aplicar. Falta verificar la lectura en voz alta. | [Teclado](../fuente/test-foco-edge.cjs) |
+| Trasladar pares al separar la manga | En ambos laterales se conservaron tres de cuatro pares. Se avisó por nombre cuál cruzaba la división. Deshacer tras reabrir recuperó los cuatro y la comparación activa. | [Pares de manga](../fuente/test-pares-manga-edge.cjs) |
+| Conservar puntos insertados y ajustes | 88 casos. Se verificaron la marca en el paño separado, la marca de espalda, el sentido, los tramos y la recuperación. Diferencia máxima entre uniones inferior a 0,000138 mm. | [Marcas de manga](../fuente/test-marcas-manga-edge.cjs) |
+| Recortar después de cualquiera de las 11 uniones | 22 cambios de ±5 % a 45/57. Diez piezas, doce pares, deshacer, rehacer y reapertura idéntica en cada caso. | [Combinaciones](../fuente/test-combinaciones-edge.cjs) |
+| Probar otros porcentajes y alturas | 1540 propuestas en memoria. Once uniones, veinte porcentajes enteros distintos de cero entre −10 y +10 y siete configuraciones de altura y continuación. Diferencia máxima de 0,000243 mm entre recorridos. | [Alturas](../fuente/test-alturas-edge.cjs) |
+| Trasladar pares nombrados | Copias de 9 y 10 piezas. Con cinco pares, cuatro pasaron al dividir el delantero y tres al dividir también el panel. Se informaron por nombre los omitidos. | [Traslado](../fuente/test-traslado-edge.cjs) |
+| Recortar después de cambiar el puño | Se conserva el ajuste del tutorial. Con 45 % y 57 % se abren diez piezas. Deshacer recupera ocho. La descarga se vuelve a abrir con el mismo estado y 12 pares reconocidos. | [Delantero](../fuente/test-delantero-edge.cjs) |
+| Elegir la práctica y usar el teclado | Campera, camisa y pantalón. Desde el selector hasta guardar, reapertura y comparación de JSON y SVG. | [Interfaz](../fuente/test-interfaz-edge.cjs) |
+| Consultar uniones antes de abrir | Búsquedas por puño, diseño y pie de cuello. Los pares manuales se indican por separado. | [Catálogo](../fuente/test-catalogo-edge.cjs) |
+| Conservar pares nombrados | Hasta 40 pares. Se probaron dos, cambios de extremos, inserción, historial y compatibilidad anterior. | [Pares](../fuente/test-pares-edge.cjs) |
+| Marcar accesorios | Se dibuja el contorno completo. Se comprobó la separación mínima opcional en mm, escala ausente, giro, contacto, borde cóncavo, cruce, historial y reapertura. | [Accesorios](../fuente/test-catalogo-edge.cjs) |
+| Probar guardado y escala | Selector simulado con escritura real en almacenamiento privado de Edge. Cancelación y recuperación en otra pestaña. DXF en cm y mm con dos perímetros de 990,526 y 1065,195 mm. | [Archivos](../fuente/test-archivos-edge.cjs) |
+| Guardar con el selector nativo de Windows | Edge 159, con cuadros reales operados por automatización. Se guardó una campera con foto ficticia y se canceló el segundo intento con cambios pendientes. Al cerrar Edge y reabrir en un proceso nuevo coincidieron el JSON, la geometría, el SVG, la escala y la imagen. Se probaron ambas entradas. | [Repetir en Windows](guia.md#comprobar-el-guardado-en-windows) |
+
+Para repetir cada prueba, usá el entorno de [comprobación técnica](guia.md#comprobación-técnica-de-las-costuras) y reemplazá el nombre del script por el de la tabla. Indicá el HTML autónomo como primer argumento.
+
+## Próxima prueba
+
+En Windows, repetir el [guardado de la campera](guia.md#comprobar-el-guardado-en-windows) con lector de pantalla. Verificar qué anuncia al guardar, cancelar y reabrir, y dónde queda el foco al volver del selector. Las pruebas en teléfonos físicos quedan postergadas.
+
+## Verificaciones externas pendientes
+
+- **Audaces.** Importar las dos guías de la prueba de archivos, comprobar una distancia conocida y ambos perímetros. Ante una diferencia de escala, detener el ensayo y conservar el original.
+- **Conector.** Usar una imagen sintética autorizada con el servicio real. Confirmar envío, respuesta válida y recuperación ante un error. La compilación emplea respuestas simuladas.
+- **Saco sastrero.** El [plano AS 1 de Atacac](https://atacac.com/book/download/AS-1-Tailored-jacket.pdf) identifica delantero, costadillo, espalda, bajomanga y manga superior como piezas 1 a 5. Los [contornos locales](../fuente/sharewear.js) omiten las marcas internas. Como referencia para investigar, el borde 20 → 60 del costadillo y el 100 → 66 de la espalda miden aproximadamente 582 y 580 mm en los vértices originales, numerados desde cero. La cercanía de largos es insuficiente para automatizarlos. Cotejar piquetes, líneas de unión, márgenes y sentido en el plano antes de ampliar los dos pares del cuello.
+
+## Próximas mejoras
+
+1. Admitir más tipos de retoques entre el primer recorte y el segundo. Hoy se conservan los movimientos de piezas completas y los pares compatibles. Si se modificó un vértice, se detiene la segunda división.
+2. Editar por paño los recorridos divididos. Hoy el informe permite medirlos. La edición del par entero queda en la copia de origen.
+3. Incorporar líneas de costura y márgenes cuando haya referencias verificadas. La distancia mínima al borde es un control visual elegido por quien edita.
+
+Solo el modelista valida costuras, muestra y calce. No usar para corte.

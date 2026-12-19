@@ -1,0 +1,32 @@
+name: Comprobaciones de Hilván
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Obtener las fuentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verificar Node
+        run: node --version
+      - name: Comprobar sintaxis de la mesa y la extensión
+        run: |
+          for fuente in fuente/*.js fuente/*.cjs borrador/*.js
+          do
+            node --check "$fuente"
+          done
+      - name: Probar la división del contorno
+        run: node fuente/test-recorte.js
+      - name: Probar la extensión con datos simulados
+        run: node fuente/test-borrador.js

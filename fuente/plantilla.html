@@ -1,0 +1,1193 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hilván · Mesa de moldería</title>
+<!-- Antes de cargar los estilos, también en la entrada autónoma. -->
+<script id="themeInit">
+const viewTheme=(()=>{
+ const key='hilvan.view.theme',root=document.documentElement;
+ const system=window.matchMedia?.('(prefers-color-scheme: dark)');
+ let manual=null;
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  if(value==='light'||value==='dark')manual=value
+ }catch{}
+ function paint(){
+  root.dataset.theme=manual??(system?.matches?'dark':'light')
+ }
+ paint();
+ return {
+  get automatic(){return manual===null},
+  get dark(){return root.dataset.theme==='dark'},
+  listen(update){
+   const changed=()=>{if(manual===null){paint();update()}};
+   if(system?.addEventListener)system.addEventListener('change',changed);
+   else system?.addListener?.(changed)
+  },
+  choose(value){
+   manual=value;
+   paint();
+   try{
+    if(manual===null)localStorage.removeItem(key);
+    else localStorage.setItem(key,JSON.stringify(value));
+    return true
+   }catch{return false}
+  }
+ }
+})();
+</script>
+<style>
+/* El atributo data-theme es la única elección visual. Ningún color se serializa. */
+:root{
+ color-scheme:light;
+ --paper:#f4f6f8;--panel:#ffffff;--bar:#192c41;--bar-text:#f5f8ff;
+ --bar-panel:#243c56;--bar-accent:#b6d7ff;--bar-edge:#7995b4;
+ --ink:#202e3e;--dim:#43586e;--line:#c7d0d9;--track:#697e94;
+ --accent:#124da9;--hover:#e4edf8;--wash:#d5e6ff;--focus:#ad4700;
+ --primary:#174fb3;--primary-hover:#103e90;--on-primary:#ffffff;
+ --warning:#873c10;--warning-bg:#fff1dd;--error:#a02637;--error-bg:#ffe8ec;
+ --ok:#076451;--ok-bg:#dcf5ed;
+ --deep:#ffffff;--grid:#e5ebf1;--grid-major:#c4d1e0;--ruler:#eaf0f7;
+ --piece:#cedded;--edge:#415f7f;--selection:#1355c4;--selected-piece:#afcfff;
+ --base-stroke:#934000;--proposal:#006044;--previous:#a3214a;
+ --guide:#00614e;--measure:#203957;--mark:#a84200;--pin:#fff;
+ --reference:#101115;--bar-focus:#ffdc87;
+ --steel:var(--dim);--purple:var(--accent);--rule:var(--line);--desk-focus:var(--focus)
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --paper:#101d2c;--panel:#17283b;--bar:#0d1928;
+ --ink:#f1f5fa;--dim:#b8cbe0;--line:#39516a;--track:#869fb9;
+ --accent:#9dcbff;--hover:#213b55;--wash:#203f60;--focus:#ffcc77;
+ --primary:#a5ceff;--primary-hover:#c7e1ff;--on-primary:#10243e;
+ --warning:#ffcf85;--warning-bg:#433120;--error:#ffb3b6;--error-bg:#492432;
+ --ok:#85ebcd;--ok-bg:#133c39;
+ --deep:#0a1523;--grid:#18293c;--grid-major:#293e55;--ruler:#152539;
+ --piece:#2a435e;--edge:#bad2ec;--selection:#95caff;--selected-piece:#24538a;
+ --base-stroke:#ffbd72;--proposal:#7dedc8;--previous:#ffa5b7;
+ --guide:#83f0cc;--measure:#e2eeff;--mark:#ffbb65;--pin:#101c2b
+}
+*{box-sizing:border-box}
+
+body{margin:0;color:var(--ink);font:14px/1.4 "Segoe UI",Arial,sans-serif;background:var(--paper)}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--purple)}
+button,.btn,select,input:not([type=range],[type=checkbox]),textarea{border:1px solid var(--rule);border-radius:7px;background:var(--panel);padding:7px 11px}
+button,.btn,select{font-size:13px;font-weight:550;cursor:pointer;min-height:33px;white-space:nowrap}
+button,.btn,.flex,.between,header,.tabs,.hud,.hud>div,.photoZoom,#inspector,#inspector label,.foot{display:flex;align-items:center;gap:8px}
+button,.btn{justify-content:center}
+button:hover:not(:disabled),.btn:hover,select:hover{background:var(--hover);color:var(--purple)}
+:focus-visible,.btn:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+button:disabled{opacity:.54;cursor:default}
+button svg,.btn svg{width:17px;height:17px}
+.main,#chat{color:var(--on-primary);background:var(--primary);border-color:transparent}
+.main:hover:not(:disabled),.btn.main:hover,#chat:hover{background:var(--primary-hover);color:var(--on-primary)}
+[hidden]{display:none!important}.hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.between,.hud,.foot{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:-.4px}h2{font-size:15px;letter-spacing:-.2px}
+header{background:var(--panel);border-bottom:1px solid var(--line);height:62px;padding:0 21px;gap:24px}
+.brand{font-weight:700;font-size:24px;letter-spacing:-1px;gap:10px}
+.brand svg{width:34px}
+.brand small{font-size:13px;letter-spacing:.1px;color:var(--dim);font-weight:500;border-left:1px solid var(--line);padding-left:16px;margin-left:6px}
+header>.flex:last-child{margin-left:auto}
+header button:not(.main),header .btn,.ico,#reset,#dismiss{border-color:transparent;background:transparent}
+#library{color:var(--purple)}
+#count{background:var(--wash);padding:1px 7px;border-radius:5px;font:600 12px/18px Consolas,monospace}
+#save{margin-left:6px;padding:9px 16px}
+main{padding:14px 16px 0;display:flex;flex-direction:column;height:calc(100dvh - 62px);min-height:672px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,24vw,440px);gap:14px;flex:1;min-height:0}
+.panel{background:var(--panel);box-shadow:0 2px 4px #26244906;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.work,.side{display:flex;flex-direction:column;min-width:0}
+.top{min-height:55px;padding:9px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top strong{font-size:13px}
+.top .btn{color:var(--purple);background:var(--wash);border:none}
+.top .btn:hover{background:var(--wash)}
+#base{max-width:clamp(140px,14vw,300px)}
+.ico{padding:6px}.sep{height:20px;width:1px;background:var(--line);margin:0 7px}
+.tabs{background:var(--paper);border-radius:8px;padding:3px;gap:1px}
+.tabs button{border:0;color:var(--dim);background:transparent;font-size:12px;min-height:28px;padding:5px 12px;border-radius:6px}
+.tabs button.active{background:var(--panel);color:var(--purple);box-shadow:0 1px 4px #21233722}
+.workspace{flex:1;min-height:0;display:flex;background:var(--deep)}
+.rail{width:69px;padding:10px 6px;background:var(--paper);display:flex;flex-direction:column;gap:4px;overflow-y:auto;scrollbar-width:thin}
+.rail button{background:none;color:var(--ink);flex-direction:column;gap:4px;min-height:44px;height:13%;max-height:60px;font-size:11px;border:none;padding:4px}
+.rail button svg{width:20px;height:20px}
+.rail button:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.rail button.active{background:var(--primary);color:var(--on-primary)}
+hr{width:72%;margin:4px auto;border:none;border-top:1px solid var(--line)}
+.board{flex:1;position:relative;min-width:0}
+#preview,.cad,.photo img{width:100%;height:100%;position:absolute;inset:0;display:block}
+#preview,.photo{user-select:none;touch-action:none}
+#preview.pending{display:grid;place-content:center;gap:14px;color:var(--ink)}#preview:focus{outline:none}.rtext{font:11px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:var(--ink)}
+.node{cursor:crosshair}.node:hover{fill:var(--mark)}
+.hud{position:absolute;bottom:12px;left:40px;right:14px;color:var(--ink);pointer-events:none;font:12px Consolas,monospace}
+.hud>div,.photoZoom{background:var(--panel);box-shadow:0 2px 8px #10101c24;border:1px solid var(--line);border-radius:8px;gap:0;color:var(--ink);pointer-events:auto}
+.hud>span{background:var(--panel);padding:5px;font-size:11px;letter-spacing:.4px}
+.hud button,.photoZoom button{background:transparent;color:inherit;border:none;padding:4px 10px;font:17px "Segoe UI";min-height:30px}
+.hud button:hover:not(:disabled),.photoZoom button:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+#focusPiece,#fit{font-size:12px;border-left:1px solid var(--line);border-radius:0}
+#zoom,#photoFit{font:12px Consolas,monospace;min-width:42px;text-align:center}
+#inspector{min-height:52px;flex-wrap:wrap;padding:9px 16px;font-size:13px;gap:12px}
+#inspector label{gap:5px;color:var(--dim)}
+#inspector input[type=number]{width:84px;font:13px Consolas,monospace;padding:6px}
+#inspector button{min-height:30px;padding:5px 10px;font-size:12px}
+#goXY,#cal{color:var(--purple);background:var(--wash);border-color:transparent}
+#inspector .hint{margin-left:auto;color:var(--dim)}
+.edgeA,.edgeB{padding-left:7px;border-left:4px solid var(--ok)}.edgeB{border-color:var(--rule)}
+.diff{padding:6px 10px;background:var(--wash);border-radius:6px}
+.foot,.sub,.source,.meta p,.hint{font-size:12px;color:var(--dim)}
+.foot{padding:6px 16px;border-top:1px solid var(--rule);background:var(--paper)}
+#coords{font:12px Consolas,monospace}
+#saveStatus{font-weight:600;color:var(--ok)}
+#saveStatus.pending{color:var(--warning)}
+#confirmDownload{padding:3px 7px;font-size:12px;color:var(--purple)}
+#status{flex:1}
+.photo img{object-fit:contain;cursor:zoom-in}
+.meta{border-top:1px solid var(--line);padding:12px 16px 14px;overflow-wrap:anywhere;overflow:auto;max-height:33%}
+.meta strong{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--purple)}
+.meta h1{margin:4px 0;font-size:16px}
+#alert{background:var(--warning-bg);color:var(--warning);font-size:12px;padding:9px 16px;overflow-wrap:anywhere}
+.tweak{margin-top:12px;padding:10px 19px 15px;overflow:visible}
+.tweak .between>div:first-child{display:flex;gap:10px;align-items:baseline}
+#reset{font-size:12px;color:var(--purple);padding:4px;min-height:25px}
+.ranges{display:grid;gap:3px;margin-top:6px;font-size:13px}
+.ranges label{display:flex;justify-content:space-between;gap:4px;align-items:center;font-weight:500}
+.ranges b{font:600 12px Consolas,monospace;color:var(--purple)}
+.ranges input[type=range]{appearance:none;width:100%;margin:11px 0 5px;height:4px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--val),var(--track) var(--val));cursor:pointer}
+.ranges input::-webkit-slider-thumb{appearance:none;height:13px;width:13px;background:var(--accent);border:1px solid var(--panel);box-shadow:0 1px 3px #1f195333;border-radius:50%}
+
+.ranges input[type=checkbox]{appearance:none;width:32px;height:18px;border-radius:12px;background:var(--track);cursor:pointer;padding:3px}
+.ranges input:checked{background:var(--primary)}
+.ranges input[type=checkbox]::before{content:"";display:block;background:white;border-radius:50%;height:12px;width:12px}
+.ranges input:checked::before{margin-left:auto}
+.source{font-size:11px;line-height:28px;text-align:center}a{color:var(--purple)}
+dialog{background:var(--panel);color:var(--ink);padding:24px;border:1px solid var(--rule);border-radius:10px;width:min(540px,94vw);max-height:87vh;box-shadow:0 20px 80px #191c2a40}
+dialog::backdrop{background:#05070bb8}
+dialog p,#dialog p{margin:10px 0}dialog .flex{flex-wrap:wrap}#baseName{flex:1;min-width:100px}
+#baseList{max-height:32vh;overflow:auto;border-block:1px solid var(--line);margin:14px 0}
+.choice{display:flex;align-items:center;padding:10px 4px;gap:13px;font-size:13px}
+.choice+.choice{border-top:1px solid var(--line)}
+.choice span{overflow-wrap:anywhere;flex:1}.choice svg{width:88px;height:48px;background:var(--paper);border-radius:5px}
+#dialog{overflow:auto;max-height:55%;border-top:1px solid var(--line);padding:12px 15px;font-size:13px}
+#dialog button{display:inline-flex;font-size:12px}#apply,textarea{width:100%;margin:5px 0}
+#summary:not(:empty){background:var(--wash);white-space:pre-line;padding:9px;border-radius:6px}
+#error,#libraryError{color:var(--error)}
+@media(max-width:1250px){#inspector{gap:7px}.hint{display:none}.top .flex{gap:4px}.tabs button{padding-inline:8px}.grid{gap:10px}main{padding-inline:10px}}
+@media(max-height:825px){header{height:54px}main{height:calc(100dvh - 54px);padding-top:8px;min-height:626px}.tweak{margin-top:8px;padding-block:6px 10px}.ranges{margin-top:5px}.top{min-height:46px;padding:6px 12px}.rail{gap:2px;padding-block:6px}.rail button{min-height:40px}.meta{padding:9px 14px}.source{line-height:23px}}
+@media(max-width:1100px){.brand small{display:none}main{min-height:760px}.top{gap:4px}.tabs button{padding-inline:6px}header{gap:8px;padding-inline:10px}header .flex{gap:3px}.top .sep{margin-inline:2px}.foot{font-size:11px}.hud{left:30px}.hud button{padding-inline:6px}}
+@media(max-width:960px){main{height:auto;min-height:0}.grid{grid-template-columns:1fr}.workspace{flex:none;height:clamp(390px,55vh,620px)}.side{min-height:560px}header,header .flex,.top .flex,.hud{flex-wrap:wrap}header{height:auto;padding-block:8px}header>.flex:last-child{margin:0}#dialog{max-height:none}.meta{max-height:none}.top{padding:9px}.source{line-height:1.5;padding-block:9px}.ranges{grid-template-columns:repeat(2,1fr)}.grid>*{max-width:calc(100vw - 20px)}.foot{flex-wrap:wrap}.rail{width:60px}.tweak .sub{display:none}#inspector select{max-width:100%}.hud>span{font-size:9px}.hud{bottom:4px}.hud>div{margin-left:auto}.hud button{padding:3px 5px}#focusPiece,#fit{font-size:11px}.tweak{padding-inline:10px}}
+#cadPanel{width:min(1130px,95vw);max-height:94dvh}
+.cadActions{margin:17px 0}
+.cadLayout{display:grid;grid-template-columns:27% minmax(0,1fr);gap:20px}
+.cadIndex{display:flex;flex-direction:column;gap:11px;min-height:0;min-width:0;border-right:1px solid var(--line);padding-right:15px}
+#cadFiles{flex:1 1 0;height:0;overflow:auto;min-height:130px}
+#cadFiles button{font-size:12px;width:100%;border:0;white-space:normal;overflow-wrap:anywhere;justify-content:flex-start;text-align:left;padding:9px 6px}
+#cadFiles b{font:600 11px Consolas,monospace;color:var(--purple);white-space:nowrap}
+#cadFiles .active{background:var(--wash);color:var(--purple)}
+#cadFiles:empty:before{content:"Sin resultados. Abrí un archivo o elegí otra carpeta.";font-size:13px;color:var(--dim)}
+.cadArea{display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.cadArea .between{flex-wrap:wrap}#cadLayer{max-width:100%}
+#cadDrawing{height:clamp(240px,46dvh,540px);background:var(--paper);display:grid;place-items:center;padding:15px;color:var(--ink);border-radius:10px;text-align:center;grid-template:100% / 100%}
+#cadDrawing svg{width:100%;height:100%}#cadWarning{color:var(--warning);background:var(--warning-bg);border-radius:6px;padding:7px 11px;font-size:13px}
+#cadInfo,#cadCount{font-size:12px;color:var(--dim)}
+#cadWarning:empty,#cadInfo:empty{display:none}
+#cadScan{display:grid;gap:5px;font-size:12px;color:var(--dim)}
+#cadScan label{display:flex;align-items:center;gap:5px;color:var(--ink)}
+#cadFiles img{width:48px;height:34px;object-fit:contain;background:var(--paper);border-radius:4px;flex:none}
+#cadFiles button[data-ads] b{font:600 11px "Segoe UI",sans-serif}
+#cadFiles button[data-ads="editable"] b{color:var(--ok)}
+#cadFiles button[data-ads] span{flex:1}
+#cadDrawing.adsCompare{grid-template:100% / minmax(0,1fr) minmax(0,1fr);gap:12px}
+#cadDrawing figure{margin:0;display:grid;width:100%;height:100%;grid-template-rows:minmax(0,1fr) auto;gap:8px;font-size:12px}
+#cadDrawing img{width:100%;height:100%;object-fit:contain;min-height:0}
+#cadDrawing figure svg{min-height:0}
+@media(max-width:550px){#cadDrawing.adsCompare{grid-template:repeat(2,minmax(0,1fr)) / 100%;height:400px}}
+@media(max-width:1200px){header{gap:8px}.brand small{display:none}header .flex{gap:3px}header button,header .btn{padding-inline:8px}}
+@media(max-width:760px){.cadLayout{grid-template-columns:1fr}.cadIndex{border:0;padding:0}#cadFiles{max-height:135px}#cadPanel{padding:13px}}
+header{gap:12px}
+header .brand{display:flex;font-size:23px;padding:0 10px 0 0;border:0;opacity:1}
+header .brand:disabled{opacity:1}
+header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(--purple)}
+#shelfError,#sessionNotice{font-size:13px;color:var(--warning)}
+
+#patterns{width:min(1100px,96vw);height:min(860px,94dvh);max-height:94dvh}
+#patterns[open]{display:flex;flex-direction:column;gap:14px}
+#patterns>div:not(#patternList){flex-shrink:0;flex-wrap:wrap}
+#patterns p{margin:0}
+#patterns #shelfError:empty{display:none}
+#shelfSearch{width:100%;min-width:0;padding:10px 14px 10px 39px}
+.shelfQuery{position:relative}
+.shelfQuery svg{position:absolute;left:13px;top:11px;width:18px;height:18px;color:var(--dim);pointer-events:none}
+#shelfFilters button{border-radius:18px;padding:5px 13px;font-variant-numeric:tabular-nums}
+#shelfFilters [aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#shelfFilters #shelfFolder,#shelfManage{background:var(--paper);color:var(--accent);border-color:var(--rule)}
+#shelfFilters #shelfFolder[aria-pressed=true],#patterns .folderPattern .main{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#shelfFilters #shelfFolder:hover:not(:disabled),#shelfManage:hover{border-color:var(--primary)}
+#patterns .folderPattern .main:hover{background:var(--primary-hover)}
+#patternList{flex:1;min-height:118px;border-block:1px solid var(--line);overflow:auto;padding:10px 4px;overscroll-behavior:contain}
+.shelfGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(222px,100%),1fr));gap:12px;align-content:start}
+.shelfGrid .choice{flex-direction:column;align-items:stretch;flex-wrap:nowrap;min-width:0;padding:10px;gap:8px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+.shelfGrid .choice>span{font-size:14px;font-weight:600;min-width:0}
+.shelfGrid .choice .sub{font-weight:400;margin-top:4px}
+.shelfGrid .choice.primaryPattern{border-color:var(--accent)}
+.shelfGrid .choice:not(.folderPattern):not(.primaryPattern)>.main{background:var(--panel);border-color:var(--rule);color:var(--accent)}
+.shelfGrid .choice:not(.folderPattern):not(.primaryPattern)>.main:hover{background:var(--paper)}
+.shelfGrid .folderPattern{background:var(--paper);border-color:var(--rule)}
+.shelfGrid .folderPattern .sub{color:var(--accent)}
+.folderBadge{display:table;margin-top:5px;padding:2px 7px;border-radius:5px;color:var(--accent);background:var(--paper);font-size:11px}
+.shelfGrid .choice .shelfThumb,#zoomDrawing{position:relative;display:grid;place-items:center;background-color:var(--wash);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:13px 13px;border:1px solid transparent;border-radius:8px;overflow:hidden}
+.shelfGrid .choice .shelfThumb{height:140px;cursor:zoom-in;padding:10px;grid-template:100% / 100%}
+.shelfGrid .choice .shelfThumb:hover{border-color:var(--accent)}
+.shelfGrid .shelfThumb::after{content:'⤢';position:absolute;right:5px;top:5px;background:var(--panel);border-radius:5px;width:21px;color:var(--accent);font-size:16px}
+.shelfGrid .shelfThumb svg,#zoomDrawing svg{width:100%;height:100%;background:transparent}
+.shelfGrid .folderPattern .shelfThumb,#zoomDrawing.folderPattern{background-color:var(--wash);background-image:radial-gradient(var(--grid) 1px,transparent 1px)}
+.folderPattern svg path{fill:var(--piece);stroke:var(--edge)}
+.folderPattern svg path:nth-child(3n+2){fill:var(--ok-bg);stroke:var(--proposal)}
+.folderPattern svg path:nth-child(3n){fill:var(--piece);stroke:var(--edge)}
+#catalogLotGrid .folderPattern .main,#catalogAllAds{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#catalogLotGrid .folderPattern .main:hover,#catalogAllAds:hover{background:var(--primary-hover)}
+.shelfGrid .shelfActions{display:flex;justify-content:space-between;gap:6px}
+.shelfGrid .shelfActions button{font-size:12px;padding:4px 8px;min-height:28px}
+.shelfActions button:last-child,.cleanup{color:var(--error);background:var(--panel);border-color:var(--rule)}
+.shelfActions button:last-child:hover,.cleanup:hover{background:var(--warning-bg);border-color:var(--rule)}
+.cleanup{font-size:12px;min-height:30px;padding:5px 10px}
+#shelfBottom{gap:8px;flex-wrap:wrap}
+#catalogLot{padding:14px 22px;border-bottom:1px solid var(--rule);background:var(--paper)}
+#catalogLot>.between{flex-wrap:wrap;margin-bottom:12px;color:var(--accent)}
+#catalogLot.savedLot{background:var(--paper);border-color:var(--rule)}
+#catalogLot.savedLot>.between{color:var(--accent)}
+#shelfZoom{width:min(940px,94vw);max-height:94dvh}
+#zoomName,#zoomInfo{overflow-wrap:anywhere}
+#zoomDrawing{height:min(57dvh,640px);grid-template:100% / 100%;padding:18px;margin:14px 0}
+#shelfZoom .between{flex-wrap:wrap}
+#zoomError{color:var(--error)}
+#zoomError:empty{display:none}
+#shelfPage,#shelfCount{font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim)}
+@media(max-width:720px){
+ #patterns{padding:14px}
+ #shelfFilters button,#patterns button{font-size:12px;padding-inline:8px}
+ #catalogLot,#shelfZoom{padding:12px}
+ #zoomDrawing{height:45dvh}
+}
+#patternTools{display:flex;gap:10px;align-items:center;min-width:0}
+#patternName{max-width:clamp(110px,17vw,370px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pinPattern{background:var(--wash);color:var(--purple);border-color:transparent;font-size:12px}
+.fromDxf :is(#base,.nativeOnly,#meta){display:none}
+.fromDxf #dialog{max-height:none;flex:none}
+.fromDxf.reading #patternDetails,.fromDxf.reading #walkPanel,.reading #fitNote{display:none}
+.reading #chat,#dialog.ready #askChat,#dialog.ready #reuseReading,#dialog.blocked #askChat,#dialog.blocked #answer,#dialog.blocked #apply{display:none}
+#summary{overflow-wrap:anywhere}
+#lotSuggestion{background:var(--paper);border:1px solid var(--rule);color:var(--accent);padding:10px;border-radius:9px;overflow-wrap:anywhere}
+#lotSuggestedTitle{font-size:12px;font-weight:700;letter-spacing:.25px}
+#lotSuggestedName{display:block;margin:4px 0}
+#lotThumb svg{display:block;width:100%;height:112px;padding:6px;background:var(--panel);border-radius:6px}
+#lotReason,#lotAdjust{font-size:12px;white-space:pre-line;margin-top:6px}
+#lotAdjust{font-weight:600}
+#dialog #otherBase,#dialog #lotAnswer,#dialog #openReadingOriginal{width:100%;margin-top:4px;white-space:normal}
+#dialog #lotAnswer{color:var(--accent);background:var(--paper);border-color:var(--rule)}
+.walking #fitNote{display:none}
+#photoChoices,#readingOriginals{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
+#photoBase,#readingBase,#readingOriginal{width:100%;margin-block:6px}
+#readingFallback{margin-block:10px;border-left:3px solid var(--warning);padding:4px 10px;background:var(--warning-bg);overflow-wrap:anywhere}
+#readingFallback #readingMismatch{color:var(--warning)}
+#photoHint{margin-bottom:6px}
+#reuseReading{margin-top:7px;color:var(--purple);background:var(--wash)}
+#walkPanel{padding:14px 16px;border-bottom:1px solid var(--line)}
+#walkPanel>p{margin:6px 0 10px}
+.walkRow{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:9px 10px;margin-top:8px;overflow-wrap:anywhere}
+.walkRow+.walkRow{border-left-color:var(--rule)}
+.walkRow .between{flex-wrap:wrap}
+.walkRow button,#walkPanel .between button{padding:3px 7px;font-size:12px;min-height:26px}
+.walkRow p{margin-block:5px}
+.walkRow b,#walkDelta{font-variant-numeric:tabular-nums}
+#walkDelta{margin-top:10px;padding:8px 10px;border-radius:6px;color:var(--accent);background:var(--wash);font-weight:600}
+#walkDelta:empty{display:none}
+#inspector .walkInput{width:68px!important}
+#inspector .walkName{max-width:180px;overflow-wrap:anywhere}
+#view:empty{display:none}
+.fromDxf #alert:not([hidden]){order:-1}
+#homeButton:not(:disabled):after{content:'Inicio';font-size:12px;letter-spacing:0;color:var(--dim);font-weight:500}
+#homeButton svg{width:28px;height:28px}
+#editLayer{max-width:128px;text-overflow:ellipsis}
+#patternDetails .between{flex-wrap:wrap}
+#patternDetails p{margin-block:6px;line-height:1.45}
+@media(max-width:1190px){header{gap:3px;padding-inline:9px}header .brand{font-size:19px}#save{padding-inline:9px}#patternName{max-width:130px}.fromDxf .top{min-height:auto}.fromDxf .work .top{padding-block:8px}}
+@media(max-width:1040px){header{height:auto;flex-wrap:wrap;padding-block:8px}#actions{flex-wrap:wrap}.fromDxf .top .flex{flex-wrap:wrap}}
+@media(max-width:720px){.choice{flex-wrap:wrap}.choice span{min-width:100%}.fromDxf .side{min-height:0}.hud>span{max-width:110px}}
+#catalogPanel{width:min(1100px,96vw);padding:0;max-height:91dvh;background:var(--paper)}
+.catalogHead{position:sticky;top:0;z-index:1;background:var(--panel);border-bottom:1px solid var(--line);padding:18px 22px 14px}
+.catalogHead .between{flex-wrap:wrap}
+.catalogHead p{margin:6px 0 13px;color:var(--dim);font-size:13px}
+#presetSearch{width:min(290px,100%);margin-left:auto;min-width:0}
+#categories{display:flex;gap:6px;flex-wrap:wrap}
+#categories button{font-size:12px;border-radius:18px;padding:6px 12px;min-height:30px}
+#categories .active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+#presetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:14px;padding:18px 22px}
+#presetGrid button{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:10px 10px 14px;white-space:normal}
+#presetGrid button:hover{background:var(--panel);border-color:var(--purple);box-shadow:0 4px 10px #21195a0d}
+#presetGrid svg{width:100%;height:130px;padding:15px;background-color:var(--wash);background-image:radial-gradient(var(--grid) .9px,transparent .9px);background-size:13px 13px;border-radius:8px;margin-bottom:7px}
+#presetGrid strong,#presetGrid span{padding-inline:5px}
+#presetGrid strong{font-size:15px}
+#presetGrid span{font-weight:400}
+#categories [data-style="ESPECIAL"]{color:var(--ok);background:var(--ok-bg);border-color:var(--rule)}
+#categories [data-style="ESPECIAL"].active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#categories [data-style="Carpeta ADS"]{background:var(--paper);color:var(--accent);border-color:var(--rule)}
+#categories [data-style="Carpeta ADS"].active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#categories [data-style="Guardados"]{color:var(--steel)}
+#categories [data-style="Guardados"].active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#presetGrid .special svg{background-color:var(--wash);background-image:radial-gradient(var(--grid) .9px,transparent .9px)}
+#presetGrid .special .credit{color:var(--ok);font-size:12px;font-weight:600}
+#presetGrid .special{justify-content:flex-start}
+#presetGrid.featured{grid-template-columns:repeat(2,minmax(0,1fr))}
+#presetGrid.featured svg{height:clamp(140px,24vh,265px)}
+#provenance{font-size:12px;padding:10px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok)}
+#provenance a{display:inline-block;color:var(--ok);margin-right:10px}
+@media(max-width:650px){#presetGrid.featured{grid-template-columns:1fr}}
+#catalogError:not(:empty){padding-inline:22px;color:var(--warning)}
+#startupWarning{background:var(--warning-bg);color:var(--error);padding:12px 20px;text-align:center;font-weight:600}
+@media(max-width:1140px){header{height:auto;flex-wrap:wrap;padding-block:7px}#homeButton:after{display:none}#actions{flex-wrap:wrap}}
+@media(max-width:650px){.catalogHead{position:static;padding:15px}#presetSearch{order:3;width:100%}#presetGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}#presetGrid button{min-width:0}#presetGrid svg{padding:6px;height:94px}#presetGrid strong{font-size:13px}#presetGrid span{font-size:11px}}
+</style>
+<link rel="stylesheet" href="mesa.css">
+<div id="startupWarning" role="alert">Si este aviso sigue visible, Hilván no terminó de cargar. Verificá que hayas extraído todos los archivos y volvé a abrir la aplicación.</div>
+<header>
+<button class="brand" id="homeButton" title="Volver al inicio"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#147970"/><path d="M13 7L8 29M28 7l-5 22M7 21Q14 12 22 17T30 14" stroke="white" stroke-width="2.7" stroke-linecap="round"/><circle cx="26" cy="18" r="2.6" fill="#ffbf78" stroke="#147970"/></svg>Hilván</button>
+<button type="button" id="themeToggle" class="themeAction" title="Activar modo nocturno" aria-label="Tema · Activar modo nocturno">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="moon" d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+</svg><span>Tema</span></button>
+<details id="deskMore"><summary>Archivo</summary><div>
+<section id="fileChoices" hidden aria-label="Edición y copias">
+<strong id="fileFormat"></strong>
+<p id="fileContext"></p>
+<p id="fileProgress"></p>
+<button type="button" id="fileHelp" aria-haspopup="dialog">Ayuda para guardar y reabrir</button>
+</section>
+<button id="fileOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Abrir molde o edición</button>
+<button id="mainShortcut" hidden>★ Abrir principal</button>
+<button id="deskPhoto" title="Elegí una imagen, arrastrala o pegala con Ctrl + V"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 5-4 3 3 5-6 5 6"/></svg><span id="deskPhotoLabel">Agregar foto</span><kbd>Ctrl + V</kbd></button>
+<button id="deskRead" aria-controls="dialog" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM18 2v6m-3-3h6"/></svg>Interpretar foto</button>
+<button id="library">Mis bases<span id="count">0</span></button>
+<button id="deskTee" title="Empezar otra remera con la foto actual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
+<button id="deskExamples" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="examplesLabel">Ejemplos con foto</span></button>
+<button id="deskCad" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
+<details id="themePreferences"><summary>Preferencias <span id="themeMode"></span></summary>
+<button type="button" id="followSystem">Seguir al sistema</button></details>
+</div></details>
+<button id="catalogOpen">Catálogo</button><button id="myPatterns">Mis moldes</button>
+
+<button id="textSize" aria-pressed="false" title="Agrandar el texto" aria-label="Agrandar el texto">A+</button>
+<button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12.5 12 14m0 2v2"/></svg>Ayuda</button>
+<input class="hidden" type="file" id="load" accept=".json,.dxf,.ads" aria-label="Abrir molde o edición">
+<button id="commandOpen" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Buscar herramienta<kbd>Ctrl K</kbd></button>
+<div class="flex" id="actions" hidden>
+<button id="deskLayout" aria-pressed="false" title="Mostrar todas las herramientas de edición">Vista completa</button>
+<button id="reviewOpen" aria-haspopup="dialog" title="Revisar la edición y comparar con la base"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>Revisar molde</button>
+<button id="showProduct" aria-haspopup="dialog" title="Ver prenda confeccionada y preparar una foto de venta"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg><span>Ver prenda</span></button>
+<button id="productOptions" aria-haspopup="dialog" title="Personalizar el boceto o elegir Gemini" aria-label="Opciones de Ver prenda" hidden>▾</button>
+<button id="openExports">Exportar</button><button id="save" title="Guardar una edición JSON con los retoques y la foto si la hay · Ctrl + S" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3Z M8 3v6h8V3M7 21v-8h10v8"/></svg>Guardar proyecto</button>
+</div></header>
+<dialog id="reviewDialog" aria-labelledby="reviewTitle">
+<div class="between aiHead"><h1 id="reviewTitle">Revisar molde</h1><button id="reviewLayout" hidden>Informe</button><button id="reviewClose" autofocus>Cerrar</button></div>
+<div class="reviewContent">
+<button id="reviewAll" hidden>Ver toda la revisión</button>
+<p id="reviewScope"></p>
+<p id="seamSummary" hidden></p>
+<details id="multiReview" hidden><summary>Recorridos entre paños</summary><div id="multiList"></div></details>
+<details id="accessoryReview" hidden>
+<summary id="accessoryTitle">Ubicación de accesorios</summary>
+<p>Marcá el centro como porcentaje del ancho y alto de la pieza, desde arriba a la izquierda. El ángulo gira hacia la derecha desde la horizontal. Es una referencia en el JSON. Revisá el encaje antes de trasladarla al DXF.</p>
+<div class="reviewFields">
+<label>Accesorio<select id="accessoryPart"></select></label>
+<label>Sobre la pieza<select id="accessoryTarget"></select></label>
+<label>Desde la izquierda (%)<input id="accessoryX" type="number" min="0" max="100" step="any"></label>
+<label>Desde arriba (%)<input id="accessoryY" type="number" min="0" max="100" step="any"></label>
+<label>Ángulo (°)<input id="accessoryAngle" type="number" min="-180" max="180" step="any"></label>
+<label>Distancia mínima al borde (mm)<input id="accessoryGap" type="number" min="0" step="any" placeholder="Opcional" aria-describedby="accessoryGapHint"></label>
+</div>
+<p id="accessoryGapHint">Dejá el campo vacío si solo querés detectar cruces y contactos. La distancia se estima entre contornos dibujados. No agrega margen de costura.</p>
+<button id="accessoryApply" class="main">Marcar en el molde</button>
+<button id="accessoryRemove">Quitar marca</button>
+<p id="accessoryStatus" role="status"></p>
+</details>
+<details id="seamFit">
+<summary>Ajustar costuras en conjunto <span id="seamCount"></span></summary>
+<p id="lessonReview" hidden></p>
+<div class="reviewFields">
+<label>Unión a modificar<select id="seamChoice"></select></label>
+<label>Cambio de largo (%)<input type="number" id="seamAmount" min="-10" max="10" step="1" value="0" aria-describedby="seamHelp"></label>
+</div>
+<p id="seamHelp">Elegí entre −10 y +10 %. Usá 0 para recuperar la proporción de la base sin cambiar el primer largo.</p>
+<details id="seamRules">
+<summary>Referencias de marcas y piezas fijas</summary>
+<div id="seamPolicies"></div>
+<label>Piezas que deben quedar fijas <select id="seamLocked" multiple size="4"></select></label>
+<label><input id="seamIntervals" type="checkbox"> Conservar la proporción de cada tramo A/B al elegir Recorridos A y B</label>
+</details>
+<div class="seamSteps">
+<button id="seamReduce" type="button">−5 %</button><button id="seamBase" type="button">0 %</button><button id="seamGrow" type="button">+5 %</button>
+<button id="seamCalculate" type="button" class="main">Ver propuesta</button>
+</div>
+<div id="seamOutcome">
+<div id="seamReadout">
+<p id="seamResult" role="status"></p>
+<div id="seamChanges" hidden>
+<table aria-label="Comparación de recorridos en milímetros">
+<thead><tr><th>Recorrido</th><th>Actual</th><th>Propuesta</th></tr></thead>
+<tbody id="seamMeasures"></tbody>
+</table>
+<p id="seamRelation"></p>
+<div class="seamLegend"><span>Actual</span><span>Propuesta</span><span>Base</span></div>
+<div id="seamDrawing"></div>
+<p id="seamDetails"></p>
+<p>Igualar largos no garantiza conservar la forma. Revisá los contornos antes de confirmar.</p>
+</div>
+</div>
+<button id="seamApply" class="main" hidden>Aplicar a la copia</button>
+<button id="seamDiscard" type="button" hidden>Descartar propuesta</button>
+</div>
+<p>Los lados en espejo se ajustan juntos. Para otra unión, marcá A y B antes de abrir la revisión. Se conserva su proporción actual.</p>
+</details>
+<details id="reviewSettings">
+<summary>Criterios de revisión</summary>
+<p id="reviewHint"></p>
+<div class="reviewFields">
+<label>Variación máxima frente a la base (± mm)<input id="reviewBase" inputmode="decimal" placeholder="Sin límite" maxlength="14"></label>
+<label>Detalle o pieza esperada, separados por coma<input id="reviewDetails" placeholder="Capucha, bolsillo, puño" maxlength="500"></label>
+<label id="reviewExpectedField">Diferencia total esperada A − B (mm)<input id="reviewExpected" placeholder="Ej. −3" maxlength="14"></label>
+<label id="reviewMarginField">Tolerancia del total (± mm)<input id="reviewMargin" inputmode="decimal" placeholder="Sin definir" maxlength="14"></label>
+</div>
+<div id="reviewSpec" class="reviewFields">
+<label>Pieza de la ficha<select id="reviewPart"></select></label>
+<label>Medida del dibujo<select id="reviewAxis"><option value="w">Ancho máximo</option><option value="h">Alto máximo</option><option value="p">Perímetro</option></select></label>
+<label>Valor de la ficha (mm)<input id="reviewGoal" inputmode="decimal" maxlength="14" placeholder="Opcional"></label>
+<label>Tolerancia de la ficha (± mm)<input id="reviewLimit" inputmode="decimal" maxlength="14" placeholder="Sin definir"></label>
+</div>
+<button class="main" id="reviewRun">Actualizar revisión</button>
+<p role="alert" id="reviewError"></p>
+</details>
+<details id="collarReview">
+<summary>Objetivos de cuello y tapacierre</summary>
+<p id="collarHint"></p>
+<div id="collarFields" hidden>
+<div class="reviewFields">
+<label>Alto de cuello doblado (mm)<input id="collarHeight" inputmode="decimal" maxlength="14"></label>
+<label>Tolerancia del cuello (± mm)<input id="collarTolerance" inputmode="decimal" maxlength="14"></label>
+<label>Largo del tapacierre (mm, opcional)<input id="zipLength" inputmode="decimal" maxlength="14"></label>
+<label>Tolerancia del tapacierre (± mm)<input id="zipTolerance" inputmode="decimal" maxlength="14"></label>
+</div>
+<label><input type="checkbox" id="protectCollar"> Proteger el ajuste de cuello actual</label>
+<div class="flex collarActions">
+<button id="collarPropose">Ver propuesta</button>
+<button id="collarAccept" class="main" hidden>Aplicar y guardar objetivos</button>
+<button id="collarCancel" hidden>Cancelar propuesta</button>
+</div>
+</div>
+<p id="collarResult" role="status"></p>
+</details>
+<details id="panelReview" hidden>
+<summary>Autocorrección de paneles</summary>
+<p id="panelSource"></p>
+<p>Si moviste un punto de una costura, podés repetir el cambio en las piezas que se unen ahí. Se conservan los extremos.</p>
+<button id="panelPreview">Revisar paneles</button>
+<div id="panelDrawing"></div>
+<p id="panelResult" role="status"></p>
+<button id="panelApply" class="main" hidden>Aplicar corrección de paneles</button>
+</details>
+<details id="jacketReview" hidden>
+<summary>Autocorrección y recorte del delantero</summary>
+<p id="jacketSource"></p>
+<div class="flex collarActions">
+<button id="jacketDetect" hidden>Buscar línea en la foto</button>
+<button id="jacketManual" hidden>Definir alturas a mano</button>
+</div>
+<label><input type="checkbox" id="jacketCut" aria-controls="jacketLevels" aria-describedby="jacketSource"> Dividir el delantero desde el cierre hasta el panel</label>
+<div id="jacketLevels" hidden>
+<p id="jacketLevelHint">Indicá dónde termina la línea de unión en cada lado. Medí desde arriba como porcentaje de la altura del delantero, sin banda. Una franja de color puede ser una estampa.</p>
+<p id="jacketKeyHint">Ingresá valores de 32 a 88 %. Con Enter podés calcular la propuesta desde cualquiera de los dos campos.</p>
+<div class="reviewFields">
+<label>En el cierre (%)<input id="jacketLeft" aria-describedby="jacketLevelHint jacketKeyHint" inputmode="decimal" placeholder="Ej. 45"></label>
+<label>En el panel (%)<input id="jacketRight" aria-describedby="jacketKeyHint" inputmode="decimal" placeholder="Ej. 57"></label>
+</div>
+<label><input type="checkbox" id="jacketExtend"> Intentar continuar la recta por el panel hasta el costado</label>
+</div>
+<div class="flex collarActions">
+<button id="jacketDemo">Probar ejemplo ficticio</button>
+<button class="main" id="jacketPreview">Calcular propuesta</button>
+</div>
+<div id="jacketStudy" class="cutStudy">
+<p id="jacketPath" class="cutPath" hidden></p>
+<div id="jacketAlternative" role="status" hidden>
+<div id="jacketDetail" hidden><div id="jacketZoom"></div><span>Pedida</span> · <span>Propuesta</span></div>
+<strong id="jacketAltTitle"></strong>
+<p id="jacketAltText"></p>
+</div>
+<div id="jacketCompare">
+<div id="jacketReference" hidden>
+<div id="jacketImage"></div>
+<button id="jacketToggle" aria-pressed="true">Ocultar línea</button>
+</div>
+<div id="jacketDrawing"></div>
+</div>
+<div id="jacketChoice" hidden>
+<strong>¿Querés dividir el molde por esta línea?</strong>
+<p id="jacketPhotoHint">Una sombra o una estampa puede verse igual que una costura. Si tenés dudas, podés ajustar la forma sin dividir las piezas.</p>
+<label><input id="jacketConfirm" type="checkbox" aria-describedby="jacketPath jacketPhotoHint"> <span id="jacketConsent">Sí, quiero este recorte en la copia</span></label>
+<button id="jacketSkip">Ajustar sin recorte</button>
+<button id="jacketPrint" hidden>Delantero entero · Posible estampa</button>
+<button id="jacketUnsure" hidden>Dejar la decisión pendiente</button>
+</div>
+<p id="jacketResult" role="status" tabindex="-1" aria-atomic="true"></p>
+<div class="flex collarActions">
+<button id="jacketOpen" class="main" aria-describedby="jacketResult" hidden>Abrir copia con recorte</button>
+<button id="jacketSave" hidden>Descargar copia con recorte</button>
+<button id="jacketApply" hidden>Corregir sin recortar</button>
+</div>
+</div>
+</details>
+<details id="sleeveReview" hidden>
+<summary>Recorte curvo de manga</summary>
+<p id="sleeveKeyHint">Elegí dos puntos sobre el mismo borde de la manga desplegada. La zona oscura puede ser un dibujo o una sombra. En los campos de porcentaje o milímetros, Enter muestra la propuesta.</p>
+<p>Guardá los recorridos que quieras conservar en <b>Uniones → Mis pares</b>. La copia usa A y B para la curva nueva. Antes de crearla vas a ver qué pares pasan y cuáles quedan en el original.</p>
+<div class="reviewFields">
+<label>Borde del molde<select id="sleeveSide" aria-describedby="sleeveKeyHint"><option value="derecha">Derecho del dibujo</option><option value="izquierda">Izquierdo del dibujo</option></select></label>
+<label>Inicio desde la axila (%)<input id="sleeveStart" type="number" min="0" max="100" step="0.1" value="25"></label>
+<label>Fin desde la axila (%)<input id="sleeveEnd" type="number" min="0" max="100" step="0.1" value="75"></label>
+<label>Control cerca del inicio (mm)<input id="sleeveDepthA" type="number" min="1" step="0.5" value="80"></label>
+<label>Control cerca del fin (mm)<input id="sleeveDepthB" type="number" min="1" step="0.5" value="80"></label>
+</div>
+<button type="button" id="sleevePhoto" hidden>Marcar la manga sobre la foto</button>
+<div id="sleeveReference" hidden>
+<p id="sleevePhotoStatus" role="status"></p>
+<canvas id="sleeveCanvas" aria-label="Referencia de manga"></canvas>
+<div class="reviewFields">
+<label>X (%)<input type="number" id="sleevePhotoX" min="0" max="100" step="0.1"></label>
+<label>Y (%)<input type="number" id="sleevePhotoY" min="0" max="100" step="0.1"></label>
+<button type="button" id="sleeveAddPoint">Agregar punto por coordenadas</button>
+</div>
+<button type="button" id="sleeveScan" disabled>Buscar una línea entre estas marcas</button>
+<label id="sleeveConfirmGuide" hidden><input type="checkbox" id="sleeveSameEdge"> Reconozco la costura y el mismo borde en la manga desplegada</label>
+<button type="button" id="sleeveUseGuide" hidden disabled>Usar la guía en el molde desplegado</button>
+<button type="button" id="sleeveToggleGuide" hidden aria-pressed="true">Ocultar línea</button>
+<button type="button" id="sleeveResetPhoto">Volver a marcar</button>
+</div>
+<div class="flex collarActions"><button type="button" id="sleevePreview">Ver propuesta</button>
+<button type="button" id="sleeveKeep">Mantener manga entera</button></div>
+<div id="sleeveStudy" class="cutStudy">
+<p id="sleevePath" class="cutPath" hidden></p>
+<p id="sleeveStatus" role="status" tabindex="-1" aria-atomic="true"></p>
+<div id="sleeveComparison" hidden>
+<label>Ampliación <input id="sleeveZoom" type="range" min="100" max="200" value="100" step="25"></label>
+<div id="sleeveDrawing"></div>
+<button id="sleeveAlternative" type="button" hidden>Ver la alternativa más cercana</button>
+<div id="sleeveChoice" role="group" aria-labelledby="sleeveQuestion">
+<p id="sleeveQuestion">¿Querés dos paños unidos o una manga entera con dibujo?</p>
+<button id="sleevePanel" aria-describedby="sleevePath sleeveStatus" type="button">Dos paños unidos</button>
+<button id="sleevePrint" type="button">Manga entera con dibujo</button>
+<button id="sleeveUnsure" type="button">No sé</button>
+</div>
+<button id="sleeveApply" type="button" aria-describedby="sleeveStatus" class="main" hidden>Crear copia en la mesa</button>
+</div>
+</div>
+</details>
+<div id="reviewFilters" role="group" aria-label="Filtrar resultados"></div>
+<div id="reviewRows" aria-live="polite"></div>
+</div>
+<div class="reviewFoot">Las curvas son aproximadas. El modelista verifica medidas, márgenes, costuras y calce. No usar para corte.</div>
+</dialog>
+<dialog id="commandDialog" aria-labelledby="commandTitle">
+<div class="between"><h1 id="commandTitle">Buscar herramienta</h1><button id="commandClose">Cerrar</button></div>
+<input id="commandQuery" type="text" autocomplete="off" aria-label="Buscar herramienta o tarea" placeholder="Probá con ruedo, costura, escala o Audaces…" autofocus>
+<div id="commandResults" aria-live="polite"></div>
+<p class="sub">↑ ↓ para recorrer · Enter para elegir · Esc para cerrar</p>
+</dialog>
+<section id="welcome" aria-labelledby="homeTitle" hidden>
+<div id="startCard">
+<div class="startBar">
+<h1 id="homeTitle">Inicio</h1>
+<button id="photoStart" class="main" aria-keyshortcuts="Control+V Meta+V" title="Elegí una imagen PNG, JPG o WebP de hasta 8 MB"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 5-4 3 2 5-6 5 6"/></svg><span>Empezar con una foto</span></button>
+<button id="homeCatalog">Explorar el catálogo</button>
+<button id="askFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg><span>Abrir molde o edición</span></button>
+</div>
+<p id="homeError" role="alert"></p>
+<div class="startWorkspace">
+<div class="startCatalog">
+<h2><label for="homeSearch">Buscar en el catálogo</label></h2>
+<div class="startSearch">
+<input id="homeSearch" type="search" placeholder="Camisa, capucha, bolsillo…" aria-label="Buscar en los moldes incluidos" aria-controls="sampleDrawing" autocomplete="off">
+<button id="searchCatalog">Buscar</button>
+</div>
+</div>
+<div class="startDirect">
+<h2>Acceso directo sin guía</h2>
+<button id="homeJacket" type="button" title="Abrir una copia de la campera raglán con paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 5 1 15l3 2 3-5-1 9h12l-1-9 3 5 3-2-4-10-4-2-3 3-3-3Zm3 3v15M5 5l2 7m12-7-2 7"/></svg><span>Abrir campera raglán con paneles</span></button>
+</div>
+<div class="startResults">
+<p id="sampleCount" role="status"></p>
+<div id="sampleDrawing"></div>
+</div>
+<div class="startTools">
+<div class="startPractice">
+<h2><label for="lessonChoice">Práctica guiada</label></h2>
+<select id="lessonChoice">
+<option value="jacket">Campera · Manga y puño</option>
+<option value="shirt">Camisa · Escote y cuello</option>
+<option value="pants">Pantalón · Cintura y pretina</option>
+</select>
+<button id="startLesson" type="button">Iniciar tutorial <span aria-hidden="true">→</span></button>
+</div>
+<button id="lotFolderOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M8 13h8m-4-4v8"/></svg><span>Carpeta de moldes<small id="lotPrivate">Vinculá tu biblioteca para comparar fotos</small></span></button>
+<button id="homeMain" hidden></button>
+<details id="recents"><summary>Proyectos recientes</summary>
+<div id="recentList"></div><small>Accesos de esta pestaña. Al cerrarla se borra la lista. Guardá el proyecto para conservar los cambios.</small>
+<button id="forgetRecent">Limpiar lista</button></details>
+<details id="homeExtras" class="startExtras">
+<summary>Remera ajustable, ejemplos y visor</summary>
+<button id="teeStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
+<button id="demoStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="demoStartLabel">Ver ejemplos con foto</span></button>
+<button id="cadOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
+</details>
+</div>
+</div>
+</div>
+</section>
+<dialog id="largeReference" aria-label="Foto de referencia"><div class="between"><button id="closeReference">Cerrar</button></div><img id="readLarge" alt="Referencia ampliada"></dialog>
+<dialog id="catalogPanel" aria-labelledby="catalogTitle">
+<div class="catalogHead">
+<div class="between"><h1 id="catalogTitle">Catálogo de moldes</h1>
+<input type="search" id="presetSearch" placeholder="Prenda, pieza, carpeta o talle…" aria-label="Buscar prenda, detalle, pieza, carpeta o talle">
+<button id="closeCatalog">Cerrar</button></div>
+<p id="catalogIntro">Elegí un molde para editar una copia. Verificá medidas y márgenes con el modelista.</p>
+<label id="keepRefRow" hidden><input type="checkbox" id="keepRef" checked> Mantener la foto al cambiar de molde</label>
+<div id="categories" role="group" aria-label="Filtrar por categoría"></div>
+<div id="coverageFilter" class="flex" style="margin-top:8px;flex-wrap:wrap">
+<input id="coverageSearch" type="search" placeholder="Buscar unión, p. ej. puño" aria-label="Buscar unión en las bases incluidas">
+<span id="coverageStatus" class="sub" role="status"></span>
+</div>
+<div id="sportOptions" hidden>
+<select id="sportType" aria-label="Filtrar deportiva">
+<option value="">Todas las deportivas</option><option>Remera</option><option>Musculosa</option><option>Top</option><option>Buzo</option><option>Campera</option><option>Short</option><option>Bermuda</option><option>Calza</option><option>Jogger</option><option>Pantalón</option>
+</select>
+<label>Agregar a la copia <select id="sportExtra"><option value="">Sin extras</option></select></label>
+<span id="sportCount" role="status"></span>
+</div></div>
+<section id="catalogLot" hidden>
+<div class="between"><h2 id="catalogLotCount"></h2>
+<button id="catalogCleanup" class="cleanup" hidden>Limpiar guardados</button>
+<button id="catalogAllAds">Ver toda la carpeta</button>
+<div class="flex" id="catalogLotNav" hidden><button id="catalogLotPrev">‹ Anterior</button><span id="catalogLotPage" aria-live="polite"></span><button id="catalogLotNext">Siguiente ›</button></div></div>
+<div id="catalogLotGrid" class="shelfGrid"></div>
+</section>
+<p id="catalogError" role="status"></p><div id="presetGrid"></div>
+</dialog>
+<dialog id="patterns" aria-labelledby="shelfTitle">
+<div class="between"><h1 id="shelfTitle">Mis moldes</h1><button id="closePatterns">Cerrar</button></div>
+<div class="shelfQuery">
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" id="shelfSearch" autofocus autocomplete="off" aria-label="Buscar en mis moldes" placeholder="Buscar por nombre, prenda, carpeta o talle">
+</div>
+<div class="between">
+<div class="flex" role="group" aria-label="Origen del molde" id="shelfFilters">
+<button id="shelfAll" aria-pressed="true">Todos</button>
+<button id="shelfSaved" aria-pressed="false">Guardados</button>
+<button id="shelfFolder" aria-pressed="false">Carpeta ADS</button>
+</div>
+<div class="flex"><span role="status" id="shelfCount"></span><button id="shelfCleanup" class="cleanup" hidden>Limpiar guardados</button></div>
+</div>
+<div id="patternList" class="shelfGrid"></div>
+<div class="between">
+<p class="sub">Los moldes en azul están disponibles mientras la carpeta esté vinculada.</p>
+<div id="shelfNav" class="flex" hidden><button id="shelfPrev" aria-label="Página anterior">‹</button><span id="shelfPage" aria-live="polite"></span><button id="shelfNext" aria-label="Página siguiente">›</button></div>
+</div>
+<p role="alert" id="shelfError"></p>
+<p id="originalHint" hidden><strong>Guardar base en Mis moldes</strong> conserva el original en este navegador, sin foto ni retoques. Para retomar la edición usá <strong>Guardar proyecto</strong> en la mesa.</p>
+<p id="originalResult" role="status"></p>
+<div class="flex" id="shelfBottom"><button id="shelfManage">Carpeta de moldes</button><button id="fromPatterns">Abrir archivo</button><button id="browseCad">Visor ADS / DXF</button><button id="saveOriginal" title="Conservar el original en este navegador sin la foto ni los retoques" hidden>Guardar base en Mis moldes</button></div>
+</dialog>
+<dialog id="shelfZoom" aria-labelledby="zoomName">
+<div class="between"><h1 id="zoomName" aria-live="polite"></h1><button id="zoomClose">Cerrar <kbd>Esc</kbd></button></div>
+<p class="sub" id="zoomInfo"></p>
+<div id="zoomDrawing"></div>
+<p id="zoomError" role="alert"></p>
+<div class="between"><div class="flex"><button id="zoomPrev">‹ Anterior</button><button id="zoomNext">Siguiente ›</button></div>
+<button class="main" id="zoomOpen">Abrir copia</button></div>
+</dialog>
+<dialog id="linkLot" aria-labelledby="linkTitle">
+<div class="between"><h1 id="linkTitle">Carpeta de moldes</h1><button id="linkClose">Cerrar</button></div>
+<p>En Windows, pegá los ADS en <strong>Agregar moldes</strong> y abrí <strong>Abrir Hilvan con moldes</strong>. Cada inicio vuelve a leer la carpeta y sus subcarpetas.</p>
+<p>También podés elegir una carpeta para esta pestaña. Sus moldes aparecen en azul en <strong>Mis moldes → Carpeta ADS</strong>. Los archivos se leen en tu equipo. Guardá tus ediciones antes de cerrar.</p>
+<p id="linkState" role="status"></p>
+<details id="lotOmissions" hidden><summary id="lotOmittedCount"></summary><ul id="lotOmittedList"></ul></details>
+<progress id="linkProgress" hidden></progress>
+<div class="flex"><button id="linkChoose" class="main">Elegir carpeta</button><button id="linkForget" hidden>Desvincular</button></div>
+<input type="file" id="linkFiles" webkitdirectory multiple hidden>
+</dialog>
+<dialog id="lotPhotoDialog" aria-labelledby="lpTitle">
+<div class="between"><h1 id="lpTitle">Comparar foto con mis moldes</h1><button id="lpClose">Cerrar</button></div>
+<div class="lpLayout">
+<section>
+<div class="lpStage"><div><img draggable="false" id="lpImage" alt="Foto de referencia con recuadro opcional"><span id="lpFrame" hidden></span></div></div>
+<div class="between"><strong id="lpRead" role="status"></strong><button id="lpReset">Releer</button></div>
+<p>Para corregir el recuadro, marcá dos esquinas opuestas del cuerpo de la prenda, sin mangas. Usá una vista de frente.</p>
+<p>Interpretá la foto para comparar también la construcción. Confirmá la prenda y el talle.</p>
+<button id="lpInterpret">Interpretar foto con ChatGPT</button>
+<div id="lpAssembly" hidden>
+<strong>Frente estimado</strong>
+<div id="lpOutline"></div>
+<p id="lpAssemblyText"></p>
+<small id="lpProfileKey">Las líneas marcan los tres anchos del perfil. Esquema sin escala.</small>
+</div>
+</section>
+<section>
+<label id="lpAudienceBox" class="lotAudience" hidden>Grupo ADS<select id="lpAudience"></select></label>
+<div class="lpFilters">
+<label>Prenda<select id="lpFamily"></select></label>
+<label>Manga<select id="lpSleeve"><option value="">Todas</option><option value="short">Corta</option><option value="long">Larga</option><option value="none">Sin manga</option></select></label>
+<label>Talle indicado<select id="lpSize"></select></label>
+<label>Detalle<select id="lpFeature"></select></label>
+<input type="search" id="lpSearch" placeholder="Buscar por nombre o carpeta" aria-label="Buscar por nombre o carpeta">
+</div>
+<details id="lpTraits">
+<summary id="lpTraitTitle">Rasgos de la prenda</summary>
+<p>Marcá lo que se ve para ordenar los moldes. Dejá sin marcar lo dudoso.</p>
+<div id="lpTraitOptions"></div>
+</details>
+<div class="between"><strong id="lpResults" role="status"></strong><div class="flex"><button id="lpPrev" aria-label="Anteriores">←</button><button id="lpNext" aria-label="Siguientes">→</button></div></div>
+<div id="lpCards"></div>
+<div id="lpDetail" hidden>
+<strong id="lpChoice"></strong>
+<p id="lpConstruction" hidden></p>
+<p id="lpChanges"></p>
+<div class="lpScale" id="lpCalibration"><label><span id="lpAxis"></span><input id="lpCm" type="number" min="0.01" max="500" step="any" placeholder="Medida real opcional"></label>
+<span>Medí el tramo naranja en la pieza original antes de ajustarla. También podés calibrar después con Medir.</span></div>
+</div>
+</section></div>
+<p id="lpError" role="alert"></p>
+<div class="between lpActions"><span>Copia local · Revisá piezas y uniones. No cortar.</span>
+<div class="flex"><button id="lpBase">Abrir sin ajustes</button><button id="lpApply" class="main">Adaptar una copia</button></div></div>
+</dialog>
+<dialog id="lotDialog" aria-labelledby="lotTitle">
+<div class="between"><h1 id="lotTitle">Escala del lote ADS</h1><button id="lotClose">Cerrar</button></div>
+<p id="lotCurrent"></p>
+<div class="exportCheck">
+<strong id="lotReference"></strong>
+<p id="lotGuide"></p>
+<div id="lotOptions">
+<label>Aplicar a <select id="lotScope"><option value="version" id="lotVersion">Esta versión CADZ</option><option value="all">Todo el lote reconocido</option></select></label>
+<p><label><input type="checkbox" id="lotChecked"> Comprobé otra medida del molde y confirmo que los archivos elegidos usan la misma unidad de origen.</label></p>
+</div>
+</div>
+<p class="sub">Cada calibración individual tiene prioridad. Los DXF de lote son guías para revisar. No usar para corte.</p>
+<div class="flex"><button id="lotMeasure" class="main">Medir una referencia</button><button id="lotApply" class="main" disabled>Aplicar escala</button><button id="lotClear">Quitar escala del lote</button></div>
+<p id="lotResult" role="status"></p>
+</dialog>
+<dialog id="product" aria-labelledby="productTitle">
+<div class="between aiHead"><h1 id="productTitle">Ver prenda</h1><button id="productClose">Cerrar</button></div>
+<div class="productLayout">
+<section class="productStage">
+<div class="tabs" id="productSources" role="group" aria-label="Imagen para copiar">
+<button id="productSketch">Boceto</button><button id="productPhoto">Foto original</button><button id="productResult" hidden>Resultado</button>
+</div>
+<img id="productImage" alt="Propuesta de la prenda vista de frente">
+<p id="productCaption"></p>
+<div class="flex"><button id="productCopy">Copiar imagen</button><button id="productDownload">Guardar PNG</button></div>
+</section>
+<section class="productOptions">
+<h2>Foto de producto</h2>
+<div class="productPair">
+<label>Prenda<select id="productKind"></select></label>
+<label id="productTint">Color del boceto<input type="color" id="productColor" value="#346e84"></label>
+</div>
+<div class="productPair">
+<label>Presentación<select id="productStyle"><option value="flat">En plano</option><option value="volume">Con volumen</option><option value="person">En modelo adulto</option></select></label>
+<label>Tejido<select id="productFabric"><option value="">Según la imagen</option><option>Jersey de algodón</option><option>Dry fit</option><option>Lycra</option><option>Frisa</option><option>Microfibra</option><option>Tejido plano</option></select></label>
+</div>
+<label>Detalles opcionales<input id="productDetails" type="text" maxlength="250" placeholder="Ej. vivos blancos y cierre al tono"></label>
+<div class="productSteps">
+<p id="productAccount"></p>
+<div class="flex"><select id="productProvider" aria-label="Elegir IA"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select><button class="main" id="productLaunch">Copiar imagen y abrir ↗</button></div>
+<p id="productHow"></p>
+<div class="flex"><button id="productCopyText">Copiar prompt</button><button id="productRead" aria-controls="productPrompt" aria-expanded="false">Ver texto</button></div>
+<textarea id="productPrompt" aria-label="Prompt para generar la foto" rows="6" readonly hidden></textarea>
+<p id="productStatus" role="status"></p>
+<details id="productInstall" class="chatInstall" hidden>
+<summary>Instalar extensión para ChatGPT <span>Opcional</span></summary>
+<p>En Brave, la extensión ayuda a buscar una base por foto, revisar ajustes de una pieza y visualizar la prenda. Vos decidís qué compartir y cuándo enviar. También podés copiar a mano.</p>
+<ol>
+<li id="productFolder">Buscá la carpeta <b>borrador</b> dentro de la carpeta de Hilván.</li>
+<li>Abrí <code>brave://extensions</code> en la barra de direcciones y activá <b>Modo desarrollador</b>.</li>
+<li>Elegí <b>Cargar descomprimida</b> y seleccioná la carpeta con <code>manifest.json</code>.</li>
+<li>En <b>Detalles</b> de Hilván, permití el acceso a URL de archivo. Guardá tu edición y recargá Hilván en ese perfil.</li>
+</ol>
+<p>Si ya tenés la extensión en esta carpeta actualizada, tocá Recargar en su tarjeta de Brave y recargá la mesa. Necesita acceso a las páginas locales de Hilván y a chatgpt.com.</p>
+</details>
+</div>
+<p>Al adjuntar, la IA puede recibir la imagen antes de enviar. Usá solo material autorizado. Hilván no pulsa Enviar ni usa la API.</p>
+<p><a id="productLink" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT ↗</a> · Pegá acá el resultado con Ctrl + V para compararlo.</p>
+</section>
+</div>
+</dialog>
+<dialog id="exports" aria-labelledby="exportTitle">
+<div class="between"><h1 id="exportTitle">Exportar copia</h1><button id="closeExports">Cerrar</button></div>
+<p id="exportPurpose">DXF y SVG conservan los contornos. Para volver a editar en Hilván usá Guardar proyecto (JSON).</p>
+<div class="exportCheck">
+<strong id="exportSize"></strong>
+<p id="exportHint"></p>
+<details id="exportList"><summary id="exportCount"></summary><div id="exportRows"></div></details>
+</div>
+<div class="flex"><button id="dxfCm" class="main">DXF para Audaces (cm)</button><button id="dxf">DXF (mm)</button><button id="export">SVG</button></div>
+<p id="exportResult" role="status"></p>
+<p class="sub" id="exportHelp"></p>
+</dialog>
+<dialog id="aiTools" aria-labelledby="aiTitle">
+<div class="between aiHead"><h1 id="aiTitle">Modificar con IA</h1><button id="closeAI" aria-label="Cerrar asistente">Cerrar</button></div>
+<div class="aiWorkspace">
+<section class="aiCurrent">
+<h2 id="aiPiece"></h2><p class="sub" id="aiPartInfo"></p>
+<div id="aiDrawing"></div>
+<p id="aiSizes"></p><p id="aiWalks"></p>
+</section>
+<section class="aiSteps">
+<div class="tabs" id="aiTabs"><button id="aiAsk" aria-controls="aiRequest">1 · Pedido</button><button id="aiReply" aria-controls="aiForm">2 · Respuesta</button></div>
+<div id="pieceQuestion">
+<label for="aiTask">¿Qué querés cambiar?</label>
+<textarea id="aiTask" maxlength="500" rows="3" placeholder="Ej. Alargá la manga 10 mm sin tocar la copa."></textarea>
+<p id="aiHint" class="sub"></p>
+</div>
+<div id="pieceChat" class="chatTools" hidden>
+<div class="flex"><button id="pieceDraft" class="main">Preparar en ChatGPT ↗</button><button id="pieceFetch" hidden>Traer respuesta de ChatGPT</button></div>
+<p id="pieceChatStatus" class="sub" role="status"></p>
+</div>
+<div id="aiRequest">
+<div class="flex"><button class="main" id="aiCopy">Copiar JSON</button><button id="aiSave">Descargar ficha</button></div>
+<p class="sub" id="aiCopied" role="status"></p>
+<textarea hidden id="aiManual" rows="3" readonly aria-label="Ficha JSON para copiar manualmente"></textarea>
+<p class="aiDirections">A mano, pegá la ficha en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a> y traé el JSON a Respuesta.</p>
+<div id="pieceInstall"></div>
+<p class="sub">Se incluyen el pedido y la geometría de esta pieza. La foto y el archivo original quedan afuera. Compartí solo información autorizada.</p>
+</div>
+<div id="aiForm" hidden>
+<label for="aiText">Pegá la respuesta de la IA</label>
+<textarea id="aiText" rows="4" maxlength="12000" spellcheck="false" placeholder="JSON de cambios · HilvanCambios1"></textarea>
+<button id="aiReview" class="main">Vista previa</button>
+<div id="aiCheck" hidden>
+<div id="aiList"></div>
+<p class="sub">Revisá forma y uniones. Solo cambia esta pieza. Podés deshacer con Ctrl + Z.</p>
+<div class="flex"><button id="aiApply" class="main">Aplicar a la copia</button><button id="aiCancel">Descartar</button></div>
+</div>
+</div>
+<p role="alert" id="aiError"></p>
+</section>
+</div>
+</dialog>
+<dialog id="measurements" aria-labelledby="measureTitle">
+<div class="between"><h1 id="measureTitle">Medidas por pieza</h1><button id="closeMeasures">Cerrar</button></div>
+<p id="measureContext"></p>
+<div id="measureScroll" class="measureScroll" tabindex="0" role="region" aria-label="Comparación de medidas">
+<table aria-describedby="measureContext">
+<thead><tr><th scope="col">Pieza</th><th scope="col">Original</th><th scope="col">Edición</th><th scope="col">Cambio de ancho</th><th scope="col">Cambio de alto</th></tr></thead>
+<tbody id="measureRows"></tbody>
+</table>
+</div>
+<p class="sub">Elegí una pieza para acercarla en la edición. Las medidas máximas no indican el recorrido de costura. Revisá los bordes con <strong>Uniones</strong>.</p>
+</dialog>
+<main id="editor" hidden>
+
+<div class="grid" id="deskGrid"><div id="deskToolbar" role="group" aria-label="Herramientas y encuadre" hidden></div><section class="panel work">
+<div class="top between"><div class="flex">
+<button type="button" id="deskB" aria-pressed="false" title="Volver a Mesa B con piezas a la izquierda">Mesa B</button>
+<div id="deskPanels" hidden>
+<button type="button" id="treeToggle" aria-controls="patternDetails" aria-expanded="true"><svg viewBox="0 0 20 18" aria-hidden="true"><rect x="1" y="2" width="18" height="14" rx="1"/><path d="M7 2v14M3 6h2m-2 3h2m-2 3h2"/></svg>Piezas</button>
+<button type="button" id="sideToggle" aria-controls="reference workSide" aria-expanded="true"><svg viewBox="0 0 20 18" aria-hidden="true"><rect x="1" y="2" width="18" height="14" rx="1"/><path d="M12 2v14m0-8h7"/></svg>Inspector</button>
+</div>
+<button class="ico" id="undo" aria-label="Deshacer" title="Deshacer · Ctrl + Z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h11q7 0 7 8"/></svg></button><button class="ico" id="redo" title="Rehacer · Ctrl + Y" aria-label="Rehacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6M21 11H10q-7 0-7 8"/></svg></button><i class="sep"></i><strong class="nativeOnly">Base</strong><select id="base" aria-label="Molde base"><option value="-1">Automática</option><option value="0">A · Entallada</option><option value="1">B · Recta</option><option value="2">C · Amplia</option></select>
+<div id="patternTools" hidden><strong id="patternName"></strong><button id="jumpControls" type="button">Ajustes ↓</button><button id="pinPattern">☆ Usar como molde preferido</button></div>
+</div><div class="tabs" id="modes"><button>Propuesta</button><button>Superponer</button><button>Base</button></div></div>
+<div class="workspace"><div class="rail" id="tools"><button data-tool="point" title="Editar vértices y curvas · V"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19Q5 5 20 4M2 17h4v4H2zM18 2h4v4h-4zM12 12l9 4-4 1-1 4Z"/></svg>Puntos</button><button data-tool="add" title="Insertar un punto sobre un tramo · I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18Q5 5 19 4M2 17h4v4H2zM17 2h4v4h-4zM16 12v10m-5-5h10"/></svg>Insertar</button><button data-tool="move" title="Mover una pieza completa · M"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3"/></svg>Mover</button><button data-tool="measure" title="Distancia entre dos puntos · D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16L16 2l6 6L8 22ZM6 12l3 3m1-7 2 2m2-6 3 3"/></svg>Medir</button><button data-tool="seam" title="Comparar recorridos de costura · U"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19Q4 5 20 4M7 21Q8 9 22 8M4 12l5 3M11 5l3 5M17 3l2 6"/></svg>Uniones</button><button data-tool="pan" title="Desplazar la vista · H"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v9q-1 6-6 6h-1q-4 0-6-4l-4-6q1-2 3 0l2 2Z"/></svg>Vista</button><hr><button id="snap" title="Ajustar el punto a la cuadrícula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v11a8 8 0 0 0 16 0V3h-5v11a3 3 0 0 1-6 0V3ZM4 8h5m6 0h5"/></svg>Imán</button></div>
+<div class="board"><div id="preview" tabindex="0" aria-label="Mesa de edición vectorial"></div><div class="hud"><div class="scaleBox"><select id="displayUnit" title="Unidad de la mesa y de calibración. Exportar tiene su propia unidad." aria-label="Unidad de la mesa"><option value="cm">cm</option><option value="mm">mm</option></select><span id="scale">SIN ESCALA</span></div><div><button id="less" aria-label="Alejar">−</button><b id="zoom">100%</b><button id="more" aria-label="Acercar">+</button><button id="focusPiece" title="Acercar la pieza seleccionada · F">Ver pieza</button><button id="fit" title="Ver todas las piezas">Todas</button></div></div></div></div>
+<div id="inspector" role="group" aria-label="Propiedades de la herramienta"></div><div class="foot"><span id="status" aria-live="polite"></span><b id="coords"></b><p class="source"><span id="fileNote">Borrador sin márgenes de costura. No usar para corte.</span> <span id="credit"></span></p></div></section>
+<aside class="panel side" id="workSide" aria-label="Piezas y referencia">
+<section id="walkPanel" hidden>
+<div class="between"><h2>Comparar bordes</h2><button id="clearWalk">Limpiar</button></div>
+<details id="walkLibrary">
+<summary id="bookSummary">Mis pares</summary>
+<p class="sub">Marcá A y B y agregá el par. Para editarlo, cargalo, cambiá sus extremos y pulsá Actualizar. Guardá el proyecto para conservar los pares.</p>
+<div class="between"><input id="pairName" style="width:55%" maxlength="60" placeholder="Nombre del par" aria-label="Nombre del par"><button id="pairAdd">Agregar par</button></div>
+<div id="pairList" hidden>
+<select id="pairChoice" aria-label="Pares del proyecto" style="width:100%;margin:6px 0"></select>
+<div class="between"><button id="pairLoad">Cargar</button><button id="pairUpdate">Actualizar</button><button id="pairRemove">Eliminar</button></div>
+</div>
+<div class="sub" role="status" id="pairMessage"></div>
+</details>
+<p class="sub">Elegí dos puntos de cada borde. «Otro lado» recorre el resto del contorno. Revisá la capa y los márgenes.</p>
+<div id="walkRows"></div>
+<div id="walkDelta" role="status"></div>
+<div id="walkIntervals" role="status" hidden></div>
+</section>
+<div id="reference" role="region" aria-label="Referencia de la mesa">
+<div class="refBar">
+<h2 id="refTitle">Referencia</h2>
+<div id="refModes" role="group" aria-label="Vista del panel" hidden>
+<button id="showPhoto" aria-pressed="true">Foto</button>
+<button id="showPiece" aria-pressed="false">Pieza</button>
+</div>
+<button id="foldRef" aria-expanded="true" aria-controls="photoBox emptyPhoto refActions" title="Plegar la referencia para ver más ajustes">Plegar</button>
+<label class="btn" id="photoPicker" title="Elegí o arrastrá una imagen, o pegá una captura con Ctrl + V"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M14 8h.1"/></svg><span id="photoLabel">Cambiar foto</span><kbd aria-hidden="true">Ctrl + V</kbd><input class="hidden" id="file" type="file" accept="image/png,image/jpeg,image/webp" aria-keyshortcuts="Control+V Meta+V"></label>
+<button id="removePhoto" hidden title="Quitar foto" aria-label="Quitar foto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></button>
+</div>
+<div id="emptyPhoto" hidden>
+<div id="pieceDrawing" aria-label="Vista de la pieza seleccionada"></div>
+<div class="pieceFacts"><span id="pointCount"></span><span id="outlineSize"></span></div>
+</div>
+<div id="manualReference" hidden>Las cotas indican el ancho y el alto máximos de la pieza.</div>
+<div class="photo" id="photoBox" title="Rueda para acercar · Arrastrá para recorrer · Doble clic para encuadrar"><img id="picture" draggable="false" alt="Referencia elegida"><div class="photoZoom">
+<button id="photoLess" aria-label="Alejar foto">−</button>
+<button id="photoFit" title="Encuadrar foto">100%</button>
+<button id="photoMore" aria-label="Acercar foto">+</button></div></div>
+<div class="refActions" id="refActions">
+
+<button id="photoExpand" title="Ampliar referencia" aria-label="Ampliar referencia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+<button id="chat" aria-expanded="false" aria-controls="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3M2 12h20M7 9l5-3 5 3M7 15v2h10v-2"/></svg>Interpretar foto</button>
+<button id="lotPhotoOpen" hidden>Comparar con mi lote</button>
+</div>
+<label id="photoAudienceBox" class="lotAudience" hidden>Grupo ADS<select id="photoAudience"></select></label>
+<span id="view"></span>
+</div>
+<section id="simpleDesk" hidden>
+<div id="simpleTabs" role="group" aria-label="Organizar la mesa">
+<button id="simpleShape" aria-pressed="true">Ajustar</button>
+<button id="simplePieces" aria-pressed="false">Piezas</button>
+<button id="simpleCheck" aria-pressed="false">Revisar</button>
+</div>
+<section id="lessonPanel" aria-labelledby="lessonTitle" hidden>
+<div class="between"><b id="lessonProgress"></b><button id="lessonEnd">Salir del tutorial</button></div>
+<h2 id="lessonTitle"></h2><p id="lessonHelp"></p>
+<button id="lessonNext" class="main" aria-describedby="lessonProgress lessonTitle lessonHelp"></button>
+</section>
+<div id="simpleInfo">
+<button id="jumpDrawing" type="button">Molde ↑</button>
+<strong id="simpleTitle"></strong>
+<p id="simpleHelp"></p>
+<button id="simpleCut" hidden>Probar un recorte</button>
+<button id="simpleCutManual" hidden>Delantero · Alturas a mano</button>
+<button id="simpleSleeve" hidden>Revisar la manga</button>
+<button id="simpleSleevePhoto" hidden>Manga · Marcar sobre foto</button>
+</div>
+<div id="simpleReview" hidden>
+<button id="simpleSeams" hidden><strong>Ajustar costuras</strong><span id="simpleSeamsHint">Compará los largos antes de aplicar.</span></button>
+<button id="simplePanel" hidden><strong>Corregir paneles</strong><span>Emparejar los bordes que se cosen juntos.</span></button>
+<button id="simpleCollar" hidden><strong>Cuello y tapacierre</strong><span>Revisar sus medidas y cómo encajan.</span></button>
+<button id="simpleReport"><strong>Revisar todo el molde</strong><span>Ver avisos, medidas y costuras.</span></button>
+</div>
+</section>
+<section id="fitNote" hidden>
+<h2 id="fitTitle">Ajustes de la propuesta</h2>
+<dl id="fitValues">
+<div><dt>Ancho</dt><dd id="fitWidth"></dd></div>
+<div><dt>Largo</dt><dd id="fitLength"></dd></div>
+<div><dt>Manga</dt><dd id="fitSleeve"></dd></div>
+</dl>
+<p id="fitDetail"></p>
+</section>
+<div class="meta" id="meta"><strong id="origin"></strong><h1 id="title">Molde propuesto</h1><p id="desc"></p></div><p id="alert" role="status" hidden></p>
+<div id="dialog" hidden>
+<div class="between"><strong>Interpretar con ChatGPT</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
+<button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>
+<div id="targetFields">
+<label for="garment">¿Qué prenda querés analizar?</label>
+<select id="garment"><option value="">Elegí una prenda de la foto</option></select>
+<label for="garmentDetail">¿Cuál de la foto? <span class="sub">(opcional)</span></label>
+<input id="garmentDetail" type="text" maxlength="100" autocomplete="off" placeholder="Ej. la negra de la persona de la izquierda">
+<p class="sub" id="garmentHint"></p>
+<button id="readingFolder" title="Vincular o cambiar la carpeta ADS">Vincular carpeta de moldes</button>
+</div>
+<div id="photoChoices" hidden>
+<label for="photoBase"><b>Molde de partida</b></label>
+<select id="photoBase"></select>
+<div id="photoHint" class="sub"></div>
+</div>
+<button id="reuseReading" hidden>Usar la lectura de esta foto</button>
+<div id="askChat">
+<label id="lotPromptOption" hidden><input id="lotPrompt" type="checkbox" autocomplete="off"> Incluir también los controles del catálogo en la consulta a ChatGPT</label>
+<div id="photoChat" class="chatTools" hidden>
+<div class="flex"><button id="photoDraft" class="main">Preparar en ChatGPT ↗</button><button id="photoFetch" hidden>Traer respuesta de ChatGPT</button></div>
+<p id="photoChatStatus" class="sub" role="status"></p>
+</div>
+<p>A mano, pegá la foto autorizada y la consigna en el mismo mensaje de <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
+<div class="flex"><button id="copyPhoto">Copiar foto</button><button id="copy">Copiar instrucciones</button><button id="showPrompt">Ver texto</button></div>
+<p id="photoCopyStatus" class="sub" role="status"></p>
+<textarea id="prompt" rows="4" hidden readonly aria-label="Consigna"></textarea>
+<div id="photoInstall"></div>
+</div>
+<button id="editAnswer">Revisar respuesta</button>
+<textarea id="answer" aria-label="Respuesta de ChatGPT" placeholder="Pegá la respuesta para revisarla" rows="3"></textarea>
+<div id="readingTypeBox" hidden>
+<label for="readingType">Prenda para comparar</label>
+<select id="readingType"><option value="">Elegí el tipo de prenda</option></select>
+</div>
+<div id="readingFallback" hidden>
+<p id="readingMismatch" role="status"></p>
+<label for="readingBase">Base de reemplazo</label>
+<select id="readingBase" aria-describedby="readingMismatch"></select>
+</div>
+<div id="summary" aria-live="polite"></div><p id="error" class="help" role="alert"></p>
+<div id="lotSuggestion" aria-live="polite" hidden>
+<div id="lotSuggestedTitle"></div><strong id="lotSuggestedName"></strong>
+<div id="lotThumb" class="folderPattern"></div><div id="lotReason"></div><div id="lotAdjust"></div>
+</div>
+<button class="main" id="apply" disabled>Aplicar propuesta</button>
+<button id="otherBase" hidden></button>
+<button id="lotAnswer" hidden>Comparar respuesta con mis moldes</button>
+<div id="readingOriginals" hidden>
+<label for="readingOriginal"><b>Elegir de Mis moldes</b></label>
+<select id="readingOriginal" aria-describedby="readingOriginalHint"></select>
+<div class="sub" id="readingOriginalHint">Primero la copia en mesa y los originales de la misma prenda. Se conserva la foto sin trasladar ajustes.</div>
+<button id="openReadingOriginal" disabled>Abrir copia con la foto</button>
+</div>
+<div id="visualCatalog" hidden>
+<label for="visualBase">Catálogo incluido</label>
+<select id="visualBase"></select>
+<label for="visualOperation">Comparar por tarea</label>
+<select id="visualOperation">
+<option value="">Forma de la base</option>
+<option value="seams">Ajustar costuras en conjunto</option>
+<option value="sleeve">Recorte curvo de manga</option>
+</select>
+</div>
+<p class="sub" id="readingInfo">ChatGPT puede recibir la foto al adjuntarla. Usá solo fotos autorizadas. La edición guardada incluye la imagen.</p></div>
+<section id="patternDetails" aria-label="Piezas de la copia" hidden>
+<div class="partsBar"><h2>Piezas <span id="partsTitle"></span></h2><label id="layerField"><select id="editLayer" aria-label="Capa para editar"></select></label></div>
+<div class="listHead"><span>Nombre</span><span id="sizeLabel">Ancho × alto</span></div>
+<div id="partsList" aria-label="Acercar una pieza"></div>
+<div class="fileData">
+<details id="fileDetails">
+<summary><span id="fileTitle">Datos del DXF</span><span id="fileFlag"></span></summary>
+<div class="fileBody"><p id="importInfo"></p><p id="layerHelp"></p><p id="importNotes"></p>
+<button id="lotButton" hidden>Escala del lote</button>
+<div id="provenance" hidden>
+<strong id="sourceAuthor"></strong>
+<p id="sourceHistory"></p>
+<p>Hilván adaptó los contornos exteriores. Consultá las marcas internas y el hilo en el PDF.</p>
+<a id="sourcePdf" target="_blank" rel="noopener noreferrer">PDF original</a>
+<a id="sourceDetails" target="_blank" rel="noopener noreferrer">Ficha de Atacac</a>
+<a id="sourceLicense" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+</div>
+</div>
+</details>
+<button id="backOriginal" title="Restaurar el DXF original. Podés deshacer."><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Restaurar original</button>
+</div>
+<p id="sessionNotice" hidden>Biblioteca temporal. Guardá tu edición antes de salir.</p>
+</section>
+<section class="panel tweak"><div class="between"><div><h2>Forma</h2><div class="sub" id="shapeHint">Índices de 0 a 100</div></div><div class="flex"><button id="shapeScope" hidden>Ajustar pieza</button><button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Restaurar</button></div></div><div class="ranges" id="controls"></div>
+<div id="tuneInfo" hidden><span id="affected" role="status"></span>
+<form id="lengthForm" hidden><label for="lengthDelta" id="deltaLabel">Cambio</label><input id="lengthDelta" inputmode="decimal" autocomplete="off" placeholder="+ / −"><button>Aplicar</button></form>
+<span id="deltaError" role="alert"></span></div>
+<div id="pieceChanges" hidden role="group" aria-label="Cambios por pieza respecto del original">
+<div class="changeHead" title="Variación del ancho y alto máximos respecto del original"><strong id="changeUnit"></strong><span>Ancho</span><span>Alto</span></div>
+<div id="changeRows"></div>
+</div><p class="sub" id="collarShape" hidden></p></section>
+<div class="aiAction"><button id="openAI" disabled aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1L20 5 23 6 20 7 19 11 18 7 15 6 18 5Z"/></svg>Modificar con IA</button></div>
+</aside></div>
+<nav class="deskLinks" aria-label="Accesos de la mesa">
+<div id="pieceMetrics" role="group" aria-label="Medidas máximas de la pieza" hidden>
+<div class="metricName"><small id="metricView"></small><strong id="metricPiece"></strong></div>
+<div class="dimension"><span>Ancho</span><b id="metricWidth"></b><span id="widthChange"></span></div>
+<div class="dimension"><span>Alto</span><b id="metricHeight"></b><span id="heightChange"></span></div>
+<button id="scaleAction" title="Medir una distancia conocida"></button>
+<button id="scaleGroup" hidden>Escala del lote</button>
+<button id="compareMeasures" aria-haspopup="dialog">Medidas por pieza</button>
+</div>
+<span id="saveStatus" role="status" aria-atomic="true"></span><button id="confirmDownload" aria-describedby="saveStatus" hidden>Ya lo verifiqué</button>
+</nav>
+
+</main>
+<dialog id="libraryPanel" aria-labelledby="libraryTitle">
+<div class="between"><h1 id="libraryTitle">Mis bases</h1><button id="dismiss">Cerrar</button></div>
+<p>Elegí bases de remera de un mismo talle. Hilván compara la lectura de la foto con sus índices de forma y adapta una copia. Los archivos quedan en tu equipo.</p>
+<div class="flex"><label class="btn main">Cargar bases<input class="hidden" id="importBases" type="file" multiple accept=".json"></label><button id="useDemo">Usar ejemplos</button></div>
+<p class="sub">Hasta 30 bases o ediciones de Hilván 0.3 y 0.4 por lote. Cargar un lote adapta una copia con la última lectura y reemplaza la lista de esta sesión. No admite archivos de Audaces.</p>
+<div id="baseList"></div><p id="libraryError" role="alert"></p>
+<div class="between"><b>Guardar el molde actual como base</b></div>
+<p class="sub">Incluye ajustes, curvas y escala. La foto se excluye.</p>
+<div class="flex"><input type="text" maxlength="48" id="baseName" placeholder="Nombre y talle" aria-label="Nombre y talle"><button id="makeBase">Guardar base</button></div>
+</dialog>
+<dialog id="cadPanel" aria-labelledby="cadHead">
+<div class="between"><h1 id="cadHead">Visor de moldes</h1><button id="cadClose">Volver a la mesa</button></div>
+<div class="flex cadActions">
+<label class="btn main">Abrir ADS o DXF<input id="cadInput" class="hidden" type="file" accept=".ads,.dxf" multiple></label>
+<label class="btn">Elegir carpeta<input id="cadFolder" class="hidden" type="file" webkitdirectory multiple></label>
+<button id="cadExample">Probar DXF</button><button id="cadDownload" hidden>Descargar ejemplo (cm)</button>
+</div>
+<div class="cadLayout">
+<section class="cadIndex"><div class="between"><strong>Archivos</strong><span id="cadCount"></span></div>
+<input id="cadQuery" type="search" placeholder="Buscar por nombre o carpeta" aria-label="Buscar moldes">
+<div id="cadScan" hidden><span id="cadProgress"></span><label><input type="checkbox" id="cadOnly">Solo ADS editables</label></div>
+<div id="cadFiles"></div></section>
+<section class="cadArea"><div class="between"><h2 id="cadTitle"></h2><select id="cadLayer" aria-label="Capa visible" hidden></select></div>
+<div id="cadPath" class="sub"></div>
+<div id="cadDrawing"></div><div id="cadInfo"></div>
+<button id="editCad" class="main" hidden>Editar una copia en la mesa</button>
+<button id="cadUnlink" hidden>Volver al ADS sin el DXF</button>
+<label class="btn" id="cadPair" hidden><span id="cadPairText">Asociar DXF exportado</span><input id="cadLink" type="file" class="hidden" accept=".dxf"></label>
+<div id="cadWarning" role="status"></div></section></div>
+<p class="sub">La lectura de ADS es experimental. Compará el dibujo con la miniatura. Si faltan piezas, usá un DXF del mismo modelo y talle.</p>
+</dialog>
+<dialog id="examplesDialog" aria-labelledby="exampleTitle">
+<div class="between"><h1 id="exampleTitle">Ejemplos de remeras</h1><button id="closeExamples">Cerrar</button></div>
+<p>Elegí una remera para practicar. Si tenés cambios sin guardar, te vamos a preguntar antes de reemplazar la edición.</p>
+<div id="examples"><button><strong>Entallada</strong></button><button><strong>Recta</strong></button><button><strong>Amplia</strong></button></div>
+</dialog>
+<dialog id="tips" aria-labelledby="guideTitle">
+<div class="guideHead between"><h1 id="guideTitle">Guía visual de Hilván 0.24</h1><button id="guideClose">Cerrar <kbd>Esc</kbd></button></div>
+<div class="guideBody">
+<nav aria-label="Temas de ayuda">
+<input id="guideSearch" type="search" placeholder="Buscar en la guía" aria-label="Buscar en la guía" autocomplete="off">
+<div id="guideTopics"></div>
+</nav>
+<div class="guideReading">
+<div id="guidePage" aria-live="polite" tabindex="0"></div>
+<div class="guidePager"><button id="guidePrev">← Anterior</button><span id="guideIndex"></span><button id="guideNext">Siguiente →</button></div>
+</div>
+</div>
+</dialog>
+
+<script type="text/plain" id="lotBoot"></script>
+<!-- Fuentes locales -->
+<script>
+const photos=[];
+</script>
+<script src="motor.js"></script>
+<script src="interfaz.js"></script>
+<script src="mesa.js"></script>
+<script src="ads.js"></script>
+<script src="cad.js"></script>
+<script src="moldes.js"></script>
+<script src="recorte-plano.js"></script>
+<script src="uniones.js"></script>
+<script src="tramos.js"></script>
+<script src="foto-dxf.js"></script>
+<script src="prendas.js"></script>
+<script src="sharewear.js"></script>
+<script src="freesewing.js"></script>
+<script src="deportiva.js"></script>
+<script src="torso.js"></script>
+<script src="entrenamiento.js"></script>
+<script src="ajustes.js"></script>
+<script src="preferencias.js"></script>
+<script src="catalogo.js"></script>
+<script src="ficha-ia.js"></script>
+<script src="ayuda.js"></script>
+<script src="geometria-lote.js"></script>
+<script src="construccion.js"></script>
+<script src="silueta.js"></script>
+<script src="foto-lote.js"></script>
+<script src="producto.js"></script>
+<script src="costuras-catalogo.js"></script>
+<script src="costuras.js"></script>
+<script src="ajuste-costuras.js"></script>
+<script src="revision.js"></script>
+<script src="campera.js"></script>
+<script src="recorte-manga.js"></script>
+<script src="manga-mesa.js"></script>
+<script src="paneles.js"></script>
+<script src="foco-recortes.js"></script>
+<script src="inicio.js"></script>
+</html>

@@ -1,0 +1,13 @@
+{
+ "manifest_version": 3,
+ "name": "Hilván · Asistente de moldería",
+ "version": "1.1.1",
+ "description": "Prepara consultas de foto, ajustes de pieza y vistas de producto. Trae el JSON para revisar. El envío y los cambios son manuales.",
+ "permissions": ["scripting"],
+ "host_permissions": ["https://chatgpt.com/*"],
+ "background": {"service_worker": "borrador.js"},
+ "content_scripts": [{
+  "matches": ["file:///*/Hilvan.html", "file:///*/Hilvan-*.html", "file:///*/fuente/plantilla.html"],
+  "js": ["mesa.js"]
+ }]
+}
