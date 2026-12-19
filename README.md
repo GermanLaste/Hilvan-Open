@@ -1,39 +1,84 @@
-# Hilván
+<h1 align="center">
+  <img src="docs/hilvan.svg" width="100%" alt="Hilván · Moldería digital de código abierto">
+</h1>
 
-**Moldería digital en el navegador.** Editá una copia de un molde, compará los recorridos de dos costuras y revisá el resultado antes de exportarlo. La mesa funciona sin conexión y sin cuenta. La IA es opcional.
+<p align="center">
+  <strong>Editá moldes y compará costuras en el navegador.</strong><br>
+  Trabajá sobre una copia, sin conexión ni cuenta.
+</p>
 
-[**Descargar Hilván**](https://github.com/GermanLaste/Hilvan-Open/archive/refs/heads/main.zip) · [Guía de uso](docs/guia.md) · [Cómo contribuir](CONTRIBUTING.md) · [Trabajá con IA](trabaja-con-ia/README.md)
+<p align="center">
+  <a href="https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip"><img src="docs/descargar.svg" alt="Descargar Hilván v0.24.0-beta.1 en ZIP" width="238"></a>
+</p>
 
-![Remera boxy de Hilván. Delantero, espalda, cuello y manga. El borde verde indica una extensión de 10 mm sin mover la copa.](docs/boxy.svg)
+<p align="center">
+  <a href="https://github.com/GermanLaste/Hilvan-Open/releases/tag/v0.24.0-beta.1">v0.24.0-beta.1</a> ·
+  <a href="docs/guia.md">Guía de uso</a> ·
+  <a href="docs/tutoriales.md">Tutoriales</a>
+</p>
 
-*La manga gana 10 mm de largo y conserva la curva que se une a la sisa. [Ver el ejemplo completo](docs/tutoriales.md#probar-un-retoque-sin-cuenta-ni-api).*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mesa-nocturna.png">
+  <img src="docs/mesa-clara.png" width="100%" alt="Vista previa de la campera raglán en Hilván. A la izquierda se comparan los largos, en el centro se destacan la manga y el puño, y a la derecha se elige el ajuste.">
+</picture>
 
-## De una base a una copia editable
+*Al agrandar la boca de la manga un 5 %, Hilván calcula cuánto debe crecer el puño para conservar la proporción original.*
 
-- **Elegí una base.** Explorá 113 moldes de catálogo o cargá un DXF de texto, un ADS compatible o una edición de Hilván.
-- **Probá cambios.** Ajustá puntos y curvas, medí en mm o cm y compará las piezas con el original. Una foto sirve de referencia visual.
-- **Revisá y compartí.** Comprobá las uniones, guardá la edición en JSON o exportá contornos en SVG y DXF.
+## Probá tu primer ajuste
 
-**Para abrirlo**, extraé el ZIP completo y abrí `Abrir Hilván.html`. No hace falta compilar. Tenés [tutoriales](docs/tutoriales.md) y una [guía de formatos y guardado](docs/guia.md#guardar-y-reabrir-en-la-mesa-b).
+1. **Abrí Hilván.** Extraé el [ZIP de la beta](https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip) y abrí `Abrir Hilván.html` con Edge o Chrome. Dejá la carpeta `fuente` junto al archivo. No hace falta instalar ni compilar nada.
+2. **Elegí la campera.** En **Práctica guiada**, seleccioná **Campera · Manga y puño** y tocá **Iniciar tutorial**. El molde de ocho piezas ya está incluido.
+3. **Compará los recorridos.** Tocá **Ajustar manga y puño** y después **+5 %**. La boca de la manga pasa de **220 a 231 mm** y el puño de **196 a 205,8 mm**.
+4. **Guardá la copia.** Elegí **Aplicar a la copia** y después **Guardar proyecto**. Para seguir otro día, abrí el JSON desde **Archivo → Abrir molde o edición**.
 
-> Hilván 0.24 es un prototipo. Una foto sin escala conocida no determina medidas reales. El modelista debe verificar escala, costuras, muestra y calce antes de cortar.
+Podés deshacer el ajuste con <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Para encontrar otra herramienta, usá <kbd>Ctrl</kbd> + <kbd>K</kbd> y escribí «costura», «escala» o «ruedo».
+
+> [!IMPORTANT]
+> Hilván 0.24 es una [versión preliminar](docs/version-0.24.md) para ensayar cambios. Una foto sin escala conocida no da medidas reales. Antes de cortar, un modelista debe verificar escala, márgenes, costuras, muestra y calce.
+
+## Qué podés hacer en la mesa
+
+| Probá con un ejemplo | Herramientas de la mesa |
+| --- | --- |
+| [Buscar por puño o pie de cuello](docs/guia.md#uniones-y-accesorios) | Explorá **113 moldes** por prenda, detalle o unión. Guardá tus favoritos. |
+| [Alargar una manga 10 mm](docs/tutoriales.md#probar-un-retoque-sin-cuenta-ni-api) | Mové puntos y curvas, medí en mm o cm y [superponé el original](docs/boxy.svg). |
+| [Ajustar el cuello de una camisa](docs/guia.md#ejemplo-de-camisa) | Compará dos bordes a mano o usá las [**778 relaciones** del catálogo](docs/costuras.md), que incluyen lados y proporciones de diseño. |
+| [Dividir la campera en 10 u 11 piezas](docs/guia.md#delantero-y-manga-en-la-misma-copia) | Combiná el recorte del delantero y el de la manga. Revisá los recorridos por tramo. |
+| [Elegir una base por foto](docs/guia.md#de-una-foto-a-una-copia-editable) | Agregá una referencia junto al dibujo o comparala con tus propias bases. |
+
+## Qué archivo usar
+
+| Formato | Uso y límites |
+| --- | --- |
+| **[JSON](docs/guia.md#guardar-y-reabrir-en-la-mesa-b)** | Guarda el proyecto para seguir editando. Puede incluir el molde completo y la foto. Mantenelo en privado. |
+| **[DXF](docs/guia.md#editar-un-dxf)** | Editá contornos cerrados de un DXF 2D de texto y exportá una guía aproximada en mm o cm. Verificá la escala al importar. Falta validar la importación en Audaces. |
+| **[ADS](docs/guia.md#editar-un-ads-sin-abrir-audaces)** | Previsualizá archivos compatibles y editá una copia experimental. Compará las piezas con la miniatura. Si falta un trazo, detené la edición. |
+| **[SVG](docs/guia.md#accesos-desde-la-mesa)** | Exportá los contornos como dibujo vectorial. Para retomar el trabajo en Hilván, guardá también el JSON. |
+
+## Privacidad e IA opcional
+
+La mesa funciona en tu equipo. Podés usar el catálogo, medir, retocar y guardar sin claves ni servicios externos. **Mis moldes** guarda la base en el navegador cuando lo elegís. **Guardar proyecto** crea el archivo con tu edición.
+
+Si decidís usar IA, revisá la foto o la ficha que vas a compartir y comprobá la propuesta antes de aplicarla. Podés [copiar la consulta a mano](PROMPTS.md), usar el [asistente para Brave](docs/guia.md#asistente-de-moldería-en-brave) o compilar el [conector de Windows](fuente/Conector.cs). La API externa puede tener costo.
 
 ## Cómo está hecho
 
-| Área | Tecnologías y recursos | Por dónde entrar |
-|---|---|---|
-| Mesa y dibujo | HTML, CSS, JavaScript y SVG. Sin framework ni servidor para la edición local. | [Plantilla](fuente/plantilla.html) · [Interfaz](fuente/interfaz.js) · [Mesa](fuente/mesa.js) |
-| Moldería | Geometría en JavaScript, curvas Bézier, recorridos y ajuste de uniones | [Motor](fuente/motor.js) · [Costuras](fuente/ajuste-costuras.js) · [Catálogo](fuente/catalogo.js) |
-| Archivos | Lectura de DXF y ADS, proyectos JSON y exportaciones | [DXF](fuente/cad.js) · [ADS](fuente/ads.js) · [Proyectos](fuente/moldes.js) |
-| IA opcional | Fichas JSON para revisión manual, extensión del navegador y conector de Windows en C# para la API de OpenAI | [Contratos](PROMPTS.md) · [Extensión](borrador/) · [Conector](fuente/Conector.cs) |
-| Desarrollo y pruebas | Node.js, Playwright con Edge, PowerShell 7 y .NET Framework 4 en Windows | [Pruebas locales](CONTRIBUTING.md#entorno-y-pruebas) · [Mapa del código](AGENTS.md) |
+La mesa usa HTML, CSS, JavaScript y SVG. La [plantilla](fuente/plantilla.html) carga el [motor de geometría](fuente/motor.js), el [catálogo](fuente/catalogo.js) y el [cálculo de costuras](fuente/ajuste-costuras.js). La edición local funciona sin servidor.
 
-La edición local no necesita claves. Los servicios externos reciben lo que decidas enviar y pueden tener costo. Los proyectos JSON pueden incluir fotos y moldes completos. Mantenelos en privado.
+Para ejecutar las pruebas rápidas desde la raíz necesitás Node.js 20 o compatible. No hace falta instalar paquetes.
+
+```sh
+node fuente/test-rapido.cjs
+```
+
+[Mapa del código](AGENTS.md#mapa-mínimo) · [Pruebas en Edge y compilación](CONTRIBUTING.md#entorno-y-pruebas) · [Desarrollo con IA](trabaja-con-ia/README.md)
 
 ## Sumate
 
-Podés [informar un error](https://github.com/GermanLaste/Hilvan-Open/issues/new/choose), mejorar una guía, probar una unión o aportar código. Consultá las [tareas abiertas](docs/pendientes.md), el [proceso de contribución](CONTRIBUTING.md) y los [prompts para programar con IA](trabaja-con-ia/README.md).
+Podés [informar un error o proponer una mejora](https://github.com/GermanLaste/Hilvan-Open/issues/new/choose), probar una unión o corregir un tutorial. Para reproducir un problema, incluí la base, los pasos y los valores esperados con datos ficticios. Si hay información sensible, seguí el [canal de seguridad](SECURITY.md).
+
+[Cómo contribuir](CONTRIBUTING.md) · [Código de conducta](CODE_OF_CONDUCT.md) · [Próximas mejoras](docs/pendientes.md#próximas-mejoras)
 
 ## Licencias
 
-El trabajo original de Hilván se distribuye bajo [MPL 2.0](LICENSE). Los contornos de FreeSewing conservan MIT y los de Atacac Sharewear, CC BY-SA 4.0. Consultá los [créditos, adaptaciones y condiciones](NOTICE.md).
+El trabajo original de Hilván se distribuye bajo [MPL 2.0](LICENSE). Los contornos de FreeSewing conservan la licencia MIT y los de Atacac Sharewear, CC BY-SA 4.0. Consultá los [créditos y condiciones de redistribución](NOTICE.md).

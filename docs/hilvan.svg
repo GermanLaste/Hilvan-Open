@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="304" viewBox="0 0 1280 304" role="img" aria-labelledby="title desc">
+  <title id="title">Hilván · Moldería digital de código abierto</title>
+  <desc id="desc">Detalle del delantero, el panel lateral y la espalda de la campera raglán. Dos bordes curvos se corresponden punto a punto.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".25">
+      <stop stop-color="#0c1b2b"/>
+      <stop offset=".65" stop-color="#132d44"/>
+      <stop offset="1" stop-color="#0b1e33"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#93c8ea" stroke-opacity=".2"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset=".22" stop-color="#0c1b2b" stop-opacity=".92"/>
+      <stop offset=".57" stop-color="#0c1b2b" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ruler" width="80" height="20" patternUnits="userSpaceOnUse">
+      <path d="M1 0v20M17 0v8M33 0v8M49 0v8M65 0v8" stroke="#bcd7ed" stroke-width="2"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="304" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="304" fill="url(#paper)"/>
+    <rect width="1280" height="304" fill="url(#grid)"/>
+    <rect width="1280" height="304" fill="url(#fade)"/>
+    <rect x="560" width="720" height="20" fill="url(#ruler)" opacity=".5"/>
+    <!-- Contornos de la campera del catálogo en mm, separados para ver la unión. -->
+    <g transform="translate(626 56) rotate(-11) scale(.83)" stroke-linejoin="round" stroke-linecap="round">
+      <g fill="#528ac1" fill-opacity=".23" stroke="#a2c9ed" stroke-width="3">
+        <path d="M0 76 18 74.8 34.1 71.3 48.3 65.3 60.5 57 70.8 46.3 79.1 33.3 85.5 17.8 90 0 110.7 27.9 135.8 60.9 163.9 96.9 193.8 133.9 223.8 169.9 200 200.8 189.9 229.3 189.9 255.9 196.5 281.1 206.2 305.4 215.4 329.3 220.5 353.4 218 378 209.5 408.7 203.3 439.3 199.4 470 197.8 501 198.3 532.3 200.8 564.2 205.4 596.7 212 630H0Z"/>
+        <path transform="translate(241.8 169.9)" fill="#26c6a1" fill-opacity=".28" stroke="#78dfc5" d="M34 0 63 33 89.5 61.1 112.1 82.1 112 128 111.7 174.4 111.3 221 110.6 268.1 109.8 315.5 108.7 363.4 107.5 411.5 106.1 460.1H22.1L15.6 426.8 11 394.3 8.4 362.4 7.9 331.1 9.5 300.1 13.4 269.4 19.6 238.8 28.1 208.1 30.6 183.5 25.5 159.4 16.3 135.5 6.7 111.2 0 86V59.4L10.1 30.9Z"/>
+        <path transform="translate(407 103)" d="M0 252 22.6 231 49.2 202.9 78.2 169.9 108.2 133.9 138.1 96.9 166.2 60.9 191.3 27.9 212 0 216.5 5.6 222.9 10.5 231.2 14.6 241.5 18 253.7 20.6 267.9 22.5 284 23.6 302 24 320 23.6 336.1 22.5 350.3 20.6 362.5 18 372.8 14.6 381.1 10.5 387.5 5.6 392 0 604 252V630H0Z"/>
+      </g>
+      <g fill="none" stroke-width="2">
+        <path d="M0 76H-70M90 0H-70M-52 0V410M-59 7l14-14M-59 83l14-14" stroke="#b3d9fb" opacity=".72"/>
+        <path d="M19 420V94Q77 89 97 40Q149 110 199 170M428 480V365Q503 295 624 134Q659 155 748 143" stroke="#bbdfff" stroke-dasharray="10 10" opacity=".8"/>
+        <path d="M223.8 169.9h52M189.9 255.9h52M215.4 329.3h52M218 378h52" stroke="#ffcc87" stroke-dasharray="4 7"/>
+      </g>
+      <path d="M223.8 169.9 200 200.8 189.9 229.3 189.9 255.9 196.5 281.1 206.2 305.4 215.4 329.3 220.5 353.4 218 378 209.5 408.7 203.3 439.3M275.8 169.9 251.8 200.8 241.8 229.3 241.8 255.9 248.5 281.1 258.1 305.4 267.3 329.3 272.4 353.4 269.9 378 261.4 408.7 255.2 439.3" fill="none" stroke="#7ef4d1" stroke-width="5"/>
+      <g stroke="#10283e" stroke-width="3" fill="#ffbe75">
+        <circle cx="223.8" cy="169.9" r="8"/><circle cx="275.8" cy="169.9" r="8"/>
+        <circle cx="189.9" cy="255.9" r="8"/><circle cx="241.8" cy="255.9" r="8"/>
+        <circle cx="215.4" cy="329.3" r="8"/><circle cx="267.3" cy="329.3" r="8"/>
+      </g>
+      <g stroke="#b4dbff" stroke-width="3" fill="#132d44">
+        <circle cx="0" cy="76" r="6"/><circle cx="90" cy="0" r="6"/>
+        <circle cx="353.9" cy="252" r="6"/><circle cx="407" cy="355" r="6"/>
+        <circle cx="619" cy="103" r="6"/>
+      </g>
+    </g>
+    <!-- Marca de la mesa. -->
+    <g transform="translate(68 77) scale(2.5)" fill="none">
+      <rect width="36" height="36" rx="10" fill="#147970"/>
+      <path d="M13 7 8 29M28 7l-5 22M7 21Q14 12 22 17T30 14" stroke="white" stroke-width="2.7" stroke-linecap="round"/>
+      <circle cx="26" cy="18" r="2.6" fill="#ffbf78" stroke="#147970"/>
+    </g>
+    <g font-family="Segoe UI,Arial,sans-serif">
+      <text x="180" y="161" font-size="112" font-weight="700" letter-spacing="-5" fill="#f6faff">Hilván</text>
+      <text x="68" y="228" font-size="32" fill="#c9e0f4">Moldería digital de código abierto</text>
+    </g>
+  </g>
+</svg>
