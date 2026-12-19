@@ -27,6 +27,14 @@ async function run(){
  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
  await p.addInitScript(()=>{window.showSaveFilePicker=undefined})
  await p.goto(base)
+ assert.match(await p.locator('footer').innerText(),/© 2026 Autores y colaboradores de Hilván/)
+ const source=await p.getByRole('link',{name:'Código fuente',exact:true}).getAttribute('href')
+ const ref=source.split('/').pop()
+ assert.match(ref,/^(main|[a-f0-9]{40})$/)
+ if(process.env.VERCEL_GIT_COMMIT_SHA)assert.equal(ref,process.env.VERCEL_GIT_COMMIT_SHA)
+ for(const file of ['NOTICE.md','LICENSE']){
+  assert.equal(await p.locator('footer a[href="https://github.com/GermanLaste/Hilvan-Open/blob/'+ref+'/'+file+'"]').count(),1)
+ }
  const shot=async name=>{if(shots)await p.screenshot({path:path.join(shots,name+'.png')})}
  for (const width of [1440,1024,820,390,320]){
   await p.setViewportSize({width,height:width===390?844:900})

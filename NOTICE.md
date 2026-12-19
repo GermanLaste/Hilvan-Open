@@ -14,6 +14,7 @@ Si distribuís una versión ejecutable, indicá dónde conseguir el código fuen
 
 | Archivo o contenido | Condiciones |
 |---|---|
+| Tipografías del sitio web | [DM Sans](web/recursos/dm-sans-LICENSE.txt) y [Newsreader](web/recursos/newsreader-LICENSE.txt) conservan sus avisos y la licencia SIL Open Font License 1.1. |
 | [Contornos FreeSewing](fuente/freesewing.js) | Se conserva MIT, incluido el aviso completo al final de esta página. |
 | [Contornos Atacac Sharewear](fuente/sharewear.js) | CC BY-SA 4.0 para los contornos adaptados. La atribución y el enlace acompañan a los datos. |
 | [Catálogo](fuente/catalogo.js) | La lógica propia usa MPL 2.0. Los créditos, los avisos y los datos importados conservan las condiciones del origen. |
