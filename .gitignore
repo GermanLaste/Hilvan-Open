@@ -135,7 +135,7 @@
 !/web/practica.js
 !/web/preparar.cjs
 !/web/test-web.cjs
-!/web/vercel.json
+!/vercel.json
 !/web/README.md
 !/web/recursos/
 /web/recursos/*
