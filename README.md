@@ -4,14 +4,16 @@
 
 <p align="center">
   <strong>Editá moldes y compará costuras en el navegador.</strong><br>
-  Trabajá sobre una copia, sin conexión ni cuenta.
+  Trabajá sin cuenta desde la web o descargá la aplicación para usarla sin conexión.
 </p>
 
 <p align="center">
+  <a href="https://hilvan-open.vercel.app/app/"><img src="docs/probar.svg" alt="Probar Hilván online" width="238"></a>
   <a href="https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip"><img src="docs/descargar.svg" alt="Descargar Hilván v0.24.0-beta.1 en ZIP" width="238"></a>
 </p>
 
 <p align="center">
+  <a href="https://hilvan-open.vercel.app/">Sitio web</a> ·
   <a href="https://github.com/GermanLaste/Hilvan-Open/releases/tag/v0.24.0-beta.1">v0.24.0-beta.1</a> ·
   <a href="docs/guia.md">Guía de uso</a> ·
   <a href="docs/tutoriales.md">Tutoriales</a>
@@ -26,7 +28,7 @@
 
 ## Probá tu primer ajuste
 
-1. **Abrí Hilván.** Extraé el [ZIP de la beta](https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip) y abrí `Abrir Hilván.html` con Edge o Chrome. Dejá la carpeta `fuente` junto al archivo. No hace falta instalar ni compilar nada.
+1. **[Probá Hilván online](https://hilvan-open.vercel.app/app/)** o descargá el [ZIP de la beta](https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip) para trabajar sin conexión. Si elegís la descarga, extraé todo el ZIP y abrí `Abrir Hilván.html` con Edge o Chrome. Dejá la carpeta `fuente` junto al archivo.
 2. **Elegí la campera.** En **Práctica guiada**, seleccioná **Campera · Manga y puño** y tocá **Iniciar tutorial**. El molde de ocho piezas ya está incluido.
 3. **Compará los recorridos.** Tocá **Ajustar manga y puño** y después **+5 %**. La boca de la manga pasa de **220 a 231 mm** y el puño de **196 a 205,8 mm**.
 4. **Guardá la copia.** Elegí **Aplicar a la copia** y después **Guardar proyecto**. Para seguir otro día, abrí el JSON desde **Archivo → Abrir molde o edición**.
@@ -71,7 +73,7 @@ Para ejecutar las pruebas rápidas desde la raíz necesitás Node.js 20 o compat
 node fuente/test-rapido.cjs
 ```
 
-[Mapa del código](AGENTS.md#mapa-mínimo) · [Pruebas en Edge y compilación](CONTRIBUTING.md#entorno-y-pruebas) · [Desarrollo con IA](trabaja-con-ia/README.md)
+[Mapa del código](AGENTS.md#mapa-mínimo) · [Preparar el sitio web](web/README.md) · [Pruebas en Edge y compilación](CONTRIBUTING.md#entorno-y-pruebas) · [Desarrollo con IA](trabaja-con-ia/README.md)
 
 ## Sumate
 

@@ -8,6 +8,7 @@
 !/docs/boxy.svg
 !/docs/hilvan.svg
 !/docs/descargar.svg
+!/docs/probar.svg
 !/docs/mesa-clara.png
 !/docs/mesa-nocturna.png
 !/docs/version-0.24.md
@@ -124,3 +125,25 @@
 !/.github/ISSUE_TEMPLATE/molderia.md
 !/.github/ISSUE_TEMPLATE/propuesta.md
 !/fuente/test-rapido.cjs
+
+# Portada y preparación del sitio de Hilván
+!/web/
+/web/*
+!/web/index.html
+!/web/sitio.css
+!/web/sitio.js
+!/web/practica.js
+!/web/preparar.cjs
+!/web/test-web.cjs
+!/web/vercel.json
+!/web/README.md
+!/web/recursos/
+/web/recursos/*
+!/web/recursos/marca.svg
+!/web/recursos/trazo.svg
+!/web/recursos/campera.webp
+!/web/recursos/dm-sans.woff2
+!/web/recursos/newsreader.woff2
+!/web/recursos/italic.woff2
+!/web/recursos/dm-sans-LICENSE.txt
+!/web/recursos/newsreader-LICENSE.txt
