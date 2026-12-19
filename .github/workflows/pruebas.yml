@@ -20,13 +20,5 @@ jobs:
           persist-credentials: false
       - name: Verificar Node
         run: node --version
-      - name: Comprobar sintaxis de la mesa y la extensión
-        run: |
-          for fuente in fuente/*.js fuente/*.cjs borrador/*.js
-          do
-            node --check "$fuente"
-          done
-      - name: Probar la división del contorno
-        run: node fuente/test-recorte.js
-      - name: Probar la extensión con datos simulados
-        run: node fuente/test-borrador.js
+      - name: Comprobar sintaxis, recorte y extensión
+        run: node fuente/test-rapido.cjs

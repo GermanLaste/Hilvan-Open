@@ -20,11 +20,10 @@ Trabajá en una copia aislada del repositorio. Abrí `Abrir Hilván.html` para p
 **Pruebas rápidas.** Con Node.js 20 o compatible, desde la raíz del proyecto, sin instalar paquetes, ejecutá
 
 ```sh
-node fuente/test-recorte.js
-node fuente/test-borrador.js
+node fuente/test-rapido.cjs
 ```
 
-GitHub Actions ejecuta estas dos pruebas y comprueba la sintaxis de JavaScript al recibir una propuesta hacia main. La primera prueba comprueba la división de un contorno. La segunda simula la comunicación con la extensión. Ninguna necesita claves.
+El [comando local](fuente/test-rapido.cjs) revisa la sintaxis de JavaScript, prueba la división de un contorno y simula la comunicación de la extensión. El [flujo de GitHub Actions](.github/workflows/pruebas.yml) llama al mismo comando. Si el servicio no puede iniciar el trabajo, incluí la salida local en tu propuesta. No necesitás claves.
 
 **Interfaz.** Con Microsoft Edge instalado, instalá la dependencia de pruebas localmente en el clon de ensayo. Si ya tenés `playwright-core` disponible, omití la instalación.
 

@@ -26,7 +26,7 @@
 | Moldería | Geometría en JavaScript, curvas Bézier, recorridos y ajuste de uniones | [Motor](fuente/motor.js) · [Costuras](fuente/ajuste-costuras.js) · [Catálogo](fuente/catalogo.js) |
 | Archivos | Lectura de DXF y ADS, proyectos JSON y exportaciones | [DXF](fuente/cad.js) · [ADS](fuente/ads.js) · [Proyectos](fuente/moldes.js) |
 | IA opcional | Fichas JSON para revisión manual, extensión del navegador y conector de Windows en C# para la API de OpenAI | [Contratos](PROMPTS.md) · [Extensión](borrador/) · [Conector](fuente/Conector.cs) |
-| Desarrollo y pruebas | Node.js, Playwright con Edge, PowerShell 7 y .NET Framework 4 en Windows | [Preparar el entorno](CONTRIBUTING.md#entorno-y-pruebas) · [Mapa del código](AGENTS.md) |
+| Desarrollo y pruebas | Node.js, Playwright con Edge, PowerShell 7 y .NET Framework 4 en Windows | [Pruebas locales](CONTRIBUTING.md#entorno-y-pruebas) · [Mapa del código](AGENTS.md) |
 
 La edición local no necesita claves. Los servicios externos reciben lo que decidas enviar y pueden tener costo. Los proyectos JSON pueden incluir fotos y moldes completos. Mantenelos en privado.
 
