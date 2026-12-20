@@ -138,9 +138,9 @@ vm.runInContext(`{
  catalogProposal=(...args)=>{plans++;return calculate(...args)};
  const first=enter(),card=recommend(),children=$('matches').children.slice();
  assert.equal(first.answer.entry.name,trackName);
- assert.equal(thumbnails,7);assert.equal(plans,1);
+ assert.equal(thumbnails,3);assert.equal(plans,1);
  assert(card);review();
- assert.equal(thumbnails,7);assert.equal(plans,2);
+ assert.equal(thumbnails,3);assert.equal(plans,2);
  assert($('matches').children.every((el,i)=>children[i]===el));
  $('answer').value='{';card.onclick();
  assert(!params&&$('apply').disabled&&$('error').textContent);
@@ -249,7 +249,7 @@ vm.runInContext(`{
  reference(photos[0]);toggleReading(true);$('garment').value='Campera';$('garment').onchange();
  const result=read();
  assert.equal(result.match.entry.saved,saved);
- assert.equal($('matches').children.length,9);
+ assert.equal($('matches').children.length,3);
  $('apply').onclick();
  assert.equal(pattern.source.text,saved.text);
  assert.equal(currentPhoto,photos[0]);
@@ -1920,8 +1920,12 @@ async function asyncChecks(){
    answer(observed);setPhotoLot(lot);
    assert.equal($('answer').value,JSON.stringify(observed));assert.equal($('prompt').value,prompt);
    assert(!$('lotAnswer').hidden&&$('apply').disabled&&$('lotSuggestion').hidden);
-   assert($('matches').children.some(b=>b.className==='folderMatch'));
-   assert.equal($('matches').children.length,entries.length+1);assert(!$('visualCatalog').hidden);
+   assert(!$('workshopChoice').hidden);
+   $('preferWorkshop').checked=true;$('preferWorkshop').onchange();
+   assert.equal($('matches').children[0].className,'folderMatch');
+   assert($('apply').disabled,'Priorizar el taller no confirma una base dudosa');
+   $('preferWorkshop').checked=false;$('preferWorkshop').onchange();
+   assert.equal($('matches').children.length,3);assert(!$('visualCatalog').hidden);
    // Un ADS sin construcción compatible no debe ocultar una alternativa
    // clara del catálogo. No extender el margen sin perfil y manga explícita.
    const longTop={...observed,rasgos:'Buzo recto con puños',proporcion:.61,silueta:[99,100,99],
@@ -1938,14 +1942,14 @@ async function asyncChecks(){
    }
    // La misma carpeta ya está vinculada cuando llega la próxima lectura.
    target('Buzo');assert.equal($('matches').children.length,entries.length+1);
-   answer(observed);assert.equal($('matches').children.length,entries.length+1);
+   answer(observed);assert.equal($('matches').children.length,3);
    // Con más canguros disponibles la banda identifica la alternativa del catálogo.
    item.tags=['Puño','Cuerpo amplio','Banda de cintura'];
    answer({...observed,detalles:item.tags,proporcion:.84,manga:'larga'});
    assert(!review().match.preferred&&$('matches').children[0].className==='recommended');
    Object.assign(item,{partial:false,bodies:[[0,0]]});
    assert(review().match.preferred);
-   assert.equal($('matches').children.length,entries.length+1);assert.equal($('matches').children[0].className,'folderMatch');
+   assert.equal($('matches').children.length,3);assert.equal($('matches').children[0].className,'folderMatch');
    assert.equal(review().match.entry,item);assert(!$('apply').disabled&&!$('lotSuggestion').hidden);
    const modal=$('lotPhotoDialog');
    modal.showModal=function(){this.open=true};modal.close=function(){this.open=false};
@@ -1998,7 +2002,7 @@ async function asyncChecks(){
    assert.equal(review().answer.entry.name,trackName);
    assert($('summary').textContent.includes('Catálogo 7 · Carpeta ADS 1 · Guardados 1'));
    assert.equal($('matches').children[0].className,'recommended');
-   assert.equal($('matches').children.length,bases.length+2);
+   assert.equal($('matches').children.length,3);
    $('lotAnswer').onclick();$('lpImage').onload();
    assert.equal(lotPick.e.base.name,trackName);
    assert($('lpCalibration').hidden&&!$('lpApply').disabled);

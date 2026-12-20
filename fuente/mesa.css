@@ -435,7 +435,16 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #targetFields .sub{font-weight:400}
 #dialog #garmentHint{margin:2px 0;color:var(--steel)}
 #lpConstruction{white-space:pre-line;color:var(--accent);line-height:1.45;font-size:13px}
-#matches .folderMatch .traits{color:var(--accent);white-space:pre-line}
+#matches .traits{color:var(--accent);white-space:pre-line}
+#photoFacts{margin:8px 0 12px;line-height:1.45}
+#observedFacts{white-space:pre-line;margin:5px 0;color:var(--steel)}
+#correctFacts{border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+#correctFacts summary{color:var(--accent);cursor:pointer;font-weight:600}
+#photoFacts label{display:flex;align-items:center;gap:7px;min-height:31px;font-size:13px;cursor:pointer}
+#photoFacts input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--primary)}
+#photoFacts select{flex:1;min-width:0}
+#factList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:7px 0}
+#photoFacts #workshopChoice{margin-top:6px;font-weight:600}
 #dialog #readingFolder{color:var(--accent);white-space:normal;line-height:1.4;background:var(--paper);border-color:var(--track)}
 #dialog #lotPromptOption{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--steel);margin-top:10px}
 #dialog #lotPromptOption input{margin:0;accent-color:var(--primary)}
@@ -700,6 +709,42 @@ header:has(#actions){flex-wrap:wrap}
 .reviewContent{padding:0 22px 14px}
 #reviewDialog p{margin:4px 0;color:var(--steel);line-height:1.48;font-size:13px}
 #reviewDialog #reviewScope{margin:12px 0;font-weight:550}
+#sampleOpen{color:var(--accent);font-weight:600}
+#sampleDialog{padding:0;width:min(830px,96vw);overflow:auto;max-height:92dvh}
+#sampleDialog .aiHead{position:sticky;top:0;background:var(--panel);gap:7px;flex-wrap:wrap}
+#sampleDialog .sampleBody{padding:0 clamp(10px,3vw,24px) 24px;overflow-wrap:anywhere}
+#sampleDetails{background:var(--paper);padding:12px;border:1px solid var(--line);border-radius:8px}
+#sampleDetails summary{color:var(--accent);font-weight:600;cursor:pointer}
+#sampleDetails :is(input,select){display:block;width:100%;margin-top:4px}
+#sampleDetails label{min-width:0}
+#sampleDetails .flex{align-items:center;gap:15px}
+#sampleEdgeDrawing svg{display:block;width:150px;height:112px;color:var(--accent)}
+#sampleError:empty{display:none}
+#sampleError{color:var(--error)}
+#sampleStatus{font-weight:600}
+#samplePreview{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.38;overflow-wrap:anywhere}
+#samplePreview .sampleMark{display:block;border-top:3px solid currentColor;padding-top:12px;color:var(--accent);letter-spacing:.07em}
+#samplePreview h2{margin:4px 0;font:600 1.7em/1.2 Georgia,serif}
+#samplePreview h3{margin:1.25em 0 .35em;break-after:avoid;color:var(--accent);font-size:1.2em}
+#samplePreview p{margin:.18em 0;white-space:pre-line}
+#samplePreview .sampleNotice{padding:.5em .8em;color:var(--warning);border-left:3px solid;margin:.65em 0;font-weight:600}
+#samplePreview :is(.samplePart,.sampleRow){border-top:1px solid var(--line);padding:.55em 0;break-inside:avoid}
+#samplePreview .samplePart{display:grid;grid-template-columns:15% 1fr;gap:1em;align-items:center}
+#samplePreview .samplePart svg{width:100%;height:5em;display:block;color:var(--accent)}
+#samplePreview .samplePart>div{min-width:0}
+#samplePaper{display:none}
+@media(max-width:500px){
+ #sampleDetails .reviewFields{grid-template-columns:minmax(0,1fr)}
+ #sampleDialog .aiHead{padding:9px}
+ #sampleDialog .aiHead h1{font-size:16px;width:100%}
+}
+@media print{
+ body:has(#samplePaper:not(:empty))>*:not(#samplePaper){display:none!important}
+ body:has(#samplePaper:not(:empty)){background:white!important;height:auto!important;overflow:visible!important}
+ #samplePaper:not(:empty){display:block;color:#172b3c;--accent:#124d77;--warning:#853611;--line:#bbcad4}
+ #samplePaper #samplePreview,#samplePaper #samplePreview p{font-size:10pt!important}
+ #samplePaper .sampleRow{padding:.32em 0;line-height:1.3}
+}
 #reviewSettings{background:var(--paper);padding:11px 14px;border-radius:8px}
 #reviewSettings summary{font-weight:600;color:var(--accent);cursor:pointer}
 .reviewFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}

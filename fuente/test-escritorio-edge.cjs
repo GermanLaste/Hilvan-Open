@@ -62,7 +62,7 @@ const {pathToFileURL}=require('node:url');
    await page.waitForSelector('#matches button');
    await page.selectOption('#visualBase',{label:'Remera boxy'});
    const cards=await page.locator('#matches button').evaluateAll(nodes=>nodes.map(n=>[n.innerText,n.querySelector('svg').getBoundingClientRect().height,n.scrollHeight-n.clientHeight]));
-   assert.equal(cards.length,11);assert(cards.some(([text])=>text.includes('Remera de pádel')),JSON.stringify(cards));
+   assert.equal(cards.length,3);assert.match(await page.innerText('#visualBase'),/Remera de pádel/);
    assert.match(cards[0][0],/Elegida por vos/);
    assert(cards.every(([,height,extra])=>height>=86&&extra<=1),JSON.stringify(cards));
    await page.click('#matches button.recommended');

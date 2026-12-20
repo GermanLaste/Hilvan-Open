@@ -41,25 +41,28 @@ function productProfile(model,kind){
  const desc=lotDescription(family,'',parts,!!upright);
  const s=desc.silhouette;
  if(!s)return generic;
- const tags=desc.tags.filter(tag=>traitNames(family).includes(tag));
+ const front=parts[desc.primary],bounds=contourMeasures(front,desc.primary);
+ const tip=upright&&!s.joins.length&&model.params===params&&traceAdvice.neckTip(front);
+ const tags=desc.tags.filter(tag=>traitNames(family).includes(tag)&&!(tip&&tag==='Cuello redondo'));
  const withoutSleeves=model.pattern?.parts.some(p=>model.pattern.removedParts?.has(p.name)&&/^Manga\b/i.test(p.label))&&!parts.some(p=>/^Manga\b/i.test(p.label));
  const sleeve=withoutSleeves?'':base?.design?.shirt?(base.design.shirt.long?'long':'short'):desc.sleeve;
  const labels=parts.map(p=>lotPlain(p.label));
- const v=base?.design?.shirt?.v||base&&/en V\b/.test(base.name)||tags.includes('Escote en V');
+ const v=!!tip||base?.design?.shirt?.v||base&&/en V\b/.test(base.name)||tags.includes('Escote en V');
  if(v&&!tags.includes('Escote en V'))tags.push('Escote en V');
  // El cierre de un bolsillo no indica que el cuerpo esté abierto.
  const zip=labels.some(x=>/TAPACIERRE|VISTA (DE |MEDIO )?CIERRE/.test(x)&&!/BOLSILLO/.test(x))&&
   (['Buzo','Campera','Chaleco'].includes(kind)||base?.design?.shirt?.zip);
  const pouch=labels.some(x=>x.includes('CANGURO'));
  const name=base?.name.split(' + ')[0];
- const front=parts[desc.primary],bounds=contourMeasures(front,desc.primary);
  const bodyHeight=bounds?(desc.vertical?bounds.h:bounds.w):0;
- return {kind,tags,s,sleeve,withoutSleeves,v,zip,pouch,name,model,front,bodyHeight,
+ return {kind,tags,s,sleeve,withoutSleeves,v,tip,zip,pouch,name,model,front,bodyHeight,
   rearPocket:labels.some(x=>x.includes('BOLSILLO TRASERO'))&&!base?.name.includes(' + '),
-  detail:base?.detail,extra:base?.name.split(' + ')[1]}
+  detail:tip?base?.detail?.split(' · ').filter(t=>!/(cuello|escote) redondo/i.test(t)).join(' · '):base?.detail,
+  extra:base?.name.split(' + ')[1]}
 }
 function productPrompt(profile,source,style,fabric,color,details){
- const marked=source==='sketch'&&profile.model?.params?.placements?.length;
+ const offset=source==='sketch'&&Math.abs(profile.tip?.offset)>1e-6;
+ const marked=offset||source==='sketch'&&profile.model?.params?.placements?.length;
  const poses={flat:marked?'Frente en plano, respetando el lado, tamaño y posición de cada detalle visible.':'Frente en plano, extendida y simétrica.',
   volume:'Frente con caída natural en maniquí invisible.',
   person:'Persona adulta de pie, de frente, pose natural sin tapar detalles.'};
@@ -70,7 +73,8 @@ function productPrompt(profile,source,style,fabric,color,details){
  return ['Generá una única fotografía realista de catálogo de '+(kind||'la prenda adjunta')+' confeccionada. Solo imagen.',
   sketch?'Respetá proporciones y construcción del boceto. Color '+color+'.':
    'Conservá solo la prenda, color, silueta, proporciones, costuras y recortes visibles. Sin copiar identidad ni fondo.',
-  traits?traits+'.':'',fabric?'Tejido '+fabric+'.':'',details.trim(),poses[style],
+  traits?traits+'.':'',offset?'Conservá la punta descentrada de la V tal como se ve en el boceto.':'',
+  fabric?'Tejido '+fabric+'.':'',details.trim(),poses[style],
   'Cuadrada, prenda entera centrada con margen, fondo blanco, luz suave, sombra sutil, textura real. Sin texto, marcas, etiquetas, cotas, líneas de molde, adornos inventados ni partes ocultas.'].filter(Boolean).join(' ')
 }
 // Las medidas se proyectan a la misma altura que la silueta, sin usar
@@ -83,8 +87,8 @@ function productNeck(p,scale,chest){
  const first=pts.reduce((a,v)=>v[1]<a[1]?v:a);
  const neck=Math.abs(first[0]-center)*scale;
  const inner=pts.filter(([x,y])=>Math.abs(x-center)<b.w*.025&&y<b.y+.44*b.h);
- if(!inner.length||neck<15||neck>chest*.73)return null;
- const depth=(Math.min(...inner.map(v=>v[1]))-b.y)*scale;
+ if(!inner.length&&!p.tip||neck<15||neck>chest*.73)return null;
+ const depth=((p.tip?.y??Math.min(...inner.map(v=>v[1])))-b.y)*scale;
  const nodes=p.front.nodes.map(n=>[Math.abs(n.p[0]-center)*scale,(n.p[1]-b.y)*scale]);
  const shoulders=nodes.filter(([x,y])=>y>2&&y<.16*b.h*scale&&x>neck+10);
  const shoulder=shoulders.length?Math.max(...shoulders.map(([x])=>x)):0;
@@ -222,7 +226,8 @@ function productArt(p,color){
   const body=top+armhole+`L${end} 494 Q0 506 ${-end} 494`+
    trace([...edge].reverse(),-1)+`Q${-armX} ${under*.8} ${-shoulder} 26Z`;
   extent=Math.max(extent,...edge.map(([x])=>x+20));
-  const neckline=(r,h)=>p.v?`M${-r} 0 L0 ${h} L${r} 0`:`M${-r} 0 C${-r*.92} ${h*1.3} ${r*.92} ${h*1.3} ${r} 0`;
+  const tipX=round(clamp((p.tip?.offset||0)*scale,4-neck,neck-4));
+  const neckline=(r,h)=>p.v?`M${-r} 0 L${tipX} ${h} L${r} 0`:`M${-r} 0 C${-r*.92} ${h*1.3} ${r*.92} ${h*1.3} ${r} 0`;
   art+=path(body)+(has('Raglán')?'':pair(seam(side)))+panel(neckline(neck+7,depth+9))+shade(neckline(neck,depth))+
    path(neckline(neck-4,depth-4),'#13203094');
   art+=seam(`M${-end} 483Q0 495 ${end} 483`);

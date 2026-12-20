@@ -89,6 +89,7 @@ function lotDescription(family,name,parts,upright=false){
  const tags=pieceTraits(family,all);
  if(/RAGLAN/.test(lotPlain(name))&&!tags.includes('Raglán'))tags.push('Raglán');
  const hint=lotPlain(name);
+ if(family==='PANTALONES'&&/\bJOGGERS?\b/.test(hint))tags.push('Jogger');
  const short=arms.some((p,i)=>/CORTA/.test(p.label)||(!/LARGA/.test(p.label)&&sleeves[i]<.57));
  const long=arms.some((p,i)=>/LARGA/.test(p.label)||(!/CORTA/.test(p.label)&&sleeves[i]>=.57));
  const sleeve=lotUpper(family)?(/MUSCULOSA|SIN MANGA/.test(hint)?'none':short&&long?'both':short?'short':long?'long':''):'';
@@ -358,9 +359,8 @@ function lotCandidate(entries,q,reference,fixed=false,scan=null){
  if(!ratio&&(!structural||q.reading))return null;
  // Si la foto muestra una construcción distintiva y el molde no permite
  // confirmarla, mantenerlo en la lista para revisar, sin sugerirlo por proporción.
- const required=q.visual?(q.tags||[]).filter(t=>t==='Capucha'||t==='Raglán'):[];
  const ranked=lotRanking(entries,q).filter(e=>{
-  if(e.unidentified||!required.every(t=>e.tags.includes(t)))return false;
+  if(e.unidentified||q.visual&&missingConstruction(e,q))return false;
   const {hits,near,conflicts}=compareTraits(e,q);
   if(conflicts.length)return false;
   if(!ratio)return hits.length>=1&&hits.length+near.length>=2||q.widths&&e.silhouette&&hits.length>=1;
@@ -408,6 +408,7 @@ function reviewLotSuggestion(answer,q,tee,cards,proposalForCatalog){
  const {reference,fixed}=lotAlternative(answer,q,tee);
  const entries=answer.locals||comparisonEntries();
  const match=lotCandidate(entries,q,reference,fixed,answer.scan);
+ if(match&&q.preferWorkshop&&!fixed)match.preferred=true;
  $('lotAnswer').textContent=q.visual?'Ver opciones de mi carpeta':'Comparar respuesta con mis moldes';
  if(!match){
   if(tee)cards(()=>showMatches(null,null,lotRanking(entries,q).slice(0,6),q,proposalForCatalog));
@@ -428,7 +429,7 @@ function reviewLotSuggestion(answer,q,tee,cards,proposalForCatalog){
  }
  const {entry,preferred}=match;
  const origin=entry.saved?'Mis moldes':'Carpeta ADS';
- const proposal=match.proposal=preserveLotTuning(entry,match.proposal);
+ const proposal=match.proposal=q.preferWorkshop?{tuning:{}}:preserveLotTuning(entry,match.proposal);
  const svg=shelfDrawing(entry.saved||entry);
  if(!svg)throw Error('Vista no disponible');
  cards(()=>{
@@ -514,7 +515,7 @@ function lotProposal(e,q){
  const assembledDiff=ratio&&e.silhouette?Math.log(ratio/e.silhouette.ratio):diff;
  const margin=q.visual?lotVisualLimit:.30;
  const safe=!q.worn&&!q.uncertain&&!compareTraits(e,q).conflicts.length&&!e.partial&&!e.tags?.includes('Panel lateral')&&
-  (!q.visual||!['Capucha','Raglán'].some(tag=>q.tags?.includes(tag)&&!e.tags?.includes(tag)))&&
+  (!q.visual||!missingConstruction(e,q))&&
   Math.abs(assembledDiff)<margin&&(diff===0||Math.sign(assembledDiff)===Math.sign(diff));
  const design=!ratio&&q.visual&&q.family==='CAMPERAS'&&q.waistLength&&q.wideBody&&
   e.silhouette?.ratio<1&&['Cierre','Cuello alto'].every(t=>q.tags.includes(t)&&e.tags.includes(t));
@@ -634,7 +635,7 @@ function lotCategory(path,foldersOnly=false){
  const hit=names.find(([key,label])=>words.includes(key)||words.includes(lotPlain(label)));
  if(hit)return hit[0];
  if(words.some(x=>['CAMISETA','MUSCULOSA','REM'].includes(x)))return 'REMERAS';
- if(words.some(x=>['PANT','JOGGING','JEAN'].includes(x)))return 'PANTALONES';
+ if(words.some(x=>['PANT','JOGGING','JOGGER','JOGGERS','JEAN'].includes(x)))return 'PANTALONES';
  return 'OTROS'
 }
 async function scanLotFiles(files,progress=()=>{},cancel=()=>false){

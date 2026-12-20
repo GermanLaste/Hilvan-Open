@@ -616,6 +616,7 @@ function openReview(task){
    showReviewResult(results);reviewCriteria=nextCriteria;
    $('reviewError').textContent='';settings.open=false;
    settings.querySelector('summary').textContent='Criterios de revisión'+(nextCriteria.base&&dxfScale()?' · ±'+nextCriteria.base+' mm':'')+(nextCriteria.goal&&dxfScale()?' · Con ficha':'')+(nextCriteria.details.trim()?' · Con detalles':'');
+   return results
   }catch(e){
    $('reviewError').textContent=e.message;
    settings.open=true;$('reviewRows').replaceChildren();$('reviewFilters').replaceChildren();
@@ -623,6 +624,11 @@ function openReview(task){
   }
  }
  $('reviewRun').onclick=run;
+ $('sampleOpen').onclick=()=>{
+  const result=run();
+  if(result)sampleSheet.open(result);
+  else $('reviewError').scrollIntoView({block:'nearest'})
+ };
  openAccessories();tramos.open();
  settings.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();run()}};
  run();seamFit.open();openCollarReview();jacketPilot.open();panelRepair.open();sleeveDesk.open();$('reviewDialog').showModal();

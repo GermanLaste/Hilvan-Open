@@ -164,3 +164,11 @@
 !/fuente/test-medidas-pieza-edge.cjs
 !/fuente/avisos-trazo.js
 !/fuente/test-avisos-trazo-edge.cjs
+!/fuente/lectura-visual.js
+!/fuente/test-foto-molde-edge.cjs
+!/fuente/ficha-tecnica.js
+!/fuente/test-ficha-tecnica-edge.cjs
+!/docs/validacion.md
+!/fuente/validar-fotos.cjs
+!/fuente/test-validar-fotos.cjs
+!/web/verificar-zip.ps1

@@ -218,10 +218,11 @@ function dxfFormat(unit){
   coord:cm?v=>+(round(v)/10).toFixed(5):round
  }
 }
+const teeLayers=['DELANTERO','ESPALDA','MANGA_X2','CANESU','ESPALDA_INF'];
 function dxfGuide(pieces,mm,unit='mm'){
  if(!Number.isFinite(mm)||mm<=0)throw Error('Definí la escala antes de exportar.');
  const {header,coord}=dxfFormat(unit);
- const layers=['DELANTERO','ESPALDA','MANGA_X2','CANESU','ESPALDA_INF'];
+ const layers=teeLayers;
  const group=[...header,0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,pieces.length];
  for(const p of pieces)group.push(0,'LAYER',2,layers[pieceNames.indexOf(p.name)],70,0,62,7,6,'CONTINUOUS');
  group.push(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');

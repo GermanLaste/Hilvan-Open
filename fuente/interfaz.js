@@ -450,6 +450,7 @@ function toggleReading(open){
  }
 }
 function resetReading(){
+ visualFacts.reset();
  $('photoClue').open=false;$('pasteNotice').hidden=true;
  $('readingType').value=$('visualBase').value=$('visualOperation').value='';
  $('lotPrompt').checked=false;
@@ -497,6 +498,7 @@ function parseAnalysis(str){
  return checkedAnalysis(obj);
 }
 function reviewBase(cards,plan){
+ $('photoFacts').hidden=$('workshopChoice').hidden=true;
  readingLabel='';
  delete $('apply').dataset.visual;
  $('readingTypeBox').hidden=$('visualCatalog').hidden=true;
@@ -554,7 +556,14 @@ function review(present=true){
   return byBase.get(entry)
  }
  // La última selección de cada evaluación define la grilla que se dibuja.
- let drawCards=()=>showMatches();
+ let drawCards=()=>{
+  if(!$('dialog').hidden&&$('answer').value.trim()&&$('error').textContent&&$('matches')&&!params){
+   const grid=$('matches');grid.hidden=true;grid.replaceChildren();delete grid.dataset.selection;
+   matchInputs.delete(grid);$('pickHint').textContent='Revisá la respuesta o elegí sin IA.';
+   return
+  }
+  showMatches()
+ };
  const cards=draw=>{drawCards=draw};
  const answer=reviewBase(cards,plan);
  showReadingOriginals(answer&&!tee?readingLabel||$('garment').value:'',answer?.query);
@@ -582,6 +591,7 @@ function review(present=true){
  return result
 }
 $('answer').oninput=()=>{
+ visualFacts.reset();
  delete $('readingBase').dataset.answer;
  $('readingType').value=$('visualBase').value=$('visualOperation').value='';
  return review()

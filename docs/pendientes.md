@@ -6,6 +6,8 @@
 
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
 |---|---|---|
+| Foto a copia deportiva | Lectura simulada, correcciones, hasta tres alternativas, prioridad de taller, buzo con bolsillo de 38 cm, historial, descarga, reapertura y DXF sin escala. Se incluyen remera, campera, short, jogger y calza. | [Foto a molde](../fuente/test-foto-molde-edge.cjs) |
+| Ficha técnica y guía DXF | Márgenes por borde, cantidades, hilo y piquetes temporales, impresión y comprobación de contornos en mm y cm. Falta contrastar con el taller. | [Ficha técnica](../fuente/test-ficha-tecnica-edge.cjs) |
 | Revisar la forma al mover puntos | Escote en V, desvío lateral, zigzag, curvas y cruces, inserciones y traslados, historial y pantalla angosta. Pendiente contrastar el umbral visual con los criterios de un modelista. | [Avisos de trazado](../fuente/test-avisos-trazo-edge.cjs) |
 | Cambiar medidas y arrastrar bolsillos | Tamaños finales, duplicados con curvas, arrastre y cancelación, boceto en vivo, lectura simulada con y sin ajustes, historial y reapertura. Pendiente validar la interpretación con fotos y respuestas reales del taller. | [Ajustar pieza](../fuente/test-medidas-pieza-edge.cjs) |
 | Organizar piezas y elegir detalles | Se comprobaron 32 contornos, la marca en el boceto, historial, lectura de la copia y DXF. Pendiente probar tamaños y uniones con un modelista. | [Piezas](../fuente/test-piezas-edge.cjs) |
@@ -30,6 +32,8 @@
 Para repetir cada prueba, usá el entorno de [comprobación técnica](guia.md#comprobación-técnica-de-las-costuras) y reemplazá el nombre del script por el de la tabla. Indicá el HTML autónomo como primer argumento.
 
 ## Próxima prueba
+
+Aplicar el [protocolo de 100 referencias](validacion.md) cuando estén disponibles fotos autorizadas, bases identificadas y criterio independiente de un modelista. La demo y las anotaciones ficticias comprueban el recorrido y las cuentas. La beta pública es anterior a la demo. Antes de anunciar otra descarga, [verificar el ZIP](../web/README.md#comprobación). La progresión de talles requiere una tabla del taller y una base revisada.
 
 En Windows, repetir el [guardado de la campera](guia.md#comprobar-el-guardado-en-windows) con lector de pantalla. Verificar qué anuncia al guardar, cancelar y reabrir, y dónde queda el foco al volver del selector. Las pruebas en teléfonos físicos quedan postergadas.
 

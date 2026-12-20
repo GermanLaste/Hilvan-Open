@@ -32,7 +32,7 @@ El [encargo de investigación de requisitos](docs/investigar-requisitos.md) se u
 
 Se pide solo la imagen y una vista frontal en plano, en maniquí invisible o con una persona adulta, según la opción elegida. Con el **boceto**, la consigna identifica la prenda y conserva proporciones, color y detalles de diseño. Puede usar el nombre público de la base incluida, su descripción, rasgos reconocidos y el tipo de bolsillo. Con **foto original** o **resultado**, pide conservar lo visible en la imagen y evitar reproducir la identidad y el fondo. Las tres opciones permiten indicar presentación, tejido y detalles escritos expresamente. Se pide una sola foto cuadrada, sin texto, marcas, cotas ni líneas de molde.
 
-Al preparar un boceto en plano con ubicaciones de accesorios, la consigna pide conservar el lado, el tamaño y la posición visibles en vez de exigir simetría. El dibujo se recalcula localmente.
+Al preparar un boceto en plano con ubicaciones de accesorios o una V descentrada reconocida, la consigna pide conservar el lado, el tamaño y la posición visibles. En las tres presentaciones se pide mantener la punta descentrada cuando el boceto la muestra. El dibujo se recalcula localmente.
 
 El texto generado excluye rutas, nombres libres de archivos o piezas, coordenadas, medidas y datos de la edición. Revisá lo que escribas en los detalles. El sitio puede recibir el boceto al adjuntarlo. La foto original y el resultado se comparten solo a mano. La respuesta esperada es una imagen, sin JSON ni cambios en la mesa.
 
@@ -51,6 +51,14 @@ La lectura visual sirve también para una carpeta vinculada después de pegar la
 ```
 
 En `detalles` se enumeran solo rasgos visibles y sin repetir. La [lista de construcción](fuente/construccion.js) varía según la prenda. Puede incluir cuello, hombro, amplitud de manga, cartera, cintura, pierna, vuelo, recortes, manijas o visera. Una lista vacía indica falta de información. En una manga recogida se pide `manga` en null. Se conservan las respuestas anteriores y se reconocen algunas expresiones afirmativas de `rasgos`.
+
+En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El campo opcional `espalda` admite `"visible"` o `null`. Si se omite o la descripción indica que está tapada, queda desconocida. Con un bolsillo canguro identificado se usa el detalle específico una sola vez. El subtipo `Jogger` se compara dentro de Pantalón. Para reproducir la demo sin enviar una foto, cargá una referencia de prueba y pegá esta respuesta en **Detectar por la foto**.
+
+```json
+{"prenda":"Buzo","visible":true,"manga":"larga","espalda":null,"detalles":["Capucha","Raglán","Puño","Banda de cintura","Bolsillo canguro"],"proporcion":0.83,"rasgos":"Capucha y bolsillo canguro.","dudas":"La espalda no se ve."}
+```
+
+**Corregir lo visible** actualiza únicamente la comparación local. Quitar un rasgo inferido impide que la descripción vuelva a introducirlo. Cambiar la manga descarta la proporción de manga anterior. La visibilidad de la espalda no habilita a reconstruirla. Los controles de catálogo opcionales y la lectura específica de remeras mantienen sus formatos.
 
 ### Elementos visibles del frente
 
@@ -75,7 +83,7 @@ Sin `base`, el objeto `ajustes` describe objetivos visibles. Con o sin silueta, 
 
 Hilván prueba los controles del catálogo en memoria y vuelve a proyectar el frente de la copia. Compara la proporción, la forma relativa de las tres secciones o el ruedo y la relación de manga disponible. Si ninguna combinación ensayada mejora la comparación conserva la geometría de partida. Las propuestas descriptivas para camperas se indican aparte. Los valores físicos del panel provienen del molde y su escala.
 
-Al cargar una foto desde el inicio, la comparación local funciona sin chat ni clave. Si hay una silueta reconocible, muestra hasta cuatro opciones cercanas de la carpeta ADS y otras cuatro del catálogo. La tarjeta indica si incluye ajustes. Una estimación de torso sobre una persona sirve solo para ordenar. Para revisar más alternativas se puede abrir **Comparar con mi lote**.
+Al cargar una foto desde el inicio, la comparación local funciona sin chat ni clave. Si hay una silueta reconocible, muestra hasta tres opciones entre la carpeta ADS y el catálogo. La tarjeta indica si incluye ajustes. Una estimación de torso sobre una persona sirve solo para ordenar. Para revisar más alternativas se puede abrir **Comparar con mi lote**.
 
 En la lectura visual se compara siempre el catálogo local de la prenda, incluso con ADS vinculados u originales guardados. La casilla de la consulta solo cambia los datos públicos enviados al chat. La coincidencia por rótulos se distingue de los indicios geométricos. El orden pondera la construcción y compara la proporción y el perfil disponibles con el [frente estimado](fuente/silueta.js). El armado se calcula en memoria. Un dato oculto queda sin confirmar. Un conflicto de construcción impide la adaptación automática. Con opciones muy próximas se conserva la elección manual salvo el [desempate por silueta de ADS](docs/guia.md#comparar-con-mi-lote). Sin proporción fiable se puede sugerir una copia por construcción. Los objetivos independientes, como un ruedo visible, pueden habilitar ajustes específicos.
 

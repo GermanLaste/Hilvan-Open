@@ -390,6 +390,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="reviewContent">
 <button id="reviewAll" hidden>Ver toda la revisión</button>
 <p id="reviewScope"></p>
+<button id="sampleOpen" aria-haspopup="dialog">Ficha técnica · PDF</button>
+<p id="samplePending">Revisá márgenes por borde, piquetes, hilo y cantidades de corte.</p>
 <p id="seamSummary" hidden></p>
 <div id="reviewFilters" role="group" aria-label="Filtrar resultados"></div>
 <div id="reviewRows" aria-live="polite"></div>
@@ -591,6 +593,32 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <div class="reviewFoot">Las curvas son aproximadas. El modelista verifica medidas, márgenes, costuras y calce. No usar para corte.</div>
 </dialog>
+<dialog id="sampleDialog" aria-labelledby="sampleTitle">
+<div class="between aiHead"><h1 id="sampleTitle">Ficha técnica</h1><button id="samplePrint" class="main">Imprimir / guardar PDF</button><button id="sampleClose" autofocus>Cerrar</button></div>
+<div class="sampleBody">
+<p>Elegí <strong>Guardar como PDF</strong> en la impresión. Revisá los rótulos y desactivá los encabezados del navegador para ocultar la ruta del archivo. La foto queda afuera.</p>
+<details id="sampleDetails">
+<summary>Completar datos del taller</summary>
+<p>Al editar un campo se actualiza la vista previa. Estos datos duran en esta copia abierta mientras se conserve el contorno y su escala. No cambian el trazado ni se guardan en el proyecto o el DXF.</p>
+<label>Pieza<select id="samplePiece"></select></label>
+<div class="reviewFields">
+<label>Cantidad de corte<input id="sampleCutCount" inputmode="numeric" maxlength="5" placeholder="Pendiente"></label>
+<label>Sentido del hilo<input id="sampleGrain" maxlength="120" placeholder="Pendiente"></label>
+<label>Piquetes y posición<input id="sampleNotches" maxlength="180" placeholder="Pendiente"></label>
+<label>Borde<select id="sampleEdge"></select></label>
+</div>
+<div class="flex">
+<div id="sampleEdgeDrawing" aria-hidden="true"></div>
+<label>Margen de costura (mm)<input id="sampleAllowance" inputmode="decimal" maxlength="12" placeholder="Pendiente"></label>
+</div>
+<p>El borde 1 va del punto 1 al 2. El último vuelve al primero. Elegí todos para asignar un margen común y después ajustá cada excepción. Dejá el campo vacío para quitar el dato. Cero indica sin margen.</p>
+<p id="sampleError" role="alert"></p>
+</details>
+<p id="sampleStatus" role="status"></p>
+<article id="samplePreview"></article>
+</div>
+</dialog>
+<section id="samplePaper" aria-label="Ficha para imprimir"></section>
 <dialog id="commandDialog" aria-labelledby="commandTitle">
 <div class="between"><h1 id="commandTitle">Buscar herramienta</h1><button id="commandClose">Cerrar</button></div>
 <input id="commandQuery" type="text" autocomplete="off" aria-label="Buscar herramienta o tarea" placeholder="Probá con ruedo, costura, escala o Audaces…" autofocus>
@@ -957,7 +985,13 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <aside id="traceNotice" aria-label="Sugerencia de trazado" hidden>
 <button type="button" id="traceDismiss" aria-label="Ocultar sugerencia" title="Ocultar sugerencia">×</button>
 <div role="status" aria-live="polite"><strong id="traceTitle"></strong><p id="traceMessage"></p></div>
-<div class="flex"><button type="button" id="traceLocate">Ver punto</button><button type="button" id="traceNext" hidden>Otro aviso</button></div>
+<div class="flex">
+<button type="button" id="traceLocate">Ver punto</button>
+<button type="button" id="tracePreview" hidden>Ver V centrada</button>
+<button type="button" id="traceApply" hidden>Aplicar centrado</button>
+<button type="button" id="traceKeep" hidden>Conservar asimetría</button>
+<button type="button" id="traceNext" hidden>Otro aviso</button>
+</div>
 </aside>
 <div class="hud"><div class="scaleBox"><span id="scale">SIN ESCALA</span></div><div><button id="less" aria-label="Alejar">−</button><b id="zoom">100%</b><button id="more" aria-label="Acercar">+</button><button id="focusPiece" title="Acercar la pieza seleccionada · F">Ver pieza</button><button id="fit" title="Ver todas las piezas">Todas</button></div></div></div></div>
 <div id="inspector" role="group" aria-label="Propiedades de la herramienta"></div><div class="foot"><span id="status" aria-live="polite"></span><b id="coords"></b><p class="source"><span id="fileNote">Borrador sin márgenes de costura. No usar para corte.</span> <span id="credit"></span></p></div></section>
@@ -1099,6 +1133,20 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="readingTypeBox" hidden>
 <label for="readingType">Prenda para comparar</label>
 <select id="readingType"><option value="">Elegí el tipo de prenda</option></select>
+<div id="photoFacts" hidden>
+<p id="observedFacts" class="sub" aria-live="polite"></p>
+<details id="correctFacts">
+<summary>Corregir lo visible</summary>
+<p class="sub">Marcá solo lo que reconocés. Lo demás queda en duda. Se vuelve a comparar en este equipo.</p>
+<label id="observedArm">Manga
+<select id="factSleeve"><option value="">Desconocida</option><option value="corta">Corta</option><option value="larga">Larga</option><option value="sin">Sin mangas</option></select></label>
+<label>Espalda
+<select id="factBack"><option value="">Desconocida</option><option value="visible">Visible</option></select></label>
+<div id="factList"></div>
+<button id="resetFacts">Restaurar lectura</button>
+</details>
+<label id="workshopChoice" hidden><input type="checkbox" id="preferWorkshop"> Priorizar bases del taller</label>
+</div>
 </div>
 <div id="readingFallback" hidden>
 <p id="readingMismatch" role="status"></p>
@@ -1261,6 +1309,7 @@ const photos=[];
 <script src="ayuda.js"></script>
 <script src="geometria-lote.js"></script>
 <script src="construccion.js"></script>
+<script src="lectura-visual.js"></script>
 <script src="silueta.js"></script>
 <script src="foto-lote.js"></script>
 <script src="boceto-bolsillos.js"></script>
@@ -1271,6 +1320,7 @@ const photos=[];
 <script src="costuras.js"></script>
 <script src="ajuste-costuras.js"></script>
 <script src="revision.js"></script>
+<script src="ficha-tecnica.js"></script>
 <script src="detalles.js"></script>
 <script src="campera.js"></script>
 <script src="recorte-manga.js"></script>

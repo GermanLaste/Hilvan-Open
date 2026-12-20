@@ -11,6 +11,7 @@ const ref = /^[a-f0-9]{40}$/.test(sha) ? sha : 'main'
 const home = fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
   .replaceAll('Hilvan-Open/tree/main','Hilvan-Open/tree/'+ref)
   .replaceAll('Hilvan-Open/blob/main/','Hilvan-Open/blob/'+ref+'/')
+  .replace('<!-- Descarga de esta revisión -->',ref==='main'?'':`<a class="link" href="https://github.com/GermanLaste/Hilvan-Open/archive/${ref}.zip">ZIP de esta revisión web · en desarrollo <svg><use href="#download"/></svg></a>`)
 fs.writeFileSync(path.join(out,'index.html'),home)
 for (const file of ['campera.webp','marca.svg','trazo.svg','dm-sans.woff2','newsreader.woff2','italic.woff2','dm-sans-LICENSE.txt','newsreader-LICENSE.txt']) copy('recursos/'+file,'recursos/'+file)
 copy('../docs/mesa-nocturna.png','recursos/mesa.png')
@@ -27,4 +28,10 @@ html = html.replaceAll('<script src="','<script src="/app/')
   .replace('<li id="productFolder">','<li id="productFolder">La extensión requiere la versión local. <a href="https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip">Descargá el ZIP</a>, extraelo y abrí Abrir Hilván.html. ')
   .replace('</html>', '<script src="/app/practica.js"></script></html>')
 fs.writeFileSync(path.join(out,'app/index.html'),html)
+// Atajo local con las mismas fuentes de la web, sin iniciar un servidor.
+if(ref==='main'){
+ const demo=html.replace('<html lang="es">','<html lang="es" data-practica="buzo">')
+   .replaceAll('="/app/','="./app/').replace('="/recursos/','="./recursos/')
+ fs.writeFileSync(path.join(out,'demo-buzo.html'),demo)
+}
 console.log('Mesa preparada con '+modules.length+' módulos en '+out)

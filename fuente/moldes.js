@@ -465,41 +465,68 @@ function patternState(){
   ...(walks.some(Boolean)?{walks}:{}),...pairs,...(dxfFit?{fit:dxfFit.data,comparison}:{})}
 }
 // La guía agrupa los trazos por pieza y conserva las capas. Los originales quedan en la edición.
-function exportPattern(unit='mm'){
+function exportPattern(unit='mm',audit){
  const factor=dxfScale();
  if(!factor)throw Error('Definí la escala con Medir antes de exportar.');
  const shapes=patternShapes(ops);
  const raw=creditDxf(drawDxf(shapes,factor,unit),pattern.publication);
- if(pattern.ads)checkAdsGuide(raw,shapes,factor,unit);
- else preparePattern({name:'Guía',text:raw});
+ const check=checkGuide(raw,shapes,factor,unit);
+ if(!pattern.ads)preparePattern({name:'Guía',text:raw});
+ if(audit)audit(check);
  return raw
 }
-// Una guía puede tener más vértices que los admitidos para editar un DXF.
-// Conservar todas las muestras y verificar el archivo en la unidad de destino.
-function checkAdsGuide(raw,shapes,factor,unit){
- const parsed=readDxf(raw),cm=unit==='cm';
- const fail=()=>{throw Error('El DXF no conserva los contornos ADS o la unidad elegida.')};
- if(parsed.units!==(cm?5:4)||parsed.paths.length!==shapes.length||parsed.omitted.length)fail();
- for(const [i,part] of shapes.entries()){
-  const path=parsed.paths[i],vertices=points(part.nodes);
-  if(!path.closed||path.layer!==part.layer||path.pts.length!==vertices.length)fail();
-  for(let j=0;j<vertices.length;j++){
-   const [x,y]=vertices[j],[a,b]=path.pts[j],k=cm?10:1;
-   if(Math.abs(a*k-x*factor)>.000051||Math.abs(b*k+y*factor)>.000051)fail()
-  }
- }
+function exportGuide(unit,audit){
+ if(pattern)return exportPattern(unit,audit);
+ const shapes=currentShapes(),raw=dxfGuide(shapes,mm,unit);
+ const check=checkGuide(raw,shapes,mm,unit,true);
+ if(audit)audit(check);
+ return raw
 }
-function drawDxf(shapes,factor,unit='mm'){
- const {header,coord}=dxfFormat(unit);
+// Una guía ADS puede superar los límites del editor. Comprobar sus muestras
+// con el lector DXF, como en el resto de las guías.
+function checkAdsGuide(raw,shapes,factor,unit){
+ return checkGuide(raw,shapes,factor,unit)
+}
+function guideGroups(shapes){
  const groups=new Map();
  for(const part of shapes){
   if(!groups.has(part.group))groups.set(part.group,[]);
   groups.get(part.group).push(part)
  }
+ return [...groups.values()]
+}
+function checkGuide(raw,shapes,factor,unit,tee=false){
+ const parsed=readDxf(raw),cm=unit==='cm',k=cm?10:1;
+ const fail=()=>{throw Error('El DXF no conserva los contornos o la unidad elegida.')};
+ if(parsed.units!==(cm?5:4)||parsed.paths.length!==shapes.length||parsed.omitted.length)fail();
+ const b=tee?box(shapes.flatMap(p=>points(p.nodes))):null;
+ const groups=tee?[shapes]:guideGroups(shapes);
+ let i=0,maxGap=0,closedCount=0;
+ for(const [group,parts] of groups.entries())for(const part of parts){
+  const closed=tee||part.closed,layer=tee?teeLayers[pieceNames.indexOf(part.name)]:part.layer;
+  const path=parsed.paths[i++],vertices=closed?points(part.nodes):part.nodes.map(n=>n.p);
+  if(path.closed!==closed||path.layer!==layer||path.pts.length!==vertices.length||(!tee&&path.group?.id!==group+1))fail();
+  let length=0;
+  for(let j=0;j<vertices.length;j++){
+   const [x,y]=vertices[j],[u,v]=path.pts[j];
+   // El redondeo es de cuatro decimales de mm, incluso al escribir en cm.
+   if(Math.abs(u*k-(x-(b?b.x:0))*factor)>.000051||Math.abs(v*k-((b?b.y+b.h:0)-y)*factor)>.000051)fail();
+   if(closed)length+=dist(path.pts[j],path.pts[(j+1)%vertices.length])
+  }
+  if(closed){
+   closedCount++;
+   const original=part.nodes.reduce((sum,_,j)=>sum+lengthOf(part.nodes,j),0);
+   maxGap=Math.max(maxGap,Math.abs(original*factor-length*k))
+  }
+ }
+ return {closedCount,maxGap,paths:i}
+}
+function drawDxf(shapes,factor,unit='mm'){
+ const {header,coord}=dxfFormat(unit);
  const data=[...header,0,'SECTION',2,'BLOCKS'];
  const inserts=[];
  let number=0;
- for(const parts of groups.values()){
+ for(const parts of guideGroups(shapes)){
   const label=parts.find(p=>p.closed)?.label||parts[0].label;
   const key='HILVAN_'+(++number)+'_'+label.replace(/[^a-z0-9áéíóúüñ_-]/gi,'_').slice(0,20);
   data.push(0,'BLOCK',8,0,2,key,70,0,10,0,20,0,30,0);

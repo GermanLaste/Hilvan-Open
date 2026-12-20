@@ -64,11 +64,29 @@ const traceAdvice=(()=>{
   if(Math.abs(dy)>eps*.25)moves.push(measure(Math.abs(dy))+(dy>0?' hacia abajo':' hacia arriba'));
   return moves.join(' y ')
  }
- function symmetry(ns,base,ref,time,last,axis,start,eps,neck){
+ function axisSum(ns,base,ref,axis){
   const values=base.map(n=>n.p[axis]);
   const shifts=ref.map((n,i)=>ns[i].p[axis]-n.p[axis]).sort((a,b)=>a-b);
   const shift=(shifts[Math.floor((ns.length-1)/2)]+shifts[Math.floor(ns.length/2)])/2;
-  const sum=Math.min(...values)+Math.max(...values)+2*shift;
+  return Math.min(...values)+Math.max(...values)+2*shift
+ }
+ // El boceto comparte con el aviso el eje original, las inserciones y el
+ // traslado de la pieza completa. La V permanece visible después de centrarla.
+ function neckTip(part){
+  if(part?.label!=='Delantero')return;
+  const base=sources([part]).get(part.name);
+  if(!base||mirrorStart(base,0)<0)return;
+  const {ref}=reference(base,ops[part.name]),ns=part.nodes;
+  if(ref.length!==ns.length)return;
+  const neck=neckline(part,ref,box(base.map(n=>n.p)));
+  if(!neck?.tip)return;
+  const [x,y]=ns[neck.center].p;
+  const [left,right]=neck.corners.map(i=>ns[i].p[0]);
+  if(x<=left||x>=right)return;
+  return {offset:x-axisSum(ns,base,ref,0)/2,y}
+ }
+ function symmetry(ns,base,ref,time,last,axis,start,eps,neck){
+  const sum=axisSum(ns,base,ref,axis);
   const reflect=p=>axis?[p[0],sum-p[1]]:[sum-p[0],p[1]];
   let best;
   for(let i=0;i<ns.length;i++){
@@ -87,8 +105,11 @@ const traceAdvice=(()=>{
     // Si se desplazó el ancla, el movimiento también arrastra ambos
     // tiradores. Priorizar la corrección del ancla en ese caso.
     const score=gap*(changed?1.01:1)*(t ? .45:1);
-    if(best&&(best.score>score+eps*.01||Math.abs(score-best.score)<=eps*.01&&best.order>=changed))continue;
-    best={score,order:changed,index,side,onAxis,goal,gap,handle:t?t>.5?'l':'r':'p',p}
+    // Una asimetría mayor en otra zona no debe ocultar la punta de la V.
+    const tip=!!(onAxis&&neck?.tip&&index===neck.center);
+    if(best?.tip&&!tip)continue;
+    if(best?.tip===tip&&(best.score>score+eps*.01||Math.abs(score-best.score)<=eps*.01&&best.order>=changed))continue;
+    best={score,order:changed,index,side,onAxis,goal,gap,handle:t?t>.5?'l':'r':'p',p,tip}
    }
   }
   if(!best)return;
@@ -99,13 +120,13 @@ const traceAdvice=(()=>{
    title=zone+' · curvas diferentes';
    body=point+'. La curva se separa unos '+measure(gap)+' de su reflejo. Revisá el tirador de '+(handle==='r'?'salida':'entrada')+' si buscás simetría.'
   }else if(onAxis){
-   title=atNeck?(neck.tip?'Escote en V · punta descentrada':'Escote descentrado'):'Punto fuera del eje';
+   title=atNeck?(best.tip?'Escote en V · punta descentrada':'Escote descentrado'):'Punto fuera del eje';
    body=point+'. Para recuperar la simetría, movelo '+correction(p,goal,eps)+'.'
   }else{
    const pair=side===undefined?'el otro lado':'el punto '+(side+1);
    body=point+'. Para mantener la simetría con '+pair+', movelo '+correction(p,goal,eps)+'.'
   }
-  return {kind:'mirror',axis,index,handle,title,body,goal:handle==='p'?goal:null,side,score:gap}
+  return {kind:'mirror',axis,index,handle,title,body,goal:handle==='p'?goal:null,side,score:gap,tip:best.tip}
  }
  function kink(ns,ref,last,eps,neck){
   const turns=ns.map((_,i)=>turn(ns,i)),prior=ref.map((_,i)=>turn(ref,i));
@@ -189,6 +210,18 @@ const traceAdvice=(()=>{
   panel.hidden=true;active=null;
   return ''
  }
+ // Probar la misma operación que se guardará. Mover el ancla también mueve
+ // sus dos tiradores, sin alterar la profundidad ni los demás vértices.
+ function centerTip(part,issue){
+  const ns=copy(part.nodes),i=issue.index,prev=wrap(i-1,ns.length);
+  const delta=[issue.goal[0]-ns[i].p[0],0];
+  if(!Number.isFinite(delta[0])||Math.abs(delta[0])>10000||ns.length>1200)return null;
+  operate(ns,['p',i,...delta]);
+  const outline=reviewOutline(ns);
+  if(outline.empty>=0||!outline.area||reviewCrossing(outline.lines)||reviewCurveContact(ns,dxfScale()))return null;
+  return {delta,path:'M '+ns[prev].p.join(' ')+' '+segment(ns,prev)+' '+segment(ns,i),
+   source:JSON.stringify(part.nodes),name:part.name,revision:materialRevision}
+ }
  function drawNotice(part,live){
   if(!params||mode==='base'||!['point','add'].includes(tool)||drag)return hide();
   if(!live){
@@ -200,19 +233,26 @@ const traceAdvice=(()=>{
    active={key,items:result.items};
   }
   if(!active)return '';
-  const {items}=active,issue=items[following],n=part.nodes[issue.index];
+  const {items,preview}=active,issue=items[following],n=part.nodes[issue.index];
   const point=n[issue.handle],u=frame.u;
   if(!point)return hide();
   panel.hidden=false;
   panel.classList.toggle('above',frame.sy+point[1]*u>frame.h*.55);
   const title=$('traceTitle'),message=$('traceMessage');
   if(title.textContent!==issue.title)title.textContent=issue.title;
-  if(message.textContent!==issue.body)message.textContent=issue.body;
+  const body=preview?'Vista previa · El trazo punteado centra el punto '+(issue.index+1)+' sin cambiar su altura. Revisá la unión del cuello.':
+   preview===null?'No se pudo comprobar el contorno centrado. Revisá los bordes a mano.':issue.body;
+  if(message.textContent!==body)message.textContent=body;
+  $('tracePreview').hidden=!issue.tip||preview!==undefined;
+  $('traceApply').hidden=!preview;
+  $('traceKeep').hidden=!issue.tip;
+  $('traceLocate').hidden=!!preview;
   $('traceNext').hidden=items.length<2;
   $('traceNext').textContent='Otro aviso · '+(following+1)+'/'+items.length;
   const ring=(p,r,color)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r/u+'" fill="none" stroke="var('+color+')" stroke-width="'+2/u+'"/>';
   const guide=issue.guide||(issue.goal?[point,issue.goal]:null);
   let art=ring(point,10,'--mark');
+  if(preview)art+='<path data-trace-center="" d="'+preview.path+'" fill="none" stroke="var(--guide)" stroke-width="'+2.6/u+'" stroke-dasharray="'+6/u+' '+3/u+'"/>';
   if(guide){
    art+='<path d="M'+guide[0].join(' ')+'L'+guide[1].join(' ')+'" fill="none" stroke="var(--guide)" stroke-width="'+1.8/u+'" stroke-dasharray="'+5/u+' '+3/u+'"/>';
    if(issue.goal)art+=ring(issue.goal,5,'--guide')
@@ -239,6 +279,25 @@ const traceAdvice=(()=>{
   const item=active?.items[following];
   if(item)locate(piece,item.index,item.handle)
  };
+ $('tracePreview').onclick=()=>{
+  const item=active?.items[following];
+  if(!item?.tip||drag)return;
+  const key=active.key;
+  locate(piece,item.index);
+  if(active?.key!==key||!active.items[following].tip)return;
+  active.preview=centerTip(selectedShape(),item);
+  redesk(true);
+  $(active.preview?'traceApply':'traceKeep').focus({preventScroll:true})
+ };
+ $('traceApply').onclick=()=>{
+  const preview=active?.preview;
+  if(!preview||drag||mode==='base')return;
+  const current=currentShapes().find(p=>p.name===piece);
+  if(preview.revision!==materialRevision||preview.name!==piece||preview.source!==JSON.stringify(current?.nodes))return redesk();
+  if(translatePoint(piece,'p',active.items[following].index,preview.delta,null)){
+   draw();stage.focus({preventScroll:true})
+  }
+ };
  $('traceNext').onclick=()=>{
   if(!active||drag)return;
   following=(following+1)%active.items.length;
@@ -248,5 +307,6 @@ const traceAdvice=(()=>{
   if(!active||drag)return;
   dismissed=active.key;hide();redesk(true);stage.focus({preventScroll:true})
  };
- return {check,sources,drawNotice,hide,locate}
+ $('traceKeep').onclick=$('traceDismiss').onclick;
+ return {check,sources,drawNotice,hide,locate,neckTip}
 })();

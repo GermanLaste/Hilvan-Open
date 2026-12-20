@@ -179,6 +179,17 @@ La tolerancia del total se aplica al recorrido completo. Las diferencias visible
 
 Tocá **Actualizar revisión** para aplicar los criterios. Se mantienen durante el trabajo en la copia y quedan fuera del JSON. Al cambiar de par de recorridos, volvé a definir la diferencia y la tolerancia. En **Pendientes** se indica qué falta comprobar. En ADS no se recuperan piquetes, progresión de talles ni líneas internas. Solo el modelista valida medidas, costuras, muestra y calce. No usar para corte.
 
+### Ficha técnica para la muestra
+
+En **Revisar molde → Ficha técnica · PDF**, mirá el estado de la escala, los esquemas y las medidas de la capa activa. La ubicación marcada de un bolsillo se expresa respecto del rectángulo de la pieza de destino. Una sugerencia que todavía no moviste ni confirmaste no es una marca guardada.
+
+1. En **Completar datos del taller**, elegí una pieza, su cantidad de corte, el sentido del hilo y la ubicación de sus piquetes. Lo que falte figura como pendiente.
+2. Indicá el margen común en mm con **Todos los bordes** y después las excepciones. Al elegir un borde se destaca en el esquema. Cero significa sin margen. El campo vacío indica que falta el dato. Verificá si el contorno ya lo incluye. Estos campos documentan el criterio del taller y no desplazan los bordes.
+3. Revisá los avisos de costuras y la comprobación en memoria del DXF en mm y cm. Se verifican unidades, trazos, agrupación, capas y coordenadas. La ficha informa la mayor diferencia de perímetro por la aproximación de curvas. Si falta escala, calibrá con una distancia conocida antes de exportar.
+4. Elegí **Imprimir / guardar PDF → Guardar como PDF**. Desactivá los encabezados del navegador si muestran la ruta local. La ficha omite la foto. Revisá los rótulos y anotaciones antes de compartirla.
+
+Guardá la ficha antes de cerrar o retocar el molde. Los campos de taller están asociados al contorno y la escala de la copia abierta. Quedan fuera del JSON y del DXF. Falta comprobar la guía en Audaces y validar la muestra y el calce con un modelista.
+
 ### Autocorrección de paneles
 
 Un panel es una pieza que se cose a otras para formar la prenda. Si movés un punto interior de un borde, puede quedar desparejo con la pieza vecina. En **Revisar molde → Autocorrección de paneles**, tocá **Revisar paneles**. La vista previa marca en rosa el borde actual y en verde la propuesta. Revisá las piezas y los milímetros indicados. **Aplicar corrección de paneles** traslada los cambios juntos. Podés deshacerlos con **Ctrl + Z** y volver a comprobar los bordes.
@@ -339,7 +350,7 @@ En ambos casos seguí estos pasos.
 
 En **Puntos**, mové un vértice o un tirador y soltalo. Si el trazo muestra una posible asimetría, un quiebre nuevo, un zigzag o un cruce, aparece un aviso junto al dibujo. El círculo naranja señala el punto a revisar. **Ver punto** acerca la zona y **Otro aviso** recorre las recomendaciones. La **×** descarta el aviso de esa edición. Las sugerencias no cambian el molde y no se guardan en el JSON, el SVG ni el DXF. En **Revisar molde** podés volver a consultar los desvíos de forma y visitar el punto.
 
-Probalo en **Buzo de entrenamiento → Delantero**. Bajá el punto central del escote y desplazalo un poco hacia un costado. Si querés una V centrada, seguí la dirección y la distancia indicadas para recuperar el eje. Si quedan quiebres a los lados, la guía punteada muestra la recta entre la punta y el hombro. Para una V recta, alineá los puntos intermedios con esa guía. Si buscás un escote asimétrico, podés ignorar la sugerencia. **Espejo** ayuda a mover pares que todavía coinciden.
+Probalo en **Buzo de entrenamiento → Delantero**. Bajá el punto central del escote y desplazalo un poco hacia un costado. **Ver V centrada** muestra el trazado propuesto. **Aplicar centrado** corrige solo la posición horizontal de la punta y permite deshacer en un paso. Si la asimetría es intencional, elegí **Conservar asimetría**. El boceto conserva el desplazamiento en delanteros compatibles. Si quedan quiebres a los lados, la guía punteada muestra la recta entre la punta y el hombro. Para una V recta, alineá los puntos intermedios con esa guía. **Espejo** ayuda a mover pares que todavía coinciden.
 
 La comparación toma como referencia el contorno ajustado antes de los retoques de puntos. Solo compara lados cuando encuentra un eje de simetría en ese contorno. Agregar un punto sobre el mismo borde o trasladar una pieza entera no genera por sí solo un aviso. La identificación del escote requiere un torso entero reconocido. En otros moldes se señalan cambios del contorno sin presumir la forma del cuello.
 
@@ -446,7 +457,7 @@ Con un largo a la cintura y un ruedo ajustado, la mesa puede proponer acortar el
 
 Si al pegar la respuesta aparece **Base de reemplazo**, el nombre devuelto no identifica un molde del catálogo de esa prenda. Revisá los rasgos y elegí una opción de la lista. Podés conservar la foto y abrir una copia sin trasladar ajustes de un molde desconocido. Para un buzo ancho, de cuerpo relativamente corto, hombro caído y cuello redondo, compará con **Buzo boxy**. Si el cuerpo se ve más recto, probá **Buzo de entrenamiento**. No deduzcas el largo de una manga arremangada.
 
-Pegá una foto al inicio y elegí **Elegir sin IA**. Con una sola prenda de frente, extendida sobre fondo liso, Hilván busca la silueta y compara el catálogo y la carpeta ADS vinculada. Si encuentra opciones cercanas, muestra hasta cuatro tarjetas por origen. Cuando veas **Adaptar copia**, revisá los cambios indicados y tocá la tarjeta para aplicarlos. **Ctrl+Z** revierte los ajustes juntos. Las demás tarjetas abren una copia sin retoques. Todo este recorrido funciona sin conexión ni clave.
+Pegá una foto al inicio y elegí **Elegir sin IA**. Con una sola prenda de frente, extendida sobre fondo liso, Hilván busca la silueta y compara el catálogo y la carpeta ADS vinculada. Si encuentra opciones cercanas, muestra hasta tres tarjetas en total. Cuando veas **Adaptar copia**, revisá los cambios indicados y tocá la tarjeta para aplicarlos. **Ctrl+Z** revierte los ajustes juntos. Las demás tarjetas abren una copia sin retoques. Todo este recorrido funciona sin conexión ni clave.
 
 Si la categoría es dudosa, elegí **Short**, **Bermuda**, **Calza** u otra prenda en el selector central. Para filtrar más opciones usá **Comparar con mi lote**. Si ya estabas editando, cambiar la foto conserva la copia y sus ajustes.
 
@@ -502,6 +513,14 @@ Usá solo geometría autorizada y evitá datos personales en el pedido. La ficha
 La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marcas intermedias y el sentido de lectura. Volvé a **Uniones** después de retocar la pieza para ver la diferencia actualizada. Si el navegador inicia una descarga, comprobá el JSON en Descargas antes de pulsar **Ya lo verifiqué**. El aviso de cambios pendientes sigue activo hasta que confirmes.
 
 ## De una foto a una copia editable
+
+Para practicar con una ilustración sin enviar datos, abrí la [demo del buzo](../web/README.md#comprobación). También podés cargar una foto de ensayo y pegar la [lectura ficticia](../PROMPTS.md#foto-con-varias-prendas-en-la-mesa) en **Detectar por la foto**.
+
+1. Revisá **Prenda para comparar** y **Corregir lo visible**. Podés modificar la manga, la visibilidad de la espalda y los rasgos de construcción. Desmarcá lo que sea dudoso. **Restaurar lectura** recupera los rasgos del JSON original. Si hay dos prendas y no se distingue una, elegí sin IA o precisá cuál te interesa.
+2. Compará hasta tres tarjetas. Mirá qué coincide, qué se estima por forma y qué falta verificar. Si hay originales de la misma familia, **Priorizar bases del taller** adelanta las alternativas compatibles y abre esas copias sin ajustes de forma. Confirmá el talle de origen. Si ninguna te sirve, elegí otra en **Catálogo incluido**, **Mis moldes** o **Explorar catálogo**.
+3. Elegí **Buzo canguro de entrenamiento**. En **Piezas → Bolsillo canguro**, cambiá el ancho a 38 cm como ejercicio. Usá 380 si la mesa está en mm. La escala corresponde a la base. Si figura **u**, necesitás una referencia física para calibrar.
+4. Tocá **Todas** y arrastrá la marca sobre el delantero en **Mover**. Verificá el boceto, deshacé y rehacé. Guardá el JSON y volvé a abrirlo para comprobar el ancho y la posición. Conservá el archivo en privado porque puede incluir la foto.
+5. Abrí la [ficha técnica](#ficha-técnica-para-la-muestra) y registrá lo pendiente. No uses la guía para corte.
 
 En la mesa, **Mis bases** guarda el molde actual sin foto. Cargá juntas las bases de un mismo talle. **Cambiar foto** conserva el trabajo y **Identificar con IA** permite aplicar una nueva lectura. **Superponer** compara con el original. La selección prioriza los índices de hombro y amplitud, no recalcula esos índices a partir de los puntos. La copia conserva los retoques y la escala de la base.
 

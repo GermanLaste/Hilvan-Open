@@ -50,8 +50,42 @@ const {pathToFileURL}=require('node:url');
   await click('redo');assert(await visible());assert.equal(await state(),moved);
   await page.evaluate(()=>{const d=copy(saveState());confirmProject();openPattern(d.source,d.layer,d);setTool('point')});
   assert(await visible());assert.equal(await state(),moved);
+  const tip=()=>page.evaluate(()=>scene[0].nodes[0].p);
+  const offAxis=await tip();
+  const preview=page.locator('#preview [data-trace-center]');
+  await click('tracePreview');
+  assert.equal(await preview.count(),1);
+  assert.equal(await state(),moved);
+  assert(await page.evaluate(()=>document.activeElement===$('traceApply')));
+  await click('traceKeep');
+  assert(!await visible());assert.equal(await state(),moved);
+  assert.equal(await preview.count(),0);
+  await click('reviewOpen');
+  await row.getByRole('button',{name:'Ver punto'}).click();
+  await click('tracePreview');
+  const previewPath=await preview.getAttribute('d');
+  await click('traceApply');
+  const centered=await state(),newTip=await tip();
+  assert.equal(newTip[1],offAxis[1]);
+  assert(newTip[0]<offAxis[0]);
+  assert(await page.evaluate(path=>{
+   const ns=scene[0].nodes;
+   return reviewMirror(ns,0)&&path==='M '+ns.at(-1).p.join(' ')+' '+segment(ns,ns.length-1)+' '+segment(ns,0)
+  },previewPath));
+  assert.equal(await preview.count(),0);
+  await click('undo');assert.equal(await state(),moved);
+  await click('redo');assert.equal(await state(),centered);
+  await page.evaluate(()=>{const d=copy(saveState());confirmProject();openPattern(d.source,d.layer,d);setTool('point')});
+  assert.equal(await state(),centered);
+  await page.evaluate(s=>{const d=JSON.parse(s);confirmProject();openPattern(d.source,d.layer,d);setTool('point')},moved);
+  await click('tracePreview');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await preview.count(),0);
+  assert(!await page.isVisible('#traceApply'));
+  await click('undo');assert.equal(await state(),moved);
   assert(await page.evaluate(()=>!vectorExport(scene).includes('data-trace')&&!exportPattern().includes('Sugerencia')));
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>applyTextSize(true));
+  await click('tracePreview');
   await page.locator('#preview').scrollIntoViewIfNeeded();await capture('aviso-movil');
   assert(await page.evaluate(()=>{
    const box=$('traceNotice').getBoundingClientRect(),panel=stage.getBoundingClientRect();
@@ -72,11 +106,27 @@ const {pathToFileURL}=require('node:url');
   assert(!await visible(),'Una V limpia no debe generar avisos');
   await edit(['cut',2,.33,0]);assert(!await visible());
   await edit(['p',3,0,3]);assert.match(await title(),/asimetría/);
+  assert(!await page.isVisible('#tracePreview'));
   await click('undo');assert(!await visible());
   await edit(['all',0,20,3]);assert(!await visible());
   await preset('Remera de pádel');
   await edit(['p',0,0,8]);assert(!await visible());
   await edit(['p',0,2,0]);assert.match(await title(),/punta descentrada/);
+  await edit(['p',3,0,6]);assert.match(await title(),/punta descentrada/);
+  await click('tracePreview');await click('traceApply');
+  assert.match(await title(),/asimetría/);
+  // Un tramo colapsado en la misma pieza impide ofrecer una aplicación.
+  await click('undo');
+  await page.evaluate(()=>{
+   const ns=scene[0].nodes;
+   remember(lastSnap());opFor(piece,['p',5,...minus(ns[6].p,ns[5].p)]);draw()
+  });
+  const invalid=await state();
+  assert.match(await title(),/coinciden/);
+  await click('traceNext');await click('tracePreview');
+  assert.match(await page.textContent('#traceMessage'),/Revisá los bordes/);
+  assert(!await page.isVisible('#traceApply'));
+  assert.equal(await state(),invalid);
   await preset('Remera de equipo');
   await edit(['p',3,0,.01]);assert(!await visible());
   await edit(['p',3,0,6]);assert.match(await title(),/asimetría/);
@@ -135,6 +185,6 @@ const {pathToFileURL}=require('node:url');
   });
   assert.deepEqual(count,{tested:123,paired:60});
   assert.deepEqual(errors,[]);
-  console.log('OK avisos · 123 bases, 60 ejes verticales, V centrada y desviada, zigzag, guía, curva, media pieza, inserción, traslado, unidad sin escala, historial, revisión y móvil');
+  console.log('OK avisos · 123 bases, 60 ejes verticales, vista previa y centrado de V, asimetría intencional, bloqueo por contacto, zigzag, guía, curva, media pieza, inserción, traslado, unidad sin escala, historial, revisión y móvil');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

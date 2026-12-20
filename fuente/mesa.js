@@ -739,8 +739,7 @@ async function saveExport(unit){
  report('Preparando la exportación…',false);
  let failed=false;
  try{
-  const raw=svg?vectorExport(currentShapes(),pattern?.publication,mm):
-   pattern?exportPattern(unit):dxfGuide(currentShapes(),mm,unit);
+  const raw=svg?vectorExport(currentShapes(),pattern?.publication,mm):exportGuide(unit);
   const name=designName().replace(/-(audaces-cm|guia-mm)$/i,'')+(!svg&&sharedAdsScale()?'-lote':'');
   const suffix=svg?'-borrador.svg':unit==='cm'?'-audaces-cm.dxf':'-guia-mm.dxf';
   const original=pattern?.source.name.toLowerCase()===(name+suffix).toLowerCase();

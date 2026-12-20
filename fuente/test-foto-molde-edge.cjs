@@ -1,0 +1,138 @@
+// Solo ilustraciones y lecturas simuladas. Ejercita la descarga real y el
+// mismo lector de proyectos que usa el taller, sin consultas de red.
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1366,height:820}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.stack));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  page.setDefaultTimeout(6000);
+  await page.addInitScript(()=>{window.showSaveFilePicker=undefined});
+  const url=pathToFileURL(path.resolve(process.argv[2]||'fuente/plantilla.html')).href;
+  const click=id=>page.locator('#'+id).click();
+  const read=obj=>page.fill('#answer',JSON.stringify(obj));
+  const image=async(kind='Buzo')=>{
+   await page.goto(url);
+   const png=await page.evaluate(async kind=>{
+    const canvas=document.createElement('canvas'),image=new Image();
+    canvas.width=canvas.height=600;
+    image.src=sketchUri({kind,tags:['Capucha','Raglán','Puño','Banda de cintura'],sleeve:'long',pouch:true},'#376769');
+    await image.decode();
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(image,0,0,600,600);
+    if(kind==='ambigua')ctx.drawImage(image,-200,15,600,600);
+    return canvas.toDataURL().split(',')[1]
+   },kind);
+   await page.setInputFiles('#file',{name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+   await page.waitForSelector('#photoIntro #copy')
+  };
+  const hoodie={prenda:'Buzo',visible:true,manga:'larga',rasgos:'Capucha y bolsillo canguro',
+   detalles:['Capucha','Bolsillo canguro','Raglán','Puño','Banda de cintura'],proporcion:.83,espalda:null};
+  const name='Buzo canguro de entrenamiento';
+  const state=()=>page.evaluate(()=>JSON.stringify(saveState()));
+  const sketch=()=>page.evaluate(async()=>{
+   await new Promise(requestAnimationFrame);await $('liveSketch').decode();return $('liveSketch').src
+  });
+  const original=()=>page.evaluate(name=>presetSource(catalogEntries.find(e=>e.name===name)).text,name);
+  const cards=page.locator('#matches button');
+  for(const scenario of ['buzo','ambigua','sin escala']){
+   await image(scenario==='ambigua'?scenario:'Buzo');
+   const source=await original();
+   if(scenario==='ambigua'){
+    await read({visible:false,prenda:null,rasgos:null});
+    assert.match(await page.innerText('#error'),/Elegir sin IA/);
+    assert(await page.isDisabled('#apply'));assert.equal(await cards.count(),0);
+    await click('manualPhoto');await page.selectOption('#pickGarment',{label:'Buzo'})
+   }else{
+    await read({...hoodie,proporcion:scenario==='sin escala'?null:.83});
+    assert.equal(await cards.count(),3);
+    assert.match(await page.innerText('#observedFacts'),/Espalda desconocida/);
+    assert.match(await cards.first().innerText(),/Bolsillo canguro/);
+    if(scenario==='buzo'){
+     assert.match(await cards.first().innerText(),new RegExp(name));
+     await page.click('#correctFacts summary');
+     await page.uncheck('#factList input[value="Bolsillo canguro"]');
+     assert(!await page.evaluate(()=>review().query.tags.includes('Bolsillo canguro')));
+     await page.selectOption('#factSleeve','corta');
+     assert(await page.isDisabled('#apply'));
+     await click('resetFacts');
+     assert.equal(await page.inputValue('#factSleeve'),'larga');
+     assert(await page.evaluate(()=>review().query.tags.includes('Bolsillo canguro')))
+    }
+    await page.selectOption('#visualBase',{label:name})
+   }
+   await cards.filter({hasText:name}).first().click();
+   await page.waitForSelector('#pieceSizing');
+   const start=JSON.parse(await state());
+   assert.equal(start.source.text,source);assert(start.photo);
+   assert.equal(start.mm,await page.evaluate(()=>pattern.scale));assert(start.mm>0);
+   await page.locator('#partsList button').filter({hasText:'Bolsillo canguro'}).click();
+   await page.fill('#sizeWidth','38');await click('sizeApply');await click('fit');
+   const sized=await state(),before=await sketch();
+   assert.equal(await page.inputValue('#sizeWidth'),'38');
+   const box=await page.locator('[data-placement]').first().boundingBox();
+   const x=box.x+box.width/2,y=box.y+box.height*.68;
+   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+6,y-15,{steps:6});
+   assert.notEqual(await sketch(),before);
+   await page.mouse.up();
+   const moved=await state(),art=await sketch();
+   assert.notEqual(JSON.parse(moved).placements[0].x,50);
+   await click('undo');assert.equal(await state(),sized);assert.equal(await sketch(),before);
+   await click('redo');assert.equal(await state(),moved);assert.equal(await sketch(),art);
+   const download=page.waitForEvent('download');
+   await page.evaluate(()=>$('save').click());
+   const buffer=fs.readFileSync(await (await download).path());
+   assert.equal(buffer.toString(),moved);
+   await page.reload();
+   await page.setInputFiles('#load',{name:'copia.json',buffer,mimeType:'application/json'});
+   await page.waitForFunction(()=>params?.placements?.length===1);
+   assert.equal(await state(),moved);assert.equal(await original(),source);
+   assert.equal(JSON.parse(moved).mm,start.mm);
+   assert.equal(JSON.parse(moved).source.text,source);
+   await page.evaluate(()=>pinProduct());assert.equal(await sketch(),art);
+   console.log('OK',scenario,'· 38 cm, ubicación, boceto, historial, descarga, escala de la base y original')
+  }
+  await image();
+  for(const [prenda,detalles,base] of [
+   ['Remera',['Escote en V'],/^Remera/],['Campera',['Cierre','Raglán','Panel lateral'],/^Campera/],
+   ['Short',['Calza interior','Bolsillo'],/^Short/],['Jogger',['Puño de tobillo'],/^Jogger/],['Calzas',['Panel lateral','Bolsillo'],/^Calza/]
+  ]){
+   await read({visible:true,prenda,detalles,rasgos:prenda});
+   assert.equal(await cards.count(),3,prenda);
+   assert.match((await cards.first().locator('strong').innerText()).replace(/^Sugerida · /,''),base);
+   if(!await page.isVisible('#answer'))await click('editAnswer')
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>applyTextSize(true));
+  await page.evaluate(name=>{
+   originals=[{...presetSource(catalogEntries.find(e=>e.name===name)),name:'Buzo privado M.dxf'}]
+  },name);
+  await read(hoodie);
+  await page.check('#preferWorkshop');
+  assert.match(await cards.first().innerText(),/Buzo privado M/);
+  assert(!await page.evaluate(()=>$('prompt').value.includes('privado')));
+  await page.click('#correctFacts summary');
+  assert(await page.evaluate(()=>['photoFacts','factList','matches'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)));
+  await cards.first().click();
+  assert(await page.evaluate(()=>pattern.source.text===originals[0].text&&mm===pattern.scale&&!Object.keys(params.tuning).length));
+  // Ni una lectura con proporción ni una prenda identificable calibran un DXF sin unidades.
+  await image();
+  await page.evaluate(name=>{
+   const source=presetSource(catalogEntries.find(e=>e.name===name));
+   const text=source.text.replace(/(\$INSUNITS\s+70\s+)4\b/,(_,header)=>header+'0');
+   originals=[{name:'Buzo sin unidad.dxf',text}];
+   if(preparePattern(originals[0]).scale!==0)throw Error('La base de ensayo debe carecer de escala')
+  },name);
+  await read(hoodie);
+  await page.check('#preferWorkshop');
+  await cards.filter({hasText:'Buzo sin unidad'}).click();
+  assert.equal(await page.innerText('#sizeWidthLabel'),'Ancho (u)');
+  assert.equal(JSON.parse(await state()).mm,0);
+  assert(await page.evaluate(()=>{try{exportPattern();return false}catch(e){return /escala/.test(e.message)}}));
+  assert.deepEqual(errors,[]);
+  console.log('OK · otras cinco prendas, correcciones, prioridad del taller y móvil')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.stack);process.exitCode=1});

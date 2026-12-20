@@ -98,7 +98,34 @@ function cardProposal(button,text,apply){
 const matchInputs=new WeakMap();
 function matchContext(){
  return [currentPhoto,photoScan,photoLot,activeAudience,originals,connectorLot,$('dialog').hidden,
+  $('preferWorkshop').checked,$('observedFacts').textContent,
   ...['garment','garmentDetail','answer','readingType','visualBase','visualOperation','readingBase','photoBase','base'].map(id=>$(id).value)]
+}
+const workshopFirst=()=>!$('workshopChoice').hidden&&$('preferWorkshop').checked;
+// Ordenar antes de dibujar las miniaturas y de calcular los ajustes de cada
+// tarjeta. El selector manual conserva el catálogo completo.
+function photoShortlist(profiles,query,comparison,pick,pinned){
+ const ranked=profiles.map(profile=>{
+  const row=comparison?.rows.get(profile);
+  const compatible=lotDetailsMatch(profile,query)&&!profile.unidentified&&!compareTraits(profile,query).conflicts.length;
+  const available=compatible&&!missingConstruction(profile,query)&&(!row||row.order<1);
+  const local=query.preferWorkshop&&!profile.base&&available;
+  const priority=pinned&&profile===pick?3:local?2:profile===pick?1:0;
+  return {profile,local,available,priority,score:row?row.order:compatible?lotScore(profile,query,lotRatio(query)):Infinity}
+ });
+ return ranked.sort((a,b)=>b.priority-a.priority||b.available-a.available||a.score-b.score).slice(0,3)
+}
+function photoReason(profile,query){
+ if(!query)return '';
+ const facts=traitSummary(profile,query);
+ const sleeve=({long:'larga',short:'corta',none:'sin mangas',both:'dos variantes'})[profile.sleeve];
+ const arm=query.sleeve?(lotDetailsMatch(profile,query)?'Manga compatible':'Revisar manga')+' · '+(sleeve||'sin identificar'):'';
+ const shape=profile.silhouette,ratio=lotRatio(query);
+ const form=shape&&ratio?Math.abs(Math.log(shape.ratio/ratio))>=lotVisualLimit?
+  'Revisá la proporción. El frente es relativamente más '+(shape.ratio>ratio?'ancho.':'angosto.'):
+  'Proporción cercana a la referencia.':'';
+ return [facts,arm,shape&&silhouetteCaption(shape,query),form,
+  compareTraits(profile,query).missing.length?'Revisá si hay que agregar esos detalles.':''].filter(Boolean).join('\n')
 }
 const sameMatchContext=(a,b)=>!!a&&a.every((value,i)=>value===b[i]);
 function showMatches(suggestion=null,local=null,alternatives=null,query=null,plan=catalogProposal,comparison=null,origin='Sugerida'){
@@ -110,13 +137,16 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   query=auto.query;suggestion=auto.best?.base;
   if(auto.best&&!suggestion)local={entry:auto.best,preferred:true}
  }
- const own=auto?.own||alternatives||(local?[local.entry]:comparisonEntries().filter(e=>e.family===family).slice(0,6));
+ let own=auto?.own||alternatives||(local?[local.entry]:comparisonEntries().filter(e=>e.family===family).slice(0,6));
  $('teePhoto').hidden=!!label&&label!==teeTarget;
  let entries=auto?.entries||garmentBases(label);
- if(!auto&&query?.visual&&entries.length){
-  // Primero las alternativas compatibles, sin perder la elección manual.
-  const ranked=lotRanking(entries.map(e=>catalogProfile(e,family)),query).map(p=>p.base);
-  entries=ranked.concat(entries.filter(e=>!ranked.includes(e)))
+ let shortlist;
+ if(query){
+  const profiles=own.concat(entries.map(e=>catalogProfile(e,family)));
+  const pick=local?.preferred?local.entry:suggestion&&catalogProfiles.get(suggestion);
+  shortlist=photoShortlist(profiles,query,comparison,pick,origin==='Elegida por vos');
+  own=shortlist.filter(r=>!r.profile.base).map(r=>r.profile);
+  entries=shortlist.filter(r=>r.profile.base).map(r=>r.profile.base)
  }
  $('pickTitle').textContent=own.length&&entries.length?'Catálogo y mis moldes · '+label:own.length?'Tus moldes · '+label:
   entries.length?'Elegí el molde más parecido':'¿Qué prenda de la foto querés trabajar?';
@@ -134,6 +164,12 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
  }else if(!label&&$('dialog').hidden){
   $('pickHint').textContent='No se distingue una silueta clara. Elegí la prenda o usá Interpretar foto.'
  }
+ if(shortlist&&!suggestion&&!local?.preferred&&!auto){
+  $('pickHint').textContent=shortlist.some(r=>r.available)?
+   'Hay opciones para revisar. Elegí una copia o buscá otra en el catálogo.':
+   'Ninguna base confirma la construcción. Revisá la lectura o elegí a mano en el catálogo.'
+ }
+ if(query?.preferWorkshop&&shortlist&&!shortlist.some(r=>r.local))$('pickHint').textContent+=' Sin base compatible del taller.';
  grid.hidden=!entries.length&&!own.length;
  $('pickGarment').hidden=!$('dialog').hidden;
  $('pickGarment').value=selected;
@@ -160,8 +196,7 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    const note=document.createElement('span');
    note.className='traits';note.textContent=row.note;button.append(note)
   }
-  cards.push({button,score:first?-Infinity:row?row.order:query?.visual&&profile?
-   lotDetailsMatch(profile,query)?lotScore(profile,query,lotRatio(query)):Infinity:0})
+  cards.push({button,score:shortlist?shortlist.findIndex(r=>r.profile===profile):first?-1:0})
  }
  for(const item of own){
   const button=document.createElement('button'),name=document.createElement('strong'),detail=document.createElement('span');
@@ -169,7 +204,7 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   const first=local?.preferred&&item===local.entry;
   name.textContent=(first?'Sugerida · ':'')+(item.saved?'Mis moldes':'Carpeta ADS');
   detail.textContent=item.saved?item.path:audienceCaption(item)+' · '+(item.byShape?folderFamily(item)+' · ':'')+item.path;button.append(name);button.append(detail);
-  const reason=[traitSummary(item,query),query&&item.silhouette&&silhouetteCaption(item.silhouette,query)].filter(Boolean).join('\n');
+  const reason=[photoReason(item,query),item.sizes?.length?'Talle '+item.sizes.map(lotSize).join(' / '):'Verificá el talle de origen'].filter(Boolean).join('\n');
   if(reason){
    const note=document.createElement('span');note.className='traits';note.textContent=reason;button.append(note)
   }
@@ -177,7 +212,9 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    try{if(openShelfItem(item.saved||item,false)&&query){photoPieceControls();draw()}}catch(error){message(error.message)}
   };
   const row=comparison?.rows.get(item);
-  if(query?.visual&&(!comparison||row?.proposal)){
+  if(query?.preferWorkshop){
+   cardProposal(button,'',()=>applySuggestedLot({entry:item,proposal:{tuning:{}}},query))
+  }else if(query?.visual&&(!comparison||row?.proposal)){
    const proposal=row?.proposal||(item===local?.entry&&local.proposal)||lotProposal(item,query);
    cardProposal(button,lotChangeText(proposal),()=>applySuggestedLot({entry:item,proposal},query))
   }
@@ -193,6 +230,10 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   const first=entry===suggestion&&!local?.preferred;
   if(first){button.className='recommended';name.textContent=origin+' · '+entry.name}
   button.append(name);button.append(detail);
+  if(query){
+   const note=document.createElement('span');note.className='traits';
+   note.textContent=photoReason(catalogProfiles.get(entry),query);button.append(note)
+  }
   button.onclick=()=>{
    openPreset(entry);
    if(query&&pattern){photoPieceControls();draw()}
@@ -265,9 +306,9 @@ function photoTraits(label,family){
 }
 function visualPrompt(label){
  const auto=label===autoTarget,family=garmentLotFamily(label),upper=auto||lotUpper(family);
- const schema={prenda:auto?null:label,visible:true,rasgos:null,dudas:null,proporcion:null,silueta:null,detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
+ const schema={prenda:auto?null:label,visible:true,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
  return JSON.stringify(schema)+'. '+(auto?'prenda en singular rioplatense. ':'Conservá prenda. ')+
-  'Si hay ambigüedad, visible=false y rasgos=null. rasgos: silueta, largo y terminaciones. '+
+  'Si hay ambigüedad, visible=false y rasgos=null. rasgos: corte, largo y terminaciones. espalda: "visible" o null si oculta o dudosa. '+
   (auto||label==='Campera'?'En camperas observá largo a cintura y ruedo ajustado. ':'')+
   'dudas: lo oculto. Máx. 120 caracteres por texto. Omití opcionales dudosos.\n'+
   photoTraits(label,family)+
@@ -468,7 +509,7 @@ function checkedJacketDrawing(profile,model,tuning={}){
 }
 function evaluateReachableJacket(profile,query,plan){
  const facts=compareTraits(profile,query);
- const required=query.tags.filter(t=>['Capucha','Raglán','Cierre','Panel lateral',
+ const required=query.tags.filter(t=>['Capucha','Raglán','Bolsillo canguro','Cierre','Panel lateral',
   'Cuello alto','Cuello redondo','Cuello camisero','Escote en V'].includes(t));
  const missing=required.filter(t=>!facts.hits.includes(t));
  const conflicts=[...facts.conflicts];
@@ -493,7 +534,7 @@ function evaluateReachableJacket(profile,query,plan){
   if(!model.scale)return unknown('Escala sin confirmar · ancho/largo del dibujo '+reachableRatio(initial.ratio));
   const before=shapeError(initial,query);
   const catalog=profile.base?plan(profile.base,query):null;
-  const local=catalog?null:lotProposal(profile,query);
+  const local=catalog?null:query.preferWorkshop?{tuning:{}}:lotProposal(profile,query);
   const tuning=catalog?catalog.changes:local.tuning;
   const adjusted=Object.keys(tuning).length>0;
   const {front:final,issue:problem}=adjusted?checkedJacketDrawing(profile,model,tuning):{front:initial,issue:''};
@@ -515,8 +556,10 @@ function compareReachableJackets(profiles,query,plan){
  const ranked=[...rows].filter(([,row])=>row.order===1)
   .sort(([,a],[,b])=>a.error-b.error);
  // Una diferencia subvisual puede alterar el orden por muestreo del frente.
- const tie=ranked.length>1&&ranked[1][1].error-ranked[0][1].error<.005;
- const best=ranked[0];
+ const own=query.preferWorkshop&&ranked.filter(([profile,row])=>!profile.base&&row.error<lotVisualLimit);
+ const pool=own?.length?own:ranked;
+ const tie=pool.length>1&&pool[1][1].error-pool[0][1].error<.005;
+ const best=pool[0];
  const winner=!tie&&best?.[1].error<lotVisualLimit?best[0]:null;
  ranked.forEach(([,row],i)=>{row.order=i/(ranked.length+1)});
  return {rows,winner,tie}
@@ -536,7 +579,7 @@ function compareFinishedPlans(profiles,query,operation,proposal){
     continue
    }
    if(!model.scale||model.layers.length!==1||!profile.silhouette||query.worn||query.uncertain||
-    !lotDetailsMatch(profile,query)||compareTraits(profile,query).conflicts.length||
+    !lotDetailsMatch(profile,query)||missingConstruction(profile,query)||compareTraits(profile,query).conflicts.length||
     (query.armRatio&&!profile.silhouette.sleeve)||!query.ratio&&!query.widths&&!query.hemRatio){
     rows.set(profile,unknown('Hace falta confirmar forma, construcción y escala para comparar el plan.'));
     continue
@@ -635,7 +678,7 @@ function catalogProposal(entry,q,current={}){
  if(!family||!lotMatches({family},q.family))return empty;
  const e=catalogProfile(entry,family),s=e.silhouette;
  if(!s||!lotDetailsMatch(e,q)||compareTraits(e,q).conflicts.length||
-  ['Capucha','Raglán'].some(tag=>q.tags?.includes(tag)&&!e.tags.includes(tag)))return empty;
+  missingConstruction(e,q))return empty;
  const ratio=lotRatio(q),delta=ratio?Math.log(ratio/s.ratio):0;
  if(!catalogReach(e,q))return empty;
  const {controles}=garmentOption(entry),limits={};
@@ -761,19 +804,19 @@ function detectedGarment(name,sleeve,details=[],traits=''){
  }
  const aliases={BUZO:'Buzo',SUDADERA:'Buzo',HOODIE:'Buzo',SWEATSHIRT:'Buzo',
   FALDA:'Falda / pollera',POLLERA:'Falda / pollera',TOP:'Musculosa / top',MUSCULOSA:'Musculosa / top',
-  JEAN:'Pantalón',JOGGER:'Pantalón',CHAQUETA:'Campera',BOXER:'Bóxer',SHORTS:'Short'};
+  JEAN:'Pantalón',JOGGER:'Pantalón',JOGGERS:'Pantalón',CHAQUETA:'Campera',BOXER:'Bóxer',SHORTS:'Short',CALZAS:'Calza',LEGGINGS:'Calza'};
  const first=type.split(' ')[0];
  if(Object.hasOwn(aliases,first))return aliases[first];
  return garmentGroups.find(([label])=>lotPlain(label)===first)?.[0]||''
 }
-function visualQuery(label,obj){
+function visualQuery(label,obj,evidence){
  const n=typeof obj.proporcion==='string'?Number(obj.proporcion.trim().replace(',','.')):obj.proporcion;
  const ratio=Number.isFinite(n)&&n>=.2&&n<=2.4?n:null;
  const query=garmentLotQuery(label,ratio);
  if(!query)return null;
  query.visual=true;
  query.widths=relativeWidths(obj.silueta);
- Object.defineProperty(query,'evidence',{value:visibleEvidence(query.family,obj)});
+ Object.defineProperty(query,'evidence',{value:evidence??visibleEvidence(query.family,obj)});
  query.tags=query.evidence.map(t=>t.name);
  jacketHints(query,obj);
  const zone=obj.zona;
@@ -793,7 +836,7 @@ function visualQuery(label,obj){
 }
 function reviewVisual({obj,s},target,cards,proposal){
  const elements=readElements(obj.elementos);
- const fields=['prenda','visible','rasgos','dudas','proporcion','silueta','detalles','manga','base','ajustes','zona','elementos'];
+ const fields=['prenda','visible','rasgos','dudas','espalda','proporcion','silueta','detalles','manga','base','ajustes','zona','elementos'];
  const keys=Object.keys(obj);
  const goals=obj.ajustes??{};
  if(typeof goals!=='object'||Array.isArray(goals)||Object.entries(goals).some(([k,n])=>
@@ -802,7 +845,8 @@ function reviewVisual({obj,s},target,cards,proposal){
  if(keys.some(k=>!fields.includes(k))||obj.base!=null||
     (s.replace(/"(?:[^"\\]|\\.)*"/g,'').match(/:/g)||[]).length!==keys.length+Object.keys(goals).length+elements.reduce((n,_,i)=>n+Object.keys(obj.elementos[i]).length,0))
   throw Error('Pegá una única lectura de la foto, sin campos repetidos ni controles de un molde.');
- if(obj.visible!==true)throw Error('No se distingue una sola prenda. Indicá el color o la ubicación en la foto.');
+ if(obj.visible!==true)throw Error('No se distingue una sola prenda. Indicá el color o la ubicación en la foto o usá «Elegir sin IA».');
+ if(obj.espalda!=null&&obj.espalda!=='visible')throw Error('Indicá espalda como "visible" o null si hay dudas.');
  const valid=t=>typeof t==='string'&&t.trim()&&t.length<=350;
  if(!valid(obj.prenda)||!valid(obj.rasgos)||obj.dudas!=null&&!valid(obj.dudas))
   throw Error('Revisá la prenda y los rasgos de la foto. Usá textos de hasta 350 caracteres.');
@@ -813,7 +857,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  const label=menu.value;
  $('dialog').classList.toggle('ready',true);
  $('apply').dataset.visual='true';
- const info='\nEn la foto · '+obj.rasgos+(obj.dudas?'\nPor revisar · '+obj.dudas:'');
+ const info='\nLectura original · '+obj.rasgos+(obj.dudas?'\nPor revisar · '+obj.dudas:'');
  if(!label){
   $('summary').textContent='La lectura dice «'+obj.prenda+'». Elegí el tipo de prenda para comparar.'+info;
   return
@@ -822,9 +866,8 @@ function reviewVisual({obj,s},target,cards,proposal){
  // Un cambio entre torso, piernas y bolso invalida la proporción que se pidió.
  const region=type=>['Bolso','Gorro','Falda / pollera'].includes(type)?type:lotLower(garmentLotFamily(type))?'legs':'body';
  const changed=detected&&region(detected)!==region(label);
- const query=visualQuery(label,changed?{}:obj);
- if(query&&elements.length&&!changed){
-  query.elements=elements;
+ const query=visualFacts.read(label,obj,changed,elements);
+ if(query?.elements?.length){
   // Un perfil de anchos no alcanza cuando la propia lectura contradice la vista.
   const text=lotPlain([obj.prenda,obj.rasgos,obj.dudas].join(' '));
   const ambiguous=/PERFIL|ESPEJAD|POSE|PARCIAL|INCOMPLET|SOMBRA|ESTAMPA|PLIEGUE|MANIQUI|PERSONA|MODELO VISTIENDO|DE ESPALDAS|VISTA (TRASERA|POSTERIOR)|DE COSTADO|TRES CUARTOS/.test(text)||
@@ -850,6 +893,8 @@ function reviewVisual({obj,s},target,cards,proposal){
  const folder=query&&currentPhoto?comparisonEntries().filter(e=>e.family===query.family):[];
  const saved=query&&currentPhoto?savedPhotoEntries(query.family):[];
  const locals=folder.concat(saved),hasFamily=folder.length>0;
+ $('workshopChoice').hidden=!locals.length||!!params||!!$('visualOperation').value;
+ if(query&&workshopFirst())query.preferWorkshop=true;
  $('lotAnswer').hidden=!hasFamily;
  const entries=garmentBases(label),manual=catalogMenu(label,entries);
  const operation=$('visualOperation').value;
@@ -916,6 +961,7 @@ function reviewVisual({obj,s},target,cards,proposal){
   (lines.length?'\nAjustes de forma · '+lines.join(' · ')+'\nRevisá las uniones. Podés deshacer.':
    localWinner&&row.proposal?'\nAjustes de forma · '+lotChangeText(row.proposal):entry?'\nSe conserva la forma de la base.':'')+
   (changed?'\nCambió la zona de la prenda. Se descartaron las proporciones anteriores.':'')+
+  (!entry&&!localWinner?'\nSin base confirmada. Elegí manualmente o corregí lo visible.':'')+
   (!query&&garmentLotFamily(label)?'\nRevisá la manga y el tipo de prenda antes de comparar.':'')+
   (!hasFamily&&photoLot?(activeAudience?'\nSin coincidencias en '+audienceLabels[activeAudience]+'. Revisá Grupo ADS.':'\nSin coincidencias para esta prenda en la carpeta. Revisá la categoría en Mis moldes.'):'');
  $('apply').disabled=!entry&&!localWinner;
@@ -985,7 +1031,7 @@ function reviewGarment({obj,s},label,cards,proposal){
  const {changes,lines,hints}=fallback?proposal(entry,query,same?params.tuning:{}):
   garmentChanges(entry,mismatch?null:obj.ajustes,same?params.tuning:{});
  $('lotAnswer').hidden=!(query&&currentPhoto&&comparisonEntries().some(e=>e.family===query.family));
- cards(()=>showMatches(entry,null,null,fallback||null,proposal));
+ cards(()=>showMatches(entry,null,null,query,proposal));
  $('summary').textContent=(entry?(mismatch||chosen?'Base elegida · ':'Base sugerida · ')+entry.name:'Sin base sugerida')+
   (alternative?(entry===alternative?'\nEl chat indicó '+matched.name+'. Esta variante incluye raglán y paneles laterales.':'\nRevisá si esta base incluye raglán y paneles laterales.'):'')+
   (entry?.detail?'\nEn el molde · '+entry.detail:'')+'\nEn la foto · '+obj.rasgos+

@@ -1,0 +1,80 @@
+# De la foto al molde · Protocolo para 100 referencias
+
+El ensayo con fotos autorizadas y revisión de un modelista sigue pendiente. La prueba automática usa anotaciones ficticias para comprobar las cuentas. La demo web genera una ilustración local con una lectura preparada. Ninguno de esos ejercicios mide aciertos sobre fotos reales.
+
+## Preparar el lote
+
+1. Reuní 100 referencias distintas con autorización documentada para el uso previsto. Reservá los códigos F001 a F100 en un registro privado. Una distribución de ensayo posible es 20 buzos, 16 remeras, 16 camperas, 16 shorts, 16 joggers y 16 calzas. Empezá por un buzo con capucha y bolsillo canguro. Incluí fotos ambiguas, prendas con partes tapadas, vistas sin escala y prendas que no tengan una base adecuada. Evitá varias fotos del mismo modelo.
+2. Guardá las imágenes y el registro de permisos fuera del repositorio. El consentimiento para trabajar en el taller no implica permiso para enviar imágenes a un servicio externo. Verificalo por separado antes de compartir cada referencia. El comparador sólo lee las anotaciones.
+3. Fijá la versión de Hilván, el método de interpretación, la prioridad del taller y el inventario de bases, con un código distinto por original y talle. Conservá la misma configuración durante toda la tanda. Si querés comparar otras opciones, repetí el ensayo por separado.
+4. En una carpeta privada vacía que ya exista, generá las dos listas desde la raíz del proyecto. El comando rechaza archivos existentes.
+
+```powershell
+node fuente/validar-fotos.cjs --plantillas "D:\Ensayo privado"
+```
+
+## Anotar por separado
+
+El modelista completa `modelista.json` antes de ver las sugerencias. Registrá sólo lo visible. Una prenda sin identificar queda en `null`. Enumerá en `bases` todas las opciones aceptables por construcción, piezas, talle de referencia y viabilidad del ajuste. Si ninguna sirve usá `[]`. Usá `autorizada: true` únicamente después de comprobar el permiso.
+
+```json
+{"id":"F001","autorizada":true,"prenda":"Buzo","bases":["B07","T12"],"detalles":["Capucha","Bolsillo canguro","Manga larga","Raglán","Puño","Banda de cintura"]}
+```
+
+Otra persona completa `mesa.json` sin acceder al criterio del modelista. Iniciá el cronómetro al cargar la foto. Anotá la primera lectura y las tres primeras opciones, en orden y antes de corregir o elegir a mano. Usá `null` para una prenda sin identificar y listas vacías cuando falten propuestas o detalles. Después permití las correcciones y la elección manual. Detené el reloj al tener una copia con la referencia, la escala original y una pieza seleccionable en **Ajustar pieza**. Si el intento falla, anotá `editable: false` y `segundos: null`. Registrá la causa en la bitácora privada.
+
+```json
+{"id":"F001","prenda":"Buzo","bases":["B03","B07","T02"],"detalles":["Capucha","Bolsillo canguro","Manga larga","Puño"],"editable":true,"segundos":47.8}
+```
+
+Acordá antes las etiquetas exactas de prenda y detalle según las opciones de la mesa. Las etiquetas deben coincidir en tildes y mayúsculas. Usá un solo término por rasgo, por ejemplo «Bolsillo canguro» en lugar de contarlo además como «Bolsillo». Incluí corte, manga, cuello y recortes visibles. Si la espalda está oculta, dejala sin etiquetar. Una afirmación sobre una zona oculta cuenta como detalle sin respaldo. Mantené los nombres, las fotos y los archivos del taller fuera de estas listas.
+
+## Calcular y leer los resultados
+
+```powershell
+node fuente/validar-fotos.cjs "D:\Ensayo privado\modelista.json" "D:\Ensayo privado\mesa.json"
+node fuente/test-validar-fotos.cjs
+```
+
+La primera orden devuelve totales y resultados por categoría del modelista. La segunda verifica las métricas con 100 registros simulados. Cada proporción informa aciertos, denominador y porcentaje. Sin casos evaluables el porcentaje queda en `null`.
+
+| Indicador | Cálculo |
+| --- | --- |
+| Prenda | Coincidencias sobre las prendas que el modelista identificó. Las ambiguas se informan aparte según si la mesa también se abstuvo. |
+| Base entre tres | Casos con al menos una sugerencia adecuada sobre los que tienen una base aceptable. En los demás se cuenta cuántas veces quedó vacía la lista. |
+| Detalles visibles | Total de detalles coincidentes por foto dividido por el total marcado por el modelista. |
+| Precisión de detalles | Mismas coincidencias divididas por el total indicado por la mesa. |
+| Copia y tiempo | Copias editables sobre los 100 intentos. Mediana y percentil 90 en segundos sólo de los logrados. El percentil usa la posición superior entera. |
+
+## Verificaciones independientes
+
+Las pruebas locales se pueden repetir desde la raíz con Node, PowerShell 7, Edge y `playwright-core`. La compilación de Windows comprueba las cuatro variantes de mesa y el conector con respuestas simuladas. Las pruebas de Edge usan archivos de ensayo y la descarga de JSON.
+
+```powershell
+node fuente/test-rapido.cjs
+./fuente/compilar.ps1
+node fuente/test-foto-molde-edge.cjs Hilvan.html
+node fuente/test-medidas-pieza-edge.cjs Hilvan.html
+node fuente/test-avisos-trazo-edge.cjs Hilvan.html
+node fuente/test-ficha-tecnica-edge.cjs Hilvan.html
+node fuente/test-interfaz-edge.cjs Hilvan.html
+node fuente/test-costuras-edge.cjs Hilvan.html
+node web/preparar.cjs
+node web/test-web.cjs dist
+```
+
+En Edge 159 con datos ficticios se comprobó el buzo canguro de entrenamiento con el bolsillo reducido de 400 a 380 mm y arrastrado sobre el delantero. Se compararon el estado y el boceto tras deshacer, rehacer, descargar el JSON y abrirlo de nuevo. La variante ambigua exigió una elección manual y el DXF sin unidad mantuvo la escala en cero. Las otras cinco familias se comprobaron con respuestas preparadas.
+
+En las 123 bases incluidas y la remera ajustable calibrada, la mayor diferencia de perímetro al releer la guía en mm y cm fue inferior a 0,053 mm. Este valor corresponde a esas geometrías y no fija una tolerancia de confección.
+
+Para comprobar la independencia de los ajustes, abrí **Camisa de vestir** y aplicá **Escote, pie y cuello** al +7 %. Registrá los largos de las dos uniones de cuello y aplicá **Boca de manga y puño** al +5 %. Compará los largos y verificá el historial y la reapertura. Repetí en **Buzo con capucha** con **Escote y capucha**. En el ensayo de referencia el segundo ajuste conservó los recorridos del primero en ambos moldes.
+
+| Ensayo | Estado | Evidencia a conservar en privado |
+| --- | --- | --- |
+| Comparación con el modelista | Pendiente | Dos listas, configuración, discrepancias resueltas por caso y duración. |
+| Importación en Audaces | Pendiente | Versión del programa, DXF de guía, unidad, cantidad de piezas, distancia de control y perímetros al reabrir. Detener el ensayo si cambia la escala o falta un trazo. |
+| Muestras confeccionadas | Pendiente | Base revisada, talle, tejido y elasticidad, márgenes, piquetes, hilo, cantidades, uniones, observaciones de calce y devolución profesional. |
+
+La coincidencia digital no autoriza corte. Dejá la progresión para cuando haya una tabla del taller y una base revisada.
+
+Para comprobar la demo y las diferencias con el ZIP de la beta, seguí la [verificación de la web](../web/README.md#comprobación).

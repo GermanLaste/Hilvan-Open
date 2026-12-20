@@ -1,6 +1,7 @@
 // La consulta describe la prenda. Las pistas de los moldes se calculan en memoria.
 const pieceRules={
  'Capucha':/CAPUCHA|CAPUZ|HOOD\b/,'Bolsillo':/BOLSILLO|BOLS\b|POCKET|CANGURO/,
+ 'Bolsillo canguro':/\bCANGURO\b/,
  'Puño':/PUNO|CUFF/,'Canesú':/CANESU|YOKE/,'Raglán':/RAGLAN|RANGLAN/,
  'Cierre':/CIERRE|CREMALLERA|ZIPPER/,'Cartera':/CARTERA|BOTONERA|TAPETA/,
  'Cuello camisero':/PIE (DE )?CUELLO|CUELLO CAMISERO/,'Cuello alto':/CUELLO (ALTO|POLERA|CISNE|MAO)/,
@@ -15,16 +16,16 @@ const pieceRules={
 };
 const shapeLabels=['Hombro caído','Manga amplia','Cuerpo amplio','Frente cerrado','Pierna amplia','Pierna angosta','Ruedo con vuelo'];
 function traitNames(family){
- if(!family)return [...Object.keys(pieceRules),...shapeLabels];
+ if(!family)return [...Object.keys(pieceRules),...shapeLabels,'Jogger'];
  if(family==='BOLSOS')return ['Manijas','Fuelle','Bolsillo','Cierre','Base reforzada','Recorte'];
  if(family==='GORROS')return ['Gajos','Visera','Banda','Recorte'];
  if(family==='DELANTALES')return ['Bolsillo','Tiras','Cinturón','Breteles','Recorte'];
  const shared=['Bolsillo','Cierre','Canesú','Panel lateral','Recorte','Banda de cintura','Cinturón'];
- if(lotLower(family))return [...shared,'Pasacintos','Puño de tobillo','Calza interior','Pierna amplia','Pierna angosta'];
+ if(lotLower(family))return [...shared,'Pasacintos','Puño de tobillo','Calza interior','Pierna amplia','Pierna angosta',...(family==='PANTALONES'?['Jogger']:[])];
  if(family==='POLLERAS')return [...shared,'Pasacintos','Volado','Ruedo con vuelo'];
  const upper=[...shared,'Capucha','Cartera','Solapa','Cuello redondo','Cuello camisero','Cuello alto','Escote en V',
   'Frente cerrado','Breteles','Cuerpo amplio','Ruedo con vuelo','Volado'];
- return lotUpper(family)?[...upper,'Raglán','Puño','Hombro caído','Manga amplia']:upper
+ return lotUpper(family)?[...upper,'Bolsillo canguro','Raglán','Puño','Hombro caído','Manga amplia']:upper
 }
 function pieceTraits(family,pieces){
  const traits=Object.entries(pieceRules).filter(([,re])=>pieces.some(p=>re.test(p.label))).map(([tag])=>tag);
@@ -73,6 +74,9 @@ function visibleEvidence(family,obj){
  const explicit=Array.isArray(obj.detalles)?obj.detalles.filter(t=>typeof t==='string').map(t=>lotPlain(t.trim())):[];
  const traits=allowed.filter(t=>explicit.includes(lotPlain(t))).map(name=>({name,origin:'lectura estructurada'}));
  const aliases={'Capucha':/\b(CAPUCHA|HOODIE)\b/,'Raglán':/\bRAGLAN\b/,'Puño':/\bPUNOS?\b/,
+  'Bolsillo canguro':/\b(?:BOLSILLO (?:TIPO )?|BUZO )CANGURO\b/,'Jogger':/\bJOGGERS?\b/,
+  'Puño de tobillo':/\bPUNOS? (?:DE |EN (?:LOS )?)?(?:TOBILLOS?|BOTAMANGAS?)\b/,
+  'Calza interior':/\bCALZA (?:INTERIOR|INTERNA)\b/,
   'Cuello alto':/\bCUELLO (ALTO|POLERA|CISNE)\b/,'Cuello camisero':/\bCUELLO CAMISERO\b/,
   'Escote en V':/\b(CUELLO|ESCOTE) (EN )?V\b/,'Cierre':/\b(CIERRE|CREMALLERA) (FRONTAL|DELANTER[OA]|CENTRAL)\b/,
   'Cuello redondo':/\b(CUELLO|ESCOTE) REDONDO\b/,'Hombro caído':/\bHOMBROS? CAIDOS?\b/,
@@ -85,9 +89,11 @@ function visibleEvidence(family,obj){
   for(const [tag,re] of Object.entries(aliases))
    if(allowed.includes(tag)&&!traits.some(t=>t.name===tag)&&re.test(phrase))traits.push({name:tag,origin:'descripción'})
  }
- return traits
+ return traits.filter(t=>t.name!=='Bolsillo'||!traits.some(other=>other.name==='Bolsillo canguro'))
 }
 const visibleTraits=(family,obj)=>visibleEvidence(family,obj).map(t=>t.name);
+const distinctiveTraits=['Capucha','Raglán','Bolsillo canguro','Jogger'];
+const missingConstruction=(profile,query)=>distinctiveTraits.some(tag=>query.tags?.includes(tag)&&!profile.tags?.includes(tag));
 const incompatibleTraits=[
  ['Cuello redondo','Cuello alto','Cuello camisero','Escote en V'],
  ['Pierna amplia','Pierna angosta'],['Frente cerrado','Cartera'],['Frente cerrado','Cierre'],['Frente cerrado','Solapa']

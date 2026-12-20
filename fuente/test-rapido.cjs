@@ -21,4 +21,5 @@ for (const folder of ['fuente', 'borrador']) {
 console.log('OK · Sintaxis de', count, 'archivos')
 run('fuente/test-recorte.js')
 run('fuente/test-borrador.js')
+run('fuente/test-validar-fotos.cjs')
 console.log('OK · Pruebas rápidas de Hilván')
