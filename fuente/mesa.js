@@ -577,6 +577,7 @@ function redesk(live=false){
  if(!live||drag?.delta)showPieceMetrics(sel,bounds,base);
  if((pattern||deskB)&&!live)patternPanel();
  if(pattern&&!live)syncTuning(sel);
+ if(!live||drag?.delta)refreshSketch();
  if(!live)showTuneInfo()
 }
 function world(e){

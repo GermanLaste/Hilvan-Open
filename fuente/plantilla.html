@@ -787,7 +787,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <img id="productImage" alt="Propuesta de la prenda vista de frente">
 <p id="productCaption"></p>
-<div class="flex"><button id="productCopy">Copiar imagen</button><button id="productDownload">Guardar PNG</button></div>
+<div class="flex"><button id="productCopy">Copiar imagen</button><button id="productDownload">Guardar PNG</button><button id="productPin">Ver en la mesa</button></div>
 </section>
 <section class="productOptions">
 <h2>Foto de producto</h2>
@@ -944,10 +944,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="refModes" role="group" aria-label="Vista del panel" hidden>
 <button id="showPhoto" aria-pressed="true">Foto</button>
 <button id="showPiece" aria-pressed="false">Pieza</button>
+<button id="showSketch" aria-pressed="false" aria-controls="sketchBox" title="Ver el boceto mientras editás">Boceto</button>
 </div>
-<button id="foldRef" aria-expanded="true" aria-controls="photoBox emptyPhoto refActions" title="Plegar la referencia para ver más ajustes">Plegar</button>
-<label class="btn" id="photoPicker" title="Elegí o arrastrá una imagen, o pegá una captura con Ctrl + V"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M14 8h.1"/></svg><span id="photoLabel">Cambiar foto</span><kbd aria-hidden="true">Ctrl + V</kbd><input class="hidden" id="file" type="file" accept="image/png,image/jpeg,image/webp" aria-keyshortcuts="Control+V Meta+V"></label>
+<button id="foldRef" aria-expanded="true" aria-controls="photoBox emptyPhoto sketchBox refActions" title="Plegar la referencia para ver más ajustes">Plegar</button>
+<label class="btn" id="photoPicker" title="Elegí o arrastrá una imagen, o pegá una captura con Ctrl + V"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M14 8h.1"/></svg><span id="photoLabel">Cambiar foto</span><kbd aria-hidden="true">Ctrl + V</kbd><input class="hidden" id="file" aria-label="Elegir foto de referencia" type="file" accept="image/png,image/jpeg,image/webp" aria-keyshortcuts="Control+V Meta+V"></label>
 <button id="removePhoto" hidden title="Quitar foto" aria-label="Quitar foto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></button>
+</div>
+<div id="sketchBox" hidden>
+<button id="enlargeSketch" aria-label="Ampliar boceto en Ver prenda" title="Ampliar en Ver prenda"><img id="liveSketch" alt="Boceto de la edición"></button>
+<span id="liveCaption">Boceto de la edición</span>
 </div>
 <div id="emptyPhoto" hidden>
 <div id="pieceDrawing" aria-label="Vista de la pieza seleccionada"></div>
@@ -1198,6 +1203,9 @@ const photos=[];
 <script src="construccion.js"></script>
 <script src="silueta.js"></script>
 <script src="foto-lote.js"></script>
+<script src="boceto-bolsillos.js"></script>
+<script src="boceto-mangas.js"></script>
+<script src="boceto-recortes.js"></script>
 <script src="producto.js"></script>
 <script src="costuras-catalogo.js"></script>
 <script src="costuras.js"></script>

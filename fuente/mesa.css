@@ -1395,3 +1395,15 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
  #editor:has(#photoIntro:not([hidden])) .foot{display:none}
  #editor:has(#photoIntro:not([hidden])) .workspace{height:clamp(455px,63dvh,590px)}
 }
+/* Boceto local en la referencia. La imagen no participa del tamaño de la mesa. */
+#sketchBox{flex:1 0 184px;min-height:150px;display:flex;flex-direction:column;align-items:stretch;background:#f4f4f2}
+#sketchBox #enlargeSketch{flex:1;position:relative;min-height:80px;background:transparent;border:none;border-radius:0;cursor:zoom-in}
+#liveSketch{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#liveCaption{text-align:center;font-size:12px;line-height:1.4;color:#4b5862;padding:3px}
+#editor.deskB #sketchBox{min-height:110px;flex-basis:110px}
+#editor.deskB .refBar:has(#showSketch:not([hidden])) #photoPicker span{display:none}
+#product .productStage .flex{justify-content:center}
+@media(min-width:721px) and (min-height:560px){
+ .productLayout .productStage{position:sticky;top:65px;align-self:start;height:calc(93dvh - 68px);padding:14px;gap:9px}
+ #productCaption{margin:0}
+}

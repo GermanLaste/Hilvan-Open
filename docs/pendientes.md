@@ -6,6 +6,7 @@
 
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
 |---|---|---|
+| Seguir la edición en el boceto frontal | Vista lateral, color, PNG, mangas, puños, bolsillos, recortes dobles, historial y reapertura. Pendiente contrastar la ubicación y la caída con prendas confeccionadas. | [Mesa](../fuente/test-boceto-edge.cjs) · [Bolsillos](../fuente/test-boceto-bolsillos-edge.cjs) · [Mangas](../fuente/test-boceto-mangas-edge.cjs) · [Recortes](../fuente/test-boceto-recortes-edge.cjs) |
 | Delantero y manga en una copia | Ocho combinaciones de orden, lateral y continuación por el panel. Cuatro pares con marcas y sentido, dos curvas, historial y descarga con reapertura idéntica. | [Recorte doble](../fuente/test-doble-edge.cjs) |
 | Ajustar antes de dividir | 88 pruebas con las once opciones a ±5 %, dos laterales y dos órdenes. Se probó también una marca insertada en la manga y cuatro archivos incompatibles. | [Ajustes previos](../fuente/test-doble-ajustes-edge.cjs) |
 | Medir un recorrido dividido | Totales A/B, tramos, sentido, inserción y reapertura después de ambos recortes. Solo se muestran las correspondencias completas. | [Recorridos entre paños](../fuente/test-tramos-edge.cjs) |

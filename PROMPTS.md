@@ -32,6 +32,8 @@ El [encargo de investigación de requisitos](docs/investigar-requisitos.md) se u
 
 Se pide solo la imagen y una vista frontal en plano, en maniquí invisible o con una persona adulta, según la opción elegida. Con el **boceto**, la consigna identifica la prenda y conserva proporciones, color y detalles de diseño. Puede usar el nombre público de la base incluida, su descripción, rasgos reconocidos y el tipo de bolsillo. Con **foto original** o **resultado**, pide conservar lo visible en la imagen y evitar reproducir la identidad y el fondo. Las tres opciones permiten indicar presentación, tejido y detalles escritos expresamente. Se pide una sola foto cuadrada, sin texto, marcas, cotas ni líneas de molde.
 
+Al preparar un boceto en plano con ubicaciones de accesorios, la consigna pide conservar el lado, el tamaño y la posición visibles en vez de exigir simetría. El dibujo se recalcula localmente.
+
 El texto generado excluye rutas, nombres libres de archivos o piezas, coordenadas, medidas y datos de la edición. Revisá lo que escribas en los detalles. El sitio puede recibir el boceto al adjuntarlo. La foto original y el resultado se comparten solo a mano. La respuesta esperada es una imagen, sin JSON ni cambios en la mesa.
 
 ## Foto con varias prendas en la mesa

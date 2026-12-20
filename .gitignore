@@ -151,3 +151,10 @@
 !/fuente/test-escritorio-edge.cjs
 !/fuente/detalles.js
 !/fuente/test-detalles-edge.cjs
+!/fuente/boceto-bolsillos.js
+!/fuente/boceto-mangas.js
+!/fuente/boceto-recortes.js
+!/fuente/test-boceto-edge.cjs
+!/fuente/test-boceto-bolsillos-edge.cjs
+!/fuente/test-boceto-recortes-edge.cjs
+!/fuente/test-boceto-mangas-edge.cjs

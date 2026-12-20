@@ -333,7 +333,7 @@ $('deskCad').onclick=()=>{if(!drag)$('cadOpen').onclick()};
 $('deskRead').onclick=()=>{
  if(!currentPhoto||drag)return;
  if(pattern&&tool==='seam')setTool('move');
- if(inspectingPiece)switchReference(false);
+ if(inspectingPiece||inspectingSketch)switchReference(false);
  if($('dialog').hidden)toggleReading(true);
  else $('dialog').scrollIntoView?.({block:'nearest'})
 };
@@ -635,9 +635,9 @@ function setPhotoFocus(open){
 }
 $('photoExpand').onclick=()=>setPhotoFocus(!photoFocus);
 function switchReference(toPiece){
- if(!params||!currentPhoto||drag)return;
+ if(!params||!toPiece&&!currentPhoto||drag)return;
  foldReference(false);
- inspectingPiece=toPiece;
+ inspectingSketch=false;inspectingPiece=toPiece;
  setPhotoFocus(false);
  setPatternMode();
  if(pattern)patternPanel();
@@ -680,7 +680,7 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderPhoto).observe(p
 function reference(src){
  const target=params&&$('garment').value;
  if(params)remember(lastSnap());
- resetReading();showExample(-1);displayPhoto(src);comparison=true;dirty=true;message('');
+ resetReading();showExample(-1);inspectingSketch=false;displayPhoto(src);comparison=true;dirty=true;message('');
  if(target)$('garment').value=target;
  if(pattern){
   draw();
@@ -910,7 +910,7 @@ function commandMatches(query){
  const referenceControl=id=>()=>{
   revealPane($('reference'));
   foldReference(false);
-  if(inspectingPiece)switchReference(false);
+  if(inspectingPiece||inspectingSketch)switchReference(false);
   focus($(id))
  };
  const shortcuts={'Guardar proyecto':'Ctrl + S',Deshacer:'Ctrl + Z',Rehacer:'Ctrl + Y','Ver pieza':'F','Agregar foto':'Ctrl + V','Cambiar foto':'Ctrl + V','Buscar herramienta':'Ctrl + K'};
