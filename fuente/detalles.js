@@ -3,7 +3,7 @@
 const pocketDesk=(()=>{
  const supports=model=>!!model?.shape?.preset&&!model.ads&&!model.sleeve&&
   /^Remera /.test(model.shape.preset.name)&&model.layers.length===1&&model.scale>0&&
-  model.parts.some(p=>/^Delantero\b/i.test(p.label));
+  model.parts.some(p=>!model.removedParts?.has(p.name)&&/^Delantero\b/i.test(p.label));
  const fronts=parts=>parts.filter(p=>p.closed&&/^Delantero\b/i.test(p.label));
  const nameOf=id=>'Parche local '+id;
  const check=(ok,message)=>{if(!ok)throw Error(message)};
@@ -18,7 +18,7 @@ const pocketDesk=(()=>{
  }
  function sync(model,specs=[]){
   if(!specs.length&&!model.parts.some(p=>p.localPocket))return;
-  model.parts=model.parts.filter(p=>!p.localPocket).concat(specs.map(s=>make(model,s)))
+  model.parts=model.parts.filter(p=>!p.localPocket&&!p.kitId).concat(specs.map(s=>make(model,s)),model.parts.filter(p=>p.kitId))
  }
  function restore(model,saved){
   const error='No se puede reconstruir el bolsillo de esta copia.';

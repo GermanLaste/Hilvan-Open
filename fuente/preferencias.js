@@ -180,7 +180,7 @@ function affectedParts(key){
  }
  const t={...params.tuning},n=t[key]||0;
  const other={...t,[key]:n>=9?n-1:n+1};
- return (dxfFit?.parts||pattern.parts).filter(p=>!p.localPocket&&editablePart(p)&&
+ return (dxfFit?.parts||pattern.parts).filter(p=>!p.localPocket&&!p.kitId&&pieceKit.active(pattern,p)&&editablePart(p)&&
   JSON.stringify(tunedPart(p,t).nodes)!==JSON.stringify(tunedPart(p,other).nodes))
 }
 function adjustmentMeasure(key){
@@ -209,7 +209,7 @@ function showPieceChanges(){
  const panel=$('pieceChanges'),rows=$('changeRows');
  panel.hidden=!params||mode==='base';
  if(panel.hidden)return;
- const original=new Map((pattern?pattern.parts.filter(p=>!p.localPocket):currentShapes(true)).map(p=>[p.name,p]));
+ const original=new Map((pattern?pattern.parts.filter(p=>!p.localPocket&&!p.kitId):currentShapes(true)).map(p=>[p.name,p]));
  const units=dxfScale()?unit():'%';
  $('changeUnit').textContent='Cambios por pieza · '+units;
  // Conservar los botones al redibujar para no perder el foco ni el desplazamiento.

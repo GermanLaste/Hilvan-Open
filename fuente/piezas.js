@@ -1,0 +1,271 @@
+// Plantillas de taller. Las medidas iniciales son ejemplos en mm, sin márgenes.
+// En el proyecto se guarda cada contorno antes de los retoques posteriores.
+const pieceKit=(()=>{
+ const rect='M 0 0 L 100 0 L 100 100 L 0 100';
+ const shapes=[
+  ['Bolsillos','Bolsillo canguro',400,210,'M 0 60 Q 18 53 22 0 L 78 0 Q 82 53 100 60 L 100 100 L 0 100'],
+  ['Bolsillos','Bolsillo canguro corto',344,162,'M 0 55 L 18 0 L 82 0 L 100 55 L 100 100 Q 50 92 0 100'],
+  ['Bolsillos','Bolsillo medio canguro',195,218,'M 0 0 L 54 0 Q 65 54 100 63 L 100 100 L 0 100'],
+  ['Bolsillos','Bolsillo aplicado',144,170,'M 0 0 L 100 0 L 100 72 Q 100 100 50 100 Q 0 100 0 72'],
+  ['Bolsillos','Bolsillo en punta',130,154,'M 0 0 L 100 0 L 100 84 L 50 100 L 0 84'],
+  ['Bolsillos','Bolsillo celular',98,175],
+  ['Bolsillos','Bolsillo de llaves',106,74],
+  ['Bolsillos','Bolsillo cargo',176,195,'M 0 0 L 100 0 L 100 90 L 90 100 L 10 100 L 0 90'],
+  ['Bolsillos','Tapa de cargo',180,65,'M 0 0 L 100 0 L 100 80 L 50 100 L 0 80'],
+  ['Bolsillos','Fondo de bolsillo',169,235,'M 0 0 L 100 0 L 100 70 Q 93 100 40 100 Q 0 100 0 76'],
+  ['Bolsillos','Vista de bolsillo',166,42],
+  ['Cuello y capucha','Tira de cuello',470,46],
+  ['Cuello y capucha','Cuello alto',525,148],
+  ['Cuello y capucha','Cuello polo',420,86,'M 0 0 Q 50 18 100 0 L 94 100 Q 50 77 6 100'],
+  ['Cuello y capucha','Pie de cuello',425,36,'M 0 16 Q 50 -5 100 16 L 100 100 Q 50 80 0 100'],
+  ['Cuello y capucha','Lateral capucha x2',298,350,'M 3 100 Q -3 54 6 22 C 14 -5 57 -3 76 5 Q 112 14 97 78 L 90 95 Q 41 88 3 100'],
+  ['Cuello y capucha','Gajo central capucha',625,82,'M 15 0 Q 0 50 12 100 L 88 100 Q 100 50 85 0'],
+  ['Terminaciones','Puño x2',194,110],
+  ['Terminaciones','Banda de cintura',994,108],
+  ['Terminaciones','Pretina',780,120],
+  ['Terminaciones','Puño de tobillo x2',235,108],
+  ['Terminaciones','Vivo de sisa',440,32],
+  ['Terminaciones','Tapacierre',648,44],
+  ['Terminaciones','Vista de cierre',220,48],
+  ['Terminaciones','Bretel recto x2',390,38],
+  ['Deportiva','Refuerzo de codo',136,173,'M 50 0 Q 100 0 100 48 Q 100 100 50 100 Q 0 100 0 48 Q 0 0 50 0'],
+  ['Deportiva','Refuerzo de rodilla',198,220,'M 10 0 L 90 0 Q 108 46 94 92 Q 50 108 6 92 Q -8 46 10 0'],
+  ['Deportiva','Refuerzo de entrepierna',92,188,'M 50 0 Q 65 31 100 50 Q 60 70 50 100 Q 40 70 0 50 Q 35 31 50 0'],
+  ['Deportiva','Franja lateral',54,875],
+  ['Deportiva','Banda bajo busto',702,85],
+  ['Deportiva','Pasacordón',250,38],
+  ['Deportiva','Parche rectangular',120,80]
+ ].map(([category,label,w,h,d=rect])=>{
+  const {vertices}=patternPart(label,d);
+  return {category,label,w,h,nodes:vertices.map(p=>({p}))}
+ });
+ const check=(ok,msg='No se pueden recuperar los cambios de piezas.')=>{if(!ok)throw Error(msg)};
+ const nameOf=id=>'Detalle '+id;
+ const active=(model,p)=>!model.removedParts?.has(p.name);
+ function reason(model){
+  if(!model)return 'Abrí un molde del catálogo o un DXF para organizar las piezas.';
+  if(model.ads)return 'La copia experimental ADS conserva sus piezas originales.';
+  if(model.sleeve||jacketPilot.cutPairs(model)?.length||model.multiWalks?.length)return 'La copia dividida conserva las piezas de sus recortes.';
+  if(model.layers.length!==1)return 'Para cambiar piezas, usá un DXF de una sola capa.';
+  return ''
+ }
+ function sync(model,kit){
+  if(!kit&&!model.removedParts&&!model.parts.some(p=>p.kitId))return;
+  model.parts=model.parts.filter(p=>!p.kitId);
+  model.removedParts=kit?.removed.length?new Set(kit.removed):null;
+  for(const item of kit?.added||[]){
+   const name=nameOf(item.id);
+   model.parts.push({name,label:item.label,group:name,kitId:item.id,layer:model.layers[0],closed:true,
+    nodes:item.nodes.map((n,edge)=>({...n,edge}))})
+  }
+ }
+ function validate(model,data){
+  check(!reason(model)&&data&&Array.isArray(data.added)&&Array.isArray(data.removed));
+  const base=model.parts.filter(p=>!p.kitId);
+  const ids=new Set(),removed=new Set(data.removed);
+  check(data.added.length<=64&&base.length+data.added.length<=500&&
+   removed.size===data.removed.length&&removed.size<=base.length);
+  for(const name of removed)check(base.some(p=>p.closed&&!p.localPocket&&p.name===name));
+  check(data.added.length||base.some(p=>p.closed&&!removed.has(p.name)));
+  let total=base.reduce((n,p)=>n+p.nodes.length,0);
+  const validPoint=q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&Math.abs(v)<=100000);
+  const added=data.added.map(item=>{
+   check(item&&Number.isSafeInteger(item.id)&&item.id>0&&item.id<=100000&&!ids.has(item.id));
+   ids.add(item.id);
+   check(typeof item.label==='string'&&item.label.length<=80&&item.label.trim()&&!/[<>\x00-\x1f]/.test(item.label));
+   check(Array.isArray(item.nodes)&&item.nodes.length>=3&&item.nodes.length<=maxEditPart);
+   total+=item.nodes.length;check(total<=maxEditPoints);
+   const nodes=item.nodes.map((n,i,ns)=>{
+    check(n&&validPoint(n.p)&&(n.r===undefined||validPoint(n.r))&&(n.l===undefined||validPoint(n.l))&&
+     !!n.r===!!ns[(i+1)%ns.length]?.l);
+    return {p:n.p,...(n.r?{r:n.r}:{}),...(n.l?{l:n.l}:{})}
+   });
+   const b=box(nodes.map(n=>n.p));
+   check(b.w>0&&b.h>0);
+   return {id:item.id,label:item.label,nodes}
+  });
+  return {added,removed:[...removed]}
+ }
+ function restore(model,saved){
+  if(saved?.format!=='HilvanDXF9'){check(saved?.pieceSet===undefined);return}
+  check(!saved.fit&&!saved.sleeve&&!saved.multiWalks&&['HilvanDXF1','HilvanDXF3','HilvanDXF4'].includes(saved.baseFormat));
+  const data=validate(model,saved.pieceSet);
+  check(data.added.length||data.removed.length);
+  sync(model,data);return data
+ }
+ function update(){
+  const note=reason(pattern)||(dxfFit?'Usá una copia sin adaptación por foto.':mode==='base'?'Volvé a Edición para cambiar piezas.':'');
+  $('pieceActions').hidden=!pattern;
+  $('partAdd').disabled=!!note||!(mm>0);
+  $('partClone').disabled=!!note;
+  $('partDelete').disabled=!!note||scene.length<=1;
+  const tip=note||(!mm?'Calibrá la escala para agregar detalles.':'');
+  $('pieceActionHint').hidden=!pattern||!tip;
+  $('pieceActionHint').textContent=tip
+ }
+ function saveKit(data){
+  if(data.added.length||data.removed.length)params.pieceSet=data;
+  else delete params.pieceSet;
+  sync(pattern,params.pieceSet)
+ }
+ const kit=()=>params.pieceSet||{added:[],removed:[]};
+ function finish(name,message){
+  piece=name;idx=0;handle='p';tool='move';mark=[];walkStart=null;mode='new';
+  pattern.panel=null;draw();fitAll();$('status').textContent=message;
+  $('partsList').querySelector('button.active')?.focus?.({preventScroll:true})
+ }
+ function canChange(){
+  return !!params&&!drag&&mode!=='base'&&!dxfFit&&!reason(pattern)
+ }
+ function remove(){
+  if(!canChange()||scene.length<2)return;
+  const part=selectedShape(),name=part.name,source=pattern,version=materialRevision;
+  const dialog=$('removePartDialog');
+  const uses=m=>m.name===name||m.target===name;
+  const marks=(params.placements||[]).filter(uses).length;
+  const links=walkBook.filter(p=>p.edges.some(uses)).length;
+  const pairs=seamFit.options().filter(p=>[...p.A,...p.B].some(e=>e.part.name===name)).length;
+  $('removePartName').textContent=part.label||name;
+  $('removePartInfo').textContent='Se quita de esta copia. Podés deshacer el cambio.'+
+   (marks?' Se quitarán '+marks+' marcas asociadas.':'')+
+   (links||walks.some(w=>w&&uses(w))?' Se borrarán los recorridos que usan esta pieza.':'')+
+   (pairs?' Dejarán de figurar '+pairs+' uniones relacionadas.':'');
+  $('confirmPartDelete').onclick=()=>{
+   if(!dialog.open||source!==pattern||version!==materialRevision||!canChange()||piece!==name)return;
+   const prior=kit(),next={added:prior.added.filter(s=>s.id!==part.kitId),removed:prior.removed.slice()};
+   if(!part.kitId&&!part.localPocket)next.removed.push(name);
+   const target=scene.find(p=>p.name!==name).name;
+   remember(lastSnap());
+   delete ops[name];
+   if(marks)params.placements=params.placements.filter(m=>!uses(m));
+   if(links)resetWalkBook(walkBook.filter(p=>!p.edges.some(uses)));
+   if(walks.some(w=>w&&uses(w)))restoreWalks(walks.map(w=>w&&uses(w)?null:w));
+   if(part.localPocket){
+    params.pockets=params.pockets.filter(s=>s.id!==part.localPocket);
+    pocketDesk.sync(pattern,params.pockets)
+   }
+   saveKit(next);dialog.close();finish(target,'Pieza quitada. Deshacer recupera la pieza y sus marcas.')
+  };
+  dialog.showModal()
+ }
+ function duplicate(){
+  if(!canChange())return;
+  const part=selectedShape(),b=box(points(part.nodes)),all=box(scene.flatMap(p=>points(p.nodes)));
+  const prior=kit(),id=Math.max(0,...prior.added.map(p=>p.id))+1;
+  const shift=[all.x+all.w+(mm?30/mm:18)-b.x,all.y-b.y];
+  const nodes=part.nodes.map(n=>Object.fromEntries(['p','l','r'].filter(k=>n[k]).map(k=>[k,plus(n[k],shift)])));
+  const label=('Copia '+id+' · '+(part.label||part.name).replace(/[<>\x00-\x1f]/g,'')).slice(0,80);
+  try{
+   const next=validate(pattern,{...prior,added:prior.added.concat({id,label,nodes})});
+   remember(lastSnap());saveKit(next);
+   finish(nameOf(id),'Copia independiente. Las marcas y uniones se mantienen en la pieza anterior.')
+  }catch(e){$('status').textContent=e.message}
+ }
+
+ function svg(nodes,overlay=''){
+  const b=box(points(nodes)),pad=Math.max(b.w,b.h)*.08;
+  return '<svg viewBox="'+[b.x-pad,b.y-pad,b.w+2*pad,b.h+2*pad].join(' ')+'" aria-hidden="true">'+
+   '<path d="'+contour(nodes)+'" fill="var(--piece)" stroke="var(--edge)" vector-effect="non-scaling-stroke" stroke-width="1.4"/>'+overlay+'</svg>'
+ }
+ function open(){
+  if(!canChange()||!(mm>0))return;
+  const source=pattern,version=materialRevision,parts=currentShapes(),scale=mm;
+  const prior=kit(),id=Math.max(0,...prior.added.map(p=>p.id))+1;
+  const all=box(parts.flatMap(p=>points(p.nodes)));
+  const dialog=$('partGallery'),search=$('partSearch'),cards=$('partCards'),filters=$('partFilters');
+  const target=$('partTarget'),mark=$('partMark'),accept=$('partConfirm'),hint=$('partHint');
+  const [w,h,x,y,angle]=['partWidth','partHeight','partX','partY','partAngle'].map(k=>$(k));
+  const fronts=parts.filter(p=>/^(Delantero|Delantal|Frente|Cuerpo)\b/i.test(p.label));
+  const front=fronts.find(p=>p.name===piece)||fronts[0]||selectedShape();
+  target.replaceChildren();
+  for(const part of parts){
+   const opt=document.createElement('option');opt.value=part.name;opt.textContent=part.label;target.append(opt)
+  }
+  target.value=front.name;
+  let selected,category='Todos';
+  const clean=text=>lotPlain(text).trim();
+  function render(){
+   accept.disabled=true;accept.onclick=null;
+   const placing=!$('partPlacement').hidden&&mark.checked;
+   $('partCoordinates').hidden=!placing;
+   $('partSample').replaceChildren();hint.classList.remove('warn');
+   try{
+    const width=w.valueAsNumber,height=h.valueAsNumber;
+    check([width,height].every(n=>n>=1&&n<=4000),'Indicá el ancho y el alto entre 1 y 4000 mm.');
+    const b=box(points(selected.nodes));
+    const nodes=selected.nodes.map(({p})=>({p:[all.x+all.w+(30+width*(p[0]-b.x)/b.w)/scale,all.y+height*(p[1]-b.y)/b.h/scale]}));
+    const item={id,label:selected.label,nodes},patch={...item,name:nameOf(id),kitId:id};
+    const data=validate(pattern,{...prior,added:prior.added.concat(item)});
+    let location;
+    if(placing){
+     const base=parts.find(p=>p.name===target.value);
+     location={name:patch.name,target:base.name,x:x.valueAsNumber,y:y.valueAsNumber,angle:angle.valueAsNumber};
+     check([location.x,location.y].every(v=>v>=0&&v<=100)&&Math.abs(location.angle)<=180,'Usá centros de 0 a 100 % y un giro entre −180 y 180°.');
+     const outline=accessoryOutline(location,parts.concat(patch));
+     const overlay='<polygon points="'+outline.polygon.join(' ')+'" stroke="'+(outline.warning?'var(--error)':'var(--mark)')+
+      '" fill="var(--mark)" fill-opacity=".24" vector-effect="non-scaling-stroke" stroke-width="1.7"/>';
+     $('partSample').innerHTML=svg(base.nodes,overlay);
+     check(!outline.warning,outline.warning+' Ajustá la marca o desactivá Marcar ubicación.')
+    }else $('partSample').innerHTML=svg(nodes);
+    hint.textContent=placing?'El centro se mide desde arriba a la izquierda. Se agrega la pieza suelta y su marca.':
+     'Pieza suelta, sin márgenes. Revisá medidas y uniones antes de usarla.';
+    accept.disabled=false;
+    const apply=()=>{
+     if(!dialog.open||source!==pattern||version!==materialRevision||scale!==mm||!canChange()||accept.onclick!==apply)return;
+     remember(lastSnap());saveKit(data);
+     if(location)params.placements=(params.placements||[]).concat(location);
+     dialog.close();finish(patch.name,'Agregaste '+selected.label+'. Seleccioná Puntos para retocar el contorno.')
+    };
+    accept.onclick=apply
+   }catch(e){hint.classList.add('warn');hint.textContent=e.message}
+  }
+  function choose(shape){
+   selected=shape;
+   for(const btn of cards.children)btn.setAttribute('aria-pressed',String(btn.dataset.label===shape.label));
+   $('partChoice').textContent=shape.label;
+   w.value=shape.w;h.value=shape.h;angle.value=0;
+   const pouch=shape.label.startsWith('Bolsillo canguro');
+   $('partPlacement').hidden=!/bolsillo|refuerzo|canguro/i.test(shape.label);
+   mark.checked=!$('partPlacement').hidden&&!!fronts.length&&!parts.some(p=>p.label===shape.label);
+   x.value=pouch||/ x2$/.test(front.label)?50:65;y.value=pouch?71:45;
+   render()
+  }
+  function list(){
+   const words=clean(search.value).split(/\s+/);
+   const entries=shapes.filter(s=>(category==='Todos'||s.category===category)&&words.every(k=>clean(s.label+' '+s.category).includes(k)));
+   cards.replaceChildren();cards.scrollTop=0;
+   for(const s of entries){
+    const btn=document.createElement('button');btn.dataset.label=s.label;
+    btn.innerHTML=svg(s.nodes);
+    const text=document.createElement('span');text.textContent=s.label;
+    btn.append(text);btn.setAttribute('aria-pressed',String(s===selected));btn.onclick=()=>choose(s);cards.append(btn)
+   }
+   if(!entries.length){
+    cards.textContent='Sin coincidencias. Probá otro nombre.';
+    $('partSettings').hidden=true
+   }else{
+    $('partSettings').hidden=false;
+    if(!entries.includes(selected))choose(entries[0])
+   }
+  }
+  search.value='';filters.replaceChildren();
+  for(const name of ['Todos',...new Set(shapes.map(s=>s.category))]){
+   const btn=document.createElement('button');
+   btn.textContent=name;btn.setAttribute('aria-pressed',String(category===name));
+   btn.onclick=()=>{
+    category=name;search.value='';
+    for(const b of filters.children)b.setAttribute('aria-pressed',String(b===btn));
+    list()
+   };
+   filters.append(btn)
+  }
+  search.oninput=list;
+  for(const field of [w,h,x,y,angle])field.oninput=render;
+  target.onchange=mark.onchange=render;
+  list();dialog.showModal()
+ }
+ $('partAdd').onclick=open;$('partClone').onclick=duplicate;$('partDelete').onclick=remove;
+ $('partClose').onclick=()=>$('partGallery').close();
+ $('partCancelDelete').onclick=()=>$('removePartDialog').close();
+ return {sync,active,restore,update,open,duplicate,remove,shapes}
+})();

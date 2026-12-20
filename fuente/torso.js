@@ -112,6 +112,16 @@ function trainingTorsos(){
   shell('Campera raglán entallada','Cuello alto · Cierre entero · Ruedo liso',
    {width:247,height:608,hem:248,armhole:216,inset:56,cuff:92,arm:702,collar:72,zip:true}),
   shell('Campera raglán con capucha','Gajo central · Recortes laterales · Bolsillos con cierre · Puños para elástico',
-   {height:630,hem:296,cuff:110,hood:true,zip:true,panel:true,band:true})
+   {height:630,hem:296,cuff:110,hood:true,zip:true,panel:true,band:true}),
+  shell('Buzo canguro de entrenamiento','Capucha de tres piezas · Puños y banda inferior · Bolsillo canguro',
+   {width:303,height:674,hem:291,armhole:254,inset:13,cuff:105,arm:740,hood:true,band:true}),
+  shell('Buzo canguro amplio de básquet','Corte amplio · Capucha · Bolsillo canguro · Ruedo recto',
+   {width:347,height:719,hem:338,armhole:291,inset:0,cuff:118,arm:782,hood:true}),
+  shell('Campera de running de media estación','Manga raglán · Capucha de tres piezas · Cierre entero',
+   {width:262,height:654,hem:266,armhole:228,inset:32,cuff:96,arm:723,hood:true,zip:true}),
+  tank('Musculosa de básquet','Sisa amplia · Escote en V · Espalda recta',
+   {width:589,height:794,hem:596,neck:112,depth:143,back:40,shoulder:86,arm:293,inset:4,v:true}),
+  tank('Top de entrenamiento largo','Espalda nadadora · Banda bajo busto · Escote redondo',
+   {top:true,width:409,height:405,hem:364,neck:80,depth:92,back:58,shoulder:64,arm:188,inset:23,racer:true,band:92})
  ]
 }

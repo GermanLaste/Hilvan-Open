@@ -8,7 +8,7 @@ function splitPhotoNotice(format){
 // Piloto exclusivo del trazado reconocido de trackJacket. No modificar el original.
 const jacketPilot=(()=>{
  const readings=new WeakMap();
- const eligible=()=>!!pattern?.shape.garment?.collarParts&&pattern.shape.preset?.name===trackName;
+ const eligible=()=>!params?.pieceSet&&!!pattern?.shape.garment?.collarParts&&pattern.shape.preset?.name===trackName;
  function rememberReading(query){
   if(query?.family==='CAMPERAS'&&query.visual&&query.ratio&&query.widths&&query.observedSleeve==='long'&&!query.worn&&!query.uncertain)
    readings.set(pattern,{query:copy(query),photo:currentPhoto});

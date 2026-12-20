@@ -42,7 +42,8 @@ function productProfile(model,kind){
  const s=desc.silhouette;
  if(!s)return generic;
  const tags=desc.tags.filter(tag=>traitNames(family).includes(tag));
- const sleeve=base?.design?.shirt?(base.design.shirt.long?'long':'short'):desc.sleeve;
+ const withoutSleeves=model.pattern?.parts.some(p=>model.pattern.removedParts?.has(p.name)&&/^Manga\b/i.test(p.label))&&!parts.some(p=>/^Manga\b/i.test(p.label));
+ const sleeve=withoutSleeves?'':base?.design?.shirt?(base.design.shirt.long?'long':'short'):desc.sleeve;
  const labels=parts.map(p=>lotPlain(p.label));
  const v=base?.design?.shirt?.v||base&&/en V\b/.test(base.name)||tags.includes('Escote en V');
  if(v&&!tags.includes('Escote en V'))tags.push('Escote en V');
@@ -53,7 +54,7 @@ function productProfile(model,kind){
  const name=base?.name.split(' + ')[0];
  const front=parts[desc.primary],bounds=contourMeasures(front,desc.primary);
  const bodyHeight=bounds?(desc.vertical?bounds.h:bounds.w):0;
- return {kind,tags,s,sleeve,v,zip,pouch,name,model,front,bodyHeight,
+ return {kind,tags,s,sleeve,withoutSleeves,v,zip,pouch,name,model,front,bodyHeight,
   rearPocket:labels.some(x=>x.includes('BOLSILLO TRASERO'))&&!base?.name.includes(' + '),
   detail:base?.detail,extra:base?.name.split(' + ')[1]}
 }
@@ -92,7 +93,7 @@ function productNeck(p,scale,chest){
 function productArt(p,color){
  const {kind,s,tags}=p,has=t=>tags.includes(t);
  const lower=lotLower(productFamily(kind)),skirt=kind==='Falda',short=/Short|Bermuda|Bóxer/.test(kind);
- const tank=['Musculosa','Chaleco','Delantal'].includes(kind)||kind==='Top'&&!p.sleeve;
+ const tank=p.withoutSleeves||['Musculosa','Chaleco','Delantal'].includes(kind)||kind==='Top'&&!p.sleeve;
  const longBody=['Vestido','Camisón','Tapado','Bata'].includes(kind);
  const long=['Tapado','Bata'].includes(kind)|| (p.sleeve?p.sleeve==='long':['Buzo','Campera','Camisa','Saco','Tapado','Bata','Cárdigan'].includes(kind));
  const ratio=kind==='Top'?1.18:short?1.24:lower ? .47 : longBody ? .49 : .77;

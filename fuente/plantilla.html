@@ -877,6 +877,41 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </section>
 </div>
 </dialog>
+<dialog id="partGallery" aria-labelledby="partHeading">
+<div class="between"><h1 id="partHeading">Agregar pieza</h1><button id="partClose">Cerrar</button></div>
+<div id="partSelector">
+<div class="partLibrary">
+<input id="partSearch" type="search" placeholder="Buscar bolsillo, tira, capucha…" aria-label="Buscar un detalle" autofocus>
+<div id="partFilters" role="group" aria-label="Filtrar detalles"></div>
+<div id="partCards" aria-label="Moldes de detalles"></div>
+</div>
+<section id="partSettings">
+<h2 id="partChoice"></h2><div id="partSample"></div>
+<div class="partInputs">
+<label>Ancho (mm)<input id="partWidth" type="number" min="1" max="4000" step="any"></label>
+<label>Alto (mm)<input id="partHeight" type="number" min="1" max="4000" step="any"></label>
+</div>
+<div id="partPlacement">
+<label class="flex"><input id="partMark" type="checkbox">Marcar ubicación</label>
+<div id="partCoordinates">
+<label>Sobre la pieza<select id="partTarget"></select></label>
+<div class="partInputs">
+<label>Izquierda (%)<input id="partX" type="number" min="0" max="100" step="any"></label>
+<label>Arriba (%)<input id="partY" type="number" min="0" max="100" step="any"></label>
+</div>
+<label>Giro (°)<input id="partAngle" type="number" min="-180" max="180" step="any"></label>
+</div>
+</div>
+<p id="partHint" role="status"></p>
+<button id="partConfirm" class="main">Agregar a la copia</button>
+</section>
+</div>
+</dialog>
+<dialog id="removePartDialog" aria-labelledby="removePartHeading">
+<h1 id="removePartHeading">¿Quitar esta pieza?</h1>
+<strong id="removePartName"></strong><p id="removePartInfo"></p>
+<div class="flex"><button id="partCancelDelete" autofocus>Cancelar</button><button id="confirmPartDelete">Quitar pieza</button></div>
+</dialog>
 <dialog id="detailDialog" aria-labelledby="detailTitle">
 <div class="between"><h1 id="detailTitle">Bolsillo aplicado</h1><button id="detailClose">Cerrar</button></div>
 <select id="detailReading" aria-label="Bolsillo de la foto" hidden></select>
@@ -1079,6 +1114,12 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <p class="sub" id="readingInfo">ChatGPT puede recibir la foto al adjuntarla. Usá solo fotos autorizadas. La edición guardada incluye la imagen.</p><div id="photoInstall"></div></div>
 <section id="patternDetails" aria-label="Piezas de la copia" hidden>
 <div class="partsBar"><h2>Piezas <span id="partsTitle"></span></h2><label id="layerField"><select id="editLayer" aria-label="Capa para editar"></select></label></div>
+<div id="pieceActions" hidden role="group" aria-label="Acciones de piezas">
+<button id="partAdd" class="main" aria-haspopup="dialog">+ Agregar</button>
+<button id="partClone" title="Duplicar la pieza seleccionada">Duplicar</button>
+<button id="partDelete" aria-haspopup="dialog" title="Quitar la pieza seleccionada">Quitar</button>
+</div>
+<div class="sub" id="pieceActionHint" hidden></div>
 <div class="listHead"><span>Nombre</span><span id="sizeLabel">Ancho × alto</span></div>
 <div id="partsList" aria-label="Acercar una pieza"></div>
 <div class="fileData">
@@ -1217,5 +1258,6 @@ const photos=[];
 <script src="manga-mesa.js"></script>
 <script src="paneles.js"></script>
 <script src="foco-recortes.js"></script>
+<script src="piezas.js"></script>
 <script src="inicio.js"></script>
 </html>

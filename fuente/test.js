@@ -138,9 +138,9 @@ vm.runInContext(`{
  catalogProposal=(...args)=>{plans++;return calculate(...args)};
  const first=enter(),card=recommend(),children=$('matches').children.slice();
  assert.equal(first.answer.entry.name,trackName);
- assert.equal(thumbnails,6);assert.equal(plans,1);
+ assert.equal(thumbnails,7);assert.equal(plans,1);
  assert(card);review();
- assert.equal(thumbnails,6);assert.equal(plans,2);
+ assert.equal(thumbnails,7);assert.equal(plans,2);
  assert($('matches').children.every((el,i)=>children[i]===el));
  $('answer').value='{';card.onclick();
  assert(!params&&$('apply').disabled&&$('error').textContent);
@@ -237,7 +237,7 @@ vm.runInContext(`{
  assert(own.silhouette);
  const ownGoal={...fixed,ratio:own.silhouette.ratio,widths:own.silhouette.widths,tags:['Bolsillo']};
  const mixed=compareReachableJackets(profiles.concat(own,ads),ownGoal,catalogProposal);
- assert.equal(mixed.rows.size,8);
+ assert.equal(mixed.rows.size,9);
  assert.equal(mixed.winner,own);
  assert.match(mixed.rows.get(ads).note,/Escala sin confirmar/);
  assert.match(mixed.rows.get(own).note,/boca y fondo/);
@@ -249,7 +249,7 @@ vm.runInContext(`{
  reference(photos[0]);toggleReading(true);$('garment').value='Campera';$('garment').onchange();
  const result=read();
  assert.equal(result.match.entry.saved,saved);
- assert.equal($('matches').children.length,8);
+ assert.equal($('matches').children.length,9);
  $('apply').onclick();
  assert.equal(pattern.source.text,saved.text);
  assert.equal(currentPhoto,photos[0]);
@@ -603,7 +603,7 @@ vm.runInContext(`{
   const saved=saveState();assert(openPattern(saved.source,saved.layer,saved));
   assert.equal(panelRepair.proposal().changes.length,0);
  }
- assert.equal(tested,16);
+ assert.equal(tested,17);
  const entry=catalogEntries.find(e=>e.name==='Calza ciclista con bolsillo');
  load(entry);const name=scene[2].name;
  const move=(i,dx)=>opFor(name,['p',i,dx/mm,0]);
@@ -616,7 +616,7 @@ vm.runInContext(`{
  click('reviewClose');load(entry);opFor(name,['cut',2,.5,0]);assert.throws(()=>panelRepair.proposal(),/extremos/);
  load(entry);mm=0;assert.throws(()=>panelRepair.proposal(),/escala/);
 }`,testDesk());
-console.log('OK D96 · 16 bases, paneles, espejos, bolsillos, conflictos, historial y reapertura');
+console.log('OK D96 · 17 bases, paneles, espejos, bolsillos, conflictos, historial y reapertura');
 if(process.argv.includes('d96'))process.exit(0);
 vm.runInContext(`{
  const click=id=>$(id).onclick();
@@ -837,13 +837,13 @@ vm.runInContext(`{
 }`,testDesk());
 vm.runInContext(`{
  const title='Boca de manga y puño',setups=[
-  {amounts:[-5,-1,1,5],modes:['control','manga','.37','opuesto'],markAt:.37,expected:[160,160,0]},
-  {amounts:[-3,3],modes:['control','manga','traslado','.13','.83','dos','lados','movido'],markAt:.13,expected:[120,160,40]}
+  {amounts:[-5,-1,1,5],modes:['control','manga','.37','opuesto'],markAt:.37,expected:[200,200,0]},
+  {amounts:[-3,3],modes:['control','manga','traslado','.13','.83','dos','lados','movido'],markAt:.13,expected:[150,200,50]}
  ];
  const snapshot=()=>JSON.stringify([saveState(),vectorExport(scene),before,after,piece,idx,mark]);
  const indexOf=list=>list.findIndex(p=>p.title===title);
  const bases=catalogEntries.filter(entry=>indexOf(seamFit.network(photoModel(entry)))>=0);
- assert.equal(bases.length,20);
+ assert.equal(bases.length,25);
  let half=0;
  for(const {amounts,modes,markAt,expected} of setups){
   const counts=[0,0,0];
@@ -909,7 +909,7 @@ vm.runInContext(`{
    [part.name+' · '+ops[part.name].length]:'start'}}).result.length);
   anchored++
  }
- assert.equal(anchored,80);
+ assert.equal(anchored,100);
  for(const direction of [1,-1])for(const type of ['simple','varios','cizalla','fuera','pérdida','orden']){
   const raw=[[0,0,0],[45,0,0],[250,0,1],[250,120,2],[0,120,3]];
   if(type!=='simple')raw.splice(2,0,[165,0,0]);
@@ -955,7 +955,7 @@ vm.runInContext(`{
  revert(true);assert.equal(vectorExport(scene),vector);
  assert(openPattern(edited.source,edited.layer,edited));
  assert.equal(vectorExport(scene),vector);assert.equal(JSON.stringify(saveState()),JSON.stringify(edited));
- console.log('OK D107 · dos bancos de 320 puños, 12 figuras, medio puño, propuestas vencidas, historial y reapertura')
+ console.log('OK D107 · dos bancos de 400 puños, 12 figuras, medio puño, propuestas vencidas, historial y reapertura')
 }`,testDesk());
 if(process.argv.includes('d101'))process.exit(0);
 if(process.argv.includes('d95'))process.exit(0);
@@ -1939,8 +1939,9 @@ async function asyncChecks(){
    // La misma carpeta ya está vinculada cuando llega la próxima lectura.
    target('Buzo');assert.equal($('matches').children.length,entries.length+1);
    answer(observed);assert.equal($('matches').children.length,entries.length+1);
-   item.tags=['Puño','Cuerpo amplio'];
-   answer({...observed,proporcion:.84,manga:'larga'});
+   // Con más canguros disponibles la banda identifica la alternativa del catálogo.
+   item.tags=['Puño','Cuerpo amplio','Banda de cintura'];
+   answer({...observed,detalles:item.tags,proporcion:.84,manga:'larga'});
    assert(!review().match.preferred&&$('matches').children[0].className==='recommended');
    Object.assign(item,{partial:false,bodies:[[0,0]]});
    assert(review().match.preferred);
@@ -1995,7 +1996,7 @@ async function asyncChecks(){
    Object.assign(item,{family:'CAMPERAS',tags:['Cierre','Puño'],sleeve:'long'});
    setPhotoLot(lot);
    assert.equal(review().answer.entry.name,trackName);
-   assert($('summary').textContent.includes('Catálogo 6 · Carpeta ADS 1 · Guardados 1'));
+   assert($('summary').textContent.includes('Catálogo 7 · Carpeta ADS 1 · Guardados 1'));
    assert.equal($('matches').children[0].className,'recommended');
    assert.equal($('matches').children.length,bases.length+2);
    $('lotAnswer').onclick();$('lpImage').onload();
@@ -2172,7 +2173,7 @@ async function asyncChecks(){
    sliders+=controls.length;tested++
   }
  }
- assert.equal(tested,103);assert.equal(sliders,565);
+ assert.equal(tested,112);assert.equal(sliders,615);
  console.log('OK forma · 23 categorías, '+tested+' bases, '+sliders+' controles, JSON anterior, confirmación, deshacer y reapertura');
  }
  await shelfQueue;
@@ -2436,7 +2437,7 @@ async function asyncChecks(){
  console.log('OK DXF editable, bloques repetidos, capas, foto opcional, original, principal y recuperación');
  const uniqueNames=new Set();
  const sports=catalogEntries.filter(entry=>entry.detail);
- assert.equal(sports.length,57);
+ assert.equal(sports.length,67);
  function verifyTrainingBottom(entry,lines,match){
   const find=label=>lines[entry.parts.findIndex(p=>p.label===label)];
   const [front,back]=lines,panel=find('Panel lateral x2'),yoke=find('Canesú trasero x2');
@@ -2584,9 +2585,9 @@ async function asyncChecks(){
  $('presetSearch').value='bolsillo celular';category='Deportiva';showPresets();
  assert.equal($('presetGrid').children.length,5);
  $('presetSearch').value='medio cierre capucha';showPresets();assert.equal($('presetGrid').children.length,1);
- $('presetSearch').value='';showPresets();assert.equal($('presetGrid').children.length,64);
+ $('presetSearch').value='';showPresets();assert.equal($('presetGrid').children.length,74);
  $('sportType').value='Remera';$('sportExtra').value='Celular';$('sportExtra').onchange();
- assert.equal($('presetGrid').children.length,10);
+ assert.equal($('presetGrid').children.length,12);
  $('presetGrid').children[0].children[0].onclick();
  assert.equal(scene.at(-2).label,'Bolsillo celular');
  assert($('shapeHint').textContent.includes('54 × 70 cm'));
@@ -2609,7 +2610,7 @@ async function asyncChecks(){
    variants++
   }
  }
- assert.equal(variants,200);
+ assert.equal(variants,250);
  {
   const stateBefore=JSON.stringify(saveState());
   assert.equal(commandMatches('nano banana')[0].name,'Ver prenda');
@@ -2690,7 +2691,7 @@ async function asyncChecks(){
   assert.equal($('productPrompt').value,'');
   console.log('OK producto · variantes, privacidad, enlaces fijos y edición intacta')
  }
- console.log('OK bolsillos · 200 combinaciones, rótulos, dimensiones en cm y reapertura');
+ console.log('OK bolsillos · 250 combinaciones, rótulos, dimensiones en cm y reapertura');
  $('presetSearch').value='';category='Todos';
  console.log('OK deportiva · '+sports.length+' bases con detalles, contornos, recorridos de recortes y búsqueda por detalle');
  for(const entry of catalogEntries){
@@ -3271,7 +3272,7 @@ async function asyncChecks(){
    const cat=$('catalogPanel');
    cat.showModal=shelfDialog.showModal;cat.close=shelfDialog.close;
    shelfDialog.close();$('homeCatalog').onclick();
-   assert.equal($('presetGrid').children.length,113);
+   assert.equal($('presetGrid').children.length,123);
    assert.equal($('catalogLotGrid').children.length,4);
    catalogSavedFilter.onclick();
    assert.equal($('catalogLotGrid').children.length,Math.min(kept.length,20));
@@ -3600,7 +3601,7 @@ function checkCatalogSeams(){
   }
  }
  assert.deepEqual(missing,['Delantal','Saco sastrero']);
- assert.equal(total,574);assert.equal(known,567);assert.equal(designed,559);
+ assert.equal(total,641);assert.equal(known,634);assert.equal(designed,626);
  const find=name=>catalogEntries.find(e=>e.name===name);
  const get=()=>reviewPattern(reviewDefaults()).rows.filter(r=>r.action?.pair);
  const revised=catalogEntries.filter(e=>e.previous);

@@ -230,14 +230,14 @@ function patternShapes(edits,original=false,previewTuning=null,model=pattern,fit
    if(kind==='all')shifts.set(part.group,plus(shifts.get(part.group)||[0,0],[x,y]));
   }
  }
- const parts=original?model.parts.filter(p=>!p.localPocket):fit?fit.parts:model.parts;
+ const parts=original?model.parts.filter(p=>!p.localPocket&&!p.kitId):fit?fit.parts:model.parts;
  const values=previewTuning||params.tuning;
  const tuning=!original&&Object.keys(values).length?values:null;
- const adjusted=tuning?parts.map(base=>base.localPocket?base:tunedPart(base,tuning,model.shape)):parts;
+ const adjusted=tuning?parts.map(base=>base.localPocket||base.kitId?base:tunedPart(base,tuning,model.shape)):parts;
  const {garment,groups}=model.shape;
  const linked=model.shape.linked;
  const resize=tuning&&(tuning[linked?.rule.key]||garment&&Object.keys(garment.controls).some(k=>tuning[k]));
- const layout=resize?garmentLayout(adjusted.filter(p=>!p.localPocket),groups):null;
+ const layout=resize?garmentLayout(adjusted.filter(p=>!p.localPocket&&!p.kitId),groups):null;
  if(!original&&!previewTuning)model.layout=layout;
  return adjusted.map(base=>{
   const part=layoutPart(base,layout);
@@ -247,7 +247,7 @@ function patternShapes(edits,original=false,previewTuning=null,model=pattern,fit
   for(const op of changes||[])if(op[0]!=='all')operate(nodes,op);
   if(shift)operate(nodes,['all',0,...shift]);
   return {...part,nodes}
- })
+ }).filter(p=>original||pieceKit.active(model,p))
 }
 function editablePart(part){
  return part.closed&&(!deskLayer()||part.layer===deskLayer())
@@ -260,16 +260,19 @@ function openPattern(source,layer='',saved=null,referencePhoto='',fromHistory=fa
  const nextPattern=preparePattern(source);
  if(saved&&((saved.format==='HilvanADS1')!==!!nextPattern.ads||nextPattern.ads&&saved.fit!==undefined))throw Error('La edición no coincide con el origen de las piezas.');
  nextPattern.shape=shapeProfile(nextPattern);
- const pockets=pocketDesk.restore(nextPattern,saved);
- if(pockets.length)saved={...saved,format:saved.baseFormat};
+ const kitFile=saved?.format==='HilvanDXF9';
+ const pockets=pocketDesk.restore(nextPattern,kitFile?{...saved,format:saved.pockets?'HilvanDXF8':saved.baseFormat}:saved);
+ const pieceSet=pieceKit.restore(nextPattern,saved);
+ if(pockets.length||kitFile)saved={...saved,format:saved.baseFormat};
  if(['HilvanDXF5','HilvanDXF6','HilvanDXF7'].includes(saved?.format))sleeveCut.restore(nextPattern,saved);
  nextPattern.multiWalks=tramos.read(saved?.multiWalks,nextPattern.parts);
  if(saved?.armholeFit!==undefined&&(saved.armholeFit!==1||!nextPattern.shape.armholeFit))throw Error('Ajuste de sisa incompatible con la base.');
  if(saved?.tuning&&!saved.armholeFit)nextPattern.shape.armholeFit=false;
  const tuning=checkedTuning(nextPattern,saved);
- const changes=saved?checkedOps(saved.ops,nextPattern.parts.filter(p=>p.closed)):{};
- const pair=checkedWalks(saved?.walks,nextPattern.parts,changes);
- const book=checkedWalkBook(saved?.walkBook,nextPattern.parts,changes);
+ const available=nextPattern.parts.filter(p=>pieceKit.active(nextPattern,p));
+ const changes=saved?checkedOps(saved.ops,available.filter(p=>p.closed)):{};
+ const pair=checkedWalks(saved?.walks,available,changes);
+ const book=checkedWalkBook(saved?.walkBook,available,changes);
  const fit=makeDxfFit(nextPattern,saved?.fit);
  if(saved&&!['HilvanDXF3','HilvanDXF4'].includes(saved.format)&&!!fit!==(saved.format==='HilvanDXF2'))throw Error('La edición DXF no coincide con su versión.');
  if(saved&&!validScale(saved.mm))throw Error('La escala guardada es inválida.');
@@ -293,6 +296,7 @@ function openPattern(source,layer='',saved=null,referencePhoto='',fromHistory=fa
  if(collarGoals)params.collarGoals=collarGoals;
  if(placements.length)params.placements=placements;
  if(pockets.length)params.pockets=pockets;
+ if(pieceSet)params.pieceSet=pieceSet;
  ops=changes;
  mm=saved?saved.mm:pattern.scale;
  // Ediciones previas sin procedencia conservan su escala solo para esta copia.
@@ -396,6 +400,7 @@ function pieceDiagram(part,b){
  $('refTitle').textContent=part.label||part.name
 }
 function patternPanel(){
+ pieceKit.update();
  const list=$('partsList'),scroll=list.scrollTop,focus=deskB&&list.contains(document.activeElement);
  list.replaceChildren();
  $('partsTitle').textContent=String(scene.length);
@@ -450,6 +455,7 @@ function patternState(){
  const format=pattern.ads?'HilvanADS1':extended?'HilvanDXF4':tuned?'HilvanDXF3':dxfFit?'HilvanDXF2':'HilvanDXF1';
  return {format,source:pattern.source,layer:deskLayer(),ops,mm,photo:currentPhoto,
   ...(params.pockets?.length?{format:'HilvanDXF8',baseFormat:format,pockets:params.pockets}:{}),
+  ...(params.pieceSet?{format:'HilvanDXF9',baseFormat:format,pieceSet:params.pieceSet}:{}),
   ...(pattern.ads&&mm&&originalCalibration?{calibration:{original:adsGeometryKey(pattern.source.text),mm}}:{}),
   ...(extended?{garment:garment.name}:{}),
   ...(tuned?{tuning:{...params.tuning}}:{}),
@@ -1067,7 +1073,7 @@ function garmentControls({tee,garment,linked}){
 }
 // Mantener el mismo mapa en la mesa y en el buscador, incluso al cambiar de grupo.
 function pieceControls(sel){
- if(sel.localPocket)return {};
+ if(sel.localPocket||sel.kitId)return {};
  const id=pattern.shape.groups.get(sel.group).id;
  return {['w'+id]:'Ancho de pieza',['h'+id]:'Alto de pieza'}
 }
@@ -1190,6 +1196,11 @@ $('backOriginal').onclick=()=>{
  if(!pattern||drag)return;
  remember(lastSnap());ops={};mm=pattern.scale;originalCalibration=false;mode='new';mark=[];idx=0;handle='p';tool='move';
  dxfFit=null;params.tuning={};
+ if(params.pieceSet){
+  const added=new Set(pattern.parts.filter(p=>p.kitId).map(p=>p.name));
+  params.placements=params.placements?.filter(m=>!added.has(m.name)&&!added.has(m.target));
+  delete params.pieceSet;pieceKit.sync(pattern)
+ }
  if(params.pockets){
   const local=new Set(pattern.parts.filter(p=>p.localPocket).map(p=>p.name));
   params.placements=params.placements?.filter(m=>!local.has(m.target)&&!local.has(m.name));

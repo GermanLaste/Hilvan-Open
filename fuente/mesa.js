@@ -146,6 +146,7 @@ function revert(redo){
  if(pattern){
   dxfFit=s.dxfFit;
   pocketDesk.sync(pattern,params.pockets);
+  pieceKit.sync(pattern,params.pieceSet);
   $('editLayer').value=s.layer;
   resetWalkBook(s.walkBook);
   restoreWalks(s.walks);
@@ -350,7 +351,7 @@ function dimensionChange(value,base){
  return diff?(diff>0?'+':'')+decimalMeasure(diff):''
 }
 function originalBounds(sel){
- const source=mode==='base'?null:pattern?pattern.parts.find(p=>p.name===sel.name&&!p.localPocket):
+ const source=mode==='base'?null:pattern?pattern.parts.find(p=>p.name===sel.name&&!p.localPocket&&!p.kitId):
   currentShapes(true).find(p=>p.name===sel.name);
  return source&&box(points(source.nodes))
 }

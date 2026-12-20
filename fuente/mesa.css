@@ -1407,3 +1407,38 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
  .productLayout .productStage{position:sticky;top:65px;align-self:start;height:calc(93dvh - 68px);padding:14px;gap:9px}
  #productCaption{margin:0}
 }
+
+/* Acciones y biblioteca de piezas */
+#pieceActions{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#pieceActions button{flex:1 auto;min-height:33px;padding:5px 4px;font-size:12px;white-space:nowrap}
+#pieceActionHint{margin:6px 0;line-height:1.4}
+#partGallery{width:min(950px,96vw);max-height:94dvh;padding:20px}
+#partGallery h1,#removePartDialog h1{font-size:21px;margin:0}
+#partSelector{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;margin-top:14px}
+#partSelector>*{min-width:0}
+#partSelector :is(input:not([type=checkbox]),select){width:100%;min-width:0;padding:8px}
+#partFilters{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#partFilters button{font-size:12px;padding:6px 9px;border-radius:15px}
+#partCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;overflow:auto;max-height:min(55dvh,490px);padding:3px 5px 3px 3px}
+#partCards button{display:grid;grid-template-rows:62px auto;align-content:start;gap:5px;padding:8px;white-space:normal;min-height:116px;font-size:13px;line-height:1.25}
+#partCards svg,#partSample svg{width:100%;height:100%}
+#partSelector button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+#partSettings{padding:14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);align-self:start}
+#partChoice{margin:0 0 10px;font-size:17px}
+#partSample{height:clamp(90px,18dvh,160px);background:var(--panel);border-radius:8px;padding:5px}
+.partInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#partSelector label{display:block;font-size:13px;margin:10px 0 0}
+#partSelector label.flex{display:flex;align-items:center;gap:7px}
+#partHint,#removePartInfo{font-size:13px;line-height:1.45}
+#partHint.warn,#confirmPartDelete{color:var(--error)}
+#partConfirm{width:100%;padding:10px}
+#removePartName{display:block;margin-top:14px;overflow-wrap:anywhere}
+#removePartDialog .flex{justify-content:flex-end}
+@media(max-width:740px){
+ #partGallery{padding:12px}
+ #partSelector{grid-template-columns:1fr;gap:10px}
+ #partCards{max-height:26dvh;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px}
+ #partCards button{grid-template-rows:40px auto;min-height:88px;font-size:12px;padding:5px}
+ #partSample{height:90px}
+ #partSettings{padding:10px}
+}

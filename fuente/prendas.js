@@ -868,7 +868,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  const reachable=reachableJacket(query);
  const adaptOpen=reachable&&active&&(!manual||manual===active)&&
   mm&&mm===pattern.scale&&pattern.layers.length===1&&editablePart(pattern.parts[0])&&
-  !dxfFit&&!params.collarGoals&&!Object.keys(params.tuning).length&&!Object.keys(ops).length;
+  !dxfFit&&!params.pieceSet&&!params.collarGoals&&!Object.keys(params.tuning).length&&!Object.keys(ops).length;
  // Sobre una copia abierta, revisar un detalle no debe tocar las barras, la
  // escala ni los puntos antes de confirmar el bolsillo o el recorte.
  const inspectDetails=pattern&&query?.elements?.length&&(!manual||manual===active);

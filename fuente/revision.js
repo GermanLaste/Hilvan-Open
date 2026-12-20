@@ -353,7 +353,7 @@ function showReviewResult(result){
   (result.physical?'Medidas en mm':'Sin calibrar · unidades de dibujo');
 }
 function accessoryParts(model){
- return model?.shape.preset?model.parts.filter(p=>/bolsillo|refuerzo|canguro/i.test(p.label)):[]
+ return model?.parts.filter(p=>(model.shape.preset||p.kitId)&&pieceKit.active(model,p)&&/bolsillo|refuerzo|canguro/i.test(p.label))||[]
 }
 function checkedPlacements(list=[],model){
  const items=accessoryParts(model);
@@ -362,7 +362,7 @@ function checkedPlacements(list=[],model){
  const seen=new Set();
  return list.map(v=>{
   if(!v||seen.has(v.name)||!items.some(p=>p.name===v.name)||
-   !model.parts.some(p=>p.closed&&p.name===v.target&&p.name!==v.name)||
+   !model.parts.some(p=>pieceKit.active(model,p)&&p.closed&&p.name===v.target&&p.name!==v.name)||
    ![v.x,v.y].every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
    !Number.isFinite(v.angle)||Math.abs(v.angle)>180)invalid();
   seen.add(v.name);
@@ -438,7 +438,7 @@ function accessoryOutline(placement,parts,marks=params?.placements||[]){
  if(!warning)for(const m of marks){
   if(m.target!==placement.target||m.name===placement.name)continue;
   const other=parts.find(p=>p.name===m.name);
-  if(!other||!item.localPocket&&!other.localPocket)continue;
+  if(!other||!item.localPocket&&!other.localPocket&&!item.kitId&&!other.kitId)continue;
   const peer=accessoryProjection(m,other,b).polygon;
   if(!accessoryFits(polygon,peer,true)||!accessoryFits(peer,polygon,true)){
    warning='Revisá el contacto con otra marca en '+target.label+'. Separá los accesorios.';break
@@ -468,7 +468,7 @@ function openAccessories(){
   const list=params.placements||[],saved=list.find(p=>p.name===part.value);
   const pending=items.filter(p=>!list.some(v=>v.name===p.name));
   $('accessoryTitle').textContent='Ubicación de accesorios · '+pending.length+' pendientes';
-  fill(target,pattern.parts.filter(p=>p.closed&&p.name!==part.value));
+  fill(target,pattern.parts.filter(p=>pieceKit.active(pattern,p)&&p.closed&&p.name!==part.value));
   if(saved)target.value=saved.target;
   gap.value=saved?.gapMm??'';
   fields.forEach((field,i)=>field.value=String(saved?[saved.x,saved.y,saved.angle][i]:[50,50,0][i]));

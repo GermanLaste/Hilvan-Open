@@ -6,6 +6,7 @@
 
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
 |---|---|---|
+| Organizar piezas y elegir detalles | Se comprobaron 32 contornos, la marca en el boceto, historial, lectura de la copia y DXF. Pendiente probar tamaños y uniones con un modelista. | [Piezas](../fuente/test-piezas-edge.cjs) |
 | Seguir la edición en el boceto frontal | Vista lateral, color, PNG, mangas, puños, bolsillos, recortes dobles, historial y reapertura. Pendiente contrastar la ubicación y la caída con prendas confeccionadas. | [Mesa](../fuente/test-boceto-edge.cjs) · [Bolsillos](../fuente/test-boceto-bolsillos-edge.cjs) · [Mangas](../fuente/test-boceto-mangas-edge.cjs) · [Recortes](../fuente/test-boceto-recortes-edge.cjs) |
 | Delantero y manga en una copia | Ocho combinaciones de orden, lateral y continuación por el panel. Cuatro pares con marcas y sentido, dos curvas, historial y descarga con reapertura idéntica. | [Recorte doble](../fuente/test-doble-edge.cjs) |
 | Ajustar antes de dividir | 88 pruebas con las once opciones a ±5 %, dos laterales y dos órdenes. Se probó también una marca insertada en la manga y cuatro archivos incompatibles. | [Ajustes previos](../fuente/test-doble-ajustes-edge.cjs) |

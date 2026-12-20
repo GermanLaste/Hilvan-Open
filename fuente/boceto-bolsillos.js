@@ -4,9 +4,9 @@ function productPockets(ctx){
  const {model,p,lower,skirt,sideAt,panel,pair,scale}=ctx;
  if(!model||model.kind!==p.kind)return null;
  const {parts}=model,marks=model.params?.placements||[];
- const pouch=parts.find(item=>/^Bolsillo canguro$/i.test(item.label));
+ const pouch=parts.find(item=>!item.kitId&&/^Bolsillo canguro$/i.test(item.label));
  // Un bolsillo local o un extra suelto aún no tiene lado asignado.
- const fallback=marks.length||p.extra||parts.some(item=>item.localPocket)?'':null;
+ const fallback=marks.length||p.extra||parts.some(item=>item.localPocket||item.kitId&&/bolsillo/i.test(item.label))?'':null;
  if(!model.upright||!p.s)return fallback;
  const fronts=parts.filter(item=>/^(?:Delantero(?: x2)?|Delantal|Cuerpo x2)$/i.test(item.label));
  if(fronts.length!==1)return fallback;

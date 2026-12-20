@@ -158,3 +158,5 @@
 !/fuente/test-boceto-bolsillos-edge.cjs
 !/fuente/test-boceto-recortes-edge.cjs
 !/fuente/test-boceto-mangas-edge.cjs
+!/fuente/piezas.js
+!/fuente/test-piezas-edge.cjs

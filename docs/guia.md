@@ -160,7 +160,7 @@ El cálculo usa el largo de contornos. En el delantal, por ejemplo, vincula la p
 
 El [motor](../fuente/ajuste-costuras.js) conserva el mapa de uniones por molde, calcula las variaciones de longitud y resuelve las restricciones juntas. Antes de aplicar comprueba las diferencias de los recorridos y los contornos modificados. El control numérico de 0,001 mm sirve para detectar regresiones. La tolerancia de confección queda a criterio del modelista.
 
-La [compilación](../fuente/compilar.ps1) incluye la comprobación de 778 relaciones en 113 bases con modelos del catálogo. La [prueba opcional de Edge](../fuente/test-costuras-edge.cjs) usa Node, playwright-core y Microsoft Edge. Desde la raíz del repositorio compilado, ejecutá `node fuente/test-costuras-edge.cjs`. Usa un perfil temporal, prueba los cambios de −10, +5 y +10 %, y guarda las descargas de prueba y el informe en una carpeta temporal nueva. El selector de destino de Windows se desactiva para probar la descarga del navegador.
+La [compilación](../fuente/compilar.ps1) incluye la comprobación de 864 relaciones en 123 bases con modelos del catálogo. La [prueba opcional de Edge](../fuente/test-costuras-edge.cjs) usa Node, playwright-core y Microsoft Edge. Desde la raíz del repositorio compilado, ejecutá `node fuente/test-costuras-edge.cjs`. Usa un perfil temporal, prueba los cambios de −10, +5 y +10 %, y guarda las descargas de prueba y el informe en una carpeta temporal nueva. El selector de destino de Windows se desactiva para probar la descarga del navegador.
 
 ## Revisar molde
 
@@ -363,13 +363,28 @@ Abrí `brave://extensions`, activá el modo desarrollador, elegí **Cargar desco
 
 Hilván deja el envío a tu cargo y no usa una clave de API para esta función. Para generar imágenes, [Gemini](https://support.google.com/gemini/answer/14286560?hl=es) requiere una sesión iniciada con una cuenta de Google y [ChatGPT](https://help.openai.com/en/articles/11084440-images-in-chatgpt) con una de OpenAI. Se aplican los límites de cada servicio. Revisá los detalles antes de presentar una imagen como representación del producto.
 
+### Organizar piezas
+
+Abrí una base del catálogo y desplegá **Piezas**. Los tres botones están arriba de la lista.
+
+1. Con **+ Agregar** buscá por nombre o elegí entre 32 moldes de bolsillos, cuellos, capuchas, terminaciones y detalles deportivos. Por ejemplo, en **Buzo de entrenamiento** buscá «canguro», elegí el entero, el corto o el medio y ajustá ancho y alto en mm. Las medidas iniciales son ejemplos sin margen.
+2. Para un bolsillo o refuerzo, activá **Marcar ubicación** y elegí el delantero u otra pieza. Los porcentajes ubican el centro desde el borde izquierdo y el superior del rectángulo que contiene la pieza. Revisá el giro y la vista previa. Si la marca sale del borde o toca otra, corregila o desactivala para agregar solo el contorno. Confirmá con **Agregar a la copia**. Una marca sobre un delantero reconocido puede aparecer en el boceto frontal. Mover el contorno suelto en la mesa no mueve la marca.
+3. Para una **Tira de cuello**, buscá «tira», indicá las medidas que correspondan al recorrido y a la elasticidad, y agregala. Cada pieza aparece a la derecha del conjunto y admite retoques con **Puntos**. La indicación x2 en un rótulo señala la cantidad prevista. Se agrega un contorno por vez.
+4. Seleccioná una pieza y usá **Duplicar** para copiar su forma actual. La copia es independiente y no hereda marcas ni uniones. Con **Quitar** revisá las referencias afectadas y confirmá. Siempre queda al menos una pieza. **Deshacer** recupera el cambio con sus marcas.
+
+El original queda intacto. Guardá el JSON y reabrilo en una versión que lea **HilvanDXF9**. El DXF de guía incluye los contornos de la edición. Para los detalles agregados, verificá recorridos con A y B y revisá el calce con el modelista. El boceto es una vista orientativa del frente.
+
+Estas acciones están disponibles en bases de catálogo y DXF de una sola capa sin adaptación por foto ni recortes divididos. Para agregar se necesita escala. Si también necesitás una adaptación por foto o dividir en paños, guardá esas variantes en copias separadas. La [prueba de Piezas en Edge](../fuente/test-piezas-edge.cjs) usa datos del catálogo y una pantalla de celular simulada.
+
 ### Deportiva
 
-En **Explorar el catálogo → Deportiva** hay 64 bases. Filtrá por prenda y escribí un detalle, por ejemplo «canesú», «cierre» o «calza interna». Si ya tenés la imagen en la mesa, dejá marcado **Mantener la foto**.
+Las incorporaciones incluyen buzos canguro de entrenamiento y de básquet, remeras de pádel y de trail, campera de running, musculosa de básquet, top largo, jogger de entrada en calor, short con calza y calza de trail con cierre.
 
-En las diez remeras nuevas, **Pecho** es el ancho plano de axila a axila y **Largo** va desde la parte más alta del delantero hasta el ruedo. La remera de equipo arranca en 54 × 70 cm. Subí **Largo delantero** a +5 % para llevarlo a 73,5 cm. La mesa muestra los máximos del delantero. Si el ruedo se ensancha, el ancho máximo puede superar el de pecho. Medí cada recorrido en **Uniones**. En una raglán la manga empieza en el escote.
+En **Explorar el catálogo → Deportiva** hay 74 bases. Filtrá por prenda y escribí un detalle, por ejemplo «canesú», «cierre» o «calza interna». Si ya tenés la imagen en la mesa, dejá marcado **Mantener la foto**.
 
-**Agregar a la copia** permite elegir un bolsillo antes de abrir cualquiera de las 40 bases compatibles. La miniatura incorpora las piezas nuevas y conserva las existentes. El bolsillo de celular incluye un vivo, el cargo trae tapa y el de cierre trae fondos y vistas. Seleccioná una pieza agregada y usá **Ajustar pieza** para cambiar su tamaño. Revisá la posición sobre la prenda y las aberturas con el modelista. Las marcas de montaje, cierres y aberturas para pulgar quedan por definir.
+En las doce remeras de la colección de entrenamiento, **Pecho** es el ancho plano de axila a axila y **Largo** va desde la parte más alta del delantero hasta el ruedo. La remera de equipo arranca en 54 × 70 cm. Subí **Largo delantero** a +5 % para llevarlo a 73,5 cm. La mesa muestra los máximos del delantero. Si el ruedo se ensancha, el ancho máximo puede superar el de pecho. Medí cada recorrido en **Uniones**. En una raglán la manga empieza en el escote.
+
+**Agregar a la copia** permite elegir un bolsillo antes de abrir cualquiera de las 50 bases compatibles. La miniatura incorpora las piezas nuevas y conserva las existentes. El bolsillo de celular incluye un vivo, el cargo trae tapa y el de cierre trae fondos y vistas. Seleccioná una pieza agregada y usá **Ajustar pieza** para cambiar su tamaño. Revisá la posición sobre la prenda y las aberturas con el modelista. Las marcas de montaje, cierres y aberturas para pulgar quedan por definir.
 
 Guardá la edición JSON para conservar la prenda, los agregados y los controles. El **DXF para Audaces (cm)** contiene contornos de guía. Comprobá una distancia conocida al abrirlo y frená si cambia la escala. Las proporciones son propuestas sin talle. Revisá medidas, elasticidad, márgenes, costuras, muestra y calce con el modelista. No usar para corte.
 
@@ -486,7 +501,7 @@ Si cambiás de carpeta y no se recupera ningún ADS editable, se conserva la ant
 
 Desde **Explorar moldes incluidos** en el inicio o **Catálogo** en la mesa, elegí **Carpeta ADS** en azul o **Guardados** en violeta. Cada filtro aparece si hay moldes de ese origen. **ESPECIAL** sigue en verde para los diseños de autor.
 
-En **Todos** aparecen hasta cuatro ejemplos de la carpeta junto a las 113 bases incluidas. Con más de cuatro, **Ver toda la carpeta** abre la lista completa. El buscador de **Todos** compara el texto con las bases incluidas, el principal y los ADS de la carpeta. Para buscar o limpiar los demás originales del navegador, elegí **Guardados**. En los resultados locales, tocá el dibujo para ampliarlo o **Abrir copia** para editar. Con una foto en la mesa podés elegir **Mantener la foto** antes de abrir la copia.
+En **Todos** aparecen hasta cuatro ejemplos de la carpeta junto a las 123 bases incluidas. Con más de cuatro, **Ver toda la carpeta** abre la lista completa. El buscador de **Todos** compara el texto con las bases incluidas, el principal y los ADS de la carpeta. Para buscar o limpiar los demás originales del navegador, elegí **Guardados**. En los resultados locales, tocá el dibujo para ampliarlo o **Abrir copia** para editar. Con una foto en la mesa podés elegir **Mantener la foto** antes de abrir la copia.
 
 ## Editar un DXF
 

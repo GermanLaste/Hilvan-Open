@@ -194,6 +194,7 @@ function reviewDxf(option,reading){
  $('apply').disabled=false
 }
 function applyDxfPhoto(source,obs,photo){
+ if(sameDxf(source)&&params?.pieceSet)throw Error('Guardá tus cambios y abrí una copia de la base para adaptar por foto.');
  if(!photo)throw Error('Agregá una foto de referencia.');
  const model=sameDxf(source)?pattern:preparePattern(source);
  const proposal=makeDxfFit(model,{version:1,reading:{supported:true,...obs}});

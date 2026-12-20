@@ -12,6 +12,9 @@ function trainingShirts(){
   ['Remera de manga larga con medio cierre','Cuello alto · Vistas de abertura · Puños',528,692,227,586,{long:true,high:true,zip:true,trim:true}],
   ['Remera de manga larga de montaña','Raglán · Espalda curva · Puño largo con abertura para pulgar',504,670,214,695,{long:true,raglan:true,tail:38,thumb:true,trim:true}],
   ['Remera de manga larga de arquero','Canesú · Refuerzo de codo · Puño de rib',606,750,258,595,{long:true,yoke:true,elbow:true,trim:true}]
+,
+  ['Remera de pádel','Manga corta · Escote en V · Panel de ventilación trasero',518,669,216,196,{v:true,yoke:true,waist:16,trim:true}],
+  ['Remera de trail de manga larga','Raglán · Espalda más larga · Puño para pulgar',557,736,241,751,{raglan:true,tail:66,round:27,long:true,thumb:true,trim:true}]
  ];
  return designs.map(([name,detail,width,length,depth,arm,opt])=>{
   const controls={bodyLength:'Largo delantero',chest:'Ancho de pecho',flare:'Ancho de ruedo',arm:'Largo de manga',wrist:'Boca de manga'};

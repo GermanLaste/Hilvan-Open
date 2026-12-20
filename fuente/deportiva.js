@@ -241,7 +241,13 @@ function trainingBottoms(){
   ['Jogger capri deportivo','Media pierna · Puños y bolsillos con cierre',
    {length:682,rise:281,hip:279,hem:181,waist:105,zip:true,cuff:96}],
   ['Pantalón palazzo con franja','Pierna con vuelo · Panel lateral y canesú',
-   {length:1018,rise:297,hip:285,hem:352,waist:152,panel:72,yoke:true}]
+   {length:1018,rise:297,hip:285,hem:352,waist:152,panel:72,yoke:true}],
+  ['Jogger de entrada en calor','Pierna holgada · Puños · Bolsillos con cierre',
+   {length:961,rise:309,hip:305,hem:174,waist:112,zip:true,cuff:118}],
+  ['Short de running con calza','Abertura de costado · Calza interior · Bolsillo de llaves',
+   {length:358,rise:253,hip:277,hem:291,waist:104,vent:68,keys:true,inner:{length:423,rise:239,hip:230,hem:197}}],
+  ['Calza de trail con cierre','Panel lateral · Bolsillo con cierre · Pretina alta',
+   {length:885,rise:263,hip:238,hem:119,waist:176,panel:103,pouch:'zip'}]
  ];
  return rows.map(([name,detail,spec])=>({name,detail,controls,create:(t={})=>trainingLegs(spec,t)}))
 }

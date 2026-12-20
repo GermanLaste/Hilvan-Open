@@ -781,7 +781,7 @@ async function loadProjectFile(f){
  const d=JSON.parse(text.replace(/^\uFEFF/,''));
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Elegí una edición JSON de Hilván o un DXF de texto.');
  if(d?.format==='HilvanFicha1'||d?.format==='HilvanCambios1')throw Error('Para retomar el trabajo abrí la edición. Las propuestas se pegan en Modificar con IA → Respuesta.');
- if(['HilvanDXF1','HilvanDXF2','HilvanDXF3','HilvanDXF4','HilvanDXF5','HilvanDXF6','HilvanDXF7','HilvanDXF8','HilvanADS1'].includes(d.format)){
+ if(['HilvanDXF1','HilvanDXF2','HilvanDXF3','HilvanDXF4','HilvanDXF5','HilvanDXF6','HilvanDXF7','HilvanDXF8','HilvanDXF9','HilvanADS1'].includes(d.format)){
   if(d.photo)await verifyPhoto(d.photo);
   if(id===requestId&&openPattern(d.source,d.layer,d))recordOpening(f,d.format);
   return

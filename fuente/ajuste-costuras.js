@@ -6,7 +6,8 @@ const seamFit=(()=>{
  const networks=new WeakMap();
  function network(model){
   if(networks.has(model))return networks.get(model);
-  const {parts,shape:{preset,linked}}=model;
+  const {shape:{preset,linked}}=model;
+  const parts=model.parts.filter(p=>!p.kitId&&!p.localPocket);
   if(!preset||!linked)return [];
   const find=re=>parts.find(p=>re.test(p.label)),pairs=[];
   const edge=(part,start,end)=>({part,start,end,len:walkLength(part.nodes,start,end)});
@@ -417,7 +418,7 @@ const seamFit=(()=>{
  }
  function options(){
   if(!pattern?.shape.linked||pattern.sleeve||dxfFit||!mm)return [];
-  const pairs=network(pattern).slice();
+  const pairs=network(pattern).filter(pair=>[...pair.A,...pair.B].every(e=>pieceKit.active(pattern,e.part)));
   if(walks.every(Boolean)){
    const parts=currentShapes();
    const edges=walks.map(w=>{

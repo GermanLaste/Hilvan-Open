@@ -25,7 +25,7 @@ const {pathToFileURL}=require('node:url');
    const item=scene.find(p=>/^Bolsillo/.test(p.label));
    params.placements=[{target:target.name,name:item.name,x,y,angle:0}];draw()
   },{back,x,y});
-  for(const name of ['Buzo con capucha','Buzo canguro corto','Buzo canguro oversize','Buzo rompeviento']){
+  for(const name of ['Buzo con capucha','Buzo canguro corto','Buzo canguro oversize','Buzo canguro de entrenamiento','Buzo canguro amplio de básquet','Buzo rompeviento']){
    await preset(name);
    const original=await sketch();assert.deepEqual(original.map(x=>x.type),['pouch'],name);
    await page.evaluate(()=>{opFor(scene.find(p=>/canguro/i.test(p.label)).name,['p',1,3,1]);draw()});
@@ -66,6 +66,6 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(()=>{opFor(scene.at(-1).name,['all',0,12,5]);draw()});
   assert.deepEqual(await sketch(),two,'Mover la pieza suelta no cambia su ubicación sobre el delantero');
   assert.deepEqual(errors,[]);
-  console.log('Boceto · cuatro canguros, delantero y espalda, piezas x2, giro, doble bolsillo, historial y reapertura OK')
+  console.log('Boceto · seis canguros, delantero y espalda, piezas x2, giro, doble bolsillo, historial y reapertura OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

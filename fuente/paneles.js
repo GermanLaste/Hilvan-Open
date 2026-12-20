@@ -1,7 +1,7 @@
 // Corregir únicamente uniones declaradas por los generadores del catálogo.
 const panelRepair=(()=>{
  const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
- const available=()=>!!pattern?.shape.preset&&!pattern.shape.preset.publication&&
+ const available=()=>!params?.pieceSet&&!!pattern?.shape.preset&&!pattern.shape.preset.publication&&
   pattern.parts.some(p=>/^(Panel lateral|Costado frente)/.test(p.label));
  const key=(part,i)=>part.name+'#'+i;
  const transform=([x,y],sign)=>[x*sign,y];

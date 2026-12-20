@@ -6,7 +6,7 @@ Buscá la prenda por nombre. Cada fila indica qué relaciones aparecen en **Revi
 
 ## Recorte doble · D106
 
-La campera raglán con paneles admite ambas divisiones en cualquier orden. La copia contiene 12 comparaciones con el panel del torso entero o 15 si se divide. La curva y cada uno de los tres tramos del cierre de manga sustituyen la comparación única de ese cierre. Estos recuentos corresponden al proyecto dividido y no aumentan las 778 relaciones del catálogo. [Guía de uso](guia.md#delantero-y-manga-en-la-misma-copia) y [pruebas de historial y reapertura](../fuente/test-doble-edge.cjs).
+La campera raglán con paneles admite ambas divisiones en cualquier orden. La copia contiene 12 comparaciones con el panel del torso entero o 15 si se divide. La curva y cada uno de los tres tramos del cierre de manga sustituyen la comparación única de ese cierre. Estos recuentos corresponden al proyecto dividido y no aumentan las 864 relaciones del catálogo. [Guía de uso](guia.md#delantero-y-manga-en-la-misma-copia) y [pruebas de historial y reapertura](../fuente/test-doble-edge.cjs).
 
 ## Recorte curvo de manga · D105
 
@@ -18,7 +18,7 @@ En **Campera raglán con paneles** se pueden probar las once opciones de la tabl
 
 ## Comprobación digital
 
-En Edge se probaron 778 relaciones en 113 bases de catálogo con −10 %, +5 % y +10 %. Las 2334 variantes conservaron las proporciones declaradas con diferencias inferiores a 0,001 mm. En cada base se descargó un JSON, se recargó la mesa y se abrió el archivo. Las 113 ediciones coincidieron en datos y dibujo vectorial. Se usó la descarga del navegador con el selector de destino deshabilitado.
+En Edge se probaron 864 relaciones en 123 bases de catálogo con −10 %, +5 % y +10 %. Las 2592 variantes conservaron las proporciones declaradas con diferencias de hasta 0,001 mm. En cada base se descargó un JSON, se recargó la mesa y se abrió el archivo. Las 123 ediciones coincidieron en datos y dibujo vectorial. Se usó la descarga del navegador con el selector de destino deshabilitado.
 
 | Ejemplo con +5 % | Primer recorrido (mm) | Segundo recorrido (mm) |
 |---|---:|---:|
@@ -30,6 +30,8 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 
 ## Catálogo
 
+La lista incluye 864 relaciones en 123 bases. Si quitás una pieza, la edición omite las uniones que la necesitan. Los duplicados y detalles nuevos se pueden comprobar con recorridos manuales.
+
 | Base | Cantidad | Relaciones disponibles |
 |---|---:|---|
 | Bata | 8 | Costados de frente y espalda, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
@@ -40,7 +42,9 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Blusa escote en V | 8 | Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Bolso de tela | 1 | Cuerpo y base |
 | Buzo boxy | 10 | Boca de manga y puño, Ruedo y banda, Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
+| Buzo canguro amplio de básquet | 10 | Boca de manga y puño, Escote y capucha, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
 | Buzo canguro corto | 11 | Boca de manga y puño, Ruedo y banda, Escote y capucha, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
+| Buzo canguro de entrenamiento | 11 | Boca de manga y puño, Ruedo y banda, Escote y capucha, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
 | Buzo canguro oversize | 10 | Boca de manga y puño, Ruedo y banda, Escote y capucha, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Buzo con capucha | 10 | Boca de manga y puño, Ruedo y banda, Escote y capucha, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Buzo de entrenamiento | 10 | Boca de manga y puño, Ruedo y banda, Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
@@ -54,6 +58,7 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Calza ciclista de cintura alta | 7 | Botamanga y banda, Cintura y pretina, Entrepierna, Panel y delantero, Panel y trasero, Bolsillo y panel · frente, Bolsillo y panel · dorso |
 | Calza con bolsillo de cierre | 8 | Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Canesú trasero, Panel y delantero, Panel y trasero, Bolsillo y panel · frente, Bolsillo y panel · dorso |
 | Calza corta de vóley | 5 | Botamanga y banda, Cintura y pretina, Entrepierna, Canesú trasero, Costado de pierna |
+| Calza de trail con cierre | 7 | Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Panel y delantero, Panel y trasero, Bolsillo y panel · frente, Bolsillo y panel · dorso |
 | Calza larga | 3 | Cintura y pretina, Entrepierna, Costado de pierna |
 | Calza larga con recortes | 6 | Cintura y pretina, Entrepierna, Panel y delantero, Panel y trasero, Bolsillo y panel · frente, Bolsillo y panel · dorso |
 | Calza oxford de yoga | 4 | Cintura y pretina, Entrepierna, Canesú trasero, Costado de pierna |
@@ -67,6 +72,7 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Campera con cierre | 10 | Boca de manga y puño, Ruedo y banda, Escote y capucha, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Campera corta | 11 | Boca de manga y puño, Ruedo y banda, Escote, pie y cuello, Pie y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Campera de entrenamiento | 10 | Fondo de bolsillo y vista, Centro delantero y tapacierre, Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
+| Campera de running de media estación | 10 | Boca de manga y puño, Centro delantero y tapacierre, Escote y capucha, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
 | Campera raglán con capucha | 13 | Boca de manga y puño, Ruedo y banda, Fondo de bolsillo y vista, Centro delantero y tapacierre, Escote y capucha, Recorte delantero, Costado con panel ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
 | Campera raglán con paneles | 11 | Boca de manga y puño, Ruedo y banda, Centro delantero y tapacierre, Escote y cuello, Recorte delantero, Costado con panel ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga |
 | Campera raglán entallada | 9 | Boca de manga y puño, Centro delantero y tapacierre, Escote y cuello, Costado ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga |
@@ -84,10 +90,12 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Jogger capri deportivo | 5 | Botamanga y banda, Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Costado de pierna |
 | Jogger cargo con canesú | 6 | Botamanga y banda, Bolsillo y tapa, Cintura y pretina, Entrepierna, Canesú trasero, Costado de pierna |
 | Jogger con franja | 6 | Botamanga y banda, Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Panel y delantero, Panel y trasero |
+| Jogger de entrada en calor | 5 | Botamanga y banda, Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Costado de pierna |
 | Minifalda | 3 | Cintura y pretina, Costado de falda ×2 |
 | Musculosa Aaron | 4 | Sisas y vivo, Escote y vivo, Costado, Hombro |
 | Musculosa básica | 5 | Escote y cuello, Hombro ×2, Costado ×2 |
 | Musculosa corta boxy | 7 | Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
+| Musculosa de básquet | 7 | Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
 | Musculosa de sisa baja | 7 | Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
 | Musculosa en V | 7 | Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
 | Musculosa evasé nadadora | 7 | Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
@@ -110,8 +118,10 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Remera de manga larga con medio cierre | 12 | Boca de manga y puño, Vista y tapacierre, Escote y cuello, Hombro ×2, Costado ×2, Copa delantera y sisa ×2, Copa trasera y sisa ×2, Cierre de manga |
 | Remera de manga larga de arquero | 13 | Boca de manga y puño, Escote y cuello, Hombro ×2, Canesú y espalda ×2, Costado ×2, Copa delantera y sisa ×2, Copa trasera y sisa ×2, Cierre de manga |
 | Remera de manga larga de montaña | 9 | Boca de manga y puño, Escote y cuello, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga |
+| Remera de pádel | 13 | Boca de manga y puño, Escote y cuello, Hombro ×2, Canesú y espalda ×2, Costado ×2, Copa delantera y sisa ×2, Copa trasera y sisa ×2, Cierre de manga |
 | Remera de pijama | 8 | Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Remera de running entallada | 10 | Escote y cuello, Hombro ×2, Costado ×2, Copa delantera y sisa ×2, Copa trasera y sisa ×2, Cierre de manga |
+| Remera de trail de manga larga | 9 | Boca de manga y puño, Escote y cuello, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga |
 | Remera entallada | 8 | Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Remera manga larga | 8 | Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Remera oversize | 8 | Escote y cuello, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
@@ -130,6 +140,7 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Short de compresión | 7 | Cintura y pretina, Entrepierna, Canesú trasero, Panel y delantero, Panel y trasero, Bolsillo y panel · frente, Bolsillo y panel · dorso |
 | Short de pijama | 3 | Cintura y pretina, Entrepierna, Costado de pierna |
 | Short de running | 3 | Cintura y pretina, Entrepierna, Costado de pierna |
+| Short de running con calza | 6 | Cintura y pretina, Entrepierna, Costado de pierna, Vivo de ruedo, Entrepierna de calza interior, Costado de calza interior |
 | Short de tenis con cierre | 5 | Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Canesú trasero, Costado de pierna |
 | Short doble con abertura | 7 | Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Costado de pierna, Vivo de ruedo, Entrepierna de calza interior, Costado de calza interior |
 | Short doble con calza | 6 | Fondo de bolsillo y vista, Cintura y pretina, Entrepierna, Costado de pierna, Entrepierna de calza interior, Costado de calza interior |
@@ -137,6 +148,7 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 | Top al cuello nadador | 8 | Ruedo y banda, Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
 | Top con recortes | 8 | Bajo busto y elástico, Recorte delantero ×2, Recorte trasero ×2, Hombro ×2, Costado |
 | Top de breteles finos | 11 | Ruedo y banda, Bretel y delantero ×2, Bretel y espalda ×2, Escotes y vivos, Escote de espalda y vivo, Costado ×2, Vivo y sisas ×2 |
+| Top de entrenamiento largo | 8 | Ruedo y banda, Escote y cuello, Hombro ×2, Costado ×2, Vivo y sisas ×2 |
 | Top de escote cuadrado | 11 | Ruedo y banda, Bretel y delantero ×2, Bretel y espalda ×2, Escotes y vivos, Escote de espalda y vivo, Costado ×2, Vivo y sisas ×2 |
 | Top de espalda cruzada | 10 | Bretel y delantero ×2, Bretel y espalda ×2, Bajo busto y elástico, Recorte delantero ×2, Recorte trasero ×2, Costado |
 | Top deportivo | 6 | Ruedo y banda, Escote y cuello, Hombro ×2, Costado ×2 |
