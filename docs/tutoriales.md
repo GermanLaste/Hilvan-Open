@@ -16,7 +16,7 @@ Estos recorridos conservan los ejemplos de las versiones 0.23 y 0.24. En la mesa
 
 **Recorte con ajustes previos.** La campera raglán con paneles admite el recorte de delantero después de cualquiera de sus once ajustes de costura. Por ejemplo, probá **Ruedo y banda** con **+5 %** y aplicá el ajuste. La propuesta usa el largo de cada borde ajustado para ubicar las marcas del panel y la espalda.
 
-**Recorte después del tutorial.** En la campera, salí del tutorial y tocá **Revisar → Probar recorte de ejemplo**. Con 45 % en el cierre, 57 % en el panel y la continuación activada, elegí **Abrir copia de 10 piezas**. Así ves el recorte en la mesa y conservás la manga y el puño ajustados. **Calcular propuesta** solo actualiza la vista previa. Podés deshacer la división.
+**Recorte después del tutorial.** En la campera, salí del tutorial y tocá **Delantero · Definir alturas**. Ingresá 45 % en el cierre y 57 % en el panel. Activá la continuación, tocá **Calcular propuesta** y confirmá el recorte. Elegí **Abrir copia de 10 piezas**. Así ves el recorte en la mesa y conservás la manga y el puño ajustados. **Calcular propuesta** solo actualiza la vista previa. Podés deshacer la división.
 
 El catálogo permite buscar uniones antes de abrir un molde. En la mesa podés guardar hasta 40 pares manuales y ver el contorno de bolsillos y refuerzos sobre la pieza. Si un accesorio toca o cruza el borde aparece un aviso. También podés indicar una distancia mínima al borde en mm. El recorte conserva los pares nombrados cuando se puede identificar el recorrido completo de ambos lados. [Cómo usar las nuevas herramientas](guia.md#uniones-y-accesorios).
 
@@ -41,7 +41,7 @@ Las uniones sin correspondencia conocida necesitan identificación manual. El mo
 - Elegí **cm** o **mm** junto al zoom y **A+** para agrandar el texto. Las preferencias y los favoritos del catálogo quedan en el navegador cuando admite almacenamiento local.
 - Tocá **+** o **−** para retocar. Las piezas afectadas se destacan en turquesa. En ajustes compatibles con escala, tocá el valor para escribir cuánto querés sumar o restar. [Cómo ajustar una medida](guia.md#ajustes-de-forma).
 - Encontrá hasta cinco proyectos de la pestaña en **Proyectos recientes**. Guardá el JSON antes de cerrar. Al deshacer hasta el estado inicial o el último guardado confirmado, desaparece el aviso de cambios pendientes.
-- En **Interpretar foto**, ampliá la miniatura para comprobar qué prenda estás eligiendo.
+- En **Identificar con IA**, ampliá la referencia para comprobar qué prenda estás eligiendo.
 
 ## Primeros pasos
 
@@ -75,9 +75,9 @@ Las uniones sin correspondencia conocida necesitan identificación manual. El mo
 
 ### Menos texto y consultas a la IA
 
-El [Asistente de moldería para Brave](guia.md#asistente-de-moldería-en-brave) facilita la búsqueda de una base por foto y los retoques de forma con JSON. En **Interpretar foto** o **Modificar con IA** elegí **Preparar en ChatGPT**. Confirmá qué querés compartir, enviá el mensaje en tu sesión y volvé a **Traer respuesta de ChatGPT** para revisar la propuesta en Hilván. La extensión es opcional y funciona sin clave de API. También conserva **Ver prenda**.
+El [Asistente de moldería para Brave](guia.md#asistente-de-moldería-en-brave) facilita la búsqueda de una base por foto y los retoques de forma con JSON. En **Identificar con IA** o **Modificar con IA** elegí **Preparar en ChatGPT**. Confirmá qué querés compartir, enviá el mensaje en tu sesión y volvé a **Traer respuesta de ChatGPT** para revisar la propuesta en Hilván. La extensión es opcional y funciona sin clave de API. También conserva **Ver prenda**.
 
-En **Interpretar foto** elegí **Detectar por la foto** o indicá la prenda. La [consigna visual](../PROMPTS.md#foto-con-varias-prendas-en-la-mesa) pide rasgos visibles sin enumerar moldes. Podés corregir el tipo de prenda y vincular la carpeta después de pegar la respuesta. Hilván prioriza los ADS compatibles en tu equipo. Si la comparación es incierta, revisá las alternativas o elegí un original de **Mis moldes**.
+Al cargar la primera foto, Hilván prepara **Detectar por la foto**. También podés elegir una prenda en **Dar una pista**. La [consigna visual](../PROMPTS.md#foto-con-varias-prendas-en-la-mesa) pide rasgos visibles sin enumerar moldes. Podés corregir el tipo de prenda y vincular la carpeta después de pegar la respuesta. Hilván prioriza los ADS compatibles en tu equipo. Si la comparación es incierta, revisá las alternativas o elegí un original de **Mis moldes**.
 
 El **conector opcional de Windows** interpreta la foto en una consulta paga y deja la selección en el equipo. Con los tres ejemplos, podés pedir selección y revisión juntas en una segunda consulta. Si esa revisión falla, la mesa conserva la lectura inicial. Para retocar una pieza, el conector compacta las coordenadas sin perder numeración ni tiradores y muestra los tokens informados por la API.
 
@@ -116,7 +116,7 @@ Hacé una captura con **Win + Mayús + S** y pegala en Hilván con **Ctrl + V**.
 
 Si la foto muestra un conjunto, elegí la prenda en la mesa. Con **Short** podés comparar las alternativas con la referencia y abrir una copia. En **Catálogo → Deportiva** hay 64 borradores. Probá buscar «bolsillo celular», «medio cierre» o «panel lateral».
 
-Para pedir una sugerencia usá **Interpretar foto**. Aclará cuál te interesa, por ejemplo «la negra de la izquierda». Pegá la foto autorizada y la consigna en un mismo mensaje de ChatGPT. Al pegar el JSON de respuesta, revisá la base, las observaciones y las dudas antes de abrirla. [Alcance y ejemplo](guia.md#elegir-una-prenda).
+Para pedir una sugerencia usá **Copiar consigna**. Aclará cuál te interesa, por ejemplo «la negra de la izquierda». Pegá la foto autorizada y la consigna en un mismo mensaje de ChatGPT. Al pegar el JSON de respuesta, revisá la base, las observaciones y las dudas antes de abrirla. [Alcance y ejemplo](guia.md#elegir-una-prenda).
 
 Desde el inicio, pegá una foto frontal de una sola prenda extendida sobre fondo liso. Si Hilván distingue la silueta, compara el catálogo incluido y la carpeta ADS vinculada y muestra opciones sin pedir marcas ni clave de API. Las tarjetas con **Adaptar copia** indican qué barras van a cambiar. Elegí la copia y revisá la superposición. **Ctrl+Z** revierte la propuesta completa.
 
@@ -205,12 +205,12 @@ El modo opcional **Incluir también los controles del catálogo en la consulta a
 
 | Si querés… | En Hilván |
 | --- | --- |
-| Ver qué cambiaría | Pegá el JSON en **Interpretar foto**. El resumen muestra la base, los rasgos visibles, las dudas y los valores anteriores y propuestos. |
+| Ver qué cambiaría | Pegá el JSON en **Identificar con IA**. El resumen muestra la base, los rasgos visibles, las dudas y los valores anteriores y propuestos. |
 | Probar la propuesta | Tocá **Aplicar ajustes de forma**. Se superpone la copia al original. Podés mover las barras o deshacer todo el paso con **Ctrl+Z**. |
 | Conservar un retoque | En la misma base, un campo omitido o en `null` deja la barra como está. Un `0` la devuelve al valor inicial. Repetir la propuesta no acumula cambios. |
 | Usar una respuesta anterior | Los JSON de cinco campos siguen abriendo la base sugerida. Las remeras de manga corta conservan su lectura de nueve campos. |
 
-**Ejemplo para probar sin enviar una foto.** Pegá una imagen de prueba en Hilván, abrí **Interpretar foto**, elegí **Bermuda** y pegá esta respuesta simulada. Antes de confirmar, buscá un aumento del 3 % en el ancho de pierna y una reducción del 2 % en el largo. La cintura queda como estaba.
+**Ejemplo para probar sin enviar una foto.** Pegá una imagen de prueba en Hilván, abrí **Identificar con IA**, elegí **Bermuda** y pegá esta respuesta simulada. Antes de confirmar, buscá un aumento del 3 % en el ancho de pierna y una reducción del 2 % en el largo. La cintura queda como estaba.
 
 ```json
 {"prenda":"Bermuda","visible":true,"base":"Bermuda amplia","rasgos":"Pierna ancha y ruedo algo más corto.","dudas":"Cintura oculta.","ajustes":{"legWidth":3,"legLength":-2,"waist":null},"proporcion":null,"detalles":[]}
@@ -222,7 +222,7 @@ Los ajustes son posiciones de las barras entre −10 y 10. La unidad depende de 
 
 El programa incluye 113 moldes de catálogo y la carpeta **Agregar moldes** vacía. Podés pegar ADS sueltos o subcarpetas completas. Cada vez que abrís el iniciador de Windows, Hilván vuelve a leerlos y muestra las omisiones en **Carpeta de moldes**. Podés usar el catálogo aunque la carpeta esté vacía.
 
-**¿Tus archivos se llaman 001.ads, 002.ads o algo parecido?** Hilván compara los contornos de las piezas con las bases incluidas para estimar la prenda. Buscá **Estimado por forma** en **Mis moldes** o **Catálogo**. Esos moldes también participan en **Interpretar foto**. Si la sugerencia es dudosa, revisá la miniatura. Podés [corregir la categoría con una subcarpeta](guia.md#reconocer-prendas-por-la-forma). Todo el cálculo queda en tu equipo.
+**¿Tus archivos se llaman 001.ads, 002.ads o algo parecido?** Hilván compara los contornos de las piezas con las bases incluidas para estimar la prenda. Buscá **Estimado por forma** en **Mis moldes** o **Catálogo**. Esos moldes también participan en **Identificar con IA**. Si la sugerencia es dudosa, revisá la miniatura. Podés [corregir la categoría con una subcarpeta](guia.md#reconocer-prendas-por-la-forma). Todo el cálculo queda en tu equipo.
 
 El reconocimiento comprueba el escote, las mangas y las proporciones de piezas pequeñas, como las tiras de cuello y cintura. También compara chalecos. Si las señales se contradicen, el molde puede quedar en **Sin clasificar**, disponible para abrirlo a mano.
 
@@ -230,7 +230,7 @@ El iniciador usa Windows PowerShell y .NET Framework. Abre una página temporal 
 
 Con **Empezar con una foto**, el [comparador del taller](guia.md#comparar-con-mi-lote) ordena candidatas por proporciones. Podés corregir el recuadro, filtrar por prenda, calibrar con una distancia conocida en centímetros y adaptar una copia editable. La foto por sí sola no determina medidas reales. Si solo tenés ADS sueltos, podés seguir abriéndolos desde el visor.
 
-**Interpretar foto** compara localmente el catálogo de la prenda, los ADS del grupo activo y los originales guardados que puede identificar. En **Comparación local** revisá cuántos encontró por origen. Si la carpeta está desvinculada, podés vincularla sin repetir la consulta. **Ver opciones de mi carpeta** permite comparar ADS y catálogo.
+**Identificar con IA** compara localmente el catálogo de la prenda, los ADS del grupo activo y los originales guardados que puede identificar. En **Comparación local** revisá cuántos encontró por origen. Si la carpeta está desvinculada, podés vincularla sin repetir la consulta. **Ver opciones de mi carpeta** permite comparar ADS y catálogo.
 
 La [comparación por construcción](guia.md#comparar-con-mi-lote) cubre las 24 categorías del catálogo y las camisolas y bóxers de la carpeta. Abrí **Rasgos de la prenda** para marcar lo que ves. Las explicaciones distinguen rótulos, estimaciones geométricas y detalles pendientes de verificar. Solo se abre una copia cuando la elegís. Los moldes y sus nombres quedan en tu computadora.
 

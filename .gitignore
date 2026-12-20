@@ -147,3 +147,7 @@
 !/web/recursos/italic.woff2
 !/web/recursos/dm-sans-LICENSE.txt
 !/web/recursos/newsreader-LICENSE.txt
+
+!/fuente/test-escritorio-edge.cjs
+!/fuente/detalles.js
+!/fuente/test-detalles-edge.cjs

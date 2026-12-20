@@ -154,10 +154,10 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 #pickGarment{color:var(--ink);font-size:14px;width:280px;min-height:39px}
 #matches:has(>button:nth-child(4):last-child){max-width:490px}
 #matches:has(>button:only-child){max-width:320px}
-#matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(182px,100%),1fr));gap:10px;max-height:clamp(140px,48dvh,490px);overflow:auto;max-width:100%;width:100%;padding:4px;scrollbar-width:thin}
+#matches{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(182px,100%),1fr));gap:10px;max-height:clamp(140px,48dvh,490px);overflow:auto;max-width:100%;width:100%;padding:4px;scrollbar-width:thin}
 #preview.pending #matches button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;text-align:left;white-space:normal;background:var(--paper);padding:10px;line-height:1.35}
 #preview.pending #matches button:hover,#preview.pending #matches .recommended{border-color:var(--accent);background:var(--wash)}
-#matches svg{height:86px;width:100%;background:var(--paper);border-radius:3px;padding:9px}
+#matches svg{flex:0 0 86px;height:86px;width:100%;background:var(--paper);border-radius:3px;padding:9px}
 #matches span{font-size:12px;font-weight:400;color:var(--dim)}
 #matches .recommended strong{color:var(--accent)}
 #preview.pending #matches button.folderMatch{background:var(--wash);border-color:var(--track);overflow-wrap:anywhere}
@@ -746,7 +746,7 @@ header:has(#actions){flex-wrap:wrap}
 #reviewFilters{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0}
 #reviewFilters button{font-variant-numeric:tabular-nums;background:var(--paper);padding:5px 10px}
 #reviewFilters button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--track)}
-#reviewRows{overflow:auto;max-height:46dvh;overscroll-behavior:contain;scrollbar-gutter:stable}
+#reviewRows{overflow:visible}
 .reviewRow{display:grid;grid-template-columns:94px minmax(0,1fr) auto;gap:12px;border-top:1px solid var(--rule);align-items:start;padding:13px 8px 12px 0;overflow-wrap:anywhere}
 .reviewRow p{white-space:pre-line;font-variant-numeric:tabular-nums}
 .reviewRow>span{border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600;text-align:center}
@@ -1318,31 +1318,12 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #reviewDialog.inSide .reviewRow>.seamPreview{grid-row:3;grid-template-columns:minmax(0,1fr)}
 #reviewDialog.inSide .reviewRow button{grid-column:2;grid-row:1}
 #reviewDialog.inSide #reviewRows{max-height:none;overflow:visible}
-#reviewDialog.inSide #seamOutcome:has(#seamResult:not(:empty)){
- position:fixed;left:var(--tree-left);top:var(--tree-top);width:var(--tree-width);height:var(--tree-height);
- background:var(--panel);border-right:1px solid var(--rule);padding:8px 10px;overflow:auto;
- display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain;scrollbar-width:thin
-}
-#reviewDialog.inSide #seamReadout{flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
-#reviewDialog.inSide #seamReadout:before{content:"Vista previa";color:var(--ink);font-weight:650}
-#reviewDialog.inSide #seamOutcome:has(#seamResult:empty){display:none}
-#reviewDialog.inSide #seamChanges :is(table,tbody,th,td){display:block}
-#reviewDialog.inSide #seamChanges thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
-#reviewDialog.inSide #seamChanges tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 4px}
-#reviewDialog.inSide #seamChanges th{grid-column:1/-1;padding:6px 0 0;border:0}
-#reviewDialog.inSide #seamChanges td{padding:3px 0;text-align:left;white-space:normal}
-#reviewDialog.inSide #seamChanges td:before{content:"Actual";display:block;font-size:12px}
-#reviewDialog.inSide #seamChanges td:last-child:before{content:"Propuesta"}
-#reviewDialog.inSide .seamLegend{gap:4px 9px}
-#reviewDialog.inSide #seamDrawing svg{height:96px}
-#reviewDialog.inSide #seamApply,#reviewDialog.inSide #seamDiscard{width:100%;margin:0;flex:none}
-#reviewDialog.inSide #seamDetails{border-top:1px solid var(--rule);padding-top:5px}
+#seamOutcome .seamActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:sticky;bottom:0;background:var(--panel)}
+#seamOutcome .seamActions:has(#seamApply:not([hidden])){border-top:1px solid var(--rule);padding-block:8px}
+#seamOutcome #seamApply{margin:0}
 @media(max-height:680px){
  #reviewDialog.inSide .aiHead{position:static}
  #reviewDialog.inSide .aiHead h1{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
- #reviewDialog.inSide #seamOutcome:has(#seamResult:not(:empty)){display:block}
- #reviewDialog.inSide #seamReadout{overflow:visible}
- #reviewDialog.inSide #seamApply{margin:8px 0}
 }
 
 /* Recortes. Los extremos y las decisiones comparten los mismos controles
@@ -1378,3 +1359,39 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #reviewDialog.inSide[data-task=sleeveReview] .reviewFoot{display:none}
 #reviewDialog.inSide[data-task=jacketReview] #jacketReview,
 #reviewDialog.inSide[data-task=sleeveReview] #sleeveReview{border:0;padding:0;background:transparent}
+
+/* La consulta comparte el espacio de las tarjetas hasta recibir una lectura. */
+#photoIntro{position:absolute;inset:0;display:grid;place-items:safe center;overflow:auto;padding:12px}
+#photoIntro:not([hidden])~:is(#preview,.hud),#dialog #readPhoto,#dialog #photoPaths{display:none}
+#editor.reading #photoIntro #dialog{width:min(540px,100%);min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(14px,2vw,26px)}
+#editor.reading #photoIntro #dialog .between strong{font-size:19px}
+#photoIntro #dialog #photoPaths{display:flex;margin-top:8px}
+#dialog .flex{flex-wrap:wrap}
+#photoClue{margin:10px 0}
+#photoClue summary{cursor:pointer;color:var(--accent)}
+#dialog #photoCopyStatus:empty,#dialog #apply:disabled:not([data-visual]){display:none}
+#dialog #pasteNotice{color:var(--steel)}
+#photoIntro #readingFolder{display:none}
+
+#measurements .between{flex-wrap:wrap;gap:8px}
+#measurements #displayUnit{padding-inline:10px;cursor:pointer;border:1px solid var(--rule)}
+#startCard #homeGuide{color:var(--accent);font-size:16px;margin-block:8px}
+
+#detailDialog{width:min(660px,96vw);max-height:92dvh;overflow:auto}
+#detailDialog .flex,#detailDialog .between{flex-wrap:wrap}
+#detailDialog .reviewFields{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
+#detailDrawing svg{display:block;width:100%;height:clamp(140px,30dvh,300px);background:var(--wash);border-radius:10px}
+#detailStatus{color:var(--steel)}
+#detailDialog:has(#detailApply:disabled) #detailStatus{color:var(--error)}
+#simpleInfo #addDetail{width:100%;margin-top:6px;justify-content:flex-start;color:var(--accent);white-space:normal}
+
+#editor:has(#photoIntro:not([hidden])) #lotPhotoOpen{display:none}
+#seamFit .seamSteps #seamGuide{margin-right:auto}
+@media(min-width:961px){
+ #editor:has(#photoIntro:not([hidden])) #reference{flex:1 0 auto}
+ #editor:has(#photoIntro:not([hidden])) #photoBox{flex:1 0 320px}
+}
+@media(max-width:600px){
+ #editor:has(#photoIntro:not([hidden])) .foot{display:none}
+ #editor:has(#photoIntro:not([hidden])) .workspace{height:clamp(455px,63dvh,590px)}
+}

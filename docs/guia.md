@@ -43,7 +43,7 @@ En Edge para Windows se comprobó este recorrido en los dos sentidos entre la en
 
 En **Inicio** podés empezar con una foto, explorar el catálogo completo o abrir un molde o una edición guardada. Para buscar una base, escribí «campera». Tocá una miniatura para abrir una copia o presioná Enter para ver todos los resultados. **Abrir campera raglán con paneles** abre una copia directamente, sin guía.
 
-En **Práctica guiada** elegí campera, camisa o pantalón y tocá **Iniciar tutorial**. Si cerrás la revisión, podés retomarla desde el panel del tutorial. Al cerrar el tutorial conservás los cambios en la mesa. Guardá la edición antes de volver a Inicio. Al iniciar otra práctica empezás con una copia nueva. Las indicaciones no se guardan en el archivo.
+En **Prácticas, ejemplos y visor → Práctica guiada** elegí campera, camisa o pantalón y tocá **Iniciar tutorial**. Si cerrás la revisión, podés retomarla desde el panel del tutorial. Al cerrar el tutorial conservás los cambios en la mesa. Guardá la edición antes de volver a Inicio. Al iniciar otra práctica empezás con una copia nueva. Las indicaciones no se guardan en el archivo.
 
 En la vista simple, **Ajustar** modifica la forma, **Piezas** recorre los dibujos y **Revisar** abre las herramientas de comprobación. En pantallas chicas, **Ajustes ↓** y **Molde ↑** permiten saltar entre el dibujo y las barras.
 
@@ -81,7 +81,7 @@ En escritorio, la lista de piezas queda a la izquierda. El molde está al centro
 
 En **Elegí una práctica**, seleccioná campera para seguir este ejemplo. También podés practicar con el escote, pie y cuello de camisa o la cintura y pretina de pantalón. Con teclado, usá las flechas para elegir, Tab para avanzar y Enter para activar.
 
-1. **Encontrá las piezas.** Tocá **Iniciar tutorial** en la pantalla de inicio. Se abre una copia de la campera raglán. Buscá la manga y el puño rectangular. En el panel del tutorial, tocá **Ajustar manga y puño**.
+1. **Encontrá las piezas.** En el inicio abrí **Prácticas, ejemplos y visor** y tocá **Iniciar tutorial**. Se abre una copia de la campera raglán. Buscá la manga y el puño rectangular. En el panel del tutorial, tocá **Ajustar manga y puño**.
 2. **Compará antes de aplicar.** Probá **+5 %**. En la campera sin retoques, la boca de la manga pasa de 220 a 231 mm y el puño de 196 a 205,80 mm. Mirá la tabla y los dibujos. Hasta que elijas **Aplicar a la copia**, el molde sigue igual. Si cerrás la propuesta, podés volver con **Ver la unión**.
 3. **Guardá tu trabajo.** Alterná entre **Edición** y **Original**. **Guardar proyecto** crea el JSON. Confirmá que el archivo se haya guardado antes de dejar la mesa. Para recuperarlo, usá **Archivo → Abrir molde o edición**.
 
@@ -95,7 +95,7 @@ En **Ayuda**, buscá **Manga y puño** para volver a ver el ejemplo. **Anterior*
 
 1. En el inicio elegí **Abrir campera raglán con paneles**. Para usar tu referencia elegí **Empezar con una foto**. La remera ajustable, los ejemplos y el visor están en el menú desplegable del inicio.
 2. En **Ajustar** mové una barra. **Sin recorte nuevo** significa que el delantero sigue entero. La base de ocho piezas ya incluye un panel lateral. En **Superponer**, la línea punteada muestra el contorno original.
-3. Tocá **Probar recorte de ejemplo**. Con una foto, usá **Buscar recorte en el delantero**. Mirá la propuesta antes de descargarla. Esta prueba busca una línea en el frente de la campera compatible. No separa curvas de manga.
+3. Tocá **Delantero · Definir alturas**. Ingresá los porcentajes en el cierre y en el panel. Con una foto, usá **Delantero · Buscar línea en foto**. Mirá la propuesta antes de descargarla. Esta prueba busca una línea en el frente de la campera compatible. No separa curvas de manga.
 4. Tocá **Abrir copia de 10 piezas** para ver la división directamente en la mesa. **Deshacer** vuelve al proyecto previo. También podés abrir la copia descargada desde **Abrir molde o edición**. Buscá **Copia con recorte** y entrá en **Piezas** para identificar el frente superior y el inferior. Hay nueve piezas si se dividió el delantero y diez si también se dividió el panel lateral.
 5. En **Revisar** elegí la tarea que te interesa o **Revisar todo el molde**. Dentro de una tarea podés volver con **Ver toda la revisión**.
 
@@ -107,7 +107,7 @@ En la mesa de moldes, **Vista completa** recupera las herramientas avanzadas, in
 
 **Proyectos recientes** reúne hasta cinco JSON abiertos o guardados en la pestaña. Al descargar, primero comprobá que el archivo exista y tocá **Ya lo verifiqué**. Si dos archivos tienen el mismo nombre se muestra el más reciente. **Limpiar lista** quita los accesos sin borrar tus archivos. Al recargar o cerrar la página se pierde la lista. Para retomar otro día, usá **Abrir molde o edición**. La foto queda en el JSON si estaba en la mesa.
 
-En **Interpretar foto**, tocá **Ampliar foto** para ver la referencia sin perder lo escrito.
+En la referencia, tocá **Ampliar referencia** para ver la referencia sin perder lo escrito.
 
 En las fuentes posteriores a la etiqueta 0.23, **Empezar con una foto** aparece primero. También podés escribir una prenda, pieza o detalle en el buscador de inicio. Abreviá el recorrido eligiendo una de las tres primeras coincidencias del catálogo incluido. **Buscar** o **Enter** lleva la consulta al catálogo completo, con los guardados y la carpeta vinculada. **Explorar** abre el catálogo sin filtros.
 
@@ -117,7 +117,7 @@ En **Exportar**, desplegá la lista para controlar el ancho y alto máximos de c
 
 **Guardar proyecto** conserva el proyecto como JSON. Si preferís compartirlo sin la imagen, usá **Quitar foto** en el panel de referencia antes de guardar la copia. Podés recuperarla con **Deshacer** mientras la edición siga abierta.
 
-- Usá **Agregar foto** o pegá una captura con **Ctrl + V**. Cuando hay una imagen, el botón cambia a **Cambiar foto** y se habilita **Interpretar foto**. Elegí la prenda y agregá una pista si la imagen muestra varias.
+- Usá **Agregar foto** o pegá una captura con **Ctrl + V**. Cuando hay una imagen, el botón cambia a **Cambiar foto** y se habilita **Identificar con IA**. Elegí la prenda y agregá una pista si la imagen muestra varias.
 - **Archivo** reúne **Abrir molde o edición**, **Crear remera ajustable**, los ejemplos de remeras y **Visor ADS / DXF**. Ahí también encontrás **Mis bases** al editar una remera ajustable y **Abrir principal** cuando hay uno elegido. La remera ajustable conserva la referencia actual. Los ejemplos de las fuentes se abren sin foto. Guardá tu trabajo antes de cambiar de base.
 - En **Buscar herramienta** (Ctrl + K), probá «costura», «ruedo», «escala» o «Audaces». Recorré los resultados con las flechas. Enter abre el panel correspondiente o lleva el foco al control. Esc cierra la búsqueda. Si una tarea requiere una foto o un molde específico, el resultado explica qué falta.
 - En el panel derecho, **Plegar** libera espacio para las piezas y los ajustes sin quitar la referencia. **Mostrar** la recupera. En pantallas angostas el panel pasa debajo del dibujo.
@@ -140,16 +140,16 @@ El control aparece cuando Hilván reconoce los bordes de unión del trazado orig
 
 ### Revisión en la mesa B
 
-En escritorio, **Revisar molde** abre el informe debajo de la referencia. **Revisar → Ajustar costuras** lleva directo a la unión. Mientras revisás, la mesa queda protegida. Podés acercar el molde con la rueda y cambiar de tema. **Informe** expande la revisión y **Inspector** vuelve al costado sin recalcular. En ventanas angostas usá el informe completo.
+**Revisar molde** y **Revisar todo el molde** abren el informe centrado. El resumen y los resultados aparecen antes que las herramientas. **Revisar → Ajustar costuras** abre directamente la unión. Los recortes de delantero y manga conservan el inspector lateral para comparar con el dibujo.
 
-Al pedir una propuesta, la columna de piezas muestra la comparación. Desplazate dentro de **Vista previa** para leer los sentidos por número de punto, las marcas, las piezas que cambian y las que quedan fijas. El punteado corto identifica la base, los guiones la copia actual y la línea continua la propuesta. B/A es la relación de largos. En el par manual se toma de la copia. Con una vía en cada recorrido, revisá los tramos aunque la diferencia total sea cero. La revisión expresa A − B en milímetros. El panel **Uniones** indica B − A en la unidad elegida.
+La comparación aparece debajo de la unión y el porcentaje. Desplazate en el mismo diálogo para leer los sentidos por número de punto, las marcas, las piezas que cambian y las que quedan fijas. El punteado corto identifica la base, los guiones la copia actual y la línea continua la propuesta. B/A es la relación de largos. En el par manual se toma de la copia. Con una vía en cada recorrido, revisá los tramos aunque la diferencia total sea cero. La revisión expresa A − B en milímetros. El panel **Uniones** indica B − A en la unidad elegida.
 
-**Aplicar a la copia** confirma el conjunto. **Descartar propuesta** permite seguir revisando y habilita los demás ajustes. **Cerrar** o Esc sale sin aplicar. Si cambia la selección, el objetivo o la edición, revisá la causa y volvé a calcular. Sin escala, calibrá primero con **Medir**. Una coincidencia de largos no valida la forma ni el calce.
+**Aplicar a la copia** confirma el conjunto. **Descartar** permite seguir revisando y habilita los demás ajustes. **Cerrar** o Esc sale sin aplicar. Si cambia la selección, el objetivo o la edición, revisá la causa y volvé a calcular. Sin escala, calibrá primero con **Medir**. Una coincidencia de largos no valida la forma ni el calce.
 
 ### Ejemplo de camisa
 
 1. Abrí **Camisa de vestir**. En **Forma**, probá **Escote, pie y cuello** con 7 %. Abrí **Revisar molde** y desplegá **Ajustar costuras en conjunto**.
-2. También podés entrar por **Revisar → Ajustar costuras**. Elegí **Boca de manga y puño** y tocá **+5 %**. Para otro porcentaje, ingresá un entero entre −10 y 10 y presioná **Enter** o **Ver propuesta**. La tabla compara el largo actual y el propuesto para cada recorrido. El primer recorrido aumenta un 5 % respecto del actual. El segundo sigue la proporción del molde de origen. Por ejemplo, una boca de 230 mm y un puño de 250 mm pasan a 241,5 y 262,5 mm. El puño conserva el alto. Si cambiaste el escote, se conserva su recorrido.
+2. También podés entrar por **Revisar → Ajustar costuras**. Elegí **Boca de manga y puño** y tocá **+5 %**. Para otro porcentaje, ingresá un entero entre −10 y 10 y esperá la nueva comparación. También podés presionar **Enter**. La tabla compara el largo actual y el propuesto para cada recorrido. El primer recorrido aumenta un 5 % respecto del actual. El segundo sigue la proporción del molde de origen. Por ejemplo, una boca de 230 mm y un puño de 250 mm pasan a 241,5 y 262,5 mm. El puño conserva el alto. Si cambiaste el escote, se conserva su recorrido.
 3. Compará el dibujo actual en rosa con la propuesta en verde. También pueden cambiar otras piezas conectadas. Revisá todas las que aparecen. **Aplicar a la copia** registra el conjunto como una sola edición. Usá **Ctrl + Z** para volver atrás.
 4. **Guardar proyecto** conserva los desplazamientos de puntos y las barras en el JSON. Después de reabrir, volvé a calcular si modificás la forma. Si elegís 0 %, se mantiene el primer recorrido seleccionado y se intenta recuperar la proporción original de las relaciones conocidas.
 5. Para una unión ausente, marcá los dos bordes con [Uniones](#comparar-bordes-en-un-dxf-o-en-el-catálogo). El selector incorpora **Recorridos A y B** con la proporción actual. Las marcas intermedias requieren revisión propia.
@@ -224,12 +224,12 @@ La herramienta admite dos extremos en un mismo lateral y una manga de la base re
 
 ### Autocorrección y recorte del delantero
 
-Este ensayo se ofrece en **Revisar molde** al abrir **Campera raglán con paneles** del catálogo, con su escala original. La vista previa deja el original intacto. Podés empezar con **Probar ejemplo ficticio** sin compartir una imagen.
+Este ensayo se ofrece en **Revisar molde** al abrir **Campera raglán con paneles** del catálogo, con su escala original. La vista previa deja el original intacto. Sin foto, definí las alturas a mano. Para repetir el ensayo, ingresá 45 % y 57 % y activá la continuación por el panel.
 
 1. Con una foto frontal plana, centrada y sobre fondo liso, elegí **Buscar línea en la foto**. El piloto busca una sola transición de color recta y simétrica a ambos lados del cierre. Necesita mangas largas separadas. Si pierde la silueta por un cierre claro, vuelve a buscar el contorno suavizando la franja central en una copia temporal. Siempre busca la línea de recorte en la imagen original. Revisá que sea una unión real y no una estampa, una sombra o un vivo. Una línea dudosa se deja para revisión manual.
 2. La línea amarilla muestra por dónde se dividiría el molde. Alterná **Ocultar línea** y **Mostrar línea** para mirar la referencia. Si querés esa división, marcá **Sí, quiero este recorte en la copia**. Si parece una sombra o un dibujo, elegí **Ajustar sin recorte** y después **Corregir sin recortar** para conservar las ocho piezas. Cada nueva búsqueda o cambio de recorrido borra la elección.
 
-   La búsqueda usa las proporciones de la imagen que acabás de revisar. Para calcular sin buscar una línea, Hilván también puede usar una lectura compatible de **Interpretar foto** de esta sesión. Compara la proporción general y tres anchos relativos. Conserva los ajustes ya elegidos y evita cambiar el largo del cuerpo cuando hay objetivos de cuello o tapacierre.
+   La búsqueda usa las proporciones de la imagen que acabás de revisar. Para calcular sin buscar una línea, Hilván también puede usar una lectura compatible de **Identificar con IA** de esta sesión. Compara la proporción general y tres anchos relativos. Conserva los ajustes ya elegidos y evita cambiar el largo del cuerpo cuando hay objetivos de cuello o tapacierre.
 3. Para definir el recorte a mano, marcá **Dividir el delantero** e indicá las alturas en el cierre y en el panel desde arriba, sin banda inferior. El ensayo admite del 32 al 88 %. **Intentar continuar la recta por el panel hasta el costado** permite dividir además el panel lateral y marcar el cruce en ambos costados de la espalda. La espalda queda entera. Tocá **Calcular propuesta** después de cambiar una opción.
    Si la prolongación sale por arriba o por abajo del costado, Hilván propone automáticamente **Alternativa de 9 piezas**. Mantiene ambas alturas y termina la línea en la unión del delantero con el panel. La casilla de continuación conserva el pedido original para que puedas probar otras alturas. Para descargar la alternativa, marcá **Sí, dividir solo el delantero en la copia de 9 piezas**. Si la descartás con **Ajustar sin recorte**, quedan ocho piezas. Los errores de escala, alturas o contornos siguen bloqueando el cálculo.
 
@@ -252,7 +252,7 @@ El control requiere el trazado exacto del catálogo, su escala nominal y las pie
 
 ### Comparar la forma alcanzable de una campera
 
-En **Interpretar foto**, una lectura de campera con proporción, perfil de anchos y tipo de manga permite comparar el frente que quedaría después de los ajustes permitidos. Abrí la lectura desde una mesa sin molde para que Hilván pueda sugerir una base. La comparación incluye Catálogo, Carpeta ADS y Guardados. Si abriste una campera del catálogo directamente y sigue intacta, podés pegar la lectura y usar **Aplicar ajustes a mi copia** cuando haya una propuesta comprobada. Una copia con retoques u objetivos aceptados se conserva y se puede seguir editando a mano.
+En **Identificar con IA**, una lectura de campera con proporción, perfil de anchos y tipo de manga permite comparar el frente que quedaría después de los ajustes permitidos. Abrí la lectura desde una mesa sin molde para que Hilván pueda sugerir una base. La comparación incluye Catálogo, Carpeta ADS y Guardados. Si abriste una campera del catálogo directamente y sigue intacta, podés pegar la lectura y usar **Aplicar ajustes a mi copia** cuando haya una propuesta comprobada. Una copia con retoques u objetivos aceptados se conserva y se puede seguir editando a mano.
 
 Las tarjetas indican qué forma se pudo comprobar en el dibujo y qué falta revisar, por ejemplo si hay una pieza de bolsillo pero queda pendiente verificar la boca y el fondo. Una escala sin confirmar mantiene la base disponible para revisarla a mano. Si dos opciones quedan muy cerca o falta evidencia suficiente, elegí una explícitamente. Los cocientes de ancho y largo salen de perfiles visuales y no definen medidas físicas, uniones ni calce.
 
@@ -277,9 +277,18 @@ Abrí **Revisar molde**. Cuando Hilván reconoce recorridos en una base importad
 
 Antes de tomar una sugerencia como referencia, verificá que coincidan la pieza, el lado y los extremos. Los contornos recuperados pueden incluir margen y no representar la línea real de costura. El control no interpreta piquetes, elasticidad, frunces ni embebido.
 
+## Agregar un bolsillo aplicado
+
+1. Abrí **Remera boxy** y elegí **Agregar detalle · Bolsillo aplicado**. También podés buscar «bolsillo» con Ctrl + K. La opción está disponible en remeras de catálogo compatibles con delantero reconocido.
+2. Elegí el delantero y revisá el ancho y el alto en mm. Ubicá el centro en porcentajes medidos desde el borde izquierdo y el superior del dibujo. El giro se indica en grados. La vista previa muestra la marca y la pieza suelta. Verificá lado, distancias y márgenes.
+3. **Agregar a esta copia** incorpora ambas cosas juntas. **Descartar** deja la copia intacta. Para un segundo bolsillo elegí **Agregar otro bolsillo** y ubicá su centro sin superponer las marcas. La mesa admite hasta dos parches nuevos. Para mover una marca existente, elegila en **Editar o agregar bolsillo**. Si ya retocaste el contorno, conservá sus puntos y ajustá la forma en la mesa.
+4. Guardá el proyecto en JSON. Una copia con parches nuevos usa **HilvanDXF8** y requiere esta versión del lector. La vista **Original** conserva la base. La guía DXF exporta las piezas y deja la marca de ubicación en el JSON. Usá **Deshacer** para volver al paso anterior.
+
+Si una lectura indica solo «Bolsillo», confirmá de qué tipo es. Con un bolsillo aplicado visible y localizado en un frente plano, la mesa puede proponer una ubicación al elegir la base. Las proporciones se aplican al dibujo calibrado. La foto no proporciona medidas físicas. Una vista dudosa, un ADS o una base sin referencias suficientes quedan para revisión manual.
+
 ## Medidas por pieza
 
-La barra inferior muestra la pieza activa, su ancho y alto máximos y cuánto cambió cada uno respecto del original. El selector junto al zoom arranca en cm. Con escala, cm o mm se aplica a las cotas, coordenadas, piezas, recorridos y barra inferior. Ingresá la medida real de calibración en la unidad indicada junto al campo. El selector conserva el tamaño del molde. Las fichas de IA calibradas usan mm y la exportación tiene su propia unidad. En **Original** o **Base** la barra muestra solo las medidas de partida. Las cotas sobre la mesa se ocultan si no hay espacio, al insertar puntos, al medir o al comparar uniones. Podés seguir consultándolas en la barra.
+La barra inferior muestra la pieza activa, su ancho y alto máximos y cuánto cambió cada uno respecto del original. El selector junto al título de **Medidas por pieza** arranca en cm. También podés buscar **Unidad de la mesa** con Ctrl + K. La tabla se actualiza sin cerrarse. Con escala, cm o mm se aplica a las cotas, coordenadas, piezas, recorridos y barra inferior. Ingresá la medida real de calibración en la unidad indicada junto al campo. El selector conserva el tamaño del molde. Las fichas de IA calibradas usan mm y la exportación tiene su propia unidad. En **Original** o **Base** la barra muestra solo las medidas de partida. Las cotas sobre la mesa se ocultan si no hay espacio, al insertar puntos, al medir o al comparar uniones. Podés seguir consultándolas en la barra.
 
 1. Abrí **Bermuda de entrenamiento** y mové **Largo** a +10 %. El delantero pasa de 50,80 a 55,88 cm de alto. El trasero también aumenta 5,08 cm. La pretina mantiene su tamaño.
 2. Abrí **Medidas por pieza**. La tabla compara los contornos editables de la capa elegida, incluso mientras mirás el original. Un guion indica que la pieza falta en una de las versiones, como puede ocurrir al agregar un canesú. En pantallas angostas desplazá la tabla hacia los costados.
@@ -307,7 +316,7 @@ Los demás controles usan porcentajes o índices. Sin una escala definida no se 
 
 La extensión opcional de Hilván ayuda a pasar de la foto a una base editable y ajustar su forma. Usa la sesión de ChatGPT abierta en ese perfil. No requiere una clave de API. Se mantienen la copia y el pegado manuales.
 
-**Para buscar una base** abrí **Interpretar foto** y elegí **Detectar por la foto** o una prenda. Si hay varias, indicá cuál. Para que el chat reciba los controles de las bases incluidas, marcá **Incluir también los controles del catálogo en la consulta a ChatGPT** cuando esté disponible. La comparación con los moldes del taller se hace en tu computadora.
+**Para buscar una base** abrí **Identificar con IA** y elegí **Detectar por la foto** o una prenda. Si hay varias, indicá cuál. Para que el chat reciba los controles de las bases incluidas, marcá **Incluir también los controles del catálogo en la consulta a ChatGPT** cuando esté disponible. La comparación con los moldes del taller se hace en tu computadora.
 
 **Para modificar una pieza** elegí la pieza en Edición o Propuesta. Abrí **Modificar con IA** y especificá la distancia en mm y qué conservar. Por ejemplo, «Alargá 10 mm desde el ruedo sin cambiar el ancho». Si falta escala, usá **Medir** con una referencia conocida.
 
@@ -318,7 +327,7 @@ En ambos casos seguí estos pasos.
 3. Volvé a la misma mesa y tocá **Traer respuesta de ChatGPT**. La lectura de la foto permite comparar las bases compatibles y revisar los ajustes que tengan respaldo visual. Si hay dudas, elegí la base. En una pieza, compará ambos contornos y las uniones.
 4. Solo si la propuesta te sirve, confirmá la aplicación en Hilván. En una pieza podés usar **Descartar** y, después de aplicar, **Ctrl + Z**. Las medidas físicas y el calce requieren validación del modelista.
 
-**Si falla la lectura** revisá si el chat terminó de responder o pidió una aclaración. Podés pegar el JSON a mano en **Interpretar foto** o **Modificar con IA → Respuesta**. Si cambiaste la foto, la consigna, la pieza o el pedido, prepará otra consulta. La extensión no toma respuestas de otras pestañas.
+**Si falla la lectura** revisá si el chat terminó de responder o pidió una aclaración. Podés pegar el JSON a mano en **Identificar con IA** o **Modificar con IA → Respuesta**. Si cambiaste la foto, la consigna, la pieza o el pedido, prepará otra consulta. La extensión no toma respuestas de otras pestañas.
 
 **Para actualizar el asistente** guardá tu edición. Si instalaste la carpeta del proyecto, abrí `brave://extensions`, tocá **Volver a cargar** en la tarjeta de Hilván y recargá la mesa. Si instalaste una copia del ZIP, actualizá los tres archivos de esa carpeta con la descarga actual antes de recargar. Comprobá que figure **Hilván · Asistente de moldería 1.1.1**. Esta versión reconoce también conversaciones con los controles **Copiar mensaje** y **Copiar**. Las opciones de [instalación](#ver-prenda) también aparecen en Interpretar foto y Modificar con IA cuando el asistente no está activo.
 
@@ -393,11 +402,11 @@ Con un largo a la cintura y un ruedo ajustado, la mesa puede proponer acortar el
 
 Si al pegar la respuesta aparece **Base de reemplazo**, el nombre devuelto no identifica un molde del catálogo de esa prenda. Revisá los rasgos y elegí una opción de la lista. Podés conservar la foto y abrir una copia sin trasladar ajustes de un molde desconocido. Para un buzo ancho, de cuerpo relativamente corto, hombro caído y cuello redondo, compará con **Buzo boxy**. Si el cuerpo se ve más recto, probá **Buzo de entrenamiento**. No deduzcas el largo de una manga arremangada.
 
-Pegá una foto al inicio. Con una sola prenda de frente, extendida sobre fondo liso, Hilván busca la silueta y compara el catálogo y la carpeta ADS vinculada. Si encuentra opciones cercanas, muestra hasta cuatro tarjetas por origen. Cuando veas **Adaptar copia**, revisá los cambios indicados y tocá la tarjeta para aplicarlos. **Ctrl+Z** revierte los ajustes juntos. Las demás tarjetas abren una copia sin retoques. Todo este recorrido funciona sin conexión ni clave.
+Pegá una foto al inicio y elegí **Elegir sin IA**. Con una sola prenda de frente, extendida sobre fondo liso, Hilván busca la silueta y compara el catálogo y la carpeta ADS vinculada. Si encuentra opciones cercanas, muestra hasta cuatro tarjetas por origen. Cuando veas **Adaptar copia**, revisá los cambios indicados y tocá la tarjeta para aplicarlos. **Ctrl+Z** revierte los ajustes juntos. Las demás tarjetas abren una copia sin retoques. Todo este recorrido funciona sin conexión ni clave.
 
 Si la categoría es dudosa, elegí **Short**, **Bermuda**, **Calza** u otra prenda en el selector central. Para filtrar más opciones usá **Comparar con mi lote**. Si ya estabas editando, cambiar la foto conserva la copia y sus ajustes.
 
-Para obtener una sugerencia, abrí **Interpretar foto**. Si hay varias prendas parecidas, indicá color y ubicación, por ejemplo «la azul del centro». La aclaración forma parte del texto copiado. No escribas datos personales. Usá **Copiar foto**, pegala en ChatGPT, volvé a Hilván y usá **Copiar instrucciones**. Pegá el texto en el mismo mensaje antes de enviarlo. Compartí únicamente imágenes autorizadas. Para preservar la privacidad podés recortar solo la prenda antes de pegarla.
+Al pegar, arrastrar o abrir la primera imagen ya podés usar **Copiar consigna**. No se envía nada al cargar la foto. Si estás editando, abrí **Identificar con IA**. Si hay varias prendas parecidas, usá **Dar una pista** para indicar color y ubicación, por ejemplo «la azul del centro». La aclaración forma parte del texto copiado. No escribas datos personales. Usá **Copiar foto**, pegala en ChatGPT, volvé a Hilván y usá **Copiar consigna**. Pegá el texto en el mismo mensaje antes de enviarlo. Compartí únicamente imágenes autorizadas. Para preservar la privacidad podés recortar solo la prenda antes de pegarla.
 
 Si no sabés el nombre de la prenda, elegí **Detectar por la foto**. Al pegar la respuesta, revisá **Prenda para comparar**. El chat puede indicar qué parte de la imagen ocupa la prenda. Ese recuadro ayuda a ordenar opciones, incluso si la pose impide ajustar. Al cambiar de torso a pantalón se descartan las proporciones de la zona anterior.
 
@@ -416,7 +425,7 @@ Si ya tenés abierta esa base, solo se reemplazan las barras indicadas. Se conse
 ## Adaptar remeras DXF con una foto
 
 1. Abrí las remeras de un mismo talle y elegí **Mis moldes → Guardar base en Mis moldes** para cada DXF que quieras comparar. Buscá DXF de texto con unidades declaradas, delantero y espalda enteros y verticales, una o dos mangas cortas y nombres de pieza reconocibles. Hilván admite un contorno por bloque o las capas 1 y 14 agrupadas. Los archivos incompatibles siguen disponibles para edición manual.
-2. Agregá una foto autorizada y tocá **Interpretar foto**. Elegí la búsqueda entre tus DXF o fijá uno por nombre. Usá la consigna con la foto en ChatGPT y pegá la lectura. Si ya hay una lectura para la foto, podés reutilizarla.
+2. Agregá una foto autorizada y tocá **Identificar con IA**. Elegí la búsqueda entre tus DXF o fijá uno por nombre. Usá la consigna con la foto en ChatGPT y pegá la lectura. Si ya hay una lectura para la foto, podés reutilizarla.
 3. Revisá el nombre y los porcentajes. **Adaptar copia DXF** abre la superposición con el original punteado. Con el mismo archivo se conservan las operaciones manuales y las uniones. Si cambiás de base, guardá la edición actual antes de continuar.
 
 El [cálculo local](../fuente/foto-dxf.js) compara proporciones de ancho, cintura, hombro y manga con los rasgos visuales. Prioriza el hombro y la amplitud. La mesa revisa por tandas todos los originales disponibles, indica cuántos son compatibles y permite elegir al terminar. Se mantienen los límites por archivo del lector. La selección no determina el talle. Los ajustes tentativos de ancho, largo y manga están limitados al 3 %, 5 % y 7 % respectivamente. El largo usa como referencia el índice visual 55. Un campo desconocido conserva el ajuste original de ese rasgo. Los cambios se aplican a los trazos agrupados. Revisá posición, márgenes y piquetes. La herramienta conserva el cuello y no agrega recortes ni canesú.
@@ -450,7 +459,7 @@ La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marc
 
 ## De una foto a una copia editable
 
-En la mesa, **Mis bases** guarda el molde actual sin foto. Cargá juntas las bases de un mismo talle. **Cambiar foto** conserva el trabajo y **Interpretar foto** permite aplicar una nueva lectura. **Superponer** compara con el original. La selección prioriza los índices de hombro y amplitud, no recalcula esos índices a partir de los puntos. La copia conserva los retoques y la escala de la base.
+En la mesa, **Mis bases** guarda el molde actual sin foto. Cargá juntas las bases de un mismo talle. **Cambiar foto** conserva el trabajo y **Identificar con IA** permite aplicar una nueva lectura. **Superponer** compara con el original. La selección prioriza los índices de hombro y amplitud, no recalcula esos índices a partir de los puntos. La copia conserva los retoques y la escala de la base.
 
 En Windows, elegí los JSON de base en el conector antes de elegir la foto. Con lote propio, la IA lee la foto en una consulta y la mesa elige y adapta la base localmente. El HTML resultante contiene el lote y la foto. El JSON de edición con base propia conserva solo la base elegida, la propuesta y la foto.
 
@@ -505,7 +514,7 @@ Podés pegar los ADS compatibles tal como están, incluso si se llaman `001.ads`
 
 Para distinguir prendas parecidas, comprueba si las curvas del escote concuerdan con los hombros y si hay una posible manga del tamaño esperado. También compara piezas más chicas que podrían formar un cuello, una cartera o una cintura. Son indicios para estimar la categoría. La escala física y el talle se verifican aparte.
 
-En **Mis moldes** y **Catálogo**, escribí **forma** para encontrar las estimaciones o combiná palabras, por ejemplo **pantalón forma**. **Interpretar foto** también las usa y muestra un aviso. Revisá la miniatura antes de abrir o adaptar la copia. Los cortes similares, como remeras y chombas, pueden confundirse. Los moldes con muchas divisiones, piezas oblicuas o sin dos piezas principales pueden quedar sin clasificar.
+En **Mis moldes** y **Catálogo**, escribí **forma** para encontrar las estimaciones o combiná palabras, por ejemplo **pantalón forma**. **Identificar con IA** también las usa y muestra un aviso. Revisá la miniatura antes de abrir o adaptar la copia. Los cortes similares, como remeras y chombas, pueden confundirse. Los moldes con muchas divisiones, piezas oblicuas o sin dos piezas principales pueden quedar sin clasificar.
 
 Si la categoría es incorrecta, guardá tu edición y ubicá la copia del ADS en una subcarpeta reconocida, por ejemplo `Agregar moldes/PANTALONES/001.ads`. Volvé a abrir el iniciador. La subcarpeta tiene prioridad sobre el nombre del archivo. Si la forma no permite reconocer las piezas, podés seguir abriendo el molde a mano. La estimación se vuelve a calcular al leer la carpeta. Hilván conserva los archivos originales y no necesita una lista preparada.
 
@@ -513,7 +522,7 @@ Si la categoría es incorrecta, guardá tu edición y ubicá la copia del ADS en
 
 **Grupo ADS** separa los moldes de **Adultos**, **Infantil / Junior** y **Por revisar** cuando hay más de un grupo en la carpeta. Si hay adultos, se muestran primero. Al comparar una foto, elegí el grupo en la referencia o en el comparador. El cambio vuelve a ordenar las opciones con la misma lectura y se mantiene hasta que cambies de carpeta o cierres la pestaña. La foto no indica la edad ni el talle.
 
-Con **Interpretar foto**, Hilván puede desempatar dos bases cercanas de una prenda superior. Compara los tres anchos y la proporción de la lectura con la silueta que mide en la foto. Si ambas comparaciones favorecen el mismo molde del grupo, hay al menos dos detalles confirmados y la proporción del frente difiere menos de aproximadamente un 1 % de cada lectura, puede preseleccionarlo sin ajustes. Revisá las alternativas y confirmá con **Abrir copia ADS**. Si el contorno está oculto, la manga es dudosa o las opciones empatan, elegí la base a mano. Una misma foto puede distorsionar las dos lecturas.
+Con **Identificar con IA**, Hilván puede desempatar dos bases cercanas de una prenda superior. Compara los tres anchos y la proporción de la lectura con la silueta que mide en la foto. Si ambas comparaciones favorecen el mismo molde del grupo, hay al menos dos detalles confirmados y la proporción del frente difiere menos de aproximadamente un 1 % de cada lectura, puede preseleccionarlo sin ajustes. Revisá las alternativas y confirmá con **Abrir copia ADS**. Si el contorno está oculto, la manga es dudosa o las opciones empatan, elegí la base a mano. Una misma foto puede distorsionar las dos lecturas.
 
 Hilván busca rótulos en el archivo y en sus carpetas. Si faltan, puede estimar el grupo por una serie de talles, como S a XL o 4, 6, 8, 10, 12. Las tarjetas indican **estimado por talles**. Un talle aislado o rótulos en conflicto quedan **Por revisar**. Verificá la línea y el talle en el molde. En **Mis moldes** y **Catálogo** seguís teniendo la carpeta completa. Para acotar la búsqueda de ADS, escribí por ejemplo **buzo adultos**, **buzo infantil** o **buzo revisar**.
 
@@ -525,7 +534,7 @@ Si usás el acceso HTML manual, elegí **Carpeta de moldes → Elegir carpeta**.
 
 La biblioteca se libera al cerrar la pestaña o elegir **Carpeta de moldes → Desvincular**. Para pasarla a otra computadora, copiá la carpeta completa. Los ADS vinculados aparecen en **Mis moldes → Carpeta ADS** durante la sesión sin copiarse al almacenamiento del navegador. Las ediciones JSON guardadas expresamente contienen los contornos y la foto y pueden reabrirse por separado. Mantenelas en privado.
 
-Desde el comparador, tocá **Interpretar foto con ChatGPT**. También podés entrar con **Interpretar foto** desde la mesa. Elegí la prenda o **Detectar por la foto**, usá la consigna actual y pegá la respuesta. Hilván busca en tu equipo sin incluir los nombres ni los trazados de tus ADS en el texto copiado.
+Desde el comparador, tocá **Interpretar foto con ChatGPT**. También podés entrar con **Identificar con IA** desde la mesa. Elegí la prenda o **Detectar por la foto**, usá la consigna actual y pegá la respuesta. Hilván busca en tu equipo sin incluir los nombres ni los trazados de tus ADS en el texto copiado.
 
 Si hay una coincidencia cercana, la tarjeta azul muestra la miniatura, el archivo, las proporciones estimadas y los cambios propuestos. Hilván compara los rasgos disponibles, como el tipo de manga y los detalles visibles, con las piezas que pudo identificar. En remeras de manga corta estima la proporción a partir de la amplitud y el largo. El ajuste de manga requiere una manga inequívoca.
 

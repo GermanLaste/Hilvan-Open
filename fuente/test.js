@@ -3,7 +3,7 @@ const html=fs.readFileSync(process.argv[2]||'./Hilvan/Hilvan.html','utf8');
 assert(html.includes('#pieceDrawing svg')&&!html.includes('href="mesa.css"'),'Faltan los estilos de la mesa autónoma');
 const script=html.split('<script>')[1].split('</script>')[0];
 assert(html.includes('download="Hilvan-extension.zip" href="data:application/zip;base64,UEsDB'),'Falta la extensión opcional en la mesa autónoma');
-function el(){let kids={};return {dataset:{},setAttribute(){},addEventListener(){},focus(){},setPointerCapture(){},releasePointerCapture(){},hasPointerCapture(){return true},getBoundingClientRect(){return {left:0,top:0}},classList:{toggle(){}},value:'-1',children:[],append(n){this.children.push(n)},replaceChildren(){this.children=[]},querySelector(k){return kids[k]??=el()},close(){},showModal(){},style:{setProperty(){}}}}
+function el(){let kids={};return {dataset:{},setAttribute(){},addEventListener(){},focus(){},setPointerCapture(){},releasePointerCapture(){},hasPointerCapture(){return true},getBoundingClientRect(){return {left:0,top:0}},classList:{toggle(){},contains(){return false}},value:'-1',children:[],append(n){this.children.push(n)},replaceChildren(){this.children=[]},querySelector(k){return kids[k]??=el()},close(){},showModal(){},style:{setProperty(){}}}}
 const ids=Array.from(html.split('<script>')[0].matchAll(/\bid="([^"]+)"/g),x=>x[1]);
 assert.equal(ids.length,new Set(ids).size);
 // Los campos por eje se generan juntos. Exigir la fábrica, además de probar el DOM en Edge.
@@ -25,7 +25,7 @@ function testDesk(){
  for(const k of ['modes','examples'])document.getElementById(k).children=[el(),el(),el()];
  class Image {set src(v){this.onload()}}
  class FileReader {readAsDataURL(file){this.result=file.data;this.onload()}}
- const c=vm.createContext({document,Image,FileReader,Blob,navigator:{},window:{addEventListener(type,listener){
+ const c=vm.createContext({setTimeout,clearTimeout,document,Image,FileReader,Blob,navigator:{},window:{addEventListener(type,listener){
   const prior=events[type];events[type]=prior?e=>{prior(e);return listener(e)}:listener
  }},events,confirm:()=>true,console,assert,atob,btoa,TextDecoder,own:process.argv.includes('propias'),simulated:process.argv.includes('nube')});
  vm.runInContext(script,c);
@@ -155,6 +155,32 @@ vm.runInContext(`{
  assert.equal(pattern.source.name,source);assert.equal(JSON.stringify(currentShapes()),geometry);
 }`,testDesk());
 console.log('OK D83 · una grilla final, propuestas reutilizadas, lectura vigente y geometría de tarjeta');
+vm.runInContext(`{
+ clear();displayPhoto('');
+ const item={tipo:'bolsillo_aplicado',vista:'frente',zona:'pecho',caja:[620,240,840,480],estado:'visible'};
+ const reading={prenda:'Remera',visible:true,rasgos:'Remera azul',manga:'corta',proporcion:.98,
+  silueta:[97,100,99],elementos:[item]};
+ const answer=obj=>{$('answer').value=JSON.stringify(obj);return $('answer').oninput()?.answer};
+ const boxy=catalogEntries.find(e=>e.name==='Remera boxy');
+ assert(openPattern(presetSource(boxy),'',null,photos[0]));
+ params.tuning={sleeve:2};opFor(scene[1].name,['all',0,2,1]);draw();
+ $('garment').value=autoTarget;toggleReading(true);
+ const snapshot=()=>JSON.stringify([saveState(),vectorExport(scene),before.length]);
+ const prior=snapshot();
+ for(const rasgos of ['Frente incompleto','Vista posterior','De perfil','Delantero oculto','Prenda espejada']){
+  const result=answer({...reading,rasgos});
+  assert(!result.query.flat,rasgos);assert.deepEqual(result.changes,{})
+ }
+ assert(!answer({...reading,elementos:[item,item]}));assert($('error').textContent);
+ const result=answer(reading);
+ assert(result.query.flat&&result.same);assert.deepEqual(result.changes,{});
+ $('readingType').value='Buzo';assert(!review().query.flat);
+ $('readingType').value='Pantalón';assert(!review().query?.elements);
+ answer({...reading,rasgos:'Frente incompleto'});$('apply').onclick();
+ assert.match($('status').textContent,/Bolsillo pendiente/);
+ assert.equal(snapshot(),prior)
+}`,testDesk());
+console.log('OK detalles · frente ambiguo, duplicados, cambio de prenda y protección de la copia');
 if(process.argv.includes('d83'))process.exit(0);
 vm.runInContext(`{
  clear();displayPhoto('');connectorLot=[];originals=[];
@@ -317,6 +343,7 @@ vm.runInContext(`{
  assert.equal(tramos().level,'pending');
  assert(openPattern(source,saved.layer,{...saved,mm:0}));
  assert.match($('walkIntervals').children[0].textContent,/u sin escala/);
+ $('compareMeasures').onclick();assert.match($('measureContext').textContent,/u · falta calibrar/);$('closeMeasures').onclick();
  assert.equal(tramos().level,'warn');assert(!tramos().body.includes('mm'));assert.match(tramos().body,/ u/);
  assert(openPattern(source,saved.layer,saved));
  remember(lastSnap());opFor(scene[1].name,['p',1,-5/mm,0]);draw();
@@ -416,11 +443,16 @@ vm.runInContext(`{
  opFor(name,['p',21,5/mm,0]);draw();
  const prior=state(),beforePair=seam();
  assert(Math.abs(beforePair.a-beforePair.b)*mm>1);
- click('reviewOpen');click('jacketDemo');
+ jacketPilot.rememberReading(q);click('reviewOpen');
+ const example=()=>{
+  $('jacketCut').checked=$('jacketExtend').checked=true;
+  $('jacketLeft').value='45';$('jacketRight').value='57';click('jacketPreview')
+ };
+ example();
  assert(!$('jacketApply').hidden&&!$('jacketSave').hidden);
  assert.equal(state(),prior);assert.match($('jacketResult').textContent,/8 → 10 piezas/);
  $('jacketLeft').value='51';click('jacketApply');assert.equal(state(),prior);
- click('jacketDemo');click('jacketApply');
+ example();click('jacketApply');
  assert.deepEqual(params.tuning,preview.tuning);assert.equal(ops[panel][0][1],20);
  const afterPair=seam();assert(Math.abs(afterPair.a-afterPair.b)*mm<.001);
  const corrected=state();assert(!propose().changed);
@@ -593,11 +625,11 @@ vm.runInContext(`{
  click('simplePieces');assert.equal($('editor').dataset.page,'pieces');
  click('simpleCheck');click('simplePanel');assert.equal($('reviewDialog').dataset.task,'panelReview');
  click('reviewAll');assert(!$('reviewDialog').dataset.task);click('reviewClose');
- click('simpleShape');click('simpleCut');assert.equal($('jacketRight').value,'57');
+ click('simpleShape');click('simpleCut');assert.equal($('jacketRight').value,'');assert.equal($('jacketLeft').value,'');
  click('reviewClose');click('deskLayout');assert($('simpleDesk').hidden);
  click('deskLayout');assert(!$('simpleDesk').hidden);assert.equal(scene.length,8);
 }`,testDesk());
-console.log('OK D97 · Práctica, vista simple, revisión por tarea y recorte de ejemplo sin aplicar');
+console.log('OK D97 · Práctica, vista simple, revisión por tarea y recorte sin alturas precargadas');
 if(process.argv.includes('d97'))process.exit(0);
 vm.runInContext(`{
  const click=id=>$(id).onclick();
@@ -785,7 +817,7 @@ vm.runInContext(`{
   piece=keep;assert.equal(JSON.stringify(saveState()),before);
   $('seamGrow').onclick();
   $('seamAmount').oninput();assert($('seamChanges').hidden);
-  $('seamAmount').value='7';$('seamCalculate').onclick();
+  $('seamAmount').value='7';$('seamAmount').onkeydown({key:'Enter',preventDefault(){}});
   assert(!$('seamApply').hidden,$('seamResult').textContent);
   $('seamApply').onclick();
   const state=copy(saveState()),drawing=vectorExport(scene);
@@ -797,7 +829,7 @@ vm.runInContext(`{
   const list=seamFit.options();
   assert.throws(()=>seamFit.propose(list,0,11));
   assert.throws(()=>seamFit.propose(list,0,NaN));
-  openReview();$('seamAmount').value='5';$('seamCalculate').onclick();
+  openReview();$('seamAmount').value='5';$('seamAmount').onkeydown({key:'Enter',preventDefault(){}});
   params.tuning.neckOpening=6;$('seamApply').onclick();
   assert($('seamApply').hidden)
  }
@@ -1692,7 +1724,7 @@ async function asyncChecks(){
  $('exports').open=false;
  assert.equal(currentPhoto,'');
  assert(await transfer('paste',[photoFile(0)]));
- assert.equal(currentPhoto,photos[0]);assert(!$('editor').hidden);assert($('dialog').hidden);
+ assert.equal(currentPhoto,photos[0]);assert(!$('editor').hidden);assert(!$('dialog').hidden);assert.equal($('prompt').value,garmentPrompt(autoTarget,'',false));
  await chooseFile('load',file);
  assert.equal(saveState().photo,photos[0]);assert(dirty);
  const withPhoto=copy(saveState());
@@ -1726,7 +1758,7 @@ async function asyncChecks(){
  for(const entry of catalogEntries)assert.equal(garmentGroups.filter(([,rx])=>rx.test(entry.name)).length,1,entry.name);
  for(const [label] of garmentGroups)assert(garmentBases(label).length,label);
  $('homeButton').onclick();await transfer('paste',[photoFile(2)]);
- $('pickGarment').value='Bermuda';$('pickGarment').onchange();
+ $('manualPhoto').onclick();$('pickGarment').value='Bermuda';$('pickGarment').onchange();
  assert($('dialog').hidden);assert.equal($('matches').children.length,4);
  $('matches').children.find(b=>b.children[0].textContent==='Bermuda de entrenamiento').onclick();
  assert(pattern.source.name.startsWith('Bermuda de entrenamiento'));assert.equal(currentPhoto,photos[2]);
@@ -1782,8 +1814,8 @@ async function asyncChecks(){
  $('catalogOpen').onclick();$('keepRef').checked=false;openPreset(garmentBases('Bermuda')[1]);
  assert.equal(currentPhoto,'');$('catalogPanel').open=false;
  console.log('OK catálogo con foto · cancelar, conservar o quitar al cambiar de base');
- $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();
- assert.equal($('garment').value,'');assert.equal($('prompt').value,'');assert($('apply').disabled);
+ $('homeButton').onclick();await transfer('paste',[photoFile(2)]);
+ assert.equal($('garment').value,autoTarget);assert($('prompt').value);assert($('apply').disabled);
  const target=label=>{$('garment').value=label;$('garment').onchange()};
  const answer=obj=>{$('answer').value=JSON.stringify(obj);$('answer').oninput()};
  {
@@ -1823,7 +1855,7 @@ async function asyncChecks(){
    assert.equal($('changeRows').children.length,scene.length);
    assert($('changeRows').children[0].children[1].textContent.startsWith('-'));
    revert(false);assert.deepEqual(params.tuning,{});
-   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();target(autoTarget);
+   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);target(autoTarget);
    console.log('OK selección visual · raglán larga, campera, tarjeta, ajustes por pieza y criterios de revisión');
    const goal=visualQuery('Buzo',{...autoShape,ajustes:{mangaCuerpo:.81}});
    const fit=catalogProposal(boxy,goal),base=catalogProfile(boxy,goal.family);
@@ -1850,7 +1882,7 @@ async function asyncChecks(){
    revert(false);assert.deepEqual(params.tuning,{});
    revert(true);assert.deepEqual(saveState(),tweaked);
    openPattern(tweaked.source,tweaked.layer,tweaked);assert.deepEqual(saveState(),tweaked);
-   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();target(autoTarget);
+   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);target(autoTarget);
    $('picture').naturalWidth=200;$('picture').naturalHeight=300;
    answer({...observed,zona:[200,100,800,600]});
    assert.equal(review().answer.query.apparentRatio,.8);assert(!review().answer.query.ratio);
@@ -1879,7 +1911,7 @@ async function asyncChecks(){
    const menuOwn=$('readingOriginal');menuOwn.value='0';menuOwn.onchange();$('openReadingOriginal').onclick();
    assert.equal(pattern.source.name,'Buzo local.dxf');assert.equal(currentPhoto,photos[2]);assert.deepEqual(params.tuning,{});
    originals=kept;
-   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();target('Buzo');
+   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);target('Buzo');
    const bytes=startupAdsBytes(142);
    const lot=await scanLotFiles([{name:'001.ads',webkitRelativePath:'BUZOS/001.ads',size:bytes.length,arrayBuffer:async()=>bytes.buffer}]);
    assert.equal(lot.entries[0].family,'BUZOS');assert.equal(lot.entries[0].path,'001.ads');
@@ -1945,7 +1977,7 @@ async function asyncChecks(){
    $('apply').onclick();assert.equal(pattern.source.name,'001.ads');assert.equal(currentPhoto,photos[2]);
    assert.deepEqual(params.tuning,{});setPhotoLot(null);
    assert($('lpDetail').hidden&&$('lpTraits').hidden&&!$('lpTraitOptions').children.length&&$('lpBase').disabled);
-   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();target('Buzo');
+   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);target('Buzo');
    console.log('OK lectura visual · detección, corrección, DXF propio, carpeta directa, comparación tardía y copia ADS con foto')
    const shortJacket={prenda:'Campera',visible:true,rasgos:'Corta a la cintura, cuerpo amplio. Ruedo levemente ajustado.',
     proporcion:.45,detalles:['Cuello alto','Cierre','Puño','Bolsillo'],manga:'larga',zona:[300,90,700,920]};
@@ -1973,7 +2005,7 @@ async function asyncChecks(){
    assert.deepEqual(params.tuning,choice.changes);assert.equal(currentPhoto,photos[2]);
    revert(false);assert.deepEqual(params.tuning,{});
    originals=kept;setPhotoLot(null);
-   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();target('Buzo');
+   $('homeButton').onclick();await transfer('paste',[photoFile(2)]);target('Buzo');
    console.log('OK comparación conjunta · campera, proporción contradictoria, ajustes por diseño, originales, ADS y catálogo')
   }
   const withParts='Buzo boxy. Delantero y espalda, manga x2, tira cuello, cintura y puño x2. Ejemplo de prueba.';
@@ -2007,7 +2039,7 @@ async function asyncChecks(){
   menu.value=boxy.name;menu.onchange();assert.equal(review().answer.query.sleeve,'long');
   $('apply').onclick();assert.equal(pattern.source.name,presetName(boxy));assert.deepEqual(params.tuning,{});
   assert.equal(currentPhoto,photos[2]);
-  $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();
+  $('homeButton').onclick();await transfer('paste',[photoFile(2)]);
   console.log('OK buzo · nombres equivalentes, lista de piezas, ambigüedad, elección explícita, foto y apertura sin trasladar ajustes')
  }
  {
@@ -2038,7 +2070,7 @@ async function asyncChecks(){
   assert.deepEqual(saved.tuning,plan.changes);
   revert(false);assert.deepEqual(params.tuning,{});revert(true);assert.deepEqual(saveState(),saved);
   openPattern(saved.source,saved.layer,saved);assert.deepEqual(saveState(),saved);
-  $('homeButton').onclick();await transfer('paste',[photoFile(2)]);$('chat').onclick();
+  $('homeButton').onclick();await transfer('paste',[photoFile(2)]);
   console.log('OK campera · selección, ajustes nulos, alternativa manual, manga intacta y copia recuperable')
  }
  target('Bermuda');
@@ -3144,7 +3176,7 @@ async function asyncChecks(){
  assert(commandMatches('interpretar foto').some(c=>c.name==='Interpretar foto'&&c.reason));
  console.log('OK accesos de mesa · foto, interpretación, remera, ejemplos, cancelación y visor');
  const untouched=copy(saveState()),topics=$('guideTopics'),guidePage=$('guidePage');
- $('guide').onclick();assert.equal(topics.children.length,11);
+ $('guide').onclick();assert.equal(topics.children.length,12);
  for(const b of topics.children){
   b.onclick();assert(guidePage.innerHTML.includes('<svg'));assert(guidePage.innerHTML.includes(b.textContent));
   assert.equal(guidePage.innerHTML.split('<li>').length,4)
@@ -3159,7 +3191,7 @@ async function asyncChecks(){
  $('guidePrev').onclick();assert(guidePage.innerHTML.includes('La mesa'));
  findGuide('tiro');assert(guidePage.innerHTML.includes('bermuda'));
  $('guideClose').onclick();$('guide').onclick();
- assert.equal(topics.children.length,11);assert(guidePage.innerHTML.includes('bermuda'));
+ assert.equal(topics.children.length,12);assert(guidePage.innerHTML.includes('bermuda'));
  $('guideClose').onclick();assert.deepEqual(saveState(),untouched);
  console.log('OK ayuda · once temas ilustrados, búsqueda, reapertura y edición intacta');
  function syntheticAds(prefix,gap=0){

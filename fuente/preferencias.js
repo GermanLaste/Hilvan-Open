@@ -61,6 +61,11 @@ $('displayUnit').value=viewUnit;
 $('displayUnit').onchange=()=>{
  viewUnit=$('displayUnit').value==='mm'?'mm':'cm';
  writePreference('unit',viewUnit);
+ if($('measurements').open){
+  const scroll=$('measureScroll'),{scrollTop,scrollLeft}=scroll;
+  renderMeasurements();
+  scroll.scrollTop=scrollTop;scroll.scrollLeft=scrollLeft
+ }
  if(params)redesk()
 };
 function applyTextSize(large){
@@ -175,7 +180,7 @@ function affectedParts(key){
  }
  const t={...params.tuning},n=t[key]||0;
  const other={...t,[key]:n>=9?n-1:n+1};
- return (dxfFit?.parts||pattern.parts).filter(p=>editablePart(p)&&
+ return (dxfFit?.parts||pattern.parts).filter(p=>!p.localPocket&&editablePart(p)&&
   JSON.stringify(tunedPart(p,t).nodes)!==JSON.stringify(tunedPart(p,other).nodes))
 }
 function adjustmentMeasure(key){
@@ -184,7 +189,7 @@ function adjustmentMeasure(key){
  const axis=tee?({fit:'w',length:'h',sleeve:'h'})[key]:/^[wh]\d+$/.test(key)?key[0]:null;
  if(!axis)return;
  const group=tee?(key==='sleeve'?tee.sleeves[0]:tee.bodies.find(b=>b.front)).group:selectedShape().group;
- if(!tee&&groups.get(group).id!==+key.slice(1))return;
+ if(!tee&&groups.get(group)?.id!==+key.slice(1))return;
  const part=(dxfFit?.parts||pattern.parts).find(p=>p.group===group&&editablePart(p));
  if(!part)return;
  const size=value=>{
@@ -204,7 +209,7 @@ function showPieceChanges(){
  const panel=$('pieceChanges'),rows=$('changeRows');
  panel.hidden=!params||mode==='base';
  if(panel.hidden)return;
- const original=new Map((pattern?pattern.parts:currentShapes(true)).map(p=>[p.name,p]));
+ const original=new Map((pattern?pattern.parts.filter(p=>!p.localPocket):currentShapes(true)).map(p=>[p.name,p]));
  const units=dxfScale()?unit():'%';
  $('changeUnit').textContent='Cambios por pieza · '+units;
  // Conservar los botones al redibujar para no perder el foco ni el desplazamiento.

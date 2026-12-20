@@ -145,6 +145,7 @@ function revert(redo){
  tool=mark.length?'measure':'point';mode='new';pendingProject=null;lastChange=null;
  if(pattern){
   dxfFit=s.dxfFit;
+  pocketDesk.sync(pattern,params.pockets);
   $('editLayer').value=s.layer;
   resetWalkBook(s.walkBook);
   restoreWalks(s.walks);
@@ -349,7 +350,7 @@ function dimensionChange(value,base){
  return diff?(diff>0?'+':'')+decimalMeasure(diff):''
 }
 function originalBounds(sel){
- const source=mode==='base'?null:pattern?pattern.parts.find(p=>p.name===sel.name):
+ const source=mode==='base'?null:pattern?pattern.parts.find(p=>p.name===sel.name&&!p.localPocket):
   currentShapes(true).find(p=>p.name===sel.name);
  return source&&box(points(source.nodes))
 }
@@ -377,10 +378,15 @@ $('scaleAction').onclick=()=>setTool('measure');
 $('closeMeasures').onclick=()=>$('measurements').close();
 $('compareMeasures').onclick=()=>{
  if(!params||drag)return;
+ renderMeasurements();
+ $('measurements').showModal();
+ $('measureScroll').scrollTop=$('measureScroll').scrollLeft=0
+};
+function renderMeasurements(){
  const original=new Map(currentShapes(true).map(p=>[p.name,p]));
  const edited=new Map(currentShapes().map(p=>[p.name,p]));
  const factor=measureFactor();
- const units=estimatedAds()?unit()+' estimados, sin calibrar':!dxfScale()?'unidades de dibujo (u), sin escala':
+ const units=estimatedAds()?unit()+' estimados, sin calibrar':!dxfScale()?'u · falta calibrar':
   unit()+(sharedAdsScale()?' con escala del lote':pattern?.ads?' con escala individual':'');
  const size=b=>b?decimalMeasure(b.w*factor)+' × '+decimalMeasure(b.h*factor):'—';
  $('measureContext').textContent='Ancho × alto máximos en '+units+(pattern&&deskLayer()?' · Capa '+deskLayer():'');
@@ -412,9 +418,7 @@ $('compareMeasures').onclick=()=>{
   }
   rows.append(row)
  }
- $('measurements').showModal();
- $('measureScroll').scrollTop=$('measureScroll').scrollLeft=0
-};
+}
 const moreActions=$('deskMore');
 moreActions.ontoggle=()=>{if(moreActions.open)refreshFileMenu()};
 moreActions.onclick=e=>{if(e.target.closest('button'))moreActions.open=false};

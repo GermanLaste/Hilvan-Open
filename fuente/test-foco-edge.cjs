@@ -35,7 +35,7 @@ const {chromium}=require('playwright-core');
     await focus('jacketResult');
     assert.match(await page.innerText('#jacketResult'),/32 y 88/);
     await key('Escape');await focus('simpleCut');await key('Enter');
-    await focus('jacketLeft');await key('Enter');
+    await focus('jacketLeft');await page.keyboard.type('45');await key('Tab');await page.keyboard.type('57');await key('Tab');await focus('jacketExtend');await key('Space');await key('Shift+Tab');await key('Enter');
     await focus('jacketConfirm');
     assert(await page.isDisabled('#jacketOpen'));
     await key('Space');assert(await page.isEnabled('#jacketOpen'));

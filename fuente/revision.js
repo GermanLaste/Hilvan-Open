@@ -373,7 +373,8 @@ function checkedPlacements(list=[],model){
 }
 // Una esquina entrante del destino puede cortar un lado del accesorio
 // aunque todos los vértices estén adentro. También advertir sobre el contacto.
-function accessoryFits(polygon,border){
+// Para comparar dos accesorios se exige separación en ambos sentidos.
+function accessoryFits(polygon,border,outside=false){
  if(polygon.length<3||border.length<3||polygon.length*border.length>500000)return null;
  const [x,y]=polygon[0];
  let inside=false;
@@ -388,7 +389,7 @@ function accessoryFits(polygon,border){
    if(cross(a,b,c)*cross(a,b,d)<=0&&cross(c,d,a)*cross(c,d,b)<=0)return false
   }
  }
- return inside
+ return outside ? !inside : inside
 }
 // Para polígonos sin intersecciones, el mínimo se alcanza en un vértice
 // de uno de ellos y su proyección sobre un segmento del otro.
@@ -408,13 +409,18 @@ function accessoryDistance(polygon,border){
  }
  return Math.sqrt(best)
 }
-function accessoryOutline(placement,parts){
- const target=parts.find(p=>p.name===placement.target),item=parts.find(p=>p.name===placement.name);
- if(!target||!item)return null;
- const border=points(target.nodes),shape=points(item.nodes),b=box(border),s=box(shape);
+function accessoryProjection(placement,item,b){
+ const shape=points(item.nodes),s=box(shape);
  const x=b.x+b.w*placement.x/100,y=b.y+b.h*placement.y/100,cx=s.x+s.w/2,cy=s.y+s.h/2;
  const angle=placement.angle*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
  const polygon=shape.map(([a,b])=>[x+(a-cx)*cos-(b-cy)*sin,y+(a-cx)*sin+(b-cy)*cos]);
+ return {x,y,cx,cy,polygon}
+}
+function accessoryOutline(placement,parts,marks=params?.placements||[]){
+ const target=parts.find(p=>p.name===placement.target),item=parts.find(p=>p.name===placement.name);
+ if(!target||!item)return null;
+ const border=points(target.nodes),b=box(border);
+ const {x,y,cx,cy,polygon}=accessoryProjection(placement,item,b);
  const fits=accessoryFits(polygon,border);
  let warning=fits===null?'Revisá el contorno a mano. No se pudo comprobar la ubicación.':
   fits?'':'El accesorio toca o sale del borde de '+target.label+'. Revisá el centro y el ángulo.';
@@ -428,7 +434,17 @@ function accessoryOutline(placement,parts){
     warning=clearance+' No alcanza el mínimo de '+String(placement.gapMm).replace('.',',')+' mm.'
   }
  }
- return {x,y,cx,cy,warning,clearance,label:item.label,nodes:item.nodes}
+ // Tras un cambio de ancho del delantero, dos marcas pueden quedar dentro y tocarse.
+ if(!warning)for(const m of marks){
+  if(m.target!==placement.target||m.name===placement.name)continue;
+  const other=parts.find(p=>p.name===m.name);
+  if(!other||!item.localPocket&&!other.localPocket)continue;
+  const peer=accessoryProjection(m,other,b).polygon;
+  if(!accessoryFits(polygon,peer,true)||!accessoryFits(peer,polygon,true)){
+   warning='Revisá el contacto con otra marca en '+target.label+'. Separá los accesorios.';break
+  }
+ }
+ return {x,y,cx,cy,polygon,warning,clearance,label:item.label,nodes:item.nodes}
 }
 function openAccessories(){
  const items=accessoryParts(pattern),panel=$('accessoryReview');
@@ -543,7 +559,7 @@ function openReview(task){
  cutGuide.clear();
  $('reviewTitle').textContent='Revisar molde';
  delete $('reviewDialog').dataset.task;delete $('reviewDialog').dataset.cutTask;$('reviewAll').hidden=true;
- const contextual=deskB&&(!task||['seamFit','jacketReview','sleeveReview'].includes(task));
+ const contextual=deskB&&['jacketReview','sleeveReview'].includes(task);
  $('reviewDialog').classList.toggle('reviewB',deskB);
  $('reviewDialog').classList.toggle('inSide',false);
  $('reviewLayout').hidden=!contextual;

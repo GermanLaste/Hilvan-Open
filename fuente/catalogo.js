@@ -287,8 +287,10 @@ function presetName({name,publication}){
 }
 // Agregados sueltos. El nombre identifica la combinación al reabrir, y
 // catalogAdjustments exige además la coincidencia íntegra del DXF de origen.
+// También es la geometría de referencia para reproducir HilvanDXF8.
+const patchV1=()=>patternPart('Bolsillo aplicado','M 0 0 L 144 0 L 144 123 Q 144 170 72 170 Q 0 170 0 123');
 const sportExtras=[
- ['Parche redondo',()=>[patternPart('Bolsillo aplicado','M 0 0 L 144 0 L 144 123 Q 144 170 72 170 Q 0 170 0 123')]],
+ ['Parche redondo',()=>[patchV1()]],
  ['Celular',()=>[band('Bolsillo celular',94,174),band('Vivo de boca',94,32)]],
  ['Cargo con tapa',()=>[pocket(164,192),patternPart('Tapa x2','M 0 0 L 164 0 L 164 52 L 82 72 L 0 52')]],
  ['Cierre lateral',zipPockets],

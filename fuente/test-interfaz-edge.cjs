@@ -119,7 +119,7 @@ async function practice(page,width){
 async function tutorial(page,width){
  await page.setViewportSize({width,height:840});
  const item=id=>page.locator('#'+id);
- await item('startLesson').click();
+ await page.click('#homeExtras summary');await item('startLesson').click();
  await checkLayout(page,'Práctica');
  assert.match(await item('lessonProgress').innerText(),/1 de 3/);
  const snapshot=()=>page.evaluate(()=>JSON.stringify(saveState()));
@@ -150,7 +150,7 @@ async function guidedKeys(page,choice,union,previous){
  const active=()=>page.evaluate(()=>document.activeElement.id);
  const press=key=>page.keyboard.press(key);
  const item=id=>page.locator('#'+id);
- await item('lessonChoice').focus();
+ await page.click('#homeExtras summary');await item('lessonChoice').focus();
  await press('Home');
  for(let i=0;i<choice;i++)await press('ArrowDown');
  await press('Tab');
@@ -173,13 +173,7 @@ async function guidedKeys(page,choice,union,previous){
  const rows=await item('seamMeasures').locator('tr').evaluateAll(rows=>rows.map(r=>[...r.cells].slice(1).map(c=>c.innerText)));
  assert.equal(rows.length,2);
  for(const [before,after] of rows)assert.notEqual(before,after);
- await press('Tab');await press('Tab');
- if(!previous){
-  assert.equal(await active(),'seamReadout');
-  assert.ok((await item('seamReadout').innerText()).trim());
-  await press('Tab')
- }
- assert.equal(await active(),'seamApply');
+ await press('Tab');assert.equal(await active(),'seamApply');
  await press('Enter');
  assert.equal(await active(),'lessonNext');
  assert.match(await item('lessonProgress').innerText(),/3 de 3/);
@@ -219,7 +213,7 @@ async function keyboard(page){
  assert(await item('seamApply').isVisible());
  await item('seamAmount').fill('3');
  assert(!await item('seamApply').isVisible());
- await item('seamAmount').press('Enter');
+ await item('seamApply').waitFor({state:'visible'});
  assert.match(await item('seamMeasures').innerText(),/Puño/);
  await item('seamApply').click();
  const edited=await state();

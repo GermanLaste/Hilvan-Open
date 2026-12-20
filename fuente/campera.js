@@ -455,7 +455,7 @@ const jacketPilot=(()=>{
   extend.checked=cut.checked=false;left.value=right.value='';clearPreview();
   if(panel.hidden)return;
   const query=entry&&entry.photo===photo?entry.query:null;
-  let detected=null,byHand=false;
+  let detected=null,byHand=false,suggested=false;
   $('jacketDetect').hidden=!photo||deskB&&second;
   manual.hidden=$('jacketPrint').hidden=$('jacketUnsure').hidden=!deskB;
   $('jacketSource').textContent=(query?'Se usará la lectura de la foto para ajustar la forma. ':
@@ -464,7 +464,9 @@ const jacketPilot=(()=>{
   if(second)$('jacketSource').textContent='La manga ya está dividida. Elegí las alturas del delantero para conservar ambos recortes en la copia.';
   const signature=()=>JSON.stringify([materialRevision,mm,pattern?.scale,deskLayer(),ops,walks,walkBook,pattern?.multiWalks,
    params.tuning,params.collarGoals,cut.checked,left.value,right.value,extend.checked]);
-  manual.onclick=()=>{
+  manual.onclick=fromReading=>{
+   // Solo la llamada interna pasa true. Un clic nativo entrega un evento.
+   suggested=fromReading===true;
    detected=null;byHand=true;cut.checked=true;
    clearPreview('Entrada manual · comprobá las dos alturas y la continuación. Sin ajuste por foto.');
    $('jacketSource').textContent='Alturas desde arriba del delantero, sin la banda. El panel sólo se divide si elegís continuar y la recta llega al costado.';
@@ -472,11 +474,11 @@ const jacketPilot=(()=>{
   };
   $('jacketPrint').onclick=()=>clearPreview('Delantero entero · posible estampa. La copia sigue intacta.');
   $('jacketUnsure').onclick=()=>clearPreview('Decisión pendiente · no se divide el delantero. Verificá la construcción en la prenda.');
-  function preview(demo){
+  function preview(){
    clearPreview();
    showCutStudy('jacketReview');
    try{
-    const selected=demo?sample():byHand?null:detected?.query||query;
+    const selected=byHand?null:detected?.query||query;
     const levels=cut.checked?[left.value,right.value].map(v=>Number(v.trim().replace(',','.'))):null;
     if(levels)levels.push(extend.checked);
     const plan=proposal(selected,levels,{allowFrontOnly:true,allowNearby:true}),state=signature(),version=generation;
@@ -486,7 +488,7 @@ const jacketPilot=(()=>{
      clearPreview('Cambió la copia. Calculá de nuevo la propuesta.');return false
     };
     $('jacketDrawing').innerHTML=diagram(plan);
-    result.textContent=(demo?'Ejemplo ficticio · sin usar tu foto.\n':detected?
+    result.textContent=(detected?
      (plan.split?'Compará la línea amarilla con la foto antes de descargar.':'Solo forma · se conservan las ocho piezas.')+'\n':'')+plan.message;
     if(plan.changed){
      apply.hidden=false;
@@ -499,14 +501,14 @@ const jacketPilot=(()=>{
      }
     }
     if(plan.split){
-     const {alternative,nearby,extra,count}=plan.split,needsChoice=deskB||alternative||nearby||!!detected;
+     const {alternative,nearby,extra,count}=plan.split,needsChoice=deskB||suggested||alternative||nearby||!!detected;
      if(!deskB)result.textContent+='\n'+splitPhotoNotice(plan.split.saved.format);
      if(deskB){
       const {a,end,offset}=plan.split;
       const runs=[{part:plan.parts[0],coords:[a,end],start:1}];
       if(extra)runs.push({part:plan.parts[2],coords:[plus(end,offset),extra.lower.nodes[2].p],start:2});
       cutGuide.show('jacketReview',runs);
-      const origin=demo?'Ejemplo ficticio':detected?'Guía visual':byHand?'Entrada manual':query?'Alturas con lectura de forma':'Alturas del molde';
+      const origin=suggested?'Lectura de foto':detected?'Guía visual':byHand?'Entrada manual':query?'Alturas con lectura de forma':'Alturas del molde';
       route.textContent='Vista previa · '+origin+'\n1 Cierre '+collarNumber(levels[0])+' % → 2 Panel '+collarNumber(nearby?.level??levels[1])+' %'+
        (extra?' → 3 Costado. Continúa por el panel.':' · Termina en la unión. El panel queda entero.')+
        '\nLa espalda queda entera. '+count+' dibujos en la copia.'+
@@ -537,7 +539,7 @@ const jacketPilot=(()=>{
       skip.onclick=()=>{
        if(!valid())return;
        cut.checked=extend.checked=false;
-       preview(false)
+       preview()
       }
      }
      create.hidden=save.hidden=false;
@@ -563,21 +565,18 @@ const jacketPilot=(()=>{
    }catch(e){clearPreview(e.message);result.scrollIntoView?.({block:'nearest'})}
   }
   for(const field of [left,right,cut,extend])field.oninput=()=>clearPreview();
-  const calculate=()=>preview(false);
+  const calculate=()=>preview();
   $('jacketPreview').onclick=calculate;
   $('jacketDetect').onclick=()=>{
-   detected=null;byHand=false;clearPreview();
+   detected=null;byHand=false;suggested=false;clearPreview();
    if(deskB)$('jacketSource').textContent='La detección busca una transición de color en la foto frontal. No identifica costuras ni zonas ocultas.';
    try{
     requireDrawing(!deskB||!(photoScan?.worn||photoScan?.uncertain),'Vista incierta. No se propone una línea. Usá las alturas manuales si conocés el recorrido.');
     const scan=scanReference();
     detected=scan;cut.checked=true;extend.checked=scan.extend;
-    left.value=String(scan.levels[0]);right.value=String(scan.levels[1]);preview(false)
+    left.value=String(scan.levels[0]);right.value=String(scan.levels[1]);preview()
    }catch(e){clearPreview(e.message)}
   };
-  $('jacketDemo').onclick=()=>{
-   detected=null;byHand=deskB;cut.checked=extend.checked=true;left.value='45';right.value='57';preview(true)
-  }
  }
  // Reconstruir los pares sobre la fuente inalterada de la copia dividida.
  // Los índices de la espalda cambian si se insertaron cruces en los costados.

@@ -364,7 +364,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="fileOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Abrir molde o edición</button>
 <button id="mainShortcut" hidden>★ Abrir principal</button>
 <button id="deskPhoto" title="Elegí una imagen, arrastrala o pegala con Ctrl + V"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 5-4 3 3 5-6 5 6"/></svg><span id="deskPhotoLabel">Agregar foto</span><kbd>Ctrl + V</kbd></button>
-<button id="deskRead" aria-controls="dialog" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM18 2v6m-3-3h6"/></svg>Interpretar foto</button>
+<button id="deskRead" aria-controls="dialog" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM18 2v6m-3-3h6"/></svg>Identificar con IA</button>
 <button id="library">Mis bases<span id="count">0</span></button>
 <button id="deskTee" title="Empezar otra remera con la foto actual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
 <button id="deskExamples" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="examplesLabel">Ejemplos con foto</span></button>
@@ -391,6 +391,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="reviewAll" hidden>Ver toda la revisión</button>
 <p id="reviewScope"></p>
 <p id="seamSummary" hidden></p>
+<div id="reviewFilters" role="group" aria-label="Filtrar resultados"></div>
+<div id="reviewRows" aria-live="polite"></div>
 <details id="multiReview" hidden><summary>Recorridos entre paños</summary><div id="multiList"></div></details>
 <details id="accessoryReview" hidden>
 <summary id="accessoryTitle">Ubicación de accesorios</summary>
@@ -423,8 +425,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label><input id="seamIntervals" type="checkbox"> Conservar la proporción de cada tramo A/B al elegir Recorridos A y B</label>
 </details>
 <div class="seamSteps">
-<button id="seamReduce" type="button">−5 %</button><button id="seamBase" type="button">0 %</button><button id="seamGrow" type="button">+5 %</button>
-<button id="seamCalculate" type="button" class="main">Ver propuesta</button>
+<button id="seamGuide">Ayuda</button><button id="seamReduce" type="button">−5 %</button><button id="seamBase" type="button">0 %</button><button id="seamGrow" type="button">+5 %</button>
 </div>
 <div id="seamOutcome">
 <div id="seamReadout">
@@ -441,8 +442,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <p>Igualar largos no garantiza conservar la forma. Revisá los contornos antes de confirmar.</p>
 </div>
 </div>
-<button id="seamApply" class="main" hidden>Aplicar a la copia</button>
-<button id="seamDiscard" type="button" hidden>Descartar propuesta</button>
+<div class="seamActions"><button id="seamApply" class="main" hidden>Aplicar a la copia</button>
+<button id="seamDiscard" type="button" hidden>Descartar</button></div>
 </div>
 <p>Los lados en espejo se ajustan juntos. Para otra unión, marcá A y B antes de abrir la revisión. Se conserva su proporción actual.</p>
 </details>
@@ -510,7 +511,6 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label><input type="checkbox" id="jacketExtend"> Intentar continuar la recta por el panel hasta el costado</label>
 </div>
 <div class="flex collarActions">
-<button id="jacketDemo">Probar ejemplo ficticio</button>
 <button class="main" id="jacketPreview">Calcular propuesta</button>
 </div>
 <div id="jacketStudy" class="cutStudy">
@@ -588,8 +588,6 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 </div>
 </details>
-<div id="reviewFilters" role="group" aria-label="Filtrar resultados"></div>
-<div id="reviewRows" aria-live="polite"></div>
 </div>
 <div class="reviewFoot">Las curvas son aproximadas. El modelista verifica medidas, márgenes, costuras y calce. No usar para corte.</div>
 </dialog>
@@ -617,7 +615,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 </div>
 <div class="startDirect">
-<h2>Acceso directo sin guía</h2>
+<h2>Base destacada</h2>
 <button id="homeJacket" type="button" title="Abrir una copia de la campera raglán con paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 5 1 15l3 2 3-5-1 9h12l-1-9 3 5 3-2-4-10-4-2-3 3-3-3Zm3 3v15M5 5l2 7m12-7-2 7"/></svg><span>Abrir campera raglán con paneles</span></button>
 </div>
 <div class="startResults">
@@ -625,6 +623,14 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="sampleDrawing"></div>
 </div>
 <div class="startTools">
+<button id="homeGuide" aria-haspopup="dialog">Guía visual de Hilván →</button>
+<button id="lotFolderOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M8 13h8m-4-4v8"/></svg><span>Carpeta de moldes<small id="lotPrivate">Vinculá tu biblioteca para comparar fotos</small></span></button>
+<button id="homeMain" hidden></button>
+<details id="recents"><summary>Proyectos recientes</summary>
+<div id="recentList"></div><small>Accesos de esta pestaña. Al cerrarla se borra la lista. Guardá el proyecto para conservar los cambios.</small>
+<button id="forgetRecent">Limpiar lista</button></details>
+<details id="homeExtras" class="startExtras">
+<summary>Prácticas, ejemplos y visor</summary>
 <div class="startPractice">
 <h2><label for="lessonChoice">Práctica guiada</label></h2>
 <select id="lessonChoice">
@@ -634,13 +640,6 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </select>
 <button id="startLesson" type="button">Iniciar tutorial <span aria-hidden="true">→</span></button>
 </div>
-<button id="lotFolderOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M8 13h8m-4-4v8"/></svg><span>Carpeta de moldes<small id="lotPrivate">Vinculá tu biblioteca para comparar fotos</small></span></button>
-<button id="homeMain" hidden></button>
-<details id="recents"><summary>Proyectos recientes</summary>
-<div id="recentList"></div><small>Accesos de esta pestaña. Al cerrarla se borra la lista. Guardá el proyecto para conservar los cambios.</small>
-<button id="forgetRecent">Limpiar lista</button></details>
-<details id="homeExtras" class="startExtras">
-<summary>Remera ajustable, ejemplos y visor</summary>
 <button id="teeStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
 <button id="demoStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="demoStartLabel">Ver ejemplos con foto</span></button>
 <button id="cadOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
@@ -878,8 +877,25 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </section>
 </div>
 </dialog>
+<dialog id="detailDialog" aria-labelledby="detailTitle">
+<div class="between"><h1 id="detailTitle">Bolsillo aplicado</h1><button id="detailClose">Cerrar</button></div>
+<select id="detailReading" aria-label="Bolsillo de la foto" hidden></select>
+<p id="detailHint"></p>
+<div class="reviewFields">
+<label>Detalle<select id="detailPiece"></select></label>
+<label>Colocar sobre<select id="detailTarget"></select></label>
+<label>Ancho (mm)<input id="detailWidth" type="number" min="1" step="any"></label>
+<label>Alto (mm)<input id="detailHeight" type="number" min="1" step="any"></label>
+<label>Centro desde la izquierda (%)<input id="detailX" type="number" min="0" max="100" step="any"></label>
+<label>Centro desde arriba (%)<input id="detailY" type="number" min="0" max="100" step="any"></label>
+<label>Giro (°)<input id="detailAngle" type="number" min="-180" max="180" step="any"></label>
+</div>
+<div id="detailDrawing"></div>
+<p id="detailStatus" role="status"></p>
+<div class="flex"><button id="detailApply" class="main">Agregar a esta copia</button><button id="detailRemove" hidden>Quitar bolsillo</button><button id="detailSkip">Descartar</button></div>
+</dialog>
 <dialog id="measurements" aria-labelledby="measureTitle">
-<div class="between"><h1 id="measureTitle">Medidas por pieza</h1><button id="closeMeasures">Cerrar</button></div>
+<div class="between"><h1 id="measureTitle">Medidas por pieza</h1><select id="displayUnit" title="Unidad de la mesa y de calibración. Exportar tiene su propia unidad." aria-label="Unidad de la mesa"><option value="cm">cm</option><option value="mm">mm</option></select><button id="measureHelp">Ayuda</button><button id="closeMeasures">Cerrar</button></div>
 <p id="measureContext"></p>
 <div id="measureScroll" class="measureScroll" tabindex="0" role="region" aria-label="Comparación de medidas">
 <table aria-describedby="measureContext">
@@ -902,7 +918,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="patternTools" hidden><strong id="patternName"></strong><button id="jumpControls" type="button">Ajustes ↓</button><button id="pinPattern">☆ Usar como molde preferido</button></div>
 </div><div class="tabs" id="modes"><button>Propuesta</button><button>Superponer</button><button>Base</button></div></div>
 <div class="workspace"><div class="rail" id="tools"><button data-tool="point" title="Editar vértices y curvas · V"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19Q5 5 20 4M2 17h4v4H2zM18 2h4v4h-4zM12 12l9 4-4 1-1 4Z"/></svg>Puntos</button><button data-tool="add" title="Insertar un punto sobre un tramo · I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18Q5 5 19 4M2 17h4v4H2zM17 2h4v4h-4zM16 12v10m-5-5h10"/></svg>Insertar</button><button data-tool="move" title="Mover una pieza completa · M"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3"/></svg>Mover</button><button data-tool="measure" title="Distancia entre dos puntos · D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16L16 2l6 6L8 22ZM6 12l3 3m1-7 2 2m2-6 3 3"/></svg>Medir</button><button data-tool="seam" title="Comparar recorridos de costura · U"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19Q4 5 20 4M7 21Q8 9 22 8M4 12l5 3M11 5l3 5M17 3l2 6"/></svg>Uniones</button><button data-tool="pan" title="Desplazar la vista · H"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v9q-1 6-6 6h-1q-4 0-6-4l-4-6q1-2 3 0l2 2Z"/></svg>Vista</button><hr><button id="snap" title="Ajustar el punto a la cuadrícula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v11a8 8 0 0 0 16 0V3h-5v11a3 3 0 0 1-6 0V3ZM4 8h5m6 0h5"/></svg>Imán</button></div>
-<div class="board"><div id="preview" tabindex="0" aria-label="Mesa de edición vectorial"></div><div class="hud"><div class="scaleBox"><select id="displayUnit" title="Unidad de la mesa y de calibración. Exportar tiene su propia unidad." aria-label="Unidad de la mesa"><option value="cm">cm</option><option value="mm">mm</option></select><span id="scale">SIN ESCALA</span></div><div><button id="less" aria-label="Alejar">−</button><b id="zoom">100%</b><button id="more" aria-label="Acercar">+</button><button id="focusPiece" title="Acercar la pieza seleccionada · F">Ver pieza</button><button id="fit" title="Ver todas las piezas">Todas</button></div></div></div></div>
+<div class="board"><div id="photoIntro" hidden></div><div id="preview" tabindex="0" aria-label="Mesa de edición vectorial"></div><div class="hud"><div class="scaleBox"><span id="scale">SIN ESCALA</span></div><div><button id="less" aria-label="Alejar">−</button><b id="zoom">100%</b><button id="more" aria-label="Acercar">+</button><button id="focusPiece" title="Acercar la pieza seleccionada · F">Ver pieza</button><button id="fit" title="Ver todas las piezas">Todas</button></div></div></div></div>
 <div id="inspector" role="group" aria-label="Propiedades de la herramienta"></div><div class="foot"><span id="status" aria-live="polite"></span><b id="coords"></b><p class="source"><span id="fileNote">Borrador sin márgenes de costura. No usar para corte.</span> <span id="credit"></span></p></div></section>
 <aside class="panel side" id="workSide" aria-label="Piezas y referencia">
 <section id="walkPanel" hidden>
@@ -945,7 +961,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="refActions" id="refActions">
 
 <button id="photoExpand" title="Ampliar referencia" aria-label="Ampliar referencia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
-<button id="chat" aria-expanded="false" aria-controls="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3M2 12h20M7 9l5-3 5 3M7 15v2h10v-2"/></svg>Interpretar foto</button>
+<button id="chat" aria-expanded="false" aria-controls="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3M2 12h20M7 9l5-3 5 3M7 15v2h10v-2"/></svg>Identificar con IA</button>
 <button id="lotPhotoOpen" hidden>Comparar con mi lote</button>
 </div>
 <label id="photoAudienceBox" class="lotAudience" hidden>Grupo ADS<select id="photoAudience"></select></label>
@@ -966,6 +982,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="jumpDrawing" type="button">Molde ↑</button>
 <strong id="simpleTitle"></strong>
 <p id="simpleHelp"></p>
+<button id="addDetail" hidden>Agregar detalle</button>
 <button id="simpleCut" hidden>Probar un recorte</button>
 <button id="simpleCutManual" hidden>Delantero · Alturas a mano</button>
 <button id="simpleSleeve" hidden>Revisar la manga</button>
@@ -989,16 +1006,16 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </section>
 <div class="meta" id="meta"><strong id="origin"></strong><h1 id="title">Molde propuesto</h1><p id="desc"></p></div><p id="alert" role="status" hidden></p>
 <div id="dialog" hidden>
-<div class="between"><strong>Interpretar con ChatGPT</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
+<div class="between"><strong>Identificar la prenda con IA</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
 <button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>
-<div id="targetFields">
+<details id="photoClue"><summary>Dar una pista o elegir prenda</summary><div id="targetFields">
 <label for="garment">¿Qué prenda querés analizar?</label>
 <select id="garment"><option value="">Elegí una prenda de la foto</option></select>
 <label for="garmentDetail">¿Cuál de la foto? <span class="sub">(opcional)</span></label>
 <input id="garmentDetail" type="text" maxlength="100" autocomplete="off" placeholder="Ej. la negra de la persona de la izquierda">
 <p class="sub" id="garmentHint"></p>
 <button id="readingFolder" title="Vincular o cambiar la carpeta ADS">Vincular carpeta de moldes</button>
-</div>
+</div></details>
 <div id="photoChoices" hidden>
 <label for="photoBase"><b>Molde de partida</b></label>
 <select id="photoBase"></select>
@@ -1011,14 +1028,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="flex"><button id="photoDraft" class="main">Preparar en ChatGPT ↗</button><button id="photoFetch" hidden>Traer respuesta de ChatGPT</button></div>
 <p id="photoChatStatus" class="sub" role="status"></p>
 </div>
-<p>A mano, pegá la foto autorizada y la consigna en el mismo mensaje de <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
-<div class="flex"><button id="copyPhoto">Copiar foto</button><button id="copy">Copiar instrucciones</button><button id="showPrompt">Ver texto</button></div>
+<p>Pegá la foto y la consigna en el mismo mensaje de <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
+<div class="flex"><button id="copy">Copiar consigna</button><button id="copyPhoto">Copiar foto</button><button id="showPrompt">Ver texto</button></div>
+<p id="pasteNotice" class="sub" hidden>Copiar la consigna reemplaza la imagen del portapapeles. Usá «Copiar foto» para recuperarla.</p>
 <p id="photoCopyStatus" class="sub" role="status"></p>
 <textarea id="prompt" rows="4" hidden readonly aria-label="Consigna"></textarea>
-<div id="photoInstall"></div>
+
 </div>
 <button id="editAnswer">Revisar respuesta</button>
-<textarea id="answer" aria-label="Respuesta de ChatGPT" placeholder="Pegá la respuesta para revisarla" rows="3"></textarea>
+<textarea id="answer" aria-label="Respuesta de ChatGPT" placeholder="Pegá acá la respuesta de ChatGPT" rows="3"></textarea>
 <div id="readingTypeBox" hidden>
 <label for="readingType">Prenda para comparar</label>
 <select id="readingType"><option value="">Elegí el tipo de prenda</option></select>
@@ -1052,7 +1070,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <option value="sleeve">Recorte curvo de manga</option>
 </select>
 </div>
-<p class="sub" id="readingInfo">ChatGPT puede recibir la foto al adjuntarla. Usá solo fotos autorizadas. La edición guardada incluye la imagen.</p></div>
+<div id="photoPaths" class="flex"><button id="photoHelp">Ayuda</button><button id="manualPhoto">Elegir sin IA</button><button id="photoOpen">Abrir un molde</button></div>
+<p class="sub" id="readingInfo">ChatGPT puede recibir la foto al adjuntarla. Usá solo fotos autorizadas. La edición guardada incluye la imagen.</p><div id="photoInstall"></div></div>
 <section id="patternDetails" aria-label="Piezas de la copia" hidden>
 <div class="partsBar"><h2>Piezas <span id="partsTitle"></span></h2><label id="layerField"><select id="editLayer" aria-label="Capa para editar"></select></label></div>
 <div class="listHead"><span>Nombre</span><span id="sizeLabel">Ancho × alto</span></div>
@@ -1184,6 +1203,7 @@ const photos=[];
 <script src="costuras.js"></script>
 <script src="ajuste-costuras.js"></script>
 <script src="revision.js"></script>
+<script src="detalles.js"></script>
 <script src="campera.js"></script>
 <script src="recorte-manga.js"></script>
 <script src="manga-mesa.js"></script>

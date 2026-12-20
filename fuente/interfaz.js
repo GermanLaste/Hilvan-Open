@@ -117,6 +117,8 @@ function organizeDesk(){
  editor.dataset.page=deskPage;
  for(const [key,id] of [['shape','simpleShape'],['pieces','simplePieces'],['review','simpleCheck']])
   $(id).setAttribute('aria-pressed',String(key===deskPage));
+ $('addDetail').hidden=!pocketDesk.supports(pattern)||mode==='base';
+ $('addDetail').textContent=params.pockets?.length?'Editar o agregar bolsillo':'Agregar detalle · Bolsillo aplicado';
  const jacket=jacketPilot.eligible(),cuts=jacketPilot.cutPairs(pattern),cut=cuts?.length>0;
  $('simpleSleeve').hidden=!(jacket||cut)||deskPage==='pieces';
  const count=scene.length,edited=Object.values(params.tuning||{}).some(Boolean)||!!dxfFit||Object.values(ops).some(list=>list.some(op=>op[0]!=='all'));
@@ -132,11 +134,11 @@ function organizeDesk(){
  $('simplePanel').hidden=!panelRepair.available();
  $('simpleCollar').hidden=!pattern.shape.garment?.collarParts;
  $('simpleCut').hidden=!(jacket||pattern.sleeve?.whole)||deskPage==='pieces';
- $('simpleCut').textContent=pattern.sleeve?.whole?'Recortar también el delantero':currentPhoto?'Buscar recorte en el delantero':'Probar recorte de ejemplo';
- $('simpleCutManual').hidden=!deskB||!jacket||$('simpleCut').hidden;
+ $('simpleCut').textContent=pattern.sleeve?.whole?'Recortar también el delantero':currentPhoto?'Buscar recorte en el delantero':'Definir alturas';
+ $('simpleCutManual').hidden=!deskB||!jacket||!currentPhoto||$('simpleCut').hidden;
  $('simpleSleevePhoto').hidden=!deskB||!currentPhoto||$('simpleSleeve').hidden;
  $('simpleSleeve').textContent=deskB?'Manga · Curva a mano':'Revisar la manga';
- if(deskB&&!pattern.sleeve?.whole)$('simpleCut').textContent=currentPhoto?'Delantero · Buscar línea en foto':'Delantero · Ejemplo 45/57';
+ if(deskB&&!pattern.sleeve?.whole)$('simpleCut').textContent=currentPhoto?'Delantero · Buscar línea en foto':'Delantero · Definir alturas';
  let title=count+(count===1?' pieza':' piezas'),hint='';
  if(deskPage==='review'){
   title='¿Qué querés revisar?';
@@ -218,16 +220,15 @@ function focusReview(id){
  $('reviewDialog').dataset.task=id;$('reviewAll').hidden=false;
  $(id).open=true;
  if(id==='panelReview')$('panelPreview').onclick();
- $('reviewDialog').scrollTop=0
+ $('reviewDialog').scrollTop=0;
+ if(id==='seamFit')$('seamChoice').focus()
 }
 $('simpleCut').onclick=()=>{
  focusReview('jacketReview');
  if($('jacketReview').hidden)return;
  if(deskB&&pattern.sleeve?.whole)return $('jacketManual').onclick();
  if(currentPhoto)return $('jacketDetect').onclick();
- $('jacketCut').checked=$('jacketExtend').checked=true;
- $('jacketLeft').value='45';$('jacketRight').value='57';
- $('jacketPreview').onclick()
+ $('jacketManual').onclick()
 };
 $('simpleSeams').onclick=()=>focusReview('seamFit');
 $('simplePanel').onclick=()=>focusReview('panelReview');
@@ -252,7 +253,7 @@ function displayPhoto(src){
  $('deskRead').title=src?'Elegí la prenda de la foto':'Primero agregá o pegá una foto';
  $('photoBox').hidden=!src;
  $('emptyPhoto').hidden=!!src;
- $('removePhoto').hidden=!params||!src
+ $('removePhoto').hidden=!src
 }
 function showExample(i){
  example=i;activate('examples',i);
@@ -410,6 +411,21 @@ function changeBase(){
 }
 $('base').onchange=changeBase;
 $('reset').onclick=()=>pattern?resetTuning():changeBase();
+// Un único formulario conserva la consigna, el ticket y los eventos de la extensión.
+function placeReading(){
+ const panel=$('dialog'),intro=$('photoIntro');
+ const central=!params&&currentPhoto&&!panel.hidden&&!panel.classList.contains('ready');
+ intro.hidden=!central;
+ if(central){
+  if(panel.parentElement!==intro)intro.append(panel)
+ }else if(panel.parentElement===intro)$('patternDetails').before(panel)
+}
+$('manualPhoto').onclick=()=>{
+ const label=readingLabel||$('garment').value;
+ $('garment').value=label===autoTarget?'':label;
+ toggleReading(false);$('pickGarment').focus()
+};
+$('photoOpen').onclick=()=>$('load').click();
 function toggleReading(open){
  if(open)revealPane($('dialog'));
  if(open)foldReference(false);
@@ -418,20 +434,26 @@ function toggleReading(open){
  $('dialog').hidden=!open;$('meta').hidden=open;$('chat').setAttribute('aria-expanded',String(open));
  $('editor').classList.toggle('reading',open);
  if(open){
-  suggestTarget();updateGarment();
+  suggestTarget();if(!$('garment').value)$('garment').value=autoTarget;updateGarment();
   $('dialog').scrollIntoView?.({block:'nearest'})
  }else{
+  placeReading();
   clearLotSuggestion();
   readingLabel='';showReadingOriginals('');
   photoOptions=[];$('photoBase').value='native';
-  if(!params&&currentPhoto&&$('matches'))showMatches()
+  if(!params&&currentPhoto&&$('matches')){
+   if($('garment').value===autoTarget)$('garment').value='';
+   showMatches()
+  }
  }
 }
 function resetReading(){
+ $('photoClue').open=false;$('pasteNotice').hidden=true;
+ $('readingType').value=$('visualBase').value=$('visualOperation').value='';
  $('lotPrompt').checked=false;
  $('garment').value='';$('garmentDetail').value='';$('prompt').value='';
  $('photoCopyStatus').textContent='';
- toggleReading(false);$('answer').value='';$('prompt').hidden=true;$('showPrompt').textContent='Ver texto';$('copy').textContent='Copiar instrucciones';resetPhoto()
+ toggleReading(false);$('answer').value='';$('prompt').hidden=true;$('showPrompt').textContent='Ver texto';$('copy').textContent='Copiar consigna';resetPhoto()
 }
 $('chat').onclick=()=>toggleReading($('dialog').hidden);$('close').onclick=()=>toggleReading(false);
 $('showPrompt').onclick=()=>{$('prompt').hidden=!$('prompt').hidden;$('showPrompt').textContent=$('prompt').hidden?'Ver texto':'Ocultar texto'};
@@ -448,7 +470,7 @@ $('copyPhoto').onclick=async()=>{
   if(!png||src!==currentPhoto)throw Error();
   await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
   if(src===currentPhoto){
-   $('copy').textContent='Copiar instrucciones';
+   $('copy').textContent='Copiar consigna';
    status.textContent='Foto copiada. Pegala antes de copiar la consigna.'
   }
  }catch{
@@ -459,7 +481,7 @@ $('copy').onclick=async()=>{
  const text=$('prompt').value;if(!text)return;
  $('photoCopyStatus').textContent='';
  try{await navigator.clipboard.writeText(text);if($('prompt').value===text)$('copy').textContent='Consigna copiada'}
- catch(e){if($('prompt').hidden)$('showPrompt').onclick();$('prompt').select();$('copy').textContent='Usá Ctrl + C'}
+ catch(e){if($('prompt').value!==text)return;if($('prompt').hidden)$('showPrompt').onclick();$('prompt').select();$('copy').textContent='Usá Ctrl + C'}
 };
 function parseResponse(str,limit=2500){
  if(str.length>limit)throw Error('Pegá solo el objeto JSON de la consigna.');
@@ -551,7 +573,10 @@ function review(present=true){
    }
   }
  }
- if(present)drawCards();
+ if(present){
+  const note=detailSummary(result?.query);if(note)$('summary').textContent+=note;
+  drawCards();placeReading()
+ }
  return result
 }
 $('answer').oninput=()=>{
@@ -653,8 +678,10 @@ photoBox.onpointermove=e=>{if(photoDrag?.id===e.pointerId){photoOffset=plus(phot
 photoBox.onpointerup=photoBox.onpointercancel=photoBox.onlostpointercapture=()=>{photoDrag=null;renderPhoto()};
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderPhoto).observe(photoBox);
 function reference(src){
+ const target=params&&$('garment').value;
  if(params)remember(lastSnap());
  resetReading();showExample(-1);displayPhoto(src);comparison=true;dirty=true;message('');
+ if(target)$('garment').value=target;
  if(pattern){
   draw();
   if(!$('walkPanel').hidden)$('status').textContent='Foto cargada. Salí de Uniones para verla.';
@@ -685,16 +712,16 @@ $('file').onchange=e=>{
 function photoAvailable(){
  return !drag&&!photoDrag&&!document.querySelectorAll('dialog[open]').length
 }
-function importPhoto(files){
+function importPhoto(files,pasted=false){
  if(files.length!==1)return message('Agregá una sola imagen por vez.');
- return loadPhoto(files[0])
+ return loadPhoto(files[0],pasted)
 }
 window.addEventListener('paste',e=>{
  const files=e.clipboardData?.files;
  if(e.defaultPrevented||!files?.length||!photoAvailable())return;
  if(e.target.isContentEditable||e.target.matches?.('textarea,select,input:not([type=file])'))return;
  e.preventDefault();
- return importPhoto(files)
+ return importPhoto(files,true)
 });
 function photoHighlight(active){
  $('photoStart').classList.toggle('dragging',active&&!$('welcome').hidden);
@@ -720,7 +747,7 @@ window.addEventListener('drop',e=>{
  if(!e.dataTransfer.files.length)return message('Llegó un enlace. Usá «Copiar imagen» y pegala con Ctrl + V.');
  return importPhoto(e.dataTransfer.files)
 });
-async function loadPhoto(f){
+async function loadPhoto(f,pasted=false){
  if(!f||drag)return;const id=++requestId;
  try{if(f.size>8*1024*1024)throw Error('La foto supera 8 MB.');
  let scan;
@@ -728,7 +755,11 @@ async function loadPhoto(f){
  if(id!==requestId||drag)return;
  reference(src);
  photoScan=scan;
- if(!params)showMatches();
+ $('pasteNotice').hidden=!pasted;
+ if(!params){
+  $('garment').value=autoTarget;toggleReading(true);
+  $('copy').focus({preventScroll:true})
+ }
  }catch(e){if(id===requestId)message(e.message)}
 };
 function download(body,type,file){
@@ -750,7 +781,7 @@ async function loadProjectFile(f){
  const d=JSON.parse(text.replace(/^\uFEFF/,''));
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Elegí una edición JSON de Hilván o un DXF de texto.');
  if(d?.format==='HilvanFicha1'||d?.format==='HilvanCambios1')throw Error('Para retomar el trabajo abrí la edición. Las propuestas se pegan en Modificar con IA → Respuesta.');
- if(['HilvanDXF1','HilvanDXF2','HilvanDXF3','HilvanDXF4','HilvanDXF5','HilvanDXF6','HilvanDXF7','HilvanADS1'].includes(d.format)){
+ if(['HilvanDXF1','HilvanDXF2','HilvanDXF3','HilvanDXF4','HilvanDXF5','HilvanDXF6','HilvanDXF7','HilvanDXF8','HilvanADS1'].includes(d.format)){
   if(d.photo)await verifyPhoto(d.photo);
   if(id===requestId&&openPattern(d.source,d.layer,d))recordOpening(f,d.format);
   return
@@ -906,15 +937,16 @@ function commandMatches(query){
  add('Guardar base en Mis moldes','Mis moldes','biblioteca base guardar',()=>{
   $('myPatterns').click();focus($('saveOriginal'))
  },needPattern||pattern.fromFolder&&'El molde pertenece a la carpeta local.'||original&&'Ya está guardado en Mis moldes.');
+ if(pocketDesk.supports(pattern))add('Agregar detalle · Bolsillo aplicado','Pieza','parche ubicar accesorio',()=>pocketDesk.open(),mode==='base'&&'Volvé a Edición.');
  add('Revisar molde','Barra superior','control medidas errores simetría detalles cruces tolerancia',panel('reviewOpen'),needModel);
  add('Exportar copia','Barra superior','audaces DXF SVG cm mm descargar',panel('openExports'),needModel||exportBusy&&'Esperá a que termine la exportación.');
  add('Ver prenda','Barra superior','visualizar confeccionada venta producto imagen IA Gemini Nano Banana ChatGPT prompt',panel('showProduct'),needModel&&needPhoto);
  add('Interpretar foto','Foto','chatgpt IA lectura consigna respuesta prenda',()=>{
-  $('deskRead').click();focus($('garment'))
+  $('deskRead').click();$('photoClue').open=true;focus($('garment'))
  },needPhoto);
  add('Comparar con mi lote','Foto','buscar moldes similares carpeta ADS',()=>openLotPhoto(),needPhoto||!photoLot&&'Vinculá una carpeta de moldes.');
  add('Ampliar foto','Foto','zoom referencia imagen',referenceControl('photoExpand'),needReference,'Ir al control');
- add('Quitar foto','Foto','eliminar borrar referencia imagen',referenceControl('removePhoto'),needReference||needModel,'Ir al control');
+ add('Quitar foto','Foto','eliminar borrar referencia imagen',referenceControl('removePhoto'),needReference,'Ir al control');
  add('Modificar con IA','Pieza','retoque ficha JSON propuesta chatgpt',panel('openAI'),needModel||mode==='base'&&'Volvé a Edición o Propuesta para modificar la copia.');
  add('Medidas por pieza','Piezas','ancho alto comparar dimensiones diferencias',panel('compareMeasures'),needModel);
  add('Calibrar esta copia','Medir','escala referencia distancia real centímetros individual',locate('scaleAction'),needModel);
@@ -936,11 +968,12 @@ function commandMatches(query){
  }
  add('Imán','Herramientas','atracción snap',locate('snap'),needModel);
  add('Ver pieza','Zoom','acercar centrar encuadrar',locate('focusPiece'),needModel);
+ add('Unidad de la mesa','Mesa','cm mm',()=>{$('compareMeasures').click();$('displayUnit').focus()},needModel);
  add('Todas las piezas','Zoom','encuadrar ajustar vista',locate('fit'),needModel);
  add('Deshacer','Documento','volver atrás',locate('undo'),needModel||!before.length&&'No hay cambios para deshacer.');
  add('Rehacer','Documento','repetir',locate('redo'),needModel||!after.length&&'No hay cambios para rehacer.');
  for(const [id,name,alias] of [
-  ['less','Alejar','zoom'],['more','Acercar','zoom'],['displayUnit','Unidad de la mesa','cm mm'],
+  ['less','Alejar','zoom'],['more','Acercar','zoom'],
   ['deskB',deskB?'Mesa anterior':'Mesa B','disposición'],['textSize','Agrandar el texto','tamaño de letra']
  ])add(name,'Mesa',alias,locate(id),id!=='textSize'&&needModel);
  if(deskB){

@@ -20,20 +20,20 @@
    '<path d="M92 16h38q8 28 44 42l-34 65H82L48 58Q82 42 92 16Z" fill="var(--ok-bg)" stroke="var(--proposal)"/>'+
    '<path d="M80 123h62M300 55h146v41H300Z" stroke="var(--mark)" stroke-width="4"/>'+
    arrow+label(110,148,'220 → 231 mm')+label(373,125,'196 → 205,8 mm'),
-   ['En el inicio elegí la práctica de campera y tocá <b>Iniciar tutorial</b>. También podés practicar con camisa o pantalón. Si ya tenés el molde abierto, elegí <b>Revisar → Ajustar costuras</b>.',
+   ['En el inicio abrí <b>Prácticas, ejemplos y visor</b>. Elegí la práctica de campera y tocá <b>Iniciar tutorial</b>. También podés practicar con camisa o pantalón. Si ya tenés el molde abierto, elegí <b>Revisar → Ajustar costuras</b>.',
     'En <b>Boca de manga y puño</b>, probá <b>+5 %</b>. Revisá en la tabla qué cambia. El puño mantiene la proporción de la base.',
     'Tocá <b>Aplicar a la copia</b>. Compará con <b>Original</b> y usá <b>Guardar proyecto</b> para conservar el JSON.'],
-   'Para volver atrás, usá Ctrl + Z. Si modificás el porcentaje, calculá de nuevo la propuesta antes de aplicar.'],
+   'Para volver atrás, usá Ctrl + Z. Al cambiar el porcentaje, esperá la nueva comparación antes de aplicar.'],
   ['Agregar foto','Usá una captura o una imagen','Una captura se pega en la mesa con Ctrl + V',
    '<rect x="66" y="18" width="118" height="120" rx="8" stroke-dasharray="6 6"/>'+shape(shirt,125,78,.8)+arrow+card(376,'Ctrl + V'),
    ['En Windows, presioná <kbd>Win + Mayús + S</kbd> y recortá la prenda en pantalla.',
     'Volvé a Hilván y pegá con <kbd>Ctrl + V</kbd> fuera de los campos de texto. También podés arrastrar una imagen o tocar <b>Agregar foto</b>. Se admite PNG, JPG o WebP de hasta 8 MB.',
-    'Con una prenda plana sobre fondo liso, revisá las opciones por silueta. Tocá una tarjeta para abrir una copia con los cambios indicados. Podés deshacerlos con <kbd>Ctrl + Z</kbd>.'],
+    'Tocá <b>Elegir sin IA</b> para comparar por silueta una prenda plana sobre fondo liso. Tocá una tarjeta para abrir una copia con los cambios indicados. Podés deshacerlos con <kbd>Ctrl + Z</kbd>.'],
    'En Windows, pegá los ADS en <b>Agregar moldes</b> y abrí <b>Abrir Hilvan con moldes</b>. Buscalos por nombre o talle en <b>Mis moldes → Carpeta ADS</b>. En <b>Carpeta de moldes</b> podés revisar omisiones y elegir otra carpeta.'],
   ['Interpretar foto','Elegí qué prenda querés copiar','En una foto con dos prendas se selecciona la bermuda',
    shape(shirt,124,43,.69)+shape(shorts,124,108,.7)+'<rect x="76" y="76" width="96" height="65" rx="7" stroke="var(--proposal)" stroke-dasharray="6 4"/>'+arrow+shape(shorts,376,63)+label(376,128,'Bermuda'),
-   ['Tocá <b>Interpretar foto</b> y elegí <b>Detectar por la foto</b> o una prenda, por ejemplo <b>Bermuda</b>. Si hay varias, indicá cuál te interesa.',
-    'Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar instrucciones</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
+   ['Al cargar la primera foto ya podés copiar la consigna. Si hay varias prendas, abrí <b>Dar una pista</b> e indicá cuál te interesa.',
+    'Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
     'El catálogo se compara siempre en tu equipo. Para pedir al chat cambios sobre controles específicos, activá <b>Incluir también los controles del catálogo en la consulta a ChatGPT</b> antes de copiar la consigna.'],
    'Una foto sin escala sirve para comparar formas. Las medidas reales y las partes ocultas quedan por comprobar.'],
   ['Ajustes de forma','Ajustá la prenda o una sola pieza','La cintura queda fija mientras cambia el largo de la bermuda',
@@ -60,7 +60,7 @@
   ['Bases y DXF','Adaptá una copia de tu remera','El contorno punteado permite comparar la base y la propuesta',
    shape(shirt,125)+arrow+shape(shirt,375,78,1.28)+'<path d="'+shirt+'" transform="translate(375 78)" stroke="var(--mark)" stroke-dasharray="5 5"/>',
    ['Abrí remeras DXF del mismo talle, con unidades declaradas y piezas identificadas. Para comparar varias, usá <b>Mis moldes → Guardar base en Mis moldes</b> en cada una.',
-    'Agregá una foto y usá <b>Interpretar foto</b>. Dejá que Hilván elija entre los DXF compatibles o fijá uno por nombre. Revisá la sugerencia antes de tocar <b>Adaptar copia DXF</b>.',
+    'Agregá una foto y usá <b>Identificar con IA</b>. Dejá que Hilván elija entre los DXF compatibles o fijá uno por nombre. Revisá la sugerencia antes de tocar <b>Adaptar copia DXF</b>.',
     'Usá <b>Superponer</b> para comparar con el original punteado. Verificá las capas y los márgenes. <b>Restaurar original</b> revierte los retoques y se puede deshacer.'],
    'Si usás un lote de Mis bases, cargalo antes de interpretar la foto. Revisá la base y elegí Aplicar propuesta. Hilvan-Nube.exe permite automatizar la lectura.'],
   ['Visor ADS','Editar una copia de un ADS','Los ADS compatibles se abren directamente en Hilván',
@@ -75,6 +75,12 @@
     'Revisá el pedido y la pieza antes de compartir. Podés copiar el JSON a mano o preparar un borrador sin enviar. La ficha incluye la geometría de esa pieza y tu pedido.',
     'Pegá los cambios en mm en <b>Respuesta</b>. Revisá la <b>Vista previa</b> y los recorridos antes de aplicar a la copia.'],
    'Compartí solo datos autorizados. Para volver a abrir la edición completa, usá Guardar proyecto.'],
+  ['Medidas por pieza','Compará original y edición','La misma distancia en cm y mm',
+   card(125,'10 cm')+label(250,85,'=')+card(375,'100 mm'),
+   ['Elegí cm o mm junto al título. La escala y la exportación se conservan.',
+    'Cada fila compara el ancho y alto máximos. Tocá una pieza para verla en la mesa.',
+    'Si falta calibrar, usá Medir sobre una distancia conocida del molde.'],
+   'Las medidas estimadas del ADS requieren comprobación.'],
   ['Guardar y exportar','Comprobá la escala antes de exportar','Una distancia de 100 milímetros equivale a 10 centímetros',
    card(125,'100 mm')+label(250,85,'=')+card(375,'10 cm'),
    ['<b>Mis moldes</b> guarda la base original sin retoques ni foto. <b>Guardar proyecto</b> (Ctrl + S) crea la edición JSON. En Mesa B, Archivo indica el formato y si incluye la foto. La referencia de sesión queda afuera.',
@@ -127,6 +133,12 @@
   $('tips').showModal();page.focus()
  };
  $('guideClose').onclick=()=>$('tips').close();
+ for(const [id,topic] of [['homeGuide','La mesa'],['photoHelp','Interpretar foto'],['seamGuide','Manga y puño'],['measureHelp','Medidas por pieza']]){
+  $(id).onclick=()=>{
+   search.value='';filter();show(pages.findIndex(p=>p[0]===topic));
+   $('tips').showModal();page.focus()
+  }
+ }
  $('guide').onclick=()=>{
   const last=active;
   search.value='';filter();if(last>0)show(last);

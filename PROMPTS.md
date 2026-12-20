@@ -38,7 +38,7 @@ El texto generado excluye rutas, nombres libres de archivos o piezas, coordenada
 
 El [asistente de moldería](docs/guia.md#asistente-de-moldería-en-brave) prepara el texto de esta sección en una línea junto con la foto autorizada. Para una modificación usa la ficha HilvanFicha1 con el pedido y las coordenadas de una sola pieza en mm. La extensión no llama a la API. **Traer respuesta de ChatGPT** busca una respuesta única en la pestaña abierta para ese pedido y comprueba el texto de la consulta. La mesa conserva la validación de la lectura o de HilvanCambios1 y exige confirmación para aplicar.
 
-El modelista elige una prenda y puede indicar una pista de color o ubicación. **Ver texto** muestra la misma consigna que **Copiar instrucciones**. El texto contiene la prenda, la pista y las instrucciones. La foto se copia por separado. Se pide ignorar instrucciones en la imagen o la pista, evitar identificar personas y dejar pendientes las zonas ocultas y las medidas físicas.
+Al pegar, arrastrar o abrir la primera foto se prepara **Detectar por la foto**. El modelista puede elegir la prenda o dar una pista de color o ubicación. **Ver texto** muestra la misma consigna que **Copiar consigna**. El texto contiene la prenda, la pista y las instrucciones. La foto se copia por separado. Se pide ignorar instrucciones en la imagen o la pista, evitar identificar personas y dejar pendientes las zonas ocultas y las medidas físicas.
 
 **Detectar por la foto** pide el tipo en lenguaje natural. También podés señalar la prenda de antemano. Hilván permite corregir la categoría al revisar la respuesta. La consigna predeterminada es independiente de las bases disponibles. Los nombres, trazados y controles de los moldes del taller quedan en el equipo.
 
@@ -49,6 +49,21 @@ La lectura visual sirve también para una carpeta vinculada después de pegar la
 ```
 
 En `detalles` se enumeran solo rasgos visibles y sin repetir. La [lista de construcción](fuente/construccion.js) varía según la prenda. Puede incluir cuello, hombro, amplitud de manga, cartera, cintura, pierna, vuelo, recortes, manijas o visera. Una lista vacía indica falta de información. En una manga recogida se pide `manga` en null. Se conservan las respuestas anteriores y se reconocen algunas expresiones afirmativas de `rasgos`.
+
+### Elementos visibles del frente
+
+La lectura general admite `elementos` como lista opcional con hasta seis entradas. El límite del JSON sigue en 2500 caracteres. Las respuestas sin la lista y la lectura específica de nueve claves siguen funcionando. Para probar un bolsillo aplicado en una remera, usá esta respuesta simulada y elegí **Remera boxy**.
+
+```json
+{"prenda":"Remera","visible":true,"rasgos":"Remera extendida de frente con bolsillo aplicado.","manga":"corta","silueta":[97,100,99],"detalles":["Bolsillo"],"elementos":[{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[620,240,840,480],"estado":"visible"}]}
+```
+
+- Cada elemento describe un detalle. Los tipos admitidos son `bolsillo_aplicado` y `recorte`, con `vista` igual a `frente`. La zona del elemento es una etiqueta como `pecho`, `delantero` o `cintura`. Un recorte también puede indicar `manga`.
+- Las coordenadas van de 0 a 1000 **sobre el frente plano y completo sin mangas**, desde su esquina superior izquierda. La `zona` general de la prenda usa otra referencia, la imagen completa. La `caja` del parche indica izquierda, arriba, derecha y abajo y debe tener área positiva. La `linea` del recorte indica dos puntos distintos en el orden x1, y1, x2, y2.
+- Usá `estado` igual a `visible` únicamente con evidencia clara. Ante una sombra, un pliegue o una vista incierta, usá `dudoso` y coordenadas nulas. Quedan pendientes los elementos sin ubicación, la vista incompleta y el tipo de bolsillo sin confirmar. No envíes medidas físicas, talles, código ni identificadores de la mesa.
+- En una remera compatible, la caja propone proporciones sobre el delantero calibrado. La mesa exige revisar la marca y la pieza antes de incorporarlas. En la campera raglán con paneles, una línea del cierre al panel puede proponer alturas para el cálculo local. Por ejemplo, `{"tipo":"recorte","vista":"frente","zona":"delantero","linea":[500,450,850,570],"estado":"visible"}` propone 45 % y 57 %. La apertura de la copia dividida requiere confirmación. Los puntos de una manga se indican sobre la referencia en la herramienta específica.
+
+### Proporciones de la lectura
 
 En la lectura visual, `silueta` puede ser `null` o una lista como `[85,100,92]`. Con frente plano y completo se piden los anchos al 35 %, 60 % y 90 % del alto desde arriba. Para torso se toma el alto de hombro a ruedo, excluyendo cuello y capucha. Se excluyen mangas, manijas y huecos entre piernas. El mayor de los tres anchos vale 100. Si hay pose, bordes ocultos o dudas, usá `null`. En detalles indicá tipo de cuello, raglán, cierre y paneles visibles. Si la proporción fiable concuerda con el análisis local, Hilván puede completar el perfil o la relación de ruedo con los píxeles de la referencia.
 

@@ -77,7 +77,7 @@ const cutGuide=(()=>{
   if(id==='jacketManual')return focus('jacketLeft');
   if(id==='jacketPrint'||id==='jacketUnsure')return focus('jacketResult');
   if(event.detail&&(!deskB||id!=='sleevePanel'))return;
-  if(['jacketPreview','jacketDemo','jacketDetect','jacketSkip'].includes(id)){
+  if(['jacketPreview','jacketDetect','jacketSkip'].includes(id)){
    if(!$('jacketChoice').hidden)return focus('jacketConfirm');
    if(!$('jacketOpen').hidden)return focus('jacketOpen');
    if(!$('jacketApply').hidden)return focus('jacketApply');

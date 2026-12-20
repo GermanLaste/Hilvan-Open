@@ -75,7 +75,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert'),{chromium}=
      const select=document.getElementById('seamChoice');
      select.value=String(j);select.dispatchEvent(new Event('change'));
      document.getElementById('seamAmount').value='5';
-     document.getElementById('seamCalculate').click();
+     document.getElementById('seamAmount').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
      const apply=document.getElementById('seamApply');
      if(apply.hidden)throw Error(name+' '+pair.title);
      apply.click();
@@ -90,7 +90,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert'),{chromium}=
    },name);
    await page.locator('#seamFit > summary').click({timeout:4000});
    await page.locator('#seamAmount').fill('5');
-   await page.locator('#seamCalculate').click();
+   await page.locator('#seamAmount').press('Enter');
    if(!await page.locator('#seamApply').isVisible())throw Error(name+' '+await page.locator('#seamResult').innerText());
    await page.locator('#seamApply').click();
    const read=()=>page.evaluate(()=>({json:JSON.stringify(saveState()),svg:vectorExport(scene)}));

@@ -29,7 +29,7 @@
 ## Probá tu primer ajuste
 
 1. **[Probá Hilván online](https://hilvan-open.vercel.app/app/)** o descargá el [ZIP de la beta](https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip) para trabajar sin conexión. Si elegís la descarga, extraé todo el ZIP y abrí `Abrir Hilván.html` con Edge o Chrome. Dejá la carpeta `fuente` junto al archivo.
-2. **Elegí la campera.** En **Práctica guiada**, seleccioná **Campera · Manga y puño** y tocá **Iniciar tutorial**. El molde de ocho piezas ya está incluido.
+2. **Elegí la campera.** En **Prácticas, ejemplos y visor → Práctica guiada**, seleccioná **Campera · Manga y puño** y tocá **Iniciar tutorial**. El molde de ocho piezas ya está incluido.
 3. **Compará los recorridos.** Tocá **Ajustar manga y puño** y después **+5 %**. La boca de la manga pasa de **220 a 231 mm** y el puño de **196 a 205,8 mm**.
 4. **Guardá la copia.** Elegí **Aplicar a la copia** y después **Guardar proyecto**. Para seguir otro día, abrí el JSON desde **Archivo → Abrir molde o edición**.
 

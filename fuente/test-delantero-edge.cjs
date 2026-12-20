@@ -13,13 +13,17 @@ const {pathToFileURL}=require('node:url');
    await page.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'plantilla.html'))).href);
    const click=id=>page.locator('#'+id).tap();
    const state=()=>page.evaluate(()=>JSON.stringify(saveState()));
-   await click('startLesson');await click('lessonNext');await click('seamGrow');await click('seamApply');
+   await page.tap('#homeExtras summary');await click('startLesson');await click('lessonNext');await click('seamGrow');await click('seamApply');
    await click('lessonEnd');
    const prior=await state();
    const sizes=()=>page.evaluate(()=>scene.filter(p=>/Manga|Puño/.test(p.label)).map(p=>reviewOutline(p.nodes).perimeter*mm));
    const before=await sizes();
    assert.equal(before.length,2);
-   await click('simpleCheck');await click('simpleCut');await click('jacketPreview');
+   await click('simpleCheck');await click('simpleCut');
+   for(const [id,value] of [['jacketLeft','45'],['jacketRight','57']]){
+    assert.equal(await page.inputValue('#'+id),'');await page.fill('#'+id,value)
+   }
+   await page.check('#jacketExtend');await click('jacketPreview');
    assert.match(await page.innerText('#jacketResult'),/8 → 10 piezas/);
    assert.equal(await state(),prior);
    if(width>=961){

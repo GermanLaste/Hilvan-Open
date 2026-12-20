@@ -230,14 +230,14 @@ function patternShapes(edits,original=false,previewTuning=null,model=pattern,fit
    if(kind==='all')shifts.set(part.group,plus(shifts.get(part.group)||[0,0],[x,y]));
   }
  }
- const parts=original||!fit?model.parts:fit.parts;
+ const parts=original?model.parts.filter(p=>!p.localPocket):fit?fit.parts:model.parts;
  const values=previewTuning||params.tuning;
  const tuning=!original&&Object.keys(values).length?values:null;
- const adjusted=tuning?parts.map(base=>tunedPart(base,tuning,model.shape)):parts;
+ const adjusted=tuning?parts.map(base=>base.localPocket?base:tunedPart(base,tuning,model.shape)):parts;
  const {garment,groups}=model.shape;
  const linked=model.shape.linked;
  const resize=tuning&&(tuning[linked?.rule.key]||garment&&Object.keys(garment.controls).some(k=>tuning[k]));
- const layout=resize?garmentLayout(adjusted,groups):null;
+ const layout=resize?garmentLayout(adjusted.filter(p=>!p.localPocket),groups):null;
  if(!original&&!previewTuning)model.layout=layout;
  return adjusted.map(base=>{
   const part=layoutPart(base,layout);
@@ -260,6 +260,8 @@ function openPattern(source,layer='',saved=null,referencePhoto='',fromHistory=fa
  const nextPattern=preparePattern(source);
  if(saved&&((saved.format==='HilvanADS1')!==!!nextPattern.ads||nextPattern.ads&&saved.fit!==undefined))throw Error('La edición no coincide con el origen de las piezas.');
  nextPattern.shape=shapeProfile(nextPattern);
+ const pockets=pocketDesk.restore(nextPattern,saved);
+ if(pockets.length)saved={...saved,format:saved.baseFormat};
  if(['HilvanDXF5','HilvanDXF6','HilvanDXF7'].includes(saved?.format))sleeveCut.restore(nextPattern,saved);
  nextPattern.multiWalks=tramos.read(saved?.multiWalks,nextPattern.parts);
  if(saved?.armholeFit!==undefined&&(saved.armholeFit!==1||!nextPattern.shape.armholeFit))throw Error('Ajuste de sisa incompatible con la base.');
@@ -290,6 +292,7 @@ function openPattern(source,layer='',saved=null,referencePhoto='',fromHistory=fa
  params={dxf:true,tuning};
  if(collarGoals)params.collarGoals=collarGoals;
  if(placements.length)params.placements=placements;
+ if(pockets.length)params.pockets=pockets;
  ops=changes;
  mm=saved?saved.mm:pattern.scale;
  // Ediciones previas sin procedencia conservan su escala solo para esta copia.
@@ -446,6 +449,7 @@ function patternState(){
   Object.keys(garment.controls).some(k=>params.tuning[k]));
  const format=pattern.ads?'HilvanADS1':extended?'HilvanDXF4':tuned?'HilvanDXF3':dxfFit?'HilvanDXF2':'HilvanDXF1';
  return {format,source:pattern.source,layer:deskLayer(),ops,mm,photo:currentPhoto,
+  ...(params.pockets?.length?{format:'HilvanDXF8',baseFormat:format,pockets:params.pockets}:{}),
   ...(pattern.ads&&mm&&originalCalibration?{calibration:{original:adsGeometryKey(pattern.source.text),mm}}:{}),
   ...(extended?{garment:garment.name}:{}),
   ...(tuned?{tuning:{...params.tuning}}:{}),
@@ -1063,13 +1067,14 @@ function garmentControls({tee,garment,linked}){
 }
 // Mantener el mismo mapa en la mesa y en el buscador, incluso al cambiar de grupo.
 function pieceControls(sel){
+ if(sel.localPocket)return {};
  const id=pattern.shape.groups.get(sel.group).id;
  return {['w'+id]:'Ancho de pieza',['h'+id]:'Alto de pieza'}
 }
 function syncTuning(sel){
  const {tee,groups,garment,linked}=pattern.shape,group=groups.get(sel.group);
  const whole=garment&&!pattern.pieceMode;
- const grid=$('controls'),scope=tee?'body':whole?'garment':group.id;
+ const grid=$('controls'),scope=tee?'body':whole?'garment':group?.id??'pocket';
  $('shapeScope').hidden=!garment;
  $('shapeScope').textContent=whole?'Ajustar pieza':'Ajustar prenda';
  // Conservar el mismo input durante el arrastre y al usar las flechas.
@@ -1163,13 +1168,14 @@ function setPatternMode(){
  if(!currentPhoto)setPhotoFocus(false);
  $('emptyPhoto').hidden=!drawing;
  $('manualReference').hidden=imported||!!currentPhoto||!params;
- $('removePhoto').hidden=!params||!currentPhoto;
+ $('removePhoto').hidden=!currentPhoto;
  $('chat').hidden=!currentPhoto;
  fitPanel();
  $('fileNote').textContent=pattern?.ads?'ADS experimental. Revisá piezas y escala. No usar para corte.':imported?'Verificá la escala y las costuras con el modelista. No usar para corte.':'Borrador sin márgenes de costura. No usar para corte.';
 }
 $('removePhoto').onclick=()=>{
- if(drag||!params||!currentPhoto)return;
+ if(drag||!currentPhoto)return;
+ if(!params){requestId++;displayPhoto('');clear();homeScreen(true);return}
  requestId++;remember(lastSnap());resetReading();showExample(-1);displayPhoto('');
  comparison=true;
  if(!pattern)titleUpdate();
@@ -1179,6 +1185,11 @@ $('backOriginal').onclick=()=>{
  if(!pattern||drag)return;
  remember(lastSnap());ops={};mm=pattern.scale;originalCalibration=false;mode='new';mark=[];idx=0;handle='p';tool='move';
  dxfFit=null;params.tuning={};
+ if(params.pockets){
+  const local=new Set(pattern.parts.filter(p=>p.localPocket).map(p=>p.name));
+  params.placements=params.placements?.filter(m=>!local.has(m.target)&&!local.has(m.name));
+  delete params.pockets;pocketDesk.sync(pattern)
+ }
  resetWalkBook();
  restoreWalks([null,null]);
  draw();fitAll()

@@ -482,12 +482,12 @@ const seamFit=(()=>{
   const preview=$('seamChanges'),measures=$('seamMeasures');
   const text=$('seamResult'),drawing=$('seamDrawing'),pairs=options();
   const dialog=$('reviewDialog'),outcome=$('seamReadout');
-  let recenter=null;
+  let recenter=null,pending;
   function protect(on){
    for(const id of ['accessoryReview','panelReview','jacketReview','sleeveReview','collarReview'])$(id).inert=on
   }
   function clear(){
-   fitPreview=null;$('seamOutcome').scrollTop=0;
+   clearTimeout(pending);fitPreview=null;$('seamOutcome').scrollTop=0;
    if(draft){
     draft=null;stage.querySelector('.seamOverlay')?.remove();
     if(recenter&&recenter.fit===center&&recenter.source===pattern){
@@ -536,10 +536,18 @@ const seamFit=(()=>{
    item.value=i;item.textContent=pair.title;select.append(item)
   }
   select.value='0';amount.value='0';
-  select.onchange=()=>invalidate('unión');amount.oninput=()=>invalidate('objetivo');
-  amount.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('seamCalculate').onclick()}};
+  select.onchange=()=>{clearTimeout(pending);invalidate('unión')};
+  amount.oninput=()=>{
+   clear();
+   if(!amount.value.trim())return;
+   const state=JSON.stringify(signature());
+   pending=setTimeout(()=>{
+    if(dialog.open&&pattern===source&&state===JSON.stringify(signature()))calculate()
+   },200)
+  };
+  amount.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calculate()}};
   for(const [id,n] of [['seamReduce',-5],['seamBase',0],['seamGrow',5]]){
-   $(id).onclick=()=>{amount.value=String(n);$('seamCalculate').onclick()}
+   $(id).onclick=()=>{amount.value=String(n);calculate()}
   }
   const source=pattern;
   const signature=()=>({
@@ -551,7 +559,7 @@ const seamFit=(()=>{
    'geometría':JSON.stringify([pattern.source,deskLayer(),ops,params.tuning,params.placements,scene,pattern.parts,dxfFit]),
    'revisión del proyecto':materialRevision
   });
-  $('seamCalculate').onclick=()=>{
+  function calculate(){
    clear();outcome.scrollTop=0;
    try{
     const active=options(),index=Number(select.value);
@@ -589,7 +597,7 @@ const seamFit=(()=>{
     text.textContent=plan.result.length+(plan.result.length===1?' pieza cambia':' piezas cambian')+
      ' · '+pairs.length+(pairs.length===1?' relación comprobada':' relaciones comprobadas');
     preview.hidden=false;$('seamDiscard').hidden=false;protect(true);
-    if(deskB&&dialog.open){
+    if(deskB&&dialog.open&&dialog.dataset.view==='side'){
      draft=layers;
      const parts=layers.flatMap(layer=>Object.values(layer));
      fitPreview=()=>{
