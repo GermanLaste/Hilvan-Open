@@ -365,7 +365,7 @@ function selectPart(name){
  if(drag)return;
  walkStart=null;piece=name;idx=0;handle='p';mark=[];
  if(mode==='base')mode='new';
- draw();fitAll(true)
+ draw();fitAll(true);pieceMeasures.reveal()
 }
 // El árbol navega por identidad. Las flechas de una fila nunca retocan el dibujo.
 $('partsList').onkeydown=e=>{
@@ -792,7 +792,7 @@ $('openReadingOriginal').onclick=()=>{
  if(!source||drag||!currentPhoto||$('dialog').hidden||$('readingOriginals').hidden)return;
  try{
   if(!sameDxf(source)&&!openPattern(source,'',null,currentPhoto))return;
-  toggleReading(false);$('answer').value=''
+  toggleReading(false);$('answer').value='';photoPieceControls();draw()
  }catch(error){$('error').textContent=error.message}
 };
 function openOriginal(item){
@@ -1116,7 +1116,8 @@ function syncTuning(sel){
   pattern.panel={scope,rows}
  }
  $('shapeHint').textContent=pattern.ads?sel.label+' · Copia experimental de ADS':tee?'Remera completa · Revisá sisas, manga y cuello':whole?garment.name+' · Revisá las uniones':sel.label+' · Todas las capas del bloque';
- if(whole&&garment.shirt&&mm){
+ if(!pattern.panel.rows.length)$('shapeHint').textContent='Usá Ancho y Alto en Ajustar pieza.';
+ if(whole&&garment.shirt&&mm&&scene[0].label.startsWith('Delantero')){
   const front=box(points(scene[0].nodes));
   const size=n=>(n*displayFactor()).toLocaleString('es-AR',{maximumFractionDigits:2});
   $('shapeHint').textContent='Delantero · Máximos '+size(front.w)+' × '+size(front.h)+' '+unit()+' · Revisá las uniones'

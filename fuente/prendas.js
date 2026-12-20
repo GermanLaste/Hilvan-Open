@@ -174,7 +174,7 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    const note=document.createElement('span');note.className='traits';note.textContent=reason;button.append(note)
   }
   button.onclick=()=>{
-   try{openShelfItem(item.saved||item,false)}catch(error){message(error.message)}
+   try{if(openShelfItem(item.saved||item,false)&&query){photoPieceControls();draw()}}catch(error){message(error.message)}
   };
   const row=comparison?.rows.get(item);
   if(query?.visual&&(!comparison||row?.proposal)){
@@ -193,7 +193,10 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   const first=entry===suggestion&&!local?.preferred;
   if(first){button.className='recommended';name.textContent=origin+' · '+entry.name}
   button.append(name);button.append(detail);
-  button.onclick=()=>openPreset(entry);
+  button.onclick=()=>{
+   openPreset(entry);
+   if(query&&pattern){photoPieceControls();draw()}
+  };
   const row=comparison?.rows.get(catalogProfiles.get(entry));
   if(query?.visual&&(!comparison||row?.plan)){
    const {changes,lines,partial}=row?.plan||plan(entry,query);
@@ -1003,14 +1006,13 @@ function applyGarment({source,same,changes,query,finishedEdits}){
  if(!source||!same&&!openPattern(source,'',null,currentPhoto))return false;
  referenceDetails(query);
  toggleReading(false);
- if(!previous&&!Object.keys(changes).length&&!Object.keys(finishedEdits||{}).length){proposeDetails(query);return true}
+ if(!previous&&!Object.keys(changes).length&&!Object.keys(finishedEdits||{}).length){draw();proposeDetails(query);return true}
  if(previous){before=[...priorHistory,{sleeveTransition:previous,livePhoto:photo}];markEdited()}
  else remember(lastSnap());
  if(Object.hasOwn(changes,'waistLinked'))delete params.tuning.waist;
  for(const [key,n] of Object.entries(changes)){
   if(n)params.tuning[key]=n;else delete params.tuning[key]
  }
- pattern.pieceMode=false;
  if(finishedEdits)ops=copy(finishedEdits);
  mode='both';mark=[];walkStart=null;lastChange=null;
  $('answer').value='';

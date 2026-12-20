@@ -160,3 +160,7 @@
 !/fuente/test-boceto-mangas-edge.cjs
 !/fuente/piezas.js
 !/fuente/test-piezas-edge.cjs
+!/fuente/medidas-pieza.js
+!/fuente/test-medidas-pieza-edge.cjs
+!/fuente/avisos-trazo.js
+!/fuente/test-avisos-trazo-edge.cjs

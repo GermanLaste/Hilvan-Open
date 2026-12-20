@@ -953,7 +953,13 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="patternTools" hidden><strong id="patternName"></strong><button id="jumpControls" type="button">Ajustes ↓</button><button id="pinPattern">☆ Usar como molde preferido</button></div>
 </div><div class="tabs" id="modes"><button>Propuesta</button><button>Superponer</button><button>Base</button></div></div>
 <div class="workspace"><div class="rail" id="tools"><button data-tool="point" title="Editar vértices y curvas · V"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19Q5 5 20 4M2 17h4v4H2zM18 2h4v4h-4zM12 12l9 4-4 1-1 4Z"/></svg>Puntos</button><button data-tool="add" title="Insertar un punto sobre un tramo · I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18Q5 5 19 4M2 17h4v4H2zM17 2h4v4h-4zM16 12v10m-5-5h10"/></svg>Insertar</button><button data-tool="move" title="Mover una pieza completa · M"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3"/></svg>Mover</button><button data-tool="measure" title="Distancia entre dos puntos · D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16L16 2l6 6L8 22ZM6 12l3 3m1-7 2 2m2-6 3 3"/></svg>Medir</button><button data-tool="seam" title="Comparar recorridos de costura · U"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19Q4 5 20 4M7 21Q8 9 22 8M4 12l5 3M11 5l3 5M17 3l2 6"/></svg>Uniones</button><button data-tool="pan" title="Desplazar la vista · H"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v9q-1 6-6 6h-1q-4 0-6-4l-4-6q1-2 3 0l2 2Z"/></svg>Vista</button><hr><button id="snap" title="Ajustar el punto a la cuadrícula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v11a8 8 0 0 0 16 0V3h-5v11a3 3 0 0 1-6 0V3ZM4 8h5m6 0h5"/></svg>Imán</button></div>
-<div class="board"><div id="photoIntro" hidden></div><div id="preview" tabindex="0" aria-label="Mesa de edición vectorial"></div><div class="hud"><div class="scaleBox"><span id="scale">SIN ESCALA</span></div><div><button id="less" aria-label="Alejar">−</button><b id="zoom">100%</b><button id="more" aria-label="Acercar">+</button><button id="focusPiece" title="Acercar la pieza seleccionada · F">Ver pieza</button><button id="fit" title="Ver todas las piezas">Todas</button></div></div></div></div>
+<div class="board"><div id="photoIntro" hidden></div><div id="preview" tabindex="0" aria-label="Mesa de edición vectorial"></div>
+<aside id="traceNotice" aria-label="Sugerencia de trazado" hidden>
+<button type="button" id="traceDismiss" aria-label="Ocultar sugerencia" title="Ocultar sugerencia">×</button>
+<div role="status" aria-live="polite"><strong id="traceTitle"></strong><p id="traceMessage"></p></div>
+<div class="flex"><button type="button" id="traceLocate">Ver punto</button><button type="button" id="traceNext" hidden>Otro aviso</button></div>
+</aside>
+<div class="hud"><div class="scaleBox"><span id="scale">SIN ESCALA</span></div><div><button id="less" aria-label="Alejar">−</button><b id="zoom">100%</b><button id="more" aria-label="Acercar">+</button><button id="focusPiece" title="Acercar la pieza seleccionada · F">Ver pieza</button><button id="fit" title="Ver todas las piezas">Todas</button></div></div></div></div>
 <div id="inspector" role="group" aria-label="Propiedades de la herramienta"></div><div class="foot"><span id="status" aria-live="polite"></span><b id="coords"></b><p class="source"><span id="fileNote">Borrador sin márgenes de costura. No usar para corte.</span> <span id="credit"></span></p></div></section>
 <aside class="panel side" id="workSide" aria-label="Piezas y referencia">
 <section id="walkPanel" hidden>
@@ -1007,6 +1013,19 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label id="photoAudienceBox" class="lotAudience" hidden>Grupo ADS<select id="photoAudience"></select></label>
 <span id="view"></span>
 </div>
+<section id="pieceSizing" hidden aria-labelledby="pieceSizingTitle">
+<div class="between"><strong id="pieceSizingTitle">Ajustar pieza</strong><span id="sizePieceName"></span></div>
+<form id="pieceSizeForm" novalidate>
+<label><span id="sizeWidthLabel">Ancho</span><input id="sizeWidth" type="text" inputmode="decimal" autocomplete="off"></label>
+<label><span id="sizeHeightLabel">Alto</span><input id="sizeHeight" type="text" inputmode="decimal" autocomplete="off"></label>
+<button class="main" id="sizeApply" type="submit">Aplicar</button>
+</form>
+<div id="sizePlaceRow" hidden>
+<select id="sizeTarget" aria-label="Ubicar sobre la pieza"></select>
+<button id="sizePlace" type="button">Ubicar bolsillo</button>
+</div>
+<div id="sizeTip" class="sub" role="status"></div>
+</section>
 <section id="simpleDesk" hidden>
 <div id="simpleTabs" role="group" aria-label="Organizar la mesa">
 <button id="simpleShape" aria-pressed="true">Ajustar</button>
@@ -1259,5 +1278,7 @@ const photos=[];
 <script src="paneles.js"></script>
 <script src="foco-recortes.js"></script>
 <script src="piezas.js"></script>
+<script src="medidas-pieza.js"></script>
+<script src="avisos-trazo.js"></script>
 <script src="inicio.js"></script>
 </html>

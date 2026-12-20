@@ -481,6 +481,7 @@ function applySuggestedLot({entry,proposal},query){
   draw();fitAll()
  }
  toggleReading(false);$('answer').value='';
+ if(!changes.length)draw();
  $('status').textContent=(entry.saved?'Copia de Mis moldes. ':'Copia de tu carpeta. ')+'Revisá talle y uniones. '+(dxfScale()?'Verificá la escala.':'Calibrá con Medir antes del DXF.')
 }
 function lotReading(reading){
@@ -1020,7 +1021,7 @@ function lotUse(adapt){
    remember(lastSnap());mm=scale;originalCalibration=!!scale&&fromOriginal;
    if(adapt){params.tuning={...proposal.tuning};mode='both'}
    markEdited();draw();fitAll()
-  }
+  }else draw();
   $('status').textContent=(adapt?'Propuesta superpuesta al original. ':same?'Se conserva tu edición. ':'Copia sin ajustar. ')+
    (dxfScale()?'Comprobá una segunda medida. ':'Calibrá con Medir antes del DXF.')+' Revisá las uniones.'
  }catch(err){$('lpError').textContent=err.message}

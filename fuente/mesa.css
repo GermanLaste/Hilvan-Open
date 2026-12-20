@@ -1442,3 +1442,42 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
  #partSample{height:90px}
  #partSettings{padding:10px}
 }
+
+/* Tamaño del contorno seleccionado y marca de montaje */
+#pieceSizing{padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--rule);font-size:13px;min-width:0}
+#pieceSizing .between{align-items:baseline;gap:5px;flex-wrap:wrap}
+#sizePieceName{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+#pieceSizeForm,#sizePlaceRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:7px;margin:7px 0 0}
+#pieceSizeForm label{display:grid;gap:3px;color:var(--steel);font-size:12px}
+#pieceSizeForm input,#sizeTarget{min-width:0;width:100%;background:var(--paper);padding:6px 7px;font-variant-numeric:tabular-nums}
+#pieceSizeForm :is(button,input),#sizePlaceRow :is(button,select){height:34px}
+#sizePlaceRow{grid-template-columns:minmax(0,1fr) auto}
+#sizeTip:not(:empty){margin-top:6px;line-height:1.35}
+#sizeTip.warn{color:var(--error)}
+#editor:is(.reading,.walking) #pieceSizing{display:none}
+#preview [data-placement]{cursor:grab}
+#preview [data-placement]:active{cursor:grabbing}
+#preview [data-placement]:hover{fill-opacity:.3}
+@media(max-width:420px){#pieceSizeForm{gap:4px}#pieceSizeForm button{padding-inline:6px}}
+
+/* Tras la lectura, mantener las barras junto a las medidas en la columna de edición. */
+#editor.deskB:not(.reading,.walking) #pieceSizing[data-photo=true]:not([hidden]){order:-3}
+#editor.deskB:not(.reading,.walking) #pieceSizing[data-photo=true]:not([hidden])~.tweak{order:-2}
+#editor.deskB[data-page=review] #simpleDesk{order:-4}
+#editor.deskB #pieceSizing[data-photo=true]:not([hidden])~.tweak:has(#controls.pieceSize) .between{display:flex;justify-content:space-between}
+#editor.deskB #pieceSizing[data-photo=true]:not([hidden])~.tweak:has(#controls.pieceSize) .between>div:first-child{display:none}
+
+/* Consejo local fuera del SVG que se guarda o exporta. */
+#traceNotice{position:absolute;z-index:3;right:12px;bottom:56px;width:min(355px,calc(100% - 54px));border:1px solid var(--warning);border-left-width:4px;background:var(--warning-bg);color:var(--warning);border-radius:9px;box-shadow:0 3px 12px #0002;padding:10px 12px;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#editor.deskB #traceNotice{bottom:12px}
+#editor #traceNotice.above{top:32px;bottom:auto}
+#traceNotice strong{display:block;padding-right:26px;font-size:14px}
+#traceNotice p{margin:5px 0 8px}
+#traceNotice .flex{gap:6px;flex-wrap:wrap}
+#traceNotice button{color:var(--warning);border:1px solid currentColor;background:transparent;padding:4px 9px;min-height:28px;font-size:12px}
+#traceNotice button:hover{background:var(--panel)}
+#traceNotice #traceDismiss{position:absolute;right:4px;top:4px;width:30px;padding:0;border:0;font-size:20px}
+@media(max-width:620px),(max-height:600px){
+ #traceNotice{padding:7px 9px;right:5px;max-height:44%;overflow:auto;bottom:62px}
+ #traceNotice p{margin:3px 0 6px}
+}

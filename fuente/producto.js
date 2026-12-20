@@ -90,6 +90,9 @@ function productNeck(p,scale,chest){
  const shoulder=shoulders.length?Math.max(...shoulders.map(([x])=>x)):0;
  return depth>4&&depth<200?{neck,depth,shoulder}:null
 }
+function productHemY(p){
+ return p.s?.band?clamp(p.s.band*494,370,493):p.tags.includes('Banda de cintura')||p.kind==='Top'&&!p.sleeve?458:494
+}
 function productArt(p,color){
  const {kind,s,tags}=p,has=t=>tags.includes(t);
  const lower=lotLower(productFamily(kind)),skirt=kind==='Falda',short=/Short|Bermuda|Bóxer/.test(kind);
@@ -160,7 +163,7 @@ function productArt(p,color){
   art+=path(`M${-anchor} ${top}Q0 ${top+106} ${anchor} ${top}Q${chest*.71} ${top+54} ${chest} ${top+107}L${hem} 480Q0 504 ${-hem} 480L${-chest} ${top+107}Q${-chest*.71} ${top+54} ${-anchor} ${top}Z`);
   art+=seam(`M${-anchor} ${top+11}Q0 ${top+117} ${anchor} ${top+11}`)+panel(`M${-hem} ${bandY}Q0 ${bandY+12} ${hem} ${bandY}V480Q0 504 ${-hem} 480Z`)
  }else{
-  const hemY=s?.band?clamp(s.band*494,370,493):has('Banda de cintura')||kind==='Top'&&!p.sleeve?458:494;
+  const hemY=productHemY(p);
   const scale=bodyHeight?hemY/bodyHeight:0,opening=productNeck(p,scale,chest);
   const neck=opening?.neck||Math.min(chest*.4,longBody?43:62),depth=opening?.depth||(tank?89:longBody?35:51);
   const shoulder=tank?neck+chest*.23:Math.max(neck+8,!has('Raglán')&&opening?.shoulder||chest*.84);

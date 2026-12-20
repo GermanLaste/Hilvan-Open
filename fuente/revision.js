@@ -5,6 +5,7 @@ function reviewDefaults(){
 }
 function referenceDetails(query){
  if(!currentPhoto)return;
+ photoPieceControls();
  if(pattern?.shape.garment?.collarParts)jacketPilot.rememberReading(query);
  reviewCriteria=reviewDefaults();
  reviewCriteria.photo=currentPhoto;
@@ -80,21 +81,24 @@ function reviewCurveContact(nodes,scale){
 }
 // Exigir correspondencia de vértices y tiradores en la base. Un molde de media
 // prenda o una manga asimétrica no impone una simetría por el nombre.
-function reviewMirror(nodes,axis){
+function reviewMirror(nodes,axis){return mirrorStart(nodes,axis)>=0}
+function mirrorStart(nodes,axis){
  const coords=nodes.map(n=>n.p[axis]),sum=Math.min(...coords)+Math.max(...coords);
+ // El DXF de catálogo se escribe con cuatro decimales.
+ const b=box(nodes.map(n=>n.p)),epsilon=Math.max(1e-6,Math.max(b.w,b.h)*1e-6);
  const matches=(a,b)=>!a||!b?!a&&!b:
-  Math.abs(a[axis]+b[axis]-sum)<1e-6&&Math.abs(a[1-axis]-b[1-axis])<1e-6;
+  Math.abs(a[axis]+b[axis]-sum)<epsilon&&Math.abs(a[1-axis]-b[1-axis])<epsilon;
  const n=nodes.length;
  let candidates=0;
  for(let start=0;start<n;start++){
   if(!matches(nodes[0].p,nodes[start].p))continue;
-  if(++candidates>8)return false;
+  if(++candidates>8)return -1;
   if(nodes.every((u,i)=>{
    const v=nodes[(start-i+n)%n];
    return matches(u.p,v.p)&&matches(u.r,v.l)&&matches(u.l,v.r)
-  }))return true
+  }))return start
  }
- return false
+ return -1
 }
 function reviewChanged(a,b){
  if(a.length!==b.length)return true;
@@ -122,6 +126,7 @@ function reviewPattern(criteria){
  const measure=n=>fmt(n*factor)+' '+unitName;
  const delta=n=>(n*factor>=.0005?'+':'')+measure(n);
  const actual=currentShapes(),original=currentShapes(true);
+ const references=traceAdvice.sources(actual);
  for(const placement of params.placements||[]){
   const result=accessoryOutline(placement,actual);
   if(result?.warning)push('warn','Ubicación · '+result.label,result.warning,{name:placement.target})
@@ -162,11 +167,20 @@ function reviewPattern(criteria){
   else if(cross)push('warn',title,(cross.uncertain?'Falta descartar un contacto fino en ':'Posible cruce, contacto o repliegue en ')+
    (cross.i===cross.j?'el tramo '+(cross.i+1):'los tramos '+(cross.i+1)+' y '+(cross.j+1))+'.'+origin,{name,index:cross.i});
   else if(info.empty<0&&info.area>=1e-8)complete++;
+  const advice=traceAdvice.check(part,references.get(name));
+  for(const issue of advice?.items||[]){
+   push(!physical&&issue.kind==='mirror'?'change':'warn',title+' · '+issue.title,issue.body,
+    {name,index:issue.index,grip:issue.handle})
+  }
   if(!base){push('change',title,'Pieza agregada respecto de la base.',action);continue}
   for(const axis of [0,1]){
    if(!reviewMirror(base.nodes,axis))continue;
    symmetric++;
-   if(altered&&!reviewMirror(nodes,axis)){
+   if(advice?.axes.has(axis)){
+    if(advice.axes.get(axis))symmetryLost++;
+    continue
+   }
+   if(altered&&!reviewMirror(nodes,axis)&&ops[name]?.some(op=>op[0]!=='cut'&&op[0]!=='all')){
     symmetryLost++;
     push('change',title,'Cambió la simetría '+(axis?'arriba/abajo':'izquierda/derecha')+' de los puntos o tiradores. Verificá si fue intencional.',action)
    }
@@ -295,6 +309,7 @@ function followReview(action){
   if(action.tool==='seam'&&!pattern){seamIndex=action.index;redesk()}
   fitAll();return
  }
+ if(action.grip)return traceAdvice.locate(action.name,action.index,action.grip);
  tool=action.index===undefined?'move':'point';
  selectPart(action.name);
  if(action.index!==undefined){idx=action.index;redesk()}
@@ -329,7 +344,7 @@ function showReviewResult(result){
    content.append(heading,detail);row.append(tag,content);
    if(action){
     const btn=document.createElement('button');
-    btn.textContent=action.tool==='measure'?'Medir':action.tool?'Uniones':action.index===undefined?'Ver pieza':'Ver tramo';
+    btn.textContent=action.tool==='measure'?'Medir':action.tool?'Uniones':action.index===undefined?'Ver pieza':action.grip?'Ver punto':'Ver tramo';
     if(action.pair){
      btn.textContent='Ver bordes';btn.setAttribute('aria-expanded','false');
      btn.onclick=()=>showSeamPreview(row,btn,action.pair)

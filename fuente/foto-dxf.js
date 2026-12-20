@@ -205,7 +205,7 @@ function applyDxfPhoto(source,obs,photo){
  dxfFit=proposal;observation=obs;comparison=false;mode='both';
  tool='move';walkStart=null;mark=[];idx=0;handle='p';markEdited();
  toggleReading(false);$('answer').value='';message('');
- draw();fitAll()
+ photoPieceControls();draw();fitAll()
 }
 function fitPanel(){
  $('editor').classList.toggle('fitted',!!dxfFit);

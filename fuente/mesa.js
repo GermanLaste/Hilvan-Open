@@ -456,7 +456,7 @@ function redesk(live=false){
  $('walkPanel').hidden=!walking;
  $('editor').classList.toggle('walking',walking);
  $('pieceMetrics').hidden=!params;
- if(!params){$('inspector').replaceChildren();toolsState();organizeDesk();return}
+ if(!params){traceAdvice.hide();$('inspector').replaceChildren();toolsState();organizeDesk();return}
  const all=pattern?patternShapes(mode==='base'?{}:ops,mode==='base'):null;
  scene=pattern?all.filter(editablePart):currentShapes(mode==='base');
  if(!live)organizeDesk();
@@ -498,16 +498,17 @@ function redesk(live=false){
   if(!pattern&&b.h*u>98&&b.w*u>111)out+=text(x,y+19/u,'P'+String(n+1).padStart(2,'0')+'   /   '+p.length+' pts','var(--ink)',10);
   if(tool==='add')out+='<path d="'+contour(p)+'" data-piece="'+n+'" fill="none" data-hit="1" stroke="transparent" stroke-width="'+14/u+'"/>';
  }
- if(pattern&&mode!=='base')for(const placement of params.placements||[]){
+ if(pattern&&mode!=='base')for(const [index,placement] of pieceMeasures.locations().entries()){
   const outline=accessoryOutline(placement,scene);
   if(!outline)continue;
-  const {x,y,cx,cy,nodes,label,warning}=outline,color=warning?'var(--error)':'var(--mark)';
-  out+='<g class="accessoryMark" pointer-events="none" transform="translate('+x+' '+y+') rotate('+placement.angle+')">'+
-   '<path class="accessoryOutline" transform="translate('+(-cx)+' '+(-cy)+')" d="'+contour(nodes)+'" fill="'+color+
+  const suggested=index>=(params.placements?.length||0);
+  const {x,y,cx,cy,nodes,label,warning}=outline,color=warning?'var(--error)':suggested?'var(--guide)':'var(--mark)';
+  out+='<g class="'+(suggested?'suggestedMark':'accessoryMark')+'" pointer-events="none" transform="translate('+x+' '+y+') rotate('+placement.angle+')">'+
+   '<path class="accessoryOutline" '+(tool==='move'?'data-placement="'+index+'" pointer-events="all" ':'')+'transform="translate('+(-cx)+' '+(-cy)+')" d="'+contour(nodes)+'" fill="'+color+
    '" fill-opacity=".15" stroke="'+color+'" stroke-width="'+2/u+'" stroke-dasharray="'+6/u+' '+3/u+'"/>'+
    '<g transform="scale('+1/u+')" stroke="'+color+'" stroke-width="2" fill="none">'+
    '<circle r="4"/><path d="M4 0H23M16 -5L23 0L16 5"/></g></g>'+
-   text(x,y+19/u,(warning?'Revisar · ':'')+label+' · '+placement.angle+'°',color,11)
+   text(x,y+19/u,suggested?'Sugerencia · Arrastrá':(warning?'Revisar · ':'')+label+' · '+placement.angle+'°',color,11)
  }
  if(pattern)for(const s of all){
   if(editablePart(s))continue;
@@ -543,6 +544,7 @@ function redesk(live=false){
    }
   }
  }
+ out+=traceAdvice.drawNotice(sel,live);
  if(walking)out+=walkOverlay(all,u);
  if(deskB&&$('reviewDialog').open)out+=seamFit.overlay(u)+cutGuide.overlay(u);
  for(const a of mark)out+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+4/u+'" fill="var(--mark)" pointer-events="none"/>';
@@ -574,7 +576,7 @@ function redesk(live=false){
   $('status').textContent=(walkSlot<0?'Bordes sin ajuste por embebido.':walkStart?'Tocá el final del mismo borde.':'Tocá dos cuadrados o ingresá los números de punto.')+(dxfScale()?'':estimatedAds()?' Recorridos estimados en '+unit()+'.':' Sin escala. Usá Medir para calibrar.');
   if(!live)showWalks(all)
  }
- if(!live){inspector();if(deskB)precisionPanel()}toolsState();
+ if(!live){pieceMeasures.update(sel,bounds);inspector();if(deskB)precisionPanel()}toolsState();
  if(!live||drag?.delta)showPieceMetrics(sel,bounds,base);
  if((pattern||deskB)&&!live)patternPanel();
  if(pattern&&!live)syncTuning(sel);
@@ -611,7 +613,7 @@ function zoomAt(scale,p=center){
 }
 function fitAll(single=false,extra=[]){
  if(!params||!scene.length||drag)return;
- const b=box((single===true?[selectedShape()]:scene.concat(extra)).flatMap(s=>points(s.nodes)));
+ const b=box((single===true?[selectedShape()]:single?.nodes?[single]:scene.concat(extra)).flatMap(s=>points(s.nodes)));
  const w=Math.max(10,frame.w-44),h=Math.max(10,frame.h-100),base=cameraUnit||Math.min(w/892,h/446);
  center=[b.x+b.w/2,b.y+b.h/2];zoom=clamp(.91*Math.min(w/(b.w||1),h/(b.h||1))/base,.00001,12);redesk(true)
 }
@@ -620,6 +622,11 @@ stage.onpointerdown=e=>{
  if(!params||drag||e.button===2)return;
  e.preventDefault();stage.focus({preventScroll:true});
  const p=world(e),d=e.button===0?gripTarget(p,e.target.dataset):e.target.dataset,n=Number(d.index);
+ if(pattern&&mode!=='base'&&tool==='move'&&e.button===0&&d.placement!==undefined){
+  const location=pieceMeasures.locations()[Number(d.placement)];
+  if(location)pieceMeasures.begin(e,location);
+  return
+ }
  if(tool==='seam'&&e.button===0&&d.walk!==undefined){
   setWalkVia(Number(d.walk),n);return
  }
@@ -661,6 +668,7 @@ stage.onpointermove=e=>{
  if(!drag.delta&&Math.hypot(...delta)*frame.u<1.5)return;
  if(drag.kind==='p')delta=minus(snapAt(plus(drag.ref,delta)),drag.ref);
  if(e.shiftKey)delta[Math.abs(delta[0])>Math.abs(delta[1])?1:0]=0;
+ if(drag.kind==='placement')return pieceMeasures.move(delta);
  if(!translatePoint(piece,drag.kind,idx,delta,drag.twin,drag.start.ops))return;
  drag.delta=true;redesk(true);
  const v=selectedShape().nodes[idx][handle];
@@ -669,6 +677,7 @@ stage.onpointermove=e=>{
 function release(cancel){
  if(!drag)return;const old=drag;drag=null;
  if(stage.hasPointerCapture(old.id))stage.releasePointerCapture(old.id);
+ if(old.kind==='placement')return pieceMeasures.finish(old,cancel);
  if(cancel){ops=old.start.ops;center=old.center}
  else if(old.delta)remember(old.start);
  redesk()

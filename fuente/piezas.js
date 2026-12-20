@@ -109,9 +109,19 @@ const pieceKit=(()=>{
   sync(pattern,params.pieceSet)
  }
  const kit=()=>params.pieceSet||{added:[],removed:[]};
+ // Consolidar el contorno de una pieza libre conserva sus índices actuales,
+ // incluso los puntos que se insertaron antes de cambiar las medidas.
+ function replaceShape(part,nodes){
+  const item=kit().added.find(a=>a.id===part.kitId);
+  check(item);
+  const data=validate(pattern,{...kit(),added:kit().added.map(a=>a===item?{...item,nodes}:a)});
+  remember(lastSnap());
+  delete ops[part.name];saveKit(data)
+ }
  function finish(name,message){
   piece=name;idx=0;handle='p';tool='move';mark=[];walkStart=null;mode='new';
-  pattern.panel=null;draw();fitAll();$('status').textContent=message;
+  pattern.panel=null;draw();fitAll();
+  pieceMeasures.reveal();$('status').textContent=message;
   $('partsList').querySelector('button.active')?.focus?.({preventScroll:true})
  }
  function canChange(){
@@ -214,7 +224,8 @@ const pieceKit=(()=>{
      if(!dialog.open||source!==pattern||version!==materialRevision||scale!==mm||!canChange()||accept.onclick!==apply)return;
      remember(lastSnap());saveKit(data);
      if(location)params.placements=(params.placements||[]).concat(location);
-     dialog.close();finish(patch.name,'Agregaste '+selected.label+'. Seleccioná Puntos para retocar el contorno.')
+     dialog.close();finish(patch.name,'Agregaste '+selected.label+'. Seleccioná Puntos para retocar el contorno.');
+     if(location&&fronts.some(p=>p.name===location.target)&&canSketch())pinProduct()
     };
     accept.onclick=apply
    }catch(e){hint.classList.add('warn');hint.textContent=e.message}
@@ -267,5 +278,5 @@ const pieceKit=(()=>{
  $('partAdd').onclick=open;$('partClone').onclick=duplicate;$('partDelete').onclick=remove;
  $('partClose').onclick=()=>$('partGallery').close();
  $('partCancelDelete').onclick=()=>$('removePartDialog').close();
- return {sync,active,restore,update,open,duplicate,remove,shapes}
+ return {sync,active,restore,update,open,duplicate,remove,shapes,replaceShape}
 })();

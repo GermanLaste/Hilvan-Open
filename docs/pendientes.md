@@ -6,6 +6,8 @@
 
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
 |---|---|---|
+| Revisar la forma al mover puntos | Escote en V, desvío lateral, zigzag, curvas y cruces, inserciones y traslados, historial y pantalla angosta. Pendiente contrastar el umbral visual con los criterios de un modelista. | [Avisos de trazado](../fuente/test-avisos-trazo-edge.cjs) |
+| Cambiar medidas y arrastrar bolsillos | Tamaños finales, duplicados con curvas, arrastre y cancelación, boceto en vivo, lectura simulada con y sin ajustes, historial y reapertura. Pendiente validar la interpretación con fotos y respuestas reales del taller. | [Ajustar pieza](../fuente/test-medidas-pieza-edge.cjs) |
 | Organizar piezas y elegir detalles | Se comprobaron 32 contornos, la marca en el boceto, historial, lectura de la copia y DXF. Pendiente probar tamaños y uniones con un modelista. | [Piezas](../fuente/test-piezas-edge.cjs) |
 | Seguir la edición en el boceto frontal | Vista lateral, color, PNG, mangas, puños, bolsillos, recortes dobles, historial y reapertura. Pendiente contrastar la ubicación y la caída con prendas confeccionadas. | [Mesa](../fuente/test-boceto-edge.cjs) · [Bolsillos](../fuente/test-boceto-bolsillos-edge.cjs) · [Mangas](../fuente/test-boceto-mangas-edge.cjs) · [Recortes](../fuente/test-boceto-recortes-edge.cjs) |
 | Delantero y manga en una copia | Ocho combinaciones de orden, lateral y continuación por el panel. Cuatro pares con marcas y sentido, dos curvas, historial y descarga con reapertura idéntica. | [Recorte doble](../fuente/test-doble-edge.cjs) |

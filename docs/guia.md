@@ -183,7 +183,7 @@ Tocá **Actualizar revisión** para aplicar los criterios. Se mantienen durante 
 
 Un panel es una pieza que se cose a otras para formar la prenda. Si movés un punto interior de un borde, puede quedar desparejo con la pieza vecina. En **Revisar molde → Autocorrección de paneles**, tocá **Revisar paneles**. La vista previa marca en rosa el borde actual y en verde la propuesta. Revisá las piezas y los milímetros indicados. **Aplicar corrección de paneles** traslada los cambios juntos. Podés deshacerlos con **Ctrl + Z** y volver a comprobar los bordes.
 
-La herramienta reconoce 16 bases del catálogo con paneles laterales o costados separados. Sigue el sentido de cada borde, los lados en espejo y los bolsillos que comparten puntos. Por ejemplo, en la calza ciclista con bolsillo, mover un punto del panel puede requerir ajustar tanto el delantero como el bolsillo. En las camperas también se revisa el costado que une el panel con la espalda.
+La herramienta reconoce 17 bases del catálogo con paneles laterales o costados separados. Sigue el sentido de cada borde, los lados en espejo y los bolsillos que comparten puntos. Por ejemplo, en la calza ciclista con bolsillo, mover un punto del panel puede requerir ajustar tanto el delantero como el bolsillo. En las camperas también se revisa el costado que une el panel con la espalda.
 
 Usá la escala de la base. Se conservan extremos y marcas compartidas con extremos de otras uniones. Si hay cambios incompatibles en ambos lados, inserciones, ajustes individuales, cruces o un traslado pendiente de más de 12 mm, revisá el dibujo a mano. Los 12 mm son un límite experimental. Este control empareja bordes existentes. La división a partir de una foto sigue disponible solo en la campera raglán con paneles.
 
@@ -298,6 +298,10 @@ Si ves **u**, son unidades de dibujo. **Falta indicar una medida real** activa *
 
 ## Ajustes de forma
 
+Al aplicar la interpretación de una foto o abrir una tarjeta de resultado, Hilván muestra **Ajustar pieza** con el ancho y el alto de la selección. También funciona cuando la lectura sugiere la base sin cambiarla. Las bases con barras individuales abren ese modo automáticamente. **Ajustar prenda** permite volver a los controles generales. Tus ajustes anteriores se conservan salvo los que aceptes cambiar con la propuesta.
+
+Escribí las medidas finales en la unidad indicada. Con **u** estás trabajando en unidades de dibujo. Usá **Medir** y una distancia real conocida para calibrar la escala. La interpretación de la foto no determina medidas físicas. [Ejemplo con un bolsillo canguro](#cambiar-medidas-y-mover-bolsillos).
+
 Debajo de las barras, **Cambios por pieza** muestra cuánto varían el ancho y el alto máximos de cada pieza visible respecto del original. Incluye el efecto combinado de la propuesta y los retoques. Si hay escala usa cm o mm del molde. Sin calibración usa porcentajes, incluso si el ADS muestra medidas estimadas en otra vista. **Contorno** indica que cambió el dibujo sin una diferencia visible en esas dos medidas. **Pieza nueva** indica que falta una referencia original.
 
 Tocá una fila para seleccionar la pieza. Si la base permite ajustes individuales, se abren sus barras. **Ajustar prenda** vuelve al conjunto. En un plano girado, el largo de una manga puede verse en la columna **Ancho**. La vista **Original** oculta los cambios.
@@ -310,7 +314,7 @@ Los demás controles usan porcentajes o índices. Sin una escala definida no se 
 
 - **Crear remera ajustable** abre la base Recta. Cambiá a Entallada o Amplia en el selector superior. Podés arrancar sin imagen o pegar tu propia foto antes o después. Las seis barras usan índices de 0 a 100. El canesú trasero se puede activar en estas tres bases. Para exportar DXF, calibrá con una distancia conocida.
 - **Catálogo y DXF** muestran seis barras cuando se identifican delantero y espalda enteros de pie y mangas compatibles. Amplitud, caída de hombro, largo de cuerpo, largo de manga, escote delantero y curva del ruedo parten de cero. Son ajustes relativos de −10 a +10. La tira del cuello y los puños se mantienen. Revisá sus uniones, las sisas y los márgenes en todas las capas.
-- **Ajustar pieza** permite variar el ancho y el alto de la pieza seleccionada hasta un 10 % por eje. El cambio alcanza todas las capas del mismo bloque. **Ajustar prenda** vuelve al conjunto. Los DXF externos sin un perfil reconocido conservan los controles por pieza.
+- Las **barras de Ajustar pieza** permiten variar el ancho y el alto hasta un 10 % por eje en todas las capas del mismo bloque. Los campos de medida final actúan sobre el contorno seleccionado y se aplican en un paso independiente. **Ajustar prenda** vuelve al conjunto. Los DXF externos sin un perfil reconocido conservan los controles por pieza.
 
 ### Asistente de moldería en Brave
 
@@ -331,6 +335,16 @@ En ambos casos seguí estos pasos.
 
 **Para actualizar el asistente** guardá tu edición. Si instalaste la carpeta del proyecto, abrí `brave://extensions`, tocá **Volver a cargar** en la tarjeta de Hilván y recargá la mesa. Si instalaste una copia del ZIP, actualizá los tres archivos de esa carpeta con la descarga actual antes de recargar. Comprobá que figure **Hilván · Asistente de moldería 1.1.1**. Esta versión reconoce también conversaciones con los controles **Copiar mensaje** y **Copiar**. Las opciones de [instalación](#ver-prenda) también aparecen en Interpretar foto y Modificar con IA cuando el asistente no está activo.
 
+### Avisos al editar puntos
+
+En **Puntos**, mové un vértice o un tirador y soltalo. Si el trazo muestra una posible asimetría, un quiebre nuevo, un zigzag o un cruce, aparece un aviso junto al dibujo. El círculo naranja señala el punto a revisar. **Ver punto** acerca la zona y **Otro aviso** recorre las recomendaciones. La **×** descarta el aviso de esa edición. Las sugerencias no cambian el molde y no se guardan en el JSON, el SVG ni el DXF. En **Revisar molde** podés volver a consultar los desvíos de forma y visitar el punto.
+
+Probalo en **Buzo de entrenamiento → Delantero**. Bajá el punto central del escote y desplazalo un poco hacia un costado. Si querés una V centrada, seguí la dirección y la distancia indicadas para recuperar el eje. Si quedan quiebres a los lados, la guía punteada muestra la recta entre la punta y el hombro. Para una V recta, alineá los puntos intermedios con esa guía. Si buscás un escote asimétrico, podés ignorar la sugerencia. **Espejo** ayuda a mover pares que todavía coinciden.
+
+La comparación toma como referencia el contorno ajustado antes de los retoques de puntos. Solo compara lados cuando encuentra un eje de simetría en ese contorno. Agregar un punto sobre el mismo borde o trasladar una pieza entera no genera por sí solo un aviso. La identificación del escote requiere un torso entero reconocido. En otros moldes se señalan cambios del contorno sin presumir la forma del cuello.
+
+Para simetría, el umbral orientativo es de 0,5 mm con escala o del 0,2 % de la dimensión mayor sin calibrar. Las diferencias sin escala se muestran en unidades del dibujo. Los avisos de giro comparan los ángulos antes y después del retoque. Son ayudas visuales y pueden señalar decisiones de diseño intencionales. Para comprobar curvas y contornos complejos usá también **Revisar molde**. Confirmá uniones, márgenes y calce con el modelista.
+
 ### Ver prenda
 
 Abrí una base o cargá una foto. Tocá **Ver prenda** junto a **Exportar**. También podés buscar «Ver prenda» con Ctrl + K.
@@ -347,7 +361,7 @@ Abrí `brave://extensions`, activá el modo desarrollador, elegí **Cargar desco
 
 **Boceto mientras editás.** En el panel de referencia elegí **Boceto**, junto a **Pieza**. También podés entrar por **Ver prenda**, elegir el color y tocar **Ver en la mesa**. Al modificar un contorno, mover una barra, deshacer o rehacer, la vista lateral vuelve a dibujar la edición. Tocá la imagen para ampliarla o guardar el PNG. Si mirás el original, el boceto sigue mostrando la edición.
 
-- **Bolsillos.** En una remera compatible, usá **Agregar detalle**. Para ubicar un bolsillo existente, incluido el canguro del buzo, usá **Revisar molde → Ubicación de accesorios**. El dibujo usa el contorno, el centro y el giro de la marca del delantero. Mover la pieza suelta solo cambia su posición en la mesa. Sin marca, algunos bolsillos del catálogo se muestran en un lugar aproximado. Los extras sin destino, las marcas fuera de la pieza y las de espalda no se dibujan en el frente.
+- **Bolsillos.** Elegí **Piezas → + Agregar** o seleccioná el bolsillo existente. Con **Mover**, arrastrá su marca sobre el delantero. Para precisar el giro o la separación mínima, usá **Revisar molde → Ubicación de accesorios**. El dibujo usa el contorno, el centro y el giro de la marca del delantero. Mover la pieza suelta solo cambia su posición en la mesa. Sin marca, algunos bolsillos del catálogo se muestran en un lugar aproximado. Los extras sin destino, las marcas fuera de la pieza y las de espalda no se dibujan en el frente.
 - **Mangas y recortes.** El boceto usa el largo, la amplitud y la boca de la manga, además del puño, cuando reconoce las piezas. En la campera raglán con paneles reconstruye los paños del delantero, la continuación por el lateral y el recorte curvo de manga, incluso en copias dobles. Las líneas compartidas se representan con un promedio de ambos bordes. Para comprobar que coinciden usá **Uniones**.
 - **Otros cambios.** Según la base, se actualizan el escote, el cuello alto, la capucha, la banda inferior, los breteles y las proporciones de los accesorios. Los detalles de espalda, los interiores y los acabados sin referencias suficientes quedan fuera de esta vista frontal.
 - **Límites.** Si hace falta, elegí la prenda en **Ver prenda**. Si no se puede reconstruir el frente, se avisa que el boceto es genérico. La vista y el color son temporales. El cálculo es local y no requiere enviar otra consulta. La ilustración no verifica medidas, caída ni calce.
@@ -375,6 +389,16 @@ Abrí una base del catálogo y desplegá **Piezas**. Los tres botones están arr
 El original queda intacto. Guardá el JSON y reabrilo en una versión que lea **HilvanDXF9**. El DXF de guía incluye los contornos de la edición. Para los detalles agregados, verificá recorridos con A y B y revisá el calce con el modelista. El boceto es una vista orientativa del frente.
 
 Estas acciones están disponibles en bases de catálogo y DXF de una sola capa sin adaptación por foto ni recortes divididos. Para agregar se necesita escala. Si también necesitás una adaptación por foto o dividir en paños, guardá esas variantes en copias separadas. La [prueba de Piezas en Edge](../fuente/test-piezas-edge.cjs) usa datos del catálogo y una pantalla de celular simulada.
+
+### Cambiar medidas y mover bolsillos
+
+Seleccioná una pieza agregada o duplicada en **Piezas** o sobre la mesa. En **Ajustar pieza** escribí el **Ancho** y el **Alto** finales y tocá **Aplicar**. Podés usar coma o punto decimal. Se mantienen el centro y la forma de las curvas al escalar cada eje. El original y las otras copias siguen iguales. Comprobá las uniones y la elasticidad después de cambiar el tamaño.
+
+Por ejemplo, en **Buzo de entrenamiento** agregá un bolsillo canguro con **Marcar ubicación** en el delantero. Si trabajás en cm, probá **32,5** de ancho y **16** de alto. Para ubicar una pieza suelta, elegí el bolsillo, seleccioná el destino y tocá **Ubicar**. Si ya está marcado, **Ver ubicación** acerca el destino.
+
+Con **Mover**, arrastrá la marca punteada sobre el molde. El boceto frontal sigue el movimiento en los delanteros reconocidos. La espalda y otros destinos se comprueban en el molde. Arrastrar el contorno suelto solo cambia el orden de las piezas en la mesa. Algunas bases muestran una **Sugerencia** de ubicación que se guarda al moverla o al elegir **Ubicar**.
+
+Presioná **Esc** para cancelar. Si soltás fuera de la pieza o sin respetar la separación mínima configurada, se recupera la posición anterior. **Deshacer** revierte cada arrastre o cambio de tamaño en un paso. El proyecto JSON guarda las medidas y las ubicaciones. El DXF de guía incluye los contornos sueltos. Revisá los márgenes con el modelista.
 
 ### Deportiva
 

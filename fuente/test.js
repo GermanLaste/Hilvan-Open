@@ -2097,6 +2097,7 @@ async function asyncChecks(){
  assert($('lotPromptOption').hidden);
  target('Bermuda');assert($('apply').disabled);assert.equal($('answer').value,'');
  answer(analysis);$('apply').onclick();assert(pattern.source.name.startsWith('Bermuda amplia'));
+ assert(pattern.pieceMode&&!$('pieceSizing').hidden);
  assert.equal(currentPhoto,photos[2]);assert(!dxfFit);assert.deepEqual(ops,{});
  $('chat').onclick();assert.equal($('garment').value,'Bermuda');
  const unchanged=copy(saveState());answer(analysis);$('apply').onclick();assert.deepEqual(saveState(),unchanged);
@@ -2123,7 +2124,8 @@ async function asyncChecks(){
   const old=copy(saveState());
   answer(proposal);assert.deepEqual(saveState(),old);
   assert($('summary').textContent.includes('Ancho de pierna')&&$('summary').textContent.includes('+3 %'));
-  $('apply').onclick();assert(!pattern.pieceMode);
+  $('apply').onclick();assert(pattern.pieceMode&&deskPage==='shape'&&!$('pieceSizing').hidden);
+  assert.deepEqual(pattern.panel.rows.map(r=>r.key),['w0','h0']);
   assert.deepEqual(params.tuning,{waist:5,w0:2,legWidth:3,legLength:-2});
   assert.equal(mm,old.mm);assert.deepEqual(ops,old.ops);
   const done=copy(saveState()),count=before.length;

@@ -128,7 +128,8 @@ function organizeDesk(){
  $('simpleSeams').hidden=!link||!!pattern.sleeve||!!dxfFit||!mm;
  if(deskPage==='review'&&!$('simpleSeams').hidden){
   const pairs=seamFit.options();
-  $('simpleSeamsHint').textContent=pairs.length===1?pairs[0].title:
+  $('simpleSeams').hidden=!pairs.length;
+  if(pairs.length)$('simpleSeamsHint').textContent=pairs.length===1?pairs[0].title:
    pairs[0].title+' y '+(pairs.length-1)+(pairs.length===2?' opción más.':' opciones más.')
  }
  $('simplePanel').hidden=!panelRepair.available();
@@ -272,6 +273,7 @@ function draw(){
  }
  setPatternMode();
  const ready=!!params;
+ if(!ready)$('pieceSizing').hidden=true;
  for(const id of ['save','export','reset','base'])$(id).disabled=!ready;
  [...$('modes').children].forEach((b,i)=>{
   b.disabled=!ready;
@@ -593,6 +595,16 @@ $('editAnswer').onclick=()=>{
  $('dialog').classList.toggle('editing');
  if($('dialog').classList.contains('editing'))$('answer').focus()
 };
+// La elección de la pestaña es local y no forma parte de los ajustes de la IA.
+function photoPieceControls(){
+ if(!currentPhoto)return;
+ deskPage='shape';
+ if(pattern?.shape.garment)pattern.pieceMode=true;
+ if(mode==='base')mode='new';
+ if(tool==='seam'||tool==='measure'){tool='move';walkStart=null;mark=[]}
+ revealPane($('pieceSizing'));
+ $('workSide').scrollTop=0
+}
 function applyReading(alternative){
  if(drag)return;
  const result=review(false);
@@ -608,7 +620,7 @@ function applyReading(alternative){
  if(params)remember(lastSnap());
  ops={};mm=0;idx=0;handle='p';piece='Delantero';mark=[];tool='point';zoom=1;center=[440,235];
  legacy=false;comparison=false;observation=a;preferred=-1;origin='Lectura importada · ChatGPT';dirty=true;
- $('desc').textContent='Los rasgos no visibles se conservan de la base.';toggleReading(false);$('answer').value='';choose()
+ $('desc').textContent='Los rasgos no visibles se conservan de la base.';toggleReading(false);$('answer').value='';photoPieceControls();choose()
 }
 $('apply').onclick=()=>applyReading(false);
 $('otherBase').onclick=()=>applyReading(true);
