@@ -327,7 +327,11 @@ function reviewPattern(criteria){
  if(!changed&&actual.length===original.length&&actual.every(p=>byName.has(p.name)))push('info','Sin cambios de forma','Los traslados de piezas completas no afectan esta comparación.');
  if(pattern){
   const generated=pattern.sleeve?.pairs??jacketPilot.cutPairs(pattern);
-  const found=autoStitches.compare(original,actual,pattern.shape.preset,generated);
+  const panels=pattern.shape.preset&&pattern.removedParts&&params.pieceSet?.added.some(p=>p.photoPanel)?
+   autoStitches.panelRoutes(pattern):null;
+  const found=autoStitches.compare(original,actual,pattern.shape.preset,generated,panels);
+  if(panels?.missed.size)push('pending','Recorridos sin verificar',
+   'Faltan tramos de la base en la copia. Revisá a mano '+[...panels.missed].join(', ')+'.');
   if(generated&&(!generated.length||found.length!==generated.length))
    push('pending','Uniones del recorte','No se pudo confirmar la correspondencia de todos los bordes. Revisá las piezas a mano.',{tool:'seam'});
   for(const pair of found){
@@ -342,6 +346,7 @@ function reviewPattern(criteria){
    const heading=title+(pattern.layers.length>1?' · Capa '+layer:'');
    const details=['A · '+describe(A,a),'B · '+describe(B,b),
     'A − B '+delta(a-b)+' · Base '+delta(base)+' · Variación '+delta(change)+(over?' · excede ±'+fmt(allowed)+' mm':'')];
+   if(pair.divided)details.push('Recorrido del catálogo trasladado a los paños del recorte. Verificá el orden y los márgenes.');
    if(mismatch)details.push('Estos bordes se trazaron con el mismo largo. Revisá el ajuste.');
    else if(initialGap)details.push(baseSeamNote(pattern.shape.preset,pair));
    let sectionGap=false;

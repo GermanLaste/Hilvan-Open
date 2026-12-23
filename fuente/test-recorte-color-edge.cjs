@@ -135,6 +135,7 @@ const {pathToFileURL}=require('node:url');
   await page.fill('#panelCutStart','77');assert(await page.isDisabled('#panelCutApply'));
   await click('panelCutCancel');assert(await page.isVisible('#reviewDialog'));assert.equal(first,await state());
   await click('reviewClose');
+  let restoredCount=0,splitCount=0;
   for(const [name,kind,label,n,part] of [['Campera de entrenamiento','sport','Mangas',2,/Manga/],
    ['Campera de entrenamiento','sport','Hombros',2,/Delantero/],['Remera de equipo','sport','Hombros',3,/Delantero/],
    ['Buzo de entrenamiento','stripe','Franja horizontal',3,/Delantero/],['Jean recto','side','Laterales',2,/Delantero/],
@@ -142,6 +143,12 @@ const {pathToFileURL}=require('node:url');
    await prepare(name,kind);
    if(name==='Minifalda')await page.setViewportSize({width:360,height:780});
    const before=await state();
+   const seamReport=()=>page.evaluate(()=>reviewPattern(reviewDefaults()).rows.flatMap(row=>{
+    const pair=row.action?.pair;
+    return pair?.catalog?[{title:pair.title,a:pair.a*mm,b:pair.b*mm,base:pair.base*mm,
+     count:pair.A.length+pair.B.length,divided:!!pair.divided}]:[]
+   }));
+   const priorSeams=await seamReport();
    await click('reviewOpen');await probe(label);
    assert.match(await page.locator('#panelCutPiece option:checked').innerText(),part);
    const notes=await page.innerText('#panelCutNotes');
@@ -161,6 +168,16 @@ const {pathToFileURL}=require('node:url');
    assert.equal(result.format,'HilvanDXF9');
    assert.equal(result.pieceSet.added.length,n);assert.equal(result.pieceSet.removed.length,1);
    assert.equal(result.walkBook.length,n-1);
+   const currentSeams=await seamReport();
+   assert.equal(currentSeams.length,priorSeams.length,name+' · cantidad de uniones');
+   for(const [i,pair] of currentSeams.entries()){
+    const prev=priorSeams[i];
+    assert.equal(pair.title,prev.title);
+    assert.equal(pair.base,prev.base);
+    assert(Math.abs(pair.a-prev.a)<.001&&Math.abs(pair.b-prev.b)<.001,name+' · '+pair.title);
+    if(pair.divided)restoredCount++;
+    if(pair.count>prev.count)splitCount++
+   }
    assert(await page.evaluate(()=>{
     const shapes=currentShapes();
     return walkBook.every(({edges})=>{
@@ -183,8 +200,11 @@ const {pathToFileURL}=require('node:url');
     return openPattern(saved.source,saved.layer,saved)&&drawing===vectorExport(currentShapes())&&
      JSON.stringify(walkBook)===JSON.stringify(saved.walkBook)&&scale===mm&&svg===art()&&dxf===drawDxf(currentShapes(),mm)&&!(/NaN|Infinity/.test(dxf))
    });
-   assert(ok,name+' · reapertura')
+   assert(ok,name+' · reapertura');
+   assert.deepEqual(await seamReport(),currentSeams)
   }
+  assert(restoredCount&&splitCount,'Faltan uniones completas y divididas');
+  console.log('OK relaciones de catálogo trasladadas',restoredCount,'con más tramos',splitCount);
   await prepare('Campera de entrenamiento','sport');
   for(const label of ['Mangas','Hombros']){
    await click('reviewOpen');await probe(label);

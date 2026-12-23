@@ -164,8 +164,37 @@ const autoStitches=(()=>{
   }
   return pairs
  }
+ // Partir únicamente las referencias explícitas del catálogo. La posición
+ // en la mesa y los retoques posteriores no identifican un lado de unión.
+ function panelRoutes(model){
+  const sources=new Map();
+  for(const {source,members,plan} of verifiedColorPanels(model.parts)){
+   const targets=plan.pieces.map(({ps},i)=>({name:members[i].name,nodes:ps.map(p=>({p}))}));
+   sources.set(source.name,{source,targets,cache:new Map()})
+  }
+  const missed=new Set();
+  function split(edge){
+   const group=sources.get(edge.part.name);
+   if(!group)return null;
+   const {source,targets,cache}=group,nodes=source.nodes,runs=[];
+   if(nodes.length!==edge.part.nodes.length||!(model.scale>0))return null;
+   for(let k=edge.start;k!==edge.end;k=(k+1)%nodes.length){
+    if(nodes[k].edge!==k)return null;
+    if(!cache.has(k))cache.set(k,tramos.pieces(nodes[k],next(nodes,k),targets,1e-6/model.scale));
+    const hits=cache.get(k);
+    if(!hits?.length)return null;
+    for(const {name,start,end} of hits){
+     const last=runs.at(-1);
+     if(last&&last.name===name&&last.end===start)last.end=end;
+     else runs.push({name,start,end})
+    }
+   }
+   return runs
+  }
+  return {split,missed,removed:model.removedParts}
+ }
  // Los subtramos creados al insertar un punto heredan el índice del borde.
- function compare(original,actual,preset=null,generated=null){
+ function compare(original,actual,preset=null,generated=null,panels=null){
   const edited=new Map(actual.map(p=>[p.name,p]));
   function mapEdge(edge,cut){
    const part=edited.get(edge.part.name);
@@ -181,18 +210,27 @@ const autoStitches=(()=>{
    const parts=original.filter(p=>p.layer===layer);
    const known=generated??(preset?catalogSeams(preset,parts):null);
    for(const pair of known??identify(parts)){
-    const map=edge=>mapEdge(edge,pair.cut);
-    const A=pair.A.map(map),B=pair.B.map(map);
-    if([...A,...B].some(e=>!e))continue;
+    let divided=false;
+    const map=edge=>{
+     if(!panels||!pair.catalog||pair.cut||!panels.removed.has(edge.part.name))return mapEdge(edge,pair.cut);
+     divided=true;
+     const runs=panels.split(edge);
+     return runs?.length?runs.map(({name,start,end})=>mapEdge({part:{name},start,end},false)):null
+    };
+    const A=pair.A.flatMap(map),B=pair.B.flatMap(map);
+    if([...A,...B].some(e=>!e)){
+     if(divided)panels.missed.add(pair.title);
+     continue
+    }
     const total=items=>items.reduce((s,e)=>s+e.len,0);
     const a=total(A),b=total(B);
     results.push({title:pair.title,layer,A,B,a,b,base:pair.base,change:a-b-pair.base,catalog:!!pair.catalog,equal:!!pair.equal,
-     ...(pair.generated?{generated:true,cut:pair.cut}:{})})
+     ...(divided?{divided:true}:{}),...(pair.generated?{generated:true,cut:pair.cut}:{})})
    }
   }
   return results
  }
- return {compare}
+ return {compare,panelRoutes}
 })();
 
 // Vista de consulta. Los nombres del archivo se escriben solo como texto.

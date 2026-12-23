@@ -430,6 +430,8 @@ Una costura clara, una costura decorativa y un pliegue pueden parecerse. El porc
 
 Los recorridos manuales y guardados se trasladan si cada lado queda entero en un solo paño. Conservan su vía, su sentido y el nombre del par. Si un recorrido queda dividido entre paños o hay dudas sobre sus extremos, se conserva la edición y se pide revisar la línea.
 
+Después de separar una pieza del catálogo por color, abrí **Revisar molde**. Si se reconoce el recorte, **Ver bordes** muestra en orden los tramos de cada lado y suma sus largos actuales. Conserva la diferencia de la base, incluso cuando se diseñó con holgura. Si falta un tramo, se indica qué relación revisar a mano. No se ajustan automáticamente los paños.
+
 **Si el recorte no está disponible**, comprobá que la edición permita agregar piezas, tenga una sola capa y una escala calibrada. Elegí un contorno cerrado de segmentos sin curvas manuales, retoques de puntos, guías interiores ni marcas de ubicación vinculadas. Si la línea cruza más de dos bordes o las curvas se tocan, probá otra posición o inclinación. Cancelar vuelve a la revisión sin cambiar la copia.
 
 **Al volver a ver la prenda**, Hilván intenta reunir los paños del delantero o de la manga para dibujar la costura. El boceto es orientativo. Puede perder esa unión si volvés a dividir un paño, cambiás su contorno o quitás una parte. Verificá siempre las piezas en la mesa.

@@ -160,25 +160,32 @@ function garmentColors(data,w,h,kind){
 // El enlace opcional de HilvanDXF9 se verifica contra todos los vértices.
 // Se admite mover los paños en la mesa, pero no fingir una unión después
 // de borrar una pieza o cambiar su contorno.
-function assembledColorParts(parts){
+function verifiedColorPanels(parts){
  const records=params.pieceSet?.added.filter(a=>a.photoPanel);
- if(!records?.length||!pattern?.removedParts)return parts;
+ if(!records?.length||!pattern?.removedParts)return [];
  const all=patternShapes(ops,false,params.tuning,{...pattern,removedParts:null});
- let result=parts;
+ const verified=[];
  for(const record of records){
   const spec=record.photoPanel;
-  if(!pattern.removedParts.has(spec.target))continue;
+  if(!pattern.removedParts.has(spec.target)||records.some(r=>r!==record&&r.photoPanel.target===spec.target))continue;
   const source=all.find(p=>!p.kitId&&p.name===spec.target);
   if(!source)continue;
   let plan;
   try{plan=photoDesign.colorPlan([source],spec,mm)}catch{continue}
-  const members=plan.items.map((_,i)=>result.find(p=>p.kitId===record.id+i));
+  const members=plan.items.map((_,i)=>parts.find(p=>p.kitId===record.id+i));
   if(!members.every((part,i)=>{
    const item=plan.items[i];
    if(!part||part.label!==item.label||part.nodes.length!==item.nodes.length)return false;
    const offset=minus(part.nodes[0].p,item.nodes[0].p);
    return part.nodes.every((n,k)=>!n.l&&!n.r&&dist(n.p,plus(item.nodes[k].p,offset))<1e-6)
   }))continue;
+  verified.push({members,source,spec,plan})
+ }
+ return verified.filter(group=>!verified.some(other=>other!==group&&other.members.some(p=>group.members.includes(p))))
+}
+function assembledColorParts(parts){
+ let result=parts;
+ for(const {members,source,spec,plan} of verifiedColorPanels(parts)){
   result=result.filter(p=>!members.includes(p));
   result.push({...source,appliedPanel:{...spec,pieces:plan.pieces,joins:plan.joins}})
  }

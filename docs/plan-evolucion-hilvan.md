@@ -408,3 +408,9 @@ El selector en plantilla pasó con interfaz, temas y foto. En Edge se comprobó 
 La mesa sin molde muestra la silueta sobre una retícula a la izquierda y la referencia con sus marcas a la derecha. El dibujo comparte anclas y tiradores con la capa de la foto. Indica si faltan cierres o una medida conocida antes de convertir. Al ocultar Marcar, se recupera la selección anterior.
 
 Pasó el selector en plantilla. Se verificó en Edge la separación de vistas, la escala al cargar una nueva imagen, la vista con y sin referencia, el regreso al selector y la conversión en 320 y 1366 px. Se revisó visualmente el inicio y la práctica. El alcance estimado llega al 90 %. Sigue trasladar los recorridos de catálogo en recortes por color.
+
+### Uniones automáticas al separar por color
+
+El boceto y el informe comparten la comprobación de procedencia de los paños. El informe busca cada arista de catálogo en las piezas antes de sus traslados. Sólo admite particiones completas y mide sobre los bordes actuales. Respeta diferencias intencionales. Si falta parte del recorrido lo indica en Pendientes.
+
+Pasó el selector con boceto, recortes, ficha, avisos y costuras. En seis casos se trasladaron 25 relaciones y 14 necesitaron más tramos. Se verificaron los dos largos con menos de 0,001 mm de diferencia, las proporciones originales y la reapertura. La compilación de Windows terminó en 130,78 s. El HTML local coincide con el probado en Edge, ya incluye el nuevo inicio y la vista de calco. El avance estimado es del 91 %. Siguen los pares guardados que atraviesan la línea de separación.
