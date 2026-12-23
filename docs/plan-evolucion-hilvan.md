@@ -173,3 +173,9 @@ Pasó el selector de interfaz, foto y temas. Edge comprobó el historial, 41 mue
 Antes de abrir el calco se reproducen las operaciones sobre los puntos leídos del DXF y se contrastan las anclas, tangentes, orientación, área, cruces y posiciones relativas de todas las piezas. El margen numérico de 0,0002 mm contempla el redondeo de cuatro decimales del DXF, sin fijar una tolerancia de confección.
 
 Pasó el selector y la prueba de foto. Edge simuló un lector con 1 % de pérdida de escala y comprobó que la mesa no se reemplazara. Con el lector normal se verificó la reapertura. Sigue explicitar el efecto de un ajuste sobre las proporciones de las uniones vecinas.
+
+### Adaptación y uniones relacionadas
+
+En la propuesta de costuras se informa el desvío en mm antes y después respecto de la proporción de cada unión relacionada. Se reutiliza la misma copia para comparar intervalos. No se fuerza la igualdad de largos ni se modifica el cálculo de desplazamientos.
+
+Pasó el selector con las 123 bases de Edge, control de relaciones, descarte, historial y reapertura. También pasaron las regresiones específicas de diseño por foto, recorte por color y detalles. Sigue enlazar las hipótesis con la pieza de la mesa y la foto.

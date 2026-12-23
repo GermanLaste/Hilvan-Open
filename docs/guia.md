@@ -271,7 +271,7 @@ Las tarjetas indican qué forma se pudo comprobar en el dibujo y qué falta revi
 
 ## Costuras sugeridas
 
-En la vista previa de **Ajustar costuras en conjunto** buscá **Otras uniones en las piezas que cambian**. Cada fila muestra A y B en mm antes y después. Si la manga cambia por el puño, por ejemplo, revisá las otras uniones de esa manga que la base tenga identificadas. La lista conserva las proporciones de diseño, incluidos los factores de repetición. Una unión ausente del listado puede requerir control manual.
+En la vista previa de **Ajustar costuras en conjunto** buscá **Otras uniones en las piezas que cambian**. Cada fila muestra A y B en mm antes y después. El desvío compara B con A multiplicado por la proporción de diseño. Por ejemplo, si la proporción es 1,1 y A mide 100 mm, un B de 110 mm da desvío cero. Se respetan los factores de repetición. Si la manga cambia por el puño, revisá las otras uniones de esa manga que la base tenga identificadas. Una unión ausente del listado puede requerir control manual.
 
 En los moldes del catálogo, Hilván reconoce la base por su contenido y usa los extremos previstos para ese trazado cuando están disponibles. **De la base** identifica esos pares. **Sugerida** indica que se usaron los nombres y la geometría. En el delantal y el saco sastrero, revisá las uniones a mano. Las tres remeras ajustables tienen comparaciones propias.
 

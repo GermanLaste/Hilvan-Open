@@ -473,17 +473,22 @@ const seamFit=(()=>{
    (manual?' de la copia':' de la base')+'\nTotal A − B · '+diff(plan.initial)+' → '+diff(plan.lengths)+' mm';
   const details=['Cambian · '+names(plan.result),'Sin cambio · '+names(prior.filter(p=>!changed.includes(p.name))),
    'Fijadas · '+names(prior.filter(p=>settings.locked.includes(p.name))),...summary];
-  const from=pathMeasure(prior),to=pathMeasure(patternShapes(plan.edits,false,params.tuning));
+  const proposed=patternShapes(plan.edits,false,params.tuning);
+  const from=pathMeasure(prior),to=pathMeasure(proposed);
   const linked=pairs.filter(p=>p!==pair&&[...p.A,...p.B].some(e=>changed.includes(e.part.name)));
   details.push('Otras uniones en las piezas que cambian · '+linked.length);
   for(const p of linked){
-   const lengths=measure=>[p.A,p.B].map(edges=>collarNumber(measure(edges))).join(' / ');
-   details.push(p.title+' · A / B en mm · '+lengths(from)+' → '+lengths(to))
+   const measure=fn=>[fn(p.A),fn(p.B)],old=measure(from),updated=measure(to);
+   const lengths=values=>values.map(n=>collarNumber(n)).join(' / ');
+   const residual=([a,b])=>collarNumber(b-a*p.ratio);
+   details.push(p.title+' · A / B en mm · '+lengths(old)+' → '+lengths(updated)+
+    '\nDesvío de la proporción B/A '+p.ratio.toLocaleString('es-AR',{maximumFractionDigits:6})+
+    ' · '+residual(old)+' → '+residual(updated)+' mm')
   }
   const labels={fraction:'fracción desde el inicio',fractionEnd:'fracción desde el fin',start:'distancia desde el inicio',end:'distancia desde el fin'};
   details.push('Inserciones · '+(marks.map(({id})=>id+' ('+(labels[settings.policies[id]]||'sin traslado')+')').join(', ')||'ninguna'));
   if(manual&&walks.every(w=>w.via!==undefined)){
-   const a=measuredWalkIntervals(prior),b=measuredWalkIntervals(patternShapes(plan.edits,false,params.tuning));
+   const a=measuredWalkIntervals(prior),b=measuredWalkIntervals(proposed);
    const row=r=>[r.left,r.right,r.left-r.right].map(n=>collarNumber(n*mm)).join(' / ');
    details.push('Tramos A / B / A − B en mm · actual → propuesta',...a.map((r,i)=>(i+1)+' · '+row(r)+' → '+row(b[i])))
   }else details.push('Sin tramos comparables. Para medirlos, elegí recorridos A y B con una vía en cada uno.');

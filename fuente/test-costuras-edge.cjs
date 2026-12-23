@@ -25,6 +25,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert'),{chromium}=
   const linked=Number(details.match(/Otras uniones en las piezas que cambian · (\d+)/)[1]);
   assert.equal(details.split('\n').filter(line=>line.includes(' · A / B en mm · ')&&line.includes(' → ')).length,linked);
   assert(!/NaN|Infinity/.test(details));
+  assert.equal(details.split('\n').filter(line=>line.startsWith('Desvío de la proporción B/A ')).length,linked);
   const prior=await page.evaluate(index=>{
    const {part,start}=seamFit.options()[index].B[0];
    opFor(part.name,['cut',start,.37,0]);draw();
@@ -83,6 +84,10 @@ const fs=require('fs'),path=require('path'),assert=require('assert'),{chromium}=
      document.getElementById('seamAmount').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
      const apply=document.getElementById('seamApply');
      if(apply.hidden)throw Error(name+' '+pair.title);
+     const report=document.getElementById('seamDetails').textContent;
+     const listed=Number(report.match(/Otras uniones en las piezas que cambian · (\d+)/)[1]);
+     if(report.split('Desvío de la proporción B/A ').length-1!==listed||/NaN|Infinity/.test(report))
+      throw Error('Desvíos no verificables en '+name+' · '+pair.title);
      apply.click();
      const svg=vectorExport(scene),json=JSON.stringify(saveState()),copy=JSON.parse(json);
      confirmProject(); // Se guardó la copia en memoria antes de cambiar de molde.
