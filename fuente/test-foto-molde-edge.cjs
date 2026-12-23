@@ -53,6 +53,14 @@ const {pathToFileURL}=require('node:url');
   }
   await read(valid);
   assert.equal(await page.innerText('#error'),'');
+  assert(await page.evaluate(()=>{
+   const good='{"cambios":[{"punto":1,"dx":2},{"punto":2,"dx":3}],"texto":"frente: \\"A:B\\""}';
+   const invalid=['{"manga":null,"manga":"larga"}','{"cambios":[{"dx":50,"\\u0064x":1}]}',
+    '{"forma":{"largo":0,"largo":1}}','{"__proto__":0,"__proto__":1}'];
+   return parseResponse(good).obj.cambios.length===2&&invalid.every(raw=>{
+    try{parseResponse(raw);return false}catch(error){return /repetidos/.test(error.message)}
+   })
+  }));
   // La clasificación se evalúa desde una lectura aportada. Las perturbaciones
   // de píxeles ejercitan el escaneo local sin convertirlo en una IA simulada.
   for(const [prenda,expected,effect,toma,manga,tags] of [

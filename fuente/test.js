@@ -1029,6 +1029,10 @@ caso('ficha-ia',`{
  }
  const response={...sheet.formatoDeRespuesta,cambios:[{punto:1,dx:3,dy:-4}]};
  const answer=JSON.stringify(response);
+ // Incluso si el último valor sería válido, el original no es inequívoco.
+ assert.throws(()=>aiProposal(answer.replace('"dx":3','"dx":40,"dx":3')));
+ assert.throws(()=>aiProposal(answer.replace('"unidad":"mm"','"unidad":"cm","unidad":"mm"')));
+ assert.equal(snapshot(),original);
  for(const extra of [{unidad:'cm'},{foto:photos[0]},{cambios:[...response.cambios,...response.cambios]}])
   assert.throws(()=>aiProposal(JSON.stringify({...response,...extra})));
  const preview=()=>{$('aiText').value=answer;$('aiReview').onclick();assert(!$('aiCheck').hidden)};

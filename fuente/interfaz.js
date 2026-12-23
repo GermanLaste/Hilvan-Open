@@ -494,16 +494,27 @@ function parseResponse(str,limit=2500){
  if(str.length>limit)throw Error('Pegá solo el objeto JSON de la consigna.');
  const raw=str.trim(),block=raw.match(/^```(?:json)?\s*([\s\S]+?)\s*```$/i);
  const s=block?block[1]:raw;
- return {obj:JSON.parse(s),s}
+ const obj=JSON.parse(s);
+ // Cada propiedad tiene un separador fuera de los textos. Si el lector
+ // descartó una clave repetida, habrá menos propiedades que separadores.
+ let remaining=(s.replace(/"(?:[^"\\]|\\.)*"/g,'').match(/:/g)||[]).length;
+ const pending=[obj];
+ while(pending.length){
+  const value=pending.pop();
+  if(value===null||typeof value!=='object')continue;
+  const values=Object.values(value);
+  if(!Array.isArray(value))remaining-=values.length;
+  for(const child of values)if(child&&typeof child==='object')pending.push(child)
+ }
+ if(remaining)throw Error('Hay campos repetidos en la respuesta. Revisá cada objeto de la consigna.');
+ return {obj,s}
 }
 function parsePhotoResponse(str){
  // Una única respuesta puede venir numerada en el chat. JSON.parse sigue rechazando objetos concatenados.
  return parseResponse(str.replace(/^\s*1[.)]\s+(?=\{)/,''))
 }
 function parseAnalysis(str){
- const {obj,s}=parseResponse(str);
- if((s.match(/:/g)||[]).length!==9&&obj?.supported!==false)throw Error('Revisá los campos faltantes o repetidos.');
- return checkedAnalysis(obj);
+ return checkedAnalysis(parseResponse(str).obj);
 }
 function reviewBase(cards,plan){
  $('photoFacts').hidden=$('workshopChoice').hidden=true;

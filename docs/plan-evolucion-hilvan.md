@@ -197,3 +197,9 @@ En una ejecución de Edge con 1500 fichas ficticias, la búsqueda inicial tomó 
 Mayús + Enter fija un ancla y permite mover el tirador con flechas antes de confirmar. Ctrl + K abre Superponer pieza con una copia y una foto, y Calcar prenda recupera la visibilidad de las marcas. Se actualizó la guía de la mesa.
 
 Pasó el selector de teclado, foto e interfaz, incluido el foco al abrir la comparación y deshacer el trazo. En esta repetición, el índice de 1500 fichas tomó 7,10 ms y 1,14 ms de media en las búsquedas siguientes. Sigue validar claves repetidas en respuestas de IA.
+
+### Validación de respuestas
+
+El lector común rechaza claves repetidas en cualquier objeto de una respuesta, también si están escritas con escapes Unicode. La ficha de cambios queda protegida frente a duplicados de unidad o desplazamiento. Los objetos separados pueden reutilizar las mismas claves y se conservan comillas y dos puntos dentro del texto. Se mantiene el contrato de nueve campos mediante checkedAnalysis.
+
+Pasó el selector, con el control del estado anterior a la propuesta, ejemplos válidos de listas, entradas ambiguas y el flujo de foto. No hubo llamadas de IA ni dependencias nuevas. Sigue la integración de Windows y Edge sobre el autónomo.
