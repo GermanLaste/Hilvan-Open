@@ -1,4 +1,87 @@
 /* Inicio y mesa de trabajo */
+/* Biblioteca. Los tres orígenes reutilizan una sola cabecera y navegación. */
+:is(#patterns,#libraryPanel,#catalogPanel).libraryDialog[open]{
+ display:grid;grid-template-columns:clamp(216px,18vw,256px) minmax(0,1fr);grid-template-rows:72px minmax(0,1fr);
+ gap:0;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+ background:#121d24;color:#f3f3f0;border:none;border-radius:0;font-family:"IBM Plex Sans",sans-serif
+}
+.libraryDialog #libraryChrome{display:contents}
+.libraryDialog .libraryTop{grid-column:1/-1;background:#faf7f1;color:#18252c;display:flex;align-items:center;padding:0 40px;gap:16px}
+.libraryDialog .libraryTop strong{font:700 28px/32px Lora,serif;padding-right:32px;border-right:1px solid #cfcfc8}
+.libraryDialog .libraryTop button{display:flex;align-items:center;gap:10px;color:inherit;background:none;border:1px solid transparent;font-size:16px}
+.libraryDialog .libraryTop button:hover{background:#e9e6de}
+.libraryDialog .libraryTop button:last-child{border-color:#a3aaa7}
+.libraryDialog .libraryTop svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.libraryDialog .libraryTop :focus-visible{outline:3px solid #833913}
+#librarySize{margin-left:auto}
+.libraryNav{display:flex;flex-direction:column;gap:8px;padding:40px 16px 32px;border-right:1px solid #344751;background:#1a2831;overflow:auto}
+.libraryNav h2,.libraryDialog .libraryContent h1{font:600 32px/40px Lora,serif;margin:0;color:var(--ink)}
+.libraryNav h2{font-size:clamp(24px,2.1vw,30px);margin:0 16px 32px}
+.libraryNav hr{background:#344751;border:0;min-height:1px;align-self:stretch;margin:24px 12px 8px}
+#libraryChrome .libraryNav button{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;white-space:normal;min-height:48px;padding:10px 12px;line-height:1.2;font-size:16px;color:var(--ink);background:transparent;border:1px solid transparent}
+#libraryChrome .libraryNav button:hover{background:#23333e}
+.libraryNav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#libraryChrome .libraryNav [aria-pressed=true]{color:var(--accent);background:#49342c;border-color:#ae7657}
+.libraryNav small{margin-left:auto;font:14px "IBM Plex Mono",monospace;color:inherit}
+#libraryChrome .libraryNav [data-action=folder]{margin-top:auto;border-color:#76909c}
+.libraryDialog>.libraryContent{box-sizing:border-box;min-width:0;min-height:0;height:100%;overflow:auto;padding:40px;overscroll-behavior:contain}
+:is(#patterns,#libraryPanel).libraryDialog .libraryContent{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;grid-auto-rows:max-content;gap:20px}
+.libraryDialog .libraryContent>.between:first-child{margin-bottom:8px}
+.libraryDialog .libraryContent .between,.libraryDialog .libraryContent .flex{flex-wrap:wrap;gap:12px}
+.libraryDialog :is(.libraryContent,.libraryNav) :is(small,.sub,kbd){font-size:14px}
+.libraryDialog .libraryContent :is(input:not([type=checkbox]),button,select,.btn){min-height:40px;font-family:inherit;font-size:15px}
+.libraryDialog .libraryContent button{white-space:normal}
+.libraryDialog #shelfSearch{min-height:52px;padding-left:48px;font-size:17px}
+.libraryDialog .shelfQuery svg{top:16px;left:16px;width:21px;height:21px}
+#patterns.libraryDialog #patternList{overflow:visible;min-height:0;grid-auto-rows:max-content;line-height:1.5}
+#patterns.libraryDialog #patternList .choice{min-width:0;overflow-wrap:anywhere}
+#patterns.libraryDialog .shelfActions{flex-wrap:wrap}
+#patterns.libraryDialog .shelfActions button{flex:1 1 auto}
+#patterns.libraryDialog .shelfThumb,#catalogPanel .shelfThumb,#shelfZoom #zoomDrawing,#shelfZoom #zoomCompare svg{background-color:#1c2e38;--proposal:var(--edge);--proposal-fill:var(--piece)}
+#shelfZoom :is(button,small,.sub),#linkLot :is(button,small,.sub){font-size:14px}
+#patterns.libraryDialog #patternList:not(:has(.choice)),#libraryIntro{display:block;padding:32px;background:#1a2831;color:var(--dim);border:1px solid var(--line);border-radius:12px}
+#patterns.libraryDialog :is(#originalResult,#shelfError):empty,#patterns.libraryDialog #patternList+.between:not(:has(>:not([hidden]))){display:none}
+#patterns.libraryDialog .shelfGrid .choice{padding:16px;gap:12px}
+#patterns.libraryDialog #shelfBottom{border-top:1px solid var(--line);padding-top:16px}
+#patterns.libraryDialog #shelfFilters [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--wash)}
+.libraryDialog #libraryTee{max-width:880px}
+.libraryDialog #baseList{max-height:none;overflow:visible}
+.libraryDialog #baseList .choice{padding-block:16px;gap:16px;flex-wrap:wrap}
+.libraryDialog #baseList .choice span{min-width:120px;flex:1;overflow-wrap:anywhere}
+.libraryDialog #baseName{max-width:100%}
+.libraryDialog #libraryError:not(:empty){padding:16px;border:1px solid currentColor;border-radius:8px;color:var(--error)}
+.libraryDialog #libraryIntro p{margin:0 0 20px}
+@media screen and (max-width:1150px){
+ .libraryDialog>.libraryContent{padding:24px}
+ #libraryChrome .libraryNav button{font-size:15px;gap:8px;padding:8px}
+}
+@media screen and (max-width:920px){
+ :is(#patterns,#libraryPanel,#catalogPanel).libraryDialog[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ .libraryDialog .libraryTop{padding:8px 16px;gap:4px;flex-wrap:wrap}
+ .libraryDialog .libraryTop button{font-size:14px;padding:6px;min-height:36px}
+ .libraryDialog .libraryTop strong{font-size:22px;border:none;padding:0}
+ .libraryNav hr,.libraryNav h2,.libraryNav svg,.libraryNav small{display:none}
+ .libraryNav{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;padding:8px 12px;gap:4px;border:0;border-bottom:1px solid var(--line)}
+ #libraryChrome .libraryNav button{min-height:36px;font-size:14px;padding:6px 8px}
+ .libraryDialog>.libraryContent{padding:16px}
+ .libraryDialog .libraryContent h1{font-size:24px;line-height:1.25}
+ #patterns.libraryDialog .libraryContent,#libraryPanel.libraryDialog .libraryContent{gap:12px}
+ #patterns.libraryDialog #patternList:not(:has(.choice)),#libraryIntro{padding:16px}
+}
+@media screen and (max-height:620px),(max-width:580px){
+ .libraryDialog .libraryTop{padding:6px 10px}
+ .libraryDialog .libraryTop strong{font-size:18px}
+ .libraryDialog .libraryTop [data-action=commandOpen]{font-size:0;gap:0}
+ .libraryDialog .libraryTop [data-action=guide] svg{display:none}
+ #libraryChrome .libraryNav button{font-size:13px;padding:6px}
+ .libraryNav{padding:6px}
+}
+@media screen and (max-height:520px){
+ :is(#patterns,#libraryPanel,#catalogPanel).libraryDialog[open]{display:block;overflow:auto}
+ .libraryDialog>.libraryContent{height:auto;overflow:visible}
+ .libraryNav{flex-direction:row;flex-wrap:wrap}
+ .libraryNav h2,.libraryNav hr{display:none}
+}
 #exports .exportCheck{margin:18px 0;padding:14px 16px;border-radius:10px;background:var(--wash);overflow-wrap:anywhere}
 #exports .exportCheck p{margin:5px 0 0}
 #exports #exportPending{background:var(--warning-bg);border:1px solid #876C38;padding:16px;border-radius:8px;margin-top:16px}
@@ -166,7 +249,7 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 }
 #deskMore #count{background:var(--panel);color:var(--ink)}
 #actions #save{background:var(--primary);color:var(--on-primary);font-weight:600;border-radius:4px;padding:6px 14px}
-#actions #save:hover:not(:disabled),#startCard #photoStart:hover{background:var(--primary-hover)}
+#actions #save:hover:not(:disabled){background:var(--primary-hover)}
 #photoStart kbd,#photoPicker kbd{white-space:nowrap;font:500 11px/1.4 "Segoe UI",sans-serif;color:var(--steel);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:1px 4px}
 #refModes:not([hidden])+#photoPicker kbd{display:none}
 #photoStart,#reference{position:relative}
@@ -197,17 +280,9 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 #matches .photoAdjust{color:var(--accent);font-weight:600;margin-top:auto}
 #dialog #apply{white-space:normal}
 #editor:has(.pending#preview) :is(.rail,.hud,.tweak,.top,#inspector){display:none}
-#presetGrid button svg{background-color:var(--paper);background-image:radial-gradient(var(--line) .9px,transparent .9px)}
-:is(#sampleDrawing,#presetGrid) path{stroke:var(--selection);fill:var(--selected-piece)}
-:is(#sampleDrawing,#presetGrid) path:nth-child(3n+2){stroke:var(--edge);fill:var(--piece)}
-:is(#sampleDrawing,#presetGrid) path:nth-child(3n){stroke:var(--proposal);fill:var(--ok-bg)}
-#presetGrid button{justify-content:flex-start}
-#sportOptions:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px}
-#sportOptions select{font:inherit;max-width:100%;padding:6px 10px;min-height:34px}
-#sportOptions label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#sportCount{color:var(--dim);margin-left:auto}
-#presetGrid .sportMeasure{color:var(--ok);font-size:12px;font-weight:600}
-#presetGrid button .sportExtra{color:var(--accent);font-size:12px;font-weight:600}
+#sampleDrawing path{stroke:var(--selection);fill:var(--selected-piece)}
+#sampleDrawing path:nth-child(3n+2){stroke:var(--edge);fill:var(--piece)}
+#sampleDrawing path:nth-child(3n){stroke:var(--proposal);fill:var(--ok-bg)}
 #editor{padding:0;min-height:590px;height:calc(100dvh - 48px)}
 .deskLinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--rule)}
 .deskLinks button{background:transparent;border:0;font-size:13px;padding:7px 11px;gap:7px;min-height:33px}
@@ -708,10 +783,84 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 }
 
 /* Preferencias y controles de la mesa 0.24 */
+/* Biblioteca · Incluidos y favoritos */
+#catalogContent{padding:0 40px 40px;background:var(--paper)}
+#catalogContent .catalogHead{padding:40px 0 24px;background:var(--paper);position:sticky;top:0;z-index:2}
+#catalogContent .catalogTitleRow,#catalogContent .catalogHint,#coverageFilter,#sportOptions,#sportOptions label{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+#catalogTitle{font:600 32px/40px Lora,Georgia,serif;margin:0}
+#catalogCount,#catalogIntro{color:var(--dim);font-size:16px;margin:0}
+#catalogContent #closeCatalog,#catalogContent .catalogHint button{background:none;border:0;display:inline-flex;align-items:center;gap:8px;padding:8px;color:var(--ink);font-size:16px}
+#catalogContent #closeCatalog,#catalogContent .catalogHint p{margin-right:0}
+#catalogContent #closeCatalog{margin-left:auto}
+#catalogContent .catalogHint p{margin-right:auto}
+#catalogContent .catalogHint button{color:var(--accent);font-size:15px}
+#catalogContent .catalogHead button:hover,#catalogContent #closeCatalog:hover{background:var(--hover)}
+.catalogHead svg,#presetGrid .favorite svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#catalogContent .catalogQuery{display:grid;grid-template-columns:minmax(0,1fr) minmax(216px,27%) minmax(144px,16%);gap:16px;margin-top:32px}
+.catalogSearch{position:relative;min-width:0}
+.catalogSearch svg{position:absolute;left:16px;top:calc(50% - 12px);color:var(--dim);pointer-events:none}
+#catalogContent .catalogQuery :is(input,select,button),#coverageSearch,#sportOptions select{
+ min-width:0;max-width:100%;min-height:56px;border:1px solid var(--line);border-radius:8px;
+ background:var(--panel);color:var(--ink);font:500 17px/1.3 "IBM Plex Sans",sans-serif;padding:8px 16px
+}
+#catalogContent .catalogQuery input{width:100%;padding-left:56px;border-color:var(--track);font-size:18px}
+#catalogContent #toggleCatalogFilters{display:flex;justify-content:center;align-items:center;gap:16px}
+#catalogContent #toggleCatalogFilters[aria-expanded=true]{color:var(--accent);border-color:var(--accent);background:var(--wash)}
+#coverageFilter,#sportOptions,#catalogContent #keepRefRow{margin:16px 0 0}
+#coverageSearch,#sportOptions select{min-height:44px;font-size:16px}
+#coverageStatus{flex:1 1 240px;font-size:14px;color:var(--dim)}
+#catalogContent #keepRefRow{display:flex;align-items:center;gap:8px}
+#catalogContent .catalogHint{margin-top:16px;min-height:40px;margin-bottom:-8px}
+#catalogError:empty{display:none}
+#catalogError:not(:empty){color:var(--warning);padding:24px;border:1px solid var(--line);border-radius:12px;margin:0;background:var(--panel)}
+#presetGrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,224px),1fr))}
+#presetGrid.featured{grid-template-columns:repeat(2,minmax(0,1fr))}
 .presetCard{position:relative;min-width:0}
-#presetGrid .presetCard>button:first-child{width:100%;height:100%}
-#presetGrid button.favorite{position:absolute;right:8px;top:8px;padding:0;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--panel);color:var(--ink);font-size:22px}
-#presetGrid button.favorite[aria-pressed=true]{color:var(--warning);border-color:var(--track)}
+#presetGrid .presetCard>button:first-child{
+ width:100%;height:100%;min-height:256px;display:flex;flex-flow:column;align-items:stretch;justify-content:flex-start;
+ gap:8px;padding:47px 15px 15px;text-align:left;white-space:normal;overflow-wrap:anywhere;
+ background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)
+}
+#presetGrid .presetCard>button:first-child:hover{background:var(--hover);border-color:var(--accent)}
+#presetGrid .presetCard>button:first-child svg{height:104px;width:100%;padding:0 8px;margin:0 0 8px}
+#presetGrid .presetCard>.special:first-child svg{height:clamp(144px,21vh,256px)}
+#presetGrid .presetCard>button:first-child path{stroke:var(--edge);fill:var(--piece)}
+#presetGrid .presetCard>button:first-child path:first-child{stroke:var(--selection);fill:var(--selected-piece)}
+#presetGrid strong{font-size:16px;line-height:1.25;min-height:2.5em;font-weight:600}
+#presetGrid span{font-size:14px;line-height:1.4;font-weight:400;color:var(--dim)}
+#presetGrid:not(.showDetails) .presetDetail{display:none}
+#presetGrid :is(.credit,.sportExtra){color:var(--accent);font-weight:600}
+#presetGrid button.favorite{display:grid;place-items:center;position:absolute;right:8px;top:8px;padding:0;width:40px;height:40px;border:0;border-radius:8px;background:none;color:var(--dim)}
+#presetGrid button.favorite:hover{background:var(--wash);color:var(--accent)}
+#presetGrid button.favorite[aria-pressed=true] svg{color:var(--accent);fill:var(--accent)}
+@media(max-width:1350px),(max-height:820px){
+ #catalogContent{padding:0 24px 24px}
+ #catalogContent .catalogHead{padding:24px 0 16px}
+ #catalogContent .catalogQuery{margin-top:16px}
+ #catalogContent .catalogHint{margin-top:8px}
+ #catalogContent .catalogQuery :is(input,select,button){min-height:48px;font-size:16px}
+ #presetGrid .presetCard>button:first-child{min-height:224px;padding-top:39px}
+ #presetGrid .presetCard>button:first-child:not(.special) svg{height:88px}
+}
+@media(max-width:1050px),(max-height:680px){
+ #catalogContent .catalogHead{position:static}
+}
+@media(max-width:850px){
+ #catalogContent{padding:0 16px 24px}
+ #catalogTitle{font-size:26px}
+ #catalogContent .catalogQuery{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #catalogContent .catalogSearch{grid-column:1/-1}
+ #catalogContent .catalogQuery :is(select,button){padding-inline:8px}
+ #catalogContent #toggleCatalogFilters{gap:4px}
+ #presetGrid{gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr))}
+}
+@media(max-width:560px){
+ #catalogCount{width:100%;order:1;font-size:14px}
+ #presetGrid.featured,#catalogContent .catalogQuery{grid-template-columns:minmax(0,1fr)}
+ #catalogContent .catalogHead{padding-top:12px}
+ #catalogContent .catalogQuery input{padding-left:44px;padding-right:8px}
+ .catalogSearch svg{left:10px}
+}
 #readPhoto{display:flex;width:100%;margin:8px 0;gap:12px;background:var(--paper);color:var(--accent);padding:5px 10px}
 #readThumb{width:42%;height:82px;object-fit:contain}
 #largeReference{max-width:95vw;padding:10px}
@@ -943,89 +1092,122 @@ header:has(#actions) #deskLayout{color:var(--accent);border:1px solid var(--trac
  #editor.simple .workspace{height:clamp(310px,46dvh,475px)}
  #editor.simple .rail button{min-height:42px}
 }
-/* Inicio. Las búsquedas y las prácticas comparten la escala de la mesa. */
-#welcome{max-width:1120px;margin:auto;padding:clamp(14px,4vh,42px) 18px;color:var(--ink)}
-#startCard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow-wrap:anywhere;box-shadow:0 8px 24px #10293f0a}
-#startCard :is(button,select,input){font-size:14px;border-radius:4px;min-width:0;max-width:100%;min-height:36px}
-#startCard button{white-space:normal;text-align:left;line-height:1.35}
-#startCard button:hover{background:var(--hover);color:var(--accent)}
-#startCard button:not(#sampleDrawing button) svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-#homeTitle{font-size:clamp(25px,3vw,34px);font-weight:650;line-height:1.15;letter-spacing:-.03em;color:inherit}
-#startCard h2{font-size:15.8px;margin-bottom:10px}
-.startBar{display:grid;grid-template-columns:1.2fr 1fr;background:linear-gradient(110deg,#142d45,#104553);color:#fff;border-radius:13px 13px 0 0}
-.startIntro{padding:28px;align-self:center}
-.startBar p{color:#d5e8ef;font-size:15px;max-width:47ch;line-height:1.5;margin:10px 0 19px}
-.startActions,.startHeading{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-#startCard .startBar button{background:#143449;color:white;border:1px solid #80aeba;padding:10px 14px;border-radius:7px;font-weight:600}
-#startCard .startBar #photoStart{background:#91ead5;border-color:#91ead5;color:#102d3b}
-#startCard .startBar button:hover,#startCard .startBar #photoStart:hover{background:#fff;color:#102d3b}
-#startCard .startBar button:focus-visible{outline:3px solid #ffcf81;outline-offset:3px}
-.startExample{display:flex;align-items:center;gap:14px;padding:14px 22px 14px 0;background-image:radial-gradient(#94d9db33 1px,transparent 1px);background-size:14px 14px}
-.startExample>svg{width:56%;max-width:262px;flex:none}
-.startExample strong{font-size:17px}
-.startExample p{font-size:14px;margin:6px 0 12px}
-#startCard #traceExample{background:#103343;border-color:#73d3c2;color:#abf5e7}
-#startCard #traceExample:hover{color:#143244;background:#adf2e3}
-.startHeading{justify-content:space-between;margin:0 0 10px}
-#startCard .startHeading h2{margin:0}
-#startCard #homeCatalog{color:var(--accent);border:0;font-weight:600;padding:3px 5px;background:transparent;min-height:28px}
-#startCard #homeCatalog:hover{text-decoration:underline}
-#homeError:not(:empty){padding:10px 18px;color:var(--error);font-weight:600;border-bottom:1px solid var(--rule)}
-.startWorkspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"catalog direct" "results tools"}
-.startWorkspace>div{min-width:0;padding:18px}
-.startCatalog{grid-area:catalog}
-.startSearch{display:flex;flex-wrap:wrap;gap:6px}
-#homeSearch{flex:1 1 min(100%,10em);border-color:var(--track);color:var(--ink);background:var(--panel)}
-#searchCatalog,#homeJacket,#startLesson{color:var(--accent)}
-.startDirect{grid-area:direct}
-#startCard .startDirect h2{line-height:28px}
-.startDirect,.startTools{border-left:1px solid var(--rule)}
-#homeJacket{width:100%;justify-content:flex-start}
-.startWorkspace .startResults{grid-area:results;padding-top:0}
-#sampleCount,#startCard small{font-size:12.6px;color:var(--dim);font-weight:400}
-#sampleCount{margin-bottom:6px}
-#sampleDrawing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#sampleDrawing button{display:grid;align-content:start;gap:10px;justify-items:start;width:100%;padding:8px 8px 12px;border:1px solid var(--rule);border-radius:9px;font-weight:600}
-#sampleDrawing button:hover{border-color:var(--accent)}
-#sampleDrawing svg{width:100%;height:120px;padding:10px;background:var(--wash);border-radius:5px}
-#sampleDrawing span{padding-inline:3px}
-#startCard small{display:block;margin-top:4px}
-.startWorkspace .startTools{grid-area:tools;padding-block:0 10px}
-.startPractice{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-block:14px;border-block:1px solid var(--rule)}
-#startCard .startPractice h2{flex-basis:100%;margin-bottom:4px}
-#lessonChoice{flex:1 1 15em}
-#startLesson{flex:1 0 auto}
-#startCard .startTools :is(button:not(#startLesson),summary){padding:6px 4px;min-height:36px;cursor:pointer;font-weight:550}
-.startTools button:not(#startLesson){width:100%;border:0;justify-content:flex-start}
-#startCard #lotFolderOpen{margin-block:6px;padding-block:10px}
-#lotFolderOpen svg,.startTools details svg{color:var(--accent)}
-.startTools details{border-top:1px solid var(--rule);padding-block:4px}
-.startTools summary:hover{color:var(--accent);background:var(--hover)}
-#recentList{max-height:145px;overflow:auto}
-#recents small{margin:6px 4px}
-@media(max-width:990px){
- .startBar{grid-template-columns:1fr 1fr}
- .startIntro{padding:20px}
- .startExample>svg{width:48%}
+/* Inicio. Usar la misma cabecera y las mismas unidades que en la mesa. */
+body:has(#welcome:not([hidden]))>header:has(#actions){
+ --panel:#faf7f1;--paper:#faf7f1;--ink:#18252c;--dim:#49514e;--accent:#823b14;--purple:#823b14;--hover:#eeeae2;--focus:#97411c;--bar-edge:#a3aaa7;
+ color-scheme:light;background:var(--panel);color:var(--ink);border:0;min-height:72px;padding:12px clamp(16px,3vw,40px);gap:16px
 }
-@media(max-width:820px){
- #welcome{padding:10px}
- .startBar{grid-template-columns:minmax(0,1fr)}
- .startIntro,.startWorkspace>div{padding:14px}
- .startExample{border-top:1px solid #ffffff30;padding:10px 14px;justify-content:center}
- .startExample>svg{width:35%;max-width:160px}
- .startExample p{margin:2px 0 6px}
- .startIntro p{margin:6px 0 12px}
- .startWorkspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"catalog" "direct" "results" "tools"}
- .startDirect,.startTools{border-left:0}
- .startWorkspace .startDirect{padding-top:0}
+body:has(#welcome:not([hidden]))>header:has(#actions) :is(button:not(#homeButton),summary){font:600 16px "IBM Plex Sans",sans-serif}
+body:has(#welcome:not([hidden]))>header #homeButton.brand{font:700 28px Lora,serif;padding-right:24px;border-right:1px solid #cfcfc8;border-radius:0}
+body:has(#welcome:not([hidden]))>header #homeButton svg{display:none}
+body:has(#welcome:not([hidden]))>header #textSize{margin-left:auto}
+body:has(#welcome:not([hidden]))>header #commandOpen{border:1px solid var(--bar-edge);margin-left:8px;min-width:0;border-radius:8px;padding:8px 16px}
+body:has(#welcome:not([hidden]))>header #commandOpen kbd{font:14px "IBM Plex Mono",monospace;background:transparent;color:var(--dim);padding:0 0 0 8px}
+@media(min-width:1001px){body:has(#welcome:not([hidden]))>header #commandOpen kbd{display:inline}}
+body:has(#welcome:not([hidden]))>header #deskMore>div{max-height:75dvh;overflow:auto;border-color:var(--bar-edge)}
+#welcome{width:min(1152px,92%);margin:auto;padding:clamp(32px,8vh,72px) 0 40px;color:var(--ink);font:400 16px/1.4 "IBM Plex Sans",sans-serif}
+#startCard{overflow-wrap:anywhere}
+#startCard :is(button,select,input,summary){font:500 16px/1.35 "IBM Plex Sans",sans-serif;border-radius:8px;min-width:0;max-width:100%;min-height:40px;white-space:normal;text-align:left;cursor:pointer}
+#startCard :is(button,summary):hover{background:var(--hover);color:var(--accent)}
+#startCard :is(button,summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#startCard :is(button,summary,.startSearch) svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#homeTitle{font:600 clamp(28px,3.2vw,42px)/1.2 Lora,serif;letter-spacing:-.02em;color:inherit;margin:0 0 32px}
+.startChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#startCard .startChoices button{display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:12px;padding:24px;min-height:264px;border:1px solid var(--line);background:var(--panel);border-radius:16px;color:var(--ink)}
+#startCard .startChoices button:is(:hover,.dragging),#startCard #homeCatalog{background:#22333d;border-color:var(--accent)}
+#startCard .startChoices #homeCatalog:hover{background:#2b424f}
+#startCard .startChoices .startIcon{width:100%;height:128px;stroke:var(--edge);margin-bottom:4px}
+.startChoices strong{display:flex;align-items:center;justify-content:space-between;font:600 28px/1.25 Lora,serif}
+#startCard .startChoices .startArrow{width:24px;height:24px}
+.startChoices span{color:var(--dim);font-weight:400}
+.startChoices button:is(:hover,.dragging) strong,#homeCatalog strong{color:var(--accent)}
+#homeError:not(:empty){padding:16px;color:var(--error);background:var(--warning-bg);border-radius:8px;margin:16px 0 0;font-weight:600}
+.startSearch{display:flex;align-items:center;gap:16px;padding:8px 16px 8px 24px;margin-top:32px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--dim);min-height:64px}
+#startCard .startSearch svg{height:24px;width:24px}
+#startCard #homeSearch{background:transparent;color:var(--ink);cursor:text;flex:1;border:0;padding:0;font-size:18px;font-weight:400;width:0}
+#homeSearch::placeholder{color:var(--dim);opacity:1}
+.startSearch:focus-within{outline:2px solid var(--accent)}
+#homeSearch:focus-visible{outline:none}
+#startCard #searchCatalog{border:0;background:transparent;font-size:15px;font-weight:600;padding:8px;color:var(--dim)}
+#startCard #searchCatalog:is(:hover,:focus-visible){color:var(--accent);text-decoration:underline}
+#sampleCount{margin:16px 0 8px;color:var(--dim)}
+#sampleDrawing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#startCard #sampleDrawing button{display:grid;grid-template-columns:32% minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);font-weight:600}
+#startCard #sampleDrawing button:hover{border-color:var(--accent)}
+#startCard #sampleDrawing svg{width:100%;height:80px;stroke:none}
+#sampleDrawing small{display:block;margin-top:4px;font-size:14px;color:var(--dim);font-weight:400}
+#startCard #homeMain{margin-top:24px;color:var(--accent);max-width:100%}
+#recents{margin:clamp(32px,6.4vh,56px) 0}
+#startCard summary{display:flex;align-items:center;gap:12px;list-style:none}
+#startCard #recents summary{font:600 24px/1.25 Lora,serif;width:fit-content}
+#startCard #recents summary svg{width:24px;height:24px;color:var(--dim)}
+#recentList,.recentManage{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--dim);margin-top:12px}
+#recentList{max-height:184px;overflow:auto}
+#startCard #recentList button{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+#startCard #recentList button:focus-visible{outline-offset:-3px}
+.recentManage{font-size:14px}
+.recentManage:has([hidden]),#welcome #lotFolderOpen{display:none}
+#startCard #forgetRecent,.startLinks>button,#startCard .startLinks #homeGuide{background:none;border:none;padding:4px 8px;font-size:16px;color:var(--dim);margin:0}
+.startLinks{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+#startCard .startLinks #cadOpen{margin-left:auto}
+#startCard .startLinks summary{font-weight:600;max-width:100%;width:fit-content}
+#startCard .startLinks summary svg:first-child{color:var(--accent)}
+#homeExtras[open]{flex-basis:100%}
+#homeExtras[open] .startChevron{transform:rotate(180deg)}
+.startPractice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:16px}
+#startCard .startPractice h2{font-size:16px;margin:0 8px 0 0}
+#startLesson{color:var(--accent)}
+#homeExtras>button{display:inline-flex;margin:0 8px 8px 0}
+.largeText #startCard :is(button,select,summary),.largeText #welcome{font-size:18px!important}
+@media(max-height:820px) and (min-width:881px){
+ #welcome{padding-block:32px 16px}
+ #startCard .startChoices button{min-height:224px;padding:20px}
+ #startCard .startChoices .startIcon{height:104px}
+ #recents{margin:32px 0}
+ #homeTitle{margin-bottom:24px}
+ .startSearch{margin-top:24px}
 }
-@media(max-width:480px){
- .startActions{gap:6px}
- .startActions button{flex-basis:100%;justify-content:flex-start}
- #sampleDrawing{grid-template-columns:minmax(0,1fr)}
- #sampleDrawing button{grid-template-columns:32% minmax(0,1fr);align-items:center;padding:6px}
- #sampleDrawing svg{height:68px;padding:6px}
+@media(max-width:1000px){
+ body:has(#welcome:not([hidden]))>header:has(#actions){gap:4px;padding:8px 12px;min-height:56px}
+ body:has(#welcome:not([hidden]))>header #homeButton.brand{font-size:23px;padding-right:12px}
+ #startCard .startChoices button{padding:16px;min-height:0}
+ .startChoices{gap:12px}
+ .startLinks{gap:8px 12px}
+}
+@media(max-width:800px){
+ #welcome{padding-top:24px}
+ #homeTitle{margin-bottom:24px}
+ #startCard #sampleDrawing{grid-template-columns:minmax(0,1fr);gap:8px}
+ .startSearch{padding:4px 8px 4px 16px;gap:8px;min-height:56px;margin-top:20px}
+ #startCard #homeSearch{font-size:16px}
+ #recents{margin:28px 0}
+ .startLinks{padding-top:12px}
+ #startCard .startLinks #cadOpen{margin-left:0}
+}
+@media(max-width:700px){
+ body:has(#welcome:not([hidden]))>header #commandOpen{font-size:0!important;gap:0;padding:8px;margin:0}
+ body:has(#welcome:not([hidden]))>header #commandOpen svg{display:block}
+ body:has(#welcome:not([hidden]))>header #commandOpen kbd{display:none}
+ .startChoices{grid-template-columns:minmax(0,1fr)}
+ #startCard .startChoices button{display:grid;grid-template-columns:30% minmax(0,1fr);gap:4px 12px;align-items:center;border-radius:12px}
+ #startCard .startChoices .startIcon{grid-row:span 2;height:auto;max-height:90px;margin:0}
+ .startChoices strong{font-size:22px}
+ .startChoices span{font-size:15px}
+ #startCard #recents summary{font-size:21px}
+ #startCard #homeSearch::placeholder{color:transparent}
+ .startSearch:has(#homeSearch:placeholder-shown):not(:focus-within){position:relative}
+ .startSearch:has(#homeSearch:placeholder-shown):not(:focus-within):before{position:absolute;content:"Buscar molde";left:48px;pointer-events:none}
+}
+@media(max-width:430px){
+ body:has(#welcome:not([hidden]))>header #guide{font-size:0!important;gap:0}
+ body:has(#welcome:not([hidden]))>header #guide svg{display:block}
+ body:has(#welcome:not([hidden]))>header:has(#actions){padding-inline:8px;gap:0}
+ body:has(#welcome:not([hidden]))>header #homeButton.brand{font-size:21px;padding-right:8px}
+ #startCard .startChoices button{padding:12px}
+ .startChoices strong{font-size:20px}
+ #startCard #sampleDrawing svg{height:68px}
+ #startCard #searchCatalog{padding:4px;font-size:14px}
+ .startLinks{gap:4px 8px}
 }
 
 .guideReading{display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -1394,7 +1576,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 :root :is(button,summary,select,input,textarea,[tabindex],a):focus-visible{
  outline:3px solid var(--focus);outline-offset:-3px
 }
-:root button.main:focus-visible,#welcome #startCard #photoStart:focus-visible,
+:root button.main:focus-visible,
 #reviewDialog .main:focus-visible,body:has(#editor:not([hidden]))>header #actions #save:focus-visible,
 #editor #simpleCut:focus-visible{outline:3px solid var(--on-primary);outline-offset:-4px}
 @media(max-width:1440px){
@@ -1516,7 +1698,6 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 
 #measurements .between{flex-wrap:wrap;gap:8px}
 #measurements #displayUnit{padding-inline:10px;cursor:pointer;border:1px solid var(--rule)}
-#startCard #homeGuide{color:var(--accent);font-size:16px;margin-block:8px}
 
 #detailDialog{width:min(660px,96vw);max-height:92dvh;overflow:auto}
 #detailDialog .flex,#detailDialog .between{flex-wrap:wrap}

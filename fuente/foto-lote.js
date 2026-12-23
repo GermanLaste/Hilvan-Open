@@ -905,7 +905,7 @@ $('linkFiles').onchange=async event=>{
    showLotIssues(data.issues||[]);return
   }
   setPhotoLot(data);showLotIssues(data.issues||[]);$('linkLot').close();
-  if(currentPhoto&&!$('patterns').open&&!reviewingPhotoAnswer())openLotPhoto()
+  if(currentPhoto&&!$('patterns').open&&!$('linkLot').dataset.fromLibrary&&!reviewingPhotoAnswer())openLotPhoto()
  }catch(err){
   if(!stale())$('linkState').textContent=err.message+(photoLot?' Se mantiene la carpeta anterior.':'')
  }finally{if(id===lotRequest)linkBusy(false)}

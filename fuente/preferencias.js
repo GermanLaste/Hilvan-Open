@@ -55,8 +55,8 @@ function trackProject(file){
 function showRecent(){
  const list=$('recentList');list.replaceChildren();
  $('forgetRecent').hidden=!recentProjects.length;
- $('recents').querySelector('summary').textContent='Proyectos recientes'+(recentProjects.length?' · '+recentProjects.length:'');
- if(!recentProjects.length)list.textContent='Todavía no abriste ni guardaste proyectos en esta pestaña.';
+ $('recentTitle').textContent='Proyectos recientes'+(recentProjects.length?' · '+recentProjects.length:'');
+ if(!recentProjects.length)list.textContent='Acá vas a ver los proyectos que abras o guardes en esta pestaña.';
  for(const file of recentProjects){
   const link=document.createElement('button');link.textContent=file.name;
   link.title='Volver a abrir '+file.name;
@@ -65,7 +65,7 @@ function showRecent(){
    try{
     const source=file.getFile?await file.getFile():file;
     if(id===requestId)await loadProjectFile(source)
-   }catch{if(id===requestId)message('Volvé a elegir el archivo desde Abrir molde o edición.')}
+   }catch{if(id===requestId)message('Volvé a elegir el proyecto desde Archivo.')}
   };
   list.append(link)
  }
@@ -80,14 +80,15 @@ function addFavorite(card,entry){
  star.className='favorite';
  function update(){
   const on=favorites.has(entry.name);
-  star.textContent=on?'★':'☆';star.setAttribute('aria-pressed',String(on));
+  star.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z"/></svg>';
+  star.setAttribute('aria-pressed',String(on));
   star.title=(on?'Quitar de favoritos · ':'Agregar a favoritos · ')+entry.name;
   star.setAttribute('aria-label',star.title)
  }
  star.onclick=()=>{
   if(favorites.has(entry.name))favorites.delete(entry.name);else favorites.add(entry.name);
   writePreference('stars',[...favorites]);update();
-  if(category==='Favoritos'){showPresets();$('favoriteTab').focus()}
+  if(category==='Favoritos'){showPresets();$('categories').focus()}
  };
  update();card.append(star)
 }

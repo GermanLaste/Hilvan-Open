@@ -289,39 +289,10 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 @media(max-width:1190px){header{gap:3px;padding-inline:9px}header .brand{font-size:19px}#save{padding-inline:9px}#patternName{max-width:130px}.fromDxf .top{min-height:auto}.fromDxf .work .top{padding-block:8px}}
 @media(max-width:1040px){header{height:auto;flex-wrap:wrap;padding-block:8px}#actions{flex-wrap:wrap}.fromDxf .top .flex{flex-wrap:wrap}}
 @media(max-width:720px){.choice{flex-wrap:wrap}.choice span{min-width:100%}.fromDxf .side{min-height:0}.hud>span{max-width:110px}}
-#catalogPanel{width:min(1100px,96vw);padding:0;max-height:91dvh;background:var(--paper)}
-.catalogHead{position:sticky;top:0;z-index:1;background:var(--panel);border-bottom:1px solid var(--line);padding:18px 22px 14px}
-.catalogHead .between{flex-wrap:wrap}
-.catalogHead p{margin:6px 0 13px;color:var(--dim);font-size:13px}
-#presetSearch{width:min(290px,100%);margin-left:auto;min-width:0}
-#categories{display:flex;gap:6px;flex-wrap:wrap}
-#categories button{font-size:12px;border-radius:18px;padding:6px 12px;min-height:30px}
-#categories .active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-#presetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:14px;padding:18px 22px}
-#presetGrid button{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:10px 10px 14px;white-space:normal}
-#presetGrid button:hover{background:var(--panel);border-color:var(--purple);box-shadow:0 4px 10px #21195a0d}
-#presetGrid svg{width:100%;height:130px;padding:15px;background-color:var(--wash);background-image:radial-gradient(var(--grid) .9px,transparent .9px);background-size:13px 13px;border-radius:8px;margin-bottom:7px}
-#presetGrid strong,#presetGrid span{padding-inline:5px}
-#presetGrid strong{font-size:15px}
-#presetGrid span{font-weight:400}
-#categories [data-style="ESPECIAL"]{color:var(--ok);background:var(--ok-bg);border-color:var(--rule)}
-#categories [data-style="ESPECIAL"].active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-#categories [data-style="Carpeta ADS"]{background:var(--paper);color:var(--accent);border-color:var(--rule)}
-#categories [data-style="Carpeta ADS"].active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-#categories [data-style="Guardados"]{color:var(--steel)}
-#categories [data-style="Guardados"].active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-#presetGrid .special svg{background-color:var(--wash);background-image:radial-gradient(var(--grid) .9px,transparent .9px)}
-#presetGrid .special .credit{color:var(--ok);font-size:12px;font-weight:600}
-#presetGrid .special{justify-content:flex-start}
-#presetGrid.featured{grid-template-columns:repeat(2,minmax(0,1fr))}
-#presetGrid.featured svg{height:clamp(140px,24vh,265px)}
 #provenance{font-size:12px;padding:10px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok)}
 #provenance a{display:inline-block;color:var(--ok);margin-right:10px}
-@media(max-width:650px){#presetGrid.featured{grid-template-columns:1fr}}
-#catalogError:not(:empty){padding-inline:22px;color:var(--warning)}
 #startupWarning{background:var(--warning-bg);color:var(--error);padding:12px 20px;text-align:center;font-weight:600}
 @media(max-width:1140px){header{height:auto;flex-wrap:wrap;padding-block:7px}#homeButton:after{display:none}#actions{flex-wrap:wrap}}
-@media(max-width:650px){.catalogHead{position:static;padding:15px}#presetSearch{order:3;width:100%}#presetGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}#presetGrid button{min-width:0}#presetGrid svg{padding:6px;height:94px}#presetGrid strong{font-size:13px}#presetGrid span{font-size:11px}}
 </style>
 <link rel="stylesheet" href="tipografia.css">
 <link rel="stylesheet" href="mesa.css">
@@ -371,13 +342,14 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="mainShortcut" hidden>★ Abrir principal</button>
 <button id="deskPhoto" title="Elegí una imagen, arrastrala o pegala con Ctrl + V"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 5-4 3 3 5-6 5 6"/></svg><span id="deskPhotoLabel">Agregar foto</span><kbd>Ctrl + V</kbd></button>
 <button id="deskRead" aria-controls="dialog" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM18 2v6m-3-3h6"/></svg>Identificar con IA</button>
-<button id="library">Mis bases<span id="count">0</span></button>
+<button id="catalogOpen">Biblioteca</button>
+<button id="library" hidden>Bases de remera<span id="count">0</span></button>
+<button id="myPatterns" hidden>Guardados y carpeta</button>
 <button id="deskTee" title="Empezar otra remera con la foto actual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
 <button id="deskExamples" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="examplesLabel">Ejemplos con foto</span></button>
 <button id="deskCad" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
 
 </div></details>
-<button id="catalogOpen">Catálogo</button><button id="myPatterns">Mis moldes</button>
 
 <button id="textSize" aria-pressed="false" title="Agrandar el texto" aria-label="Agrandar el texto">A+</button>
 <button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12.5 12 14m0 2v2"/></svg>Ayuda</button>
@@ -662,65 +634,66 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </dialog>
 <section id="welcome" aria-labelledby="homeTitle" hidden>
 <div id="startCard">
-<div class="startBar">
-<div class="startIntro">
 <h1 id="homeTitle">¿Cómo querés empezar?</h1>
-<p>Pegá una foto con <kbd>Ctrl + V</kbd> o elegí un molde del catálogo. Vas a trabajar sobre una copia.</p>
-<div class="startActions">
-<button id="photoStart" class="main" aria-keyshortcuts="Control+V Meta+V" title="Elegí una imagen PNG, JPG o WebP de hasta 8 MB"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 5-4 3 2 5-6 5 6"/></svg><span>Empezar con una foto</span></button>
-<button id="askFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg><span>Abrir molde o edición</span></button>
-</div>
-</div>
-<div class="startExample">
-<svg viewBox="0 0 300 220" aria-hidden="true">
-<g fill="none" stroke="#77afbe" stroke-width=".8" stroke-dasharray="4 4">
-<path d="M6 28H294M6 189H294M78 10V213M222 10V213M150 4V216M16 100H284"/>
-</g>
-<polygon id="practiceOutline" points="74,28 121,16 126,25 137,31 150,33 163,31 174,25 179,16 226,28 276,85 247,111 222,87 222,189 78,189 78,87 53,111 24,85" fill="#206878" stroke="#a1f1df" stroke-width="2" stroke-linejoin="round"/>
-<g fill="none" stroke="#a1f1df" stroke-width="1.4">
-<path d="M121 16Q123 40 78 87M179 16Q177 40 222 87M115 18C125 49 175 49 185 18M31 78L60 104M269 78L240 104"/>
-<path d="M78 180H222M150 33V189M78 116H222" stroke-dasharray="4 4"/>
-</g>
-<g fill="none" stroke="#ffcf81"><path d="M78 196V209M222 196V209M78 203H122M178 203H222"/>
-<path d="M79 87L100 60M221 87L200 60"/><circle cx="100" cy="60" r="2"/><circle cx="200" cy="60" r="2"/></g>
-<g fill="#ffcf81" stroke="#17394a" stroke-width="1.2">
-<circle cx="78" cy="87" r="4"/><circle cx="222" cy="87" r="4"/><circle cx="78" cy="189" r="4"/><circle cx="222" cy="189" r="4"/>
-<circle cx="121" cy="16" r="4"/><circle cx="179" cy="16" r="4"/><circle cx="24" cy="85" r="4"/><circle cx="276" cy="85" r="4"/>
-</g>
-<text x="150" y="207" fill="#ffdfab" font-size="12" text-anchor="middle">480 mm</text>
+<div class="startChoices">
+<button id="homeCatalog" type="button" aria-haspopup="dialog">
+<svg class="startIcon" viewBox="0 0 224 128" aria-hidden="true">
+<path d="M12 30Q35 28 38 6L72 16Q60 49 84 60L80 120H12Z" fill="var(--selected-piece)" stroke="var(--accent)"/>
+<path d="M17 34Q37 31 42 13L65 20Q56 48 79 63L75 114H17Z" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M96 60Q116 48 108 16L139 6Q145 16 161 16V120H100Z" fill="var(--piece)"/>
+<path d="M101 63Q121 50 114 20L137 13Q143 20 156 21V114H105Z" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M173 43Q179 40 183 27C188 10 201 10 207 27Q211 40 218 43L210 114H181Z" fill="var(--piece)"/>
+<path d="M46 52V99M40 58l6-6 6 6M40 93l6 6 6-6M129 52V99M123 58l6-6 6 6M123 93l6 6 6-6M190 69h10m-5-34v57"/>
+<g fill="var(--accent)" stroke="var(--wash)" stroke-width="1"><circle cx="12" cy="30" r="3.5"/><circle cx="38" cy="6" r="3.5"/><circle cx="72" cy="16" r="3.5"/><circle cx="84" cy="60" r="3.5"/><circle cx="80" cy="120" r="3.5"/><circle cx="12" cy="120" r="3.5"/></g>
 </svg>
-<div><strong>¿Primera vez?</strong>
-<p>Practicá cómo dibujar el borde de esta remera.</p>
-<button id="traceExample" type="button">Probar el calco <span aria-hidden="true">→</span></button></div>
-</div>
+<strong>Base<svg class="startArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg></strong>
+<span>Elegí un molde de la biblioteca.</span>
+</button>
+<button id="photoStart" type="button" aria-keyshortcuts="Control+V Meta+V" title="Elegí una imagen PNG, JPG o WebP de hasta 8 MB">
+<svg class="startIcon" viewBox="0 0 224 128" aria-hidden="true">
+<path d="M24 28V10h20M180 10h20v18M200 100v18h-20M44 118H24v-18" stroke="var(--accent)" stroke-width="2.5"/>
+<path d="M50 39H80L91 23H133L144 39H174Q182 39 182 47V98Q182 106 174 106H50Q42 106 42 98V47Q42 39 50 39Z" fill="var(--piece)"/>
+<path d="M55 39v-8h17v8M42 57h140M99 32h26"/>
+<circle cx="112" cy="70" r="30" fill="var(--panel)"/>
+<circle cx="112" cy="70" r="22" stroke="var(--accent)" stroke-width="2.5" fill="var(--selected-piece)"/>
+<path d="M99 70q1-12 13-13" stroke="var(--accent)" stroke-width="2.5"/>
+<circle cx="166" cy="48" r="3" stroke="var(--accent)" fill="var(--accent)"/>
+</svg>
+<strong>Foto<svg class="startArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg></strong>
+<span>Subí una imagen o pegala con Ctrl + V.</span>
+</button>
+<button id="askFile" type="button">
+<svg class="startIcon" viewBox="0 0 224 128" aria-hidden="true">
+<path d="M57 19h84v103H57Z" fill="var(--piece)" stroke="var(--track)"/>
+<path d="M81 6h60l28 28v74H81ZM141 6v28h28" fill="var(--deep)"/>
+<path d="M99 78C133 78 115 47 151 47M99 92h52" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--accent)" stroke="none"><rect x="95" y="74" width="8" height="8" rx="2"/><rect x="147" y="43" width="8" height="8" rx="2"/></g>
+</svg>
+<strong>Archivo<svg class="startArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg></strong>
+<span>Abrí un proyecto, un DXF o un ADS.</span>
+</button>
 </div>
 <p id="homeError" role="alert"></p>
-<div class="startWorkspace">
-<div class="startCatalog">
-<div class="startHeading"><h2><label for="homeSearch">Catálogo de moldes</label></h2>
-<button id="homeCatalog">Explorar el catálogo</button></div>
 <div class="startSearch">
-<input id="homeSearch" type="search" placeholder="Camisa, capucha, bolsillo…" aria-label="Buscar en los moldes incluidos" aria-controls="sampleDrawing" autocomplete="off">
-<button id="searchCatalog">Buscar</button>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m16 16 6 6"/></svg>
+<input id="homeSearch" type="search" placeholder="Buscar un molde incluido por prenda o pieza…" aria-label="Buscar en los moldes incluidos" aria-controls="sampleDrawing" autocomplete="off">
+<button id="searchCatalog" aria-label="Ver todos los resultados en la biblioteca" aria-haspopup="dialog">Buscar</button>
 </div>
-</div>
-<div class="startDirect">
-<h2>Molde de ejemplo</h2>
-<button id="homeJacket" type="button" title="Abrir una copia de la campera raglán con paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 5 1 15l3 2 3-5-1 9h12l-1-9 3 5 3-2-4-10-4-2-3 3-3-3Zm3 3v15M5 5l2 7m12-7-2 7"/></svg><span>Abrir campera raglán con paneles</span></button>
-</div>
-<div class="startResults">
+<div id="homeMatches">
+<div id="startResults">
 <p id="sampleCount" role="status"></p>
 <div id="sampleDrawing"></div>
 </div>
-<div class="startTools">
-<button id="homeGuide" aria-haspopup="dialog">Guía visual de Hilván →</button>
-<button id="lotFolderOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M8 13h8m-4-4v8"/></svg><span>Carpeta de moldes<small id="lotPrivate">Vinculá tu biblioteca para comparar fotos</small></span></button>
+</div>
 <button id="homeMain" hidden></button>
-<details id="recents"><summary>Proyectos recientes</summary>
-<div id="recentList"></div><small>Accesos de esta pestaña. Al cerrarla se borra la lista. Guardá el proyecto para conservar los cambios.</small>
-<button id="forgetRecent">Limpiar lista</button></details>
-<details id="homeExtras" class="startExtras">
-<summary>Prácticas, ejemplos y visor</summary>
+<details id="recents" open>
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="recentTitle">Proyectos recientes</span></summary>
+<div id="recentList"></div>
+<div class="recentManage"><span>La lista se borra al cerrar esta pestaña.</span><button id="forgetRecent">Limpiar lista</button></div>
+</details>
+<div class="startLinks">
+<details id="homeExtras">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15"/></svg>Prácticas y ejemplos<svg class="startChevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
 <div class="startPractice">
 <h2><label for="lessonChoice">Práctica guiada</label></h2>
 <select id="lessonChoice">
@@ -732,22 +705,32 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <button id="teeStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
 <button id="demoStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="demoStartLabel">Ver ejemplos con foto</span></button>
-<button id="cadOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
 </details>
+<button id="traceExample" type="button">Probar el calco</button>
+<button id="homeJacket" type="button" aria-label="Abrir campera raglán con paneles" title="Abrir campera raglán con paneles">Campera de ejemplo</button>
+<button id="homeGuide" type="button" aria-haspopup="dialog">Guía visual</button>
+<button id="cadOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
 </div>
-</div>
+<button id="lotFolderOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M8 13h8m-4-4v8"/></svg><span>Carpeta de moldes<small id="lotPrivate">Vinculá tu biblioteca para comparar fotos</small></span></button>
+<svg hidden aria-hidden="true" width="0" height="0">
+<polygon id="practiceOutline" points="74,28 121,16 126,25 137,31 150,33 163,31 174,25 179,16 226,28 276,85 247,111 222,87 222,189 78,189 78,87 53,111 24,85" fill="#206878" stroke="#a1f1df" stroke-width="2" stroke-linejoin="round"/>
+</svg>
 </div>
 </section>
 <dialog id="largeReference" aria-label="Foto de referencia"><div class="between"><button id="closeReference">Cerrar</button></div><img id="readLarge" alt="Referencia ampliada"></dialog>
 <dialog id="catalogPanel" aria-labelledby="catalogTitle">
+<div id="catalogContent" class="libraryContent">
 <div class="catalogHead">
-<div class="between"><h1 id="catalogTitle">Catálogo de moldes</h1>
-<input type="search" id="presetSearch" placeholder="Prenda, pieza, carpeta o talle…" aria-label="Buscar prenda, detalle, pieza, carpeta o talle">
-<button id="closeCatalog">Cerrar</button></div>
-<p id="catalogIntro">Elegí un molde para editar una copia. Verificá medidas y márgenes con el modelista.</p>
-<label id="keepRefRow" hidden><input type="checkbox" id="keepRef" checked> Mantener la foto al cambiar de molde</label>
-<div id="categories" role="group" aria-label="Filtrar por categoría"></div>
-<div id="coverageFilter" class="flex" style="margin-top:8px;flex-wrap:wrap">
+<div class="catalogTitleRow"><h1 id="catalogTitle">Incluidos</h1>
+<span id="catalogCount" role="status"></span>
+<button id="closeCatalog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg>Cerrar</button></div>
+<div class="catalogQuery">
+<div class="catalogSearch"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#hv-search"/></svg>
+<input type="search" id="presetSearch" placeholder="Prenda, pieza, carpeta o talle…" aria-label="Buscar prenda, detalle, pieza, carpeta o talle" autocomplete="off" autofocus></div>
+<select id="categories" aria-label="Filtrar por categoría"></select>
+<button id="toggleCatalogFilters" aria-expanded="false" aria-controls="coverageFilter"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#hv-tune"/></svg><span id="filterLabel">Filtros</span></button>
+</div>
+<div id="coverageFilter" hidden>
 <input id="coverageSearch" type="search" placeholder="Buscar unión, p. ej. puño" aria-label="Buscar unión en las bases incluidas">
 <span id="coverageStatus" class="sub" role="status"></span>
 </div>
@@ -756,8 +739,14 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <option value="">Todas las deportivas</option><option>Remera</option><option>Musculosa</option><option>Top</option><option>Buzo</option><option>Campera</option><option>Short</option><option>Bermuda</option><option>Calza</option><option>Jogger</option><option>Pantalón</option>
 </select>
 <label>Agregar a la copia <select id="sportExtra"><option value="">Sin extras</option></select></label>
-<span id="sportCount" role="status"></span>
-</div></div>
+</div>
+<label id="keepRefRow" hidden><input type="checkbox" id="keepRef" checked> Mantener la foto al cambiar de molde</label>
+<div class="catalogHint">
+<p id="catalogIntro"></p>
+<button id="presetDetails" aria-expanded="false" aria-controls="presetGrid" hidden>Ver detalles</button>
+<button id="resetCatalog" hidden>Limpiar filtros</button>
+</div>
+</div>
 <section id="catalogLot" hidden>
 <div class="between"><h2 id="catalogLotCount"></h2>
 <button id="catalogCleanup" class="cleanup" hidden>Limpiar guardados</button>
@@ -766,31 +755,54 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="catalogLotGrid" class="shelfGrid"></div>
 </section>
 <p id="catalogError" role="status"></p><div id="presetGrid"></div>
+</div>
 </dialog>
+<div id="libraryChrome" hidden>
+<div class="libraryTop">
+<strong>Hilván</strong>
+<button data-action="file"><span aria-hidden="true">▸</span> Archivo</button>
+<button id="librarySize" data-action="textSize">A+</button>
+<button data-action="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg>Ayuda</button>
+<button data-action="commandOpen" title="Buscar herramienta · Ctrl + K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Buscar herramienta</button>
+</div>
+<nav class="libraryNav" aria-label="Biblioteca">
+<h2>Biblioteca</h2>
+<button data-source="included"><svg viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Incluidos <small id="includedCount"></small></button>
+<button data-source="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Guardados</button>
+<button data-source="folder"><svg viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></svg>Carpeta ADS</button>
+<button data-source="bases"><svg viewBox="0 0 24 24"><path d="M9 3 3 6 1 12 5 14 7 11v10h10V11l2 3 4-2-2-6-6-3Q12 9 9 3Z"/></svg>Bases de remera</button>
+<hr>
+<button data-source="favorites"><svg viewBox="0 0 24 24"><path d="M12 2 15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9Z"/></svg>Favoritos</button>
+<button data-action="folder"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg><span id="libraryFolder">Vincular carpeta</span></button>
+<button data-action="open"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Abrir archivo</button>
+</nav>
+</div>
 <dialog id="patterns" aria-labelledby="shelfTitle">
-<div class="between"><h1 id="shelfTitle">Mis moldes</h1><button id="closePatterns">Cerrar</button></div>
+<div class="libraryContent">
+<div class="between"><h1 id="shelfTitle">Guardados</h1><button id="closePatterns">Cerrar</button></div>
 <div class="shelfQuery">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<input type="search" id="shelfSearch" autofocus autocomplete="off" aria-label="Buscar en mis moldes" placeholder="Buscar por nombre, prenda, carpeta o talle">
+<input type="search" id="shelfSearch" autofocus autocomplete="off" aria-label="Buscar en la biblioteca" placeholder="Nombre, prenda, carpeta o talle">
 </div>
 <div class="between">
 <div class="flex" role="group" aria-label="Origen del molde" id="shelfFilters">
 <button id="shelfAll" aria-pressed="true">Todos</button>
-<button id="shelfSaved" aria-pressed="false">Guardados</button>
-<button id="shelfFolder" aria-pressed="false">Carpeta ADS</button>
+<button id="shelfSaved" hidden aria-pressed="false">Guardados</button>
+<button id="shelfFolder" hidden aria-pressed="false">Carpeta ADS</button>
 <button id="shelfCopies" aria-pressed="false" hidden title="Guardados con el mismo contenido, aunque cambie el nombre">Contenido repetido</button>
 </div>
 <div class="flex"><span role="status" id="shelfCount"></span><button id="shelfCleanup" class="cleanup" hidden>Limpiar guardados</button></div>
 </div>
 <div id="patternList" class="shelfGrid"></div>
 <div class="between">
-<p class="sub">Los moldes en azul están disponibles mientras la carpeta esté vinculada.</p>
+<p class="sub" id="folderLifetime">Los ADS están disponibles mientras la carpeta siga vinculada.</p>
 <div id="shelfNav" class="flex" hidden><button id="shelfPrev" aria-label="Página anterior">‹</button><span id="shelfPage" aria-live="polite"></span><button id="shelfNext" aria-label="Página siguiente">›</button></div>
 </div>
 <p role="alert" id="shelfError"></p>
-<p id="originalHint" hidden><strong>Guardar base en Mis moldes</strong> conserva el original en este navegador, sin foto ni retoques. Para retomar la edición usá <strong>Guardar proyecto</strong> en la mesa.</p>
+<p id="originalHint" hidden>El original se guarda en este navegador sin foto ni retoques. Guardá el proyecto para conservar la edición.</p>
 <p id="originalResult" role="status"></p>
-<div class="flex" id="shelfBottom"><button id="shelfManage">Carpeta de moldes</button><button id="fromPatterns">Abrir archivo</button><button id="browseCad">Visor ADS / DXF</button><button id="saveOriginal" title="Conservar el original en este navegador sin la foto ni los retoques" hidden>Guardar base en Mis moldes</button></div>
+<div class="flex" id="shelfBottom"><button id="shelfManage" hidden>Gestionar carpeta</button><button id="fromPatterns" hidden>Abrir archivo</button><button id="browseCad">Visor ADS / DXF</button><button id="saveOriginal" title="Conservar el original en este navegador sin la foto ni los retoques" hidden>Guardar original</button></div>
+</div>
 </dialog>
 <dialog id="shelfZoom" aria-labelledby="zoomName">
 <div class="between"><h1 id="zoomName" aria-live="polite"></h1><button id="zoomClose">Cerrar <kbd>Esc</kbd></button></div>
@@ -811,7 +823,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <dialog id="linkLot" aria-labelledby="linkTitle">
 <div class="between"><h1 id="linkTitle">Carpeta de moldes</h1><button id="linkClose">Cerrar</button></div>
 <p>En Windows, pegá los ADS en <strong>Agregar moldes</strong> y abrí <strong>Abrir Hilvan con moldes</strong>. Cada inicio vuelve a leer la carpeta y sus subcarpetas.</p>
-<p>También podés elegir una carpeta para esta pestaña. Sus moldes aparecen en azul en <strong>Mis moldes → Carpeta ADS</strong>. Los archivos se leen en tu equipo. Guardá tus ediciones antes de cerrar.</p>
+<p>También podés elegir una carpeta para esta pestaña. Encontrá los moldes en <strong>Biblioteca → Carpeta ADS</strong>. Los archivos se leen en tu equipo.</p>
 <p id="linkState" role="status"></p>
 <details id="lotOmissions" hidden><summary id="lotOmittedCount"></summary><ul id="lotOmittedList"></ul></details>
 <progress id="linkProgress" hidden></progress>
@@ -1600,14 +1612,22 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 
 </main>
 <dialog id="libraryPanel" aria-labelledby="libraryTitle">
-<div class="between"><h1 id="libraryTitle">Mis bases</h1><button id="dismiss">Cerrar</button></div>
-<p>Elegí bases de remera de un mismo talle. Hilván compara la lectura de la foto con sus índices de forma y adapta una copia. Los archivos quedan en tu equipo.</p>
-<div class="flex"><label class="btn main">Cargar bases<input class="hidden" id="importBases" type="file" multiple accept=".json"></label><button id="useDemo">Usar ejemplos</button></div>
-<p class="sub">Hasta 30 bases o ediciones de Hilván 0.3 y 0.4 por lote. Cargar un lote adapta una copia con la última lectura y reemplaza la lista de esta sesión. No admite archivos de Audaces.</p>
+<div class="libraryContent">
+<div class="between"><h1 id="libraryTitle">Bases de remera</h1><button id="dismiss">Cerrar</button></div>
+<div id="libraryIntro" hidden>
+<p>Empezá una remera ajustable para usar las bases Entallada, Recta o Amplia, o cargar tus propias bases.</p>
+<button class="main" id="startLibraryTee">Crear remera ajustable</button>
+</div>
+<div id="libraryTee">
+<p>Elegí bases de un mismo talle. Si hay una lectura de foto, Hilván adapta una copia.</p>
+<div class="flex"><button class="main" id="chooseBases">Cargar bases</button><input hidden id="importBases" type="file" multiple accept=".json"><button id="useDemo">Usar ejemplos</button><span id="basesProgress" role="status"></span></div>
+<p class="sub">Hasta 30 bases o ediciones de Hilván 0.3 y 0.4. El nuevo lote reemplaza la lista de esta sesión.</p>
 <div id="baseList"></div><p id="libraryError" role="alert"></p>
 <div class="between"><b>Guardar el molde actual como base</b></div>
 <p class="sub">Incluye ajustes, curvas y escala. La foto se excluye.</p>
 <div class="flex"><input type="text" maxlength="48" id="baseName" placeholder="Nombre y talle" aria-label="Nombre y talle"><button id="makeBase">Guardar base</button></div>
+</div>
+</div>
 </dialog>
 <dialog id="cadPanel" aria-labelledby="cadHead">
 <div class="between"><h1 id="cadHead">Visor de moldes</h1><button id="cadClose">Volver a la mesa</button></div>

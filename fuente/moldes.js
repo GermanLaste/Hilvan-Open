@@ -1150,8 +1150,16 @@ function zoomShelf(index){
  $('zoomOpen').disabled=!svg;
  $('zoomError').textContent='';
  showComparison(item);
- if(!dialog.open)dialog.showModal()
+ if(!dialog.open){
+  const parent=zoomCatalog?$('catalogPanel'):$('patterns');
+  if(parent.open){
+   zoomReturn={parent,session:fileSession};
+   parent.close()
+  }
+  dialog.showModal()
+ }
 }
+let zoomReturn=null;
 $('zoomPrev').onclick=()=>zoomShelf(shelfIndex-1);
 $('zoomNext').onclick=()=>zoomShelf(shelfIndex+1);
 $('zoomClose').onclick=()=>$('shelfZoom').close();
@@ -1173,6 +1181,9 @@ $('zoomOpen').onclick=()=>{
  }catch(error){$('zoomError').textContent=error.message}
 };
 $('shelfZoom').onclose=()=>{
+ const previous=zoomReturn;
+ zoomReturn=null;
+ if(previous&&previous.session===fileSession&&!previous.parent.open)previous.parent.showModal();
  const index=shelfIndex;
  shelfIndex=-1;zoomItems=[];
  zoomPinned=null;showComparison(null);
@@ -1304,8 +1315,12 @@ function showShelf(){
  $('homeMain').textContent='Abrir principal · '+primary;
  showOriginalActions();
  const list=$('patternList'),entries=photoLot?.entries||[];
+ $('shelfTitle').textContent=({saved:'Guardados',folder:'Carpeta ADS',all:'Originales y carpeta',copies:'Contenido repetido'})[shelfSource];
+ $('folderLifetime').hidden=!entries.length||shelfSource==='saved'||shelfSource==='copies';
+ if($('patterns').open)syncLibrarySource('patterns',shelfSource==='copies'?'saved':shelfSource);
  for(const [id,source] of shelfFilters)$(id).setAttribute('aria-pressed',String(shelfSource===source));
- $('shelfAll').textContent='Todos · '+(originals.length+entries.length);
+ $('shelfAll').textContent='Ver originales y carpeta · '+(originals.length+entries.length);
+ $('shelfAll').hidden=!entries.length||!originals.length||shelfSource==='all';
  $('shelfSaved').textContent='Guardados · '+originals.length;
  $('shelfCopies').hidden=!repeatedOriginals.length&&shelfSource!=='copies';
  $('shelfFolder').textContent='Carpeta ADS · '+entries.length;
@@ -1324,9 +1339,10 @@ function showShelf(){
  list.replaceChildren();list.scrollTop=0;
  if(!count)list.textContent=query?'Sin coincidencias. Probá otro nombre, carpeta o talle.':
   shelfSource==='copies'?'Sin guardados de contenido idéntico. Se compara el archivo completo.':
-  shelfSource==='saved'?'Todavía no guardaste originales. Para agregar uno, abrilo y elegí Mis moldes → Guardar base en Mis moldes.':
+  shelfSource==='saved'?'Todavía no guardaste originales en este navegador. Abrí un molde y elegí Guardar original.':
+  shelfSource==='folder'?'Vinculá una carpeta para ver tus moldes ADS.':
   !$('saveOriginal').hidden?'Todavía no hay moldes en la biblioteca. Podés guardar la base actual o vincular una carpeta ADS.':
-  'Vinculá una carpeta de ADS o abrí un molde y elegí Mis moldes → Guardar base en Mis moldes.';
+  'Vinculá una carpeta de ADS o abrí un molde para guardar el original.';
  const queue=[];
  for(let i=shelfOffset;i<end;i++)list.append(shelfCard(shelfItems,i,queue));
  drawShelfPage(queue,$('patterns'))
@@ -1356,11 +1372,14 @@ $('saveOriginal').onclick=()=>{
  })
 };
 $('mainShortcut').onclick=$('homeMain').onclick=()=>openOriginal(originals.find(item=>item.main));
-$('myPatterns').onclick=()=>{
+function openOriginalLibrary(source){
  $('originalResult').textContent='';
- if(shelfSource==='saved'){shelfSource='all';shelfOffset=0;$('shelfSearch').value=''}
- shelf();$('patterns').showModal()
-};
+ if(shelfSource!==source){shelfSource=source;shelfOffset=0;$('shelfSearch').value=''}
+ showShelf();
+ openLibraryPanel('patterns',source);
+ shelf()
+}
+$('myPatterns').onclick=()=>openOriginalLibrary(shelfSource==='saved'?'all':shelfSource);
 $('closePatterns').onclick=()=>$('patterns').close();
 $('fromPatterns').onclick=()=>$('load').click();
 $('browseCad').onclick=()=>{$('patterns').close();$('cadOpen').onclick()};
@@ -1378,7 +1397,7 @@ function homeScreen(home){
  $('actions').hidden=home;
  $('homeButton').disabled=home;
  $('load').tabIndex=-1;
- $('library').hidden=home||!!pattern;
+ $('library').hidden=true;
  $('homeError').textContent='';
 }
 // Mismo orden y etiquetas en la mesa, el buscador y la consulta de catálogo.
@@ -1479,7 +1498,6 @@ function setPatternMode(){
  $('editor').classList.toggle('fromDxf',imported);
  $('patternTools').hidden=!imported;
  $('patternDetails').hidden=!imported&&!deskB;
- $('library').hidden=imported||$('editor').hidden;
  $('modes').children[0].textContent=imported?'Edición':'Propuesta';
  $('modes').children[2].textContent=imported?'Original':'Base';
  $('photoLabel').textContent=currentPhoto?'Cambiar foto':'Agregar foto';

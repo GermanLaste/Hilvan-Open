@@ -3594,7 +3594,8 @@ async function asyncChecks(){
    assert.deepEqual(saveState(),prior);assert(shelfDialog.open);
    thumb(folderRows()[0]).onclick();
    confirm=()=>false;$('zoomOpen').onclick();confirm=()=>true;
-   assert(zoom.open&&shelfDialog.open);assert.deepEqual(saveState(),prior);
+   // Cancelar el reemplazo conserva la vista ampliada sin apilar la biblioteca debajo.
+   assert(zoom.open&&!shelfDialog.open);assert.deepEqual(saveState(),prior);
    $('zoomOpen').onclick();await shelfQueue;assert(!zoom.open);
    assert(!shelfDialog.open&&pattern.ads&&pattern.estimatedCm&&mm===0);
    assert.equal(pattern.source.name,many[42].name);assert($('pinPattern').disabled);

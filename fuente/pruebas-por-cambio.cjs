@@ -22,7 +22,7 @@ const rules = [
   ['revision avisos-trazo', 'referencia escala', 'avisos-trazo ficha-tecnica'],
   ['ads cad', 'escala', 'archivos'],
   ['motor moldes mesa', 'escala referencia ajustes ficha-ia', 'archivos medidas-pieza'],
-  ['interfaz inicio ayuda', 'mesa referencia', 'interfaz'],
+  ['interfaz inicio ayuda', 'mesa referencia', 'interfaz biblioteca'],
   ['preferencias', 'mesa escala', 'tema'],
   ['ajuste-costuras', 'referencia costuras punos', 'costuras'],
   ['costuras costuras-catalogo', 'referencia costuras', 'costuras'],

@@ -63,7 +63,7 @@ function refreshFileMenu(){
  const {format,photo}=saveState(),source=fileSession.opened;
  $('fileFormat').textContent='Proyecto editable';
  $('fileContext').textContent='Guardá una copia editable '+(photo?'con foto.':currentPhoto?'sin la foto de sesión.':'sin foto.')+
-  (pattern?' Mis moldes conserva sólo la base original.':'')+
+  (pattern?' La biblioteca conserva solo el original.':'')+
   (source&&source!==format?' Guardá una copia aparte para conservar el archivo anterior.':'')+
   (sharedAdsScale()?' La escala compartida queda fuera del proyecto.':'')
 }
@@ -517,11 +517,13 @@ function redesk(live=false){
   if(!pattern&&b.h*u>98&&b.w*u>111)out+=text(x,y+19/u,'P'+String(n+1).padStart(2,'0')+'   /   '+p.length+' pts','var(--ink)',10);
   if(tool==='add')out+='<path d="'+contour(p)+'" data-piece="'+n+'" fill="none" data-hit="1" stroke="transparent" stroke-width="'+14/u+'"/>';
  }
+ let placementWarning='';
  if(pattern&&mode!=='base')for(const [index,placement] of pieceMeasures.locations().entries()){
   const outline=accessoryOutline(placement,scene);
   if(!outline)continue;
   const suggested=index>=(params.placements?.length||0);
   const {x,y,cx,cy,nodes,label,warning}=outline,color=warning?'var(--error)':suggested?'var(--guide)':'var(--mark)';
+  if(!suggested&&warning&&!placementWarning)placementWarning=warning;
   out+='<g class="'+(suggested?'suggestedMark':'accessoryMark')+'" pointer-events="none" transform="translate('+x+' '+y+') rotate('+placement.angle+')">'+
    '<path class="accessoryOutline" '+(tool==='move'?'data-placement="'+index+'" pointer-events="all" ':'')+'transform="translate('+(-cx)+' '+(-cy)+')" d="'+contour(nodes)+'" fill="'+color+
    '" fill-opacity=".15" stroke="'+color+'" stroke-width="'+2/u+'" stroke-dasharray="'+6/u+' '+3/u+'"/>'+
@@ -590,7 +592,8 @@ function redesk(live=false){
  stage.innerHTML=out+'</svg>';
  const help={seam:'Comparación de recorridos sin tolerancias ni embebido. '+(mm?'Escala de referencia.':'u = unidades de dibujo. Medí para calibrar.'),point:'Arrastrá un cuadrado o un tirador naranja. Rueda para acercar.',add:'Tocá el borde para dividir el tramo.',pan:'Arrastrá para desplazar la mesa.',move:'Arrastrá el interior de la pieza.',measure:'Elegí dos puntos para medir en línea recta.'};
  $('status').textContent=mode==='base'?'Original · Solo lectura':(mode==='both'?'Naranja punteado = original. ':'')+help[tool];
- if(pattern&&mode==='new'&&tool==='move')$('status').textContent=deskB?'':'Usá Ver pieza para acercar o Todas para volver al conjunto.';
+ if(pattern&&mode==='new'&&tool==='move')$('status').textContent=placementWarning?'⚠ '+placementWarning:
+  deskB?'':'Usá Ver pieza para acercar o Todas para volver al conjunto.';
  if(walking){
   $('status').textContent=(walkSlot<0?'Bordes sin ajuste por embebido.':walkStart?'Tocá el final del mismo borde.':'Tocá dos cuadrados o ingresá los números de punto.')+(dxfScale()?'':estimatedAds()?' Recorridos estimados en '+unit()+'.':' Sin escala. Usá Medir para calibrar.');
   if(!live)showWalks(all)

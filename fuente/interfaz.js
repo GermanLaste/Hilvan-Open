@@ -61,7 +61,7 @@ function setDeskB(enabled,opening=false){
   move($('deskPanels'),footer);
   move($('viewSettings'),$('deskToolbar'));
   const menu=$('deskMore').querySelector('div');
-  for(const id of ['pinPattern','catalogOpen','myPatterns'])move($(id),menu,$('fileChoices'));
+  move($('pinPattern'),menu,$('fileChoices'));
   if(!currentPhoto)foldReference(true)
  }else{
   while(deskSlots.length){
@@ -887,7 +887,7 @@ async function loadProjectFile(f){
  if(id!==requestId)return;
  if(/\.dxf$/i.test(f.name))return openPattern({name:f.name,text});
  const d=JSON.parse(text.replace(/^\uFEFF/,''));
- if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Elegí una edición JSON de Hilván o un DXF de texto.');
+ if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Elegí un proyecto de Hilván o un DXF de texto.');
  if(d?.format==='HilvanFicha1'||d?.format==='HilvanCambios1')throw Error('Para retomar el trabajo abrí la edición. Las propuestas se pegan en Modificar con IA → Respuesta.');
  if(['HilvanDXF1','HilvanDXF2','HilvanDXF3','HilvanDXF4','HilvanDXF5','HilvanDXF6','HilvanDXF7','HilvanDXF8','HilvanDXF9','HilvanADS1'].includes(d.format)){
   if(d.photo)await verifyPhoto(d.photo);
@@ -941,7 +941,80 @@ function replaceCatalog(list){
  $('desc').textContent='Propuesta con la última lectura disponible.';$('desc').dataset.cloud='';
  choose();fitAll();$('libraryPanel').close()
 }
+const libraryPanels=['catalogPanel','patterns','libraryPanel'];
+function syncLibrarySource(id,source){
+ const panel=$(id),nav=$('libraryChrome');
+ panel.dataset.source=source;
+ if(nav.parentElement!==panel)return;
+ for(const button of nav.querySelectorAll('[data-source]')){
+  button.setAttribute('aria-pressed',String(button.dataset.source===source))
+ }
+ $('includedCount').textContent=catalogEntries.length;
+ $('libraryFolder').textContent=photoLot?'Gestionar carpeta':'Vincular carpeta';
+ $('librarySize').textContent=$('textSize').textContent;
+ $('librarySize').setAttribute('aria-label',$('textSize').title)
+}
+function openLibraryPanel(id,source){
+ const panel=$(id),chrome=$('libraryChrome');
+ $('deskMore').open=false;
+ for(const other of libraryPanels)if(other!==id&&$(other).open)$(other).close();
+ panel.classList.toggle('libraryDialog',true);
+ if(panel.prepend){
+  panel.prepend(chrome);
+  chrome.hidden=false;
+  syncLibrarySource(id,source)
+ }
+ if(!panel.open)panel.showModal();
+ const content=panel.querySelector('.libraryContent');
+ content.scrollTop=0;
+ const field=id==='catalogPanel'?$('presetSearch'):id==='patterns'?($('patterns').classList.contains('noLibrary')?$('closePatterns'):$('shelfSearch')):$('dismiss');
+ field.focus({preventScroll:true})
+}
+$('libraryChrome').onclick=event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const {source,action}=button.dataset,panel=button.closest('dialog');
+ if(source==='included'||source==='favorites')return browseCatalog('',source==='favorites'?'Favoritos':'Todos');
+ if(source==='bases')return showLibrary();
+ if(source)return openOriginalLibrary(source);
+ if(action==='textSize'){
+  $('textSize').click();
+  syncLibrarySource(panel.id,panel.dataset.source);
+  return
+ }
+ if(action==='folder'){
+  const session=fileSession,previous=photoLot;
+  panel.close();
+  $('linkLot').dataset.fromLibrary='true';
+  $('linkLot').addEventListener('close',()=>{
+   delete $('linkLot').dataset.fromLibrary;
+   if(fileSession!==session)return;
+   if(previous!==photoLot)openOriginalLibrary('folder');
+   else panel.showModal()
+  },{once:true});
+  openLinkLot();
+  return
+ }
+ if(action==='open'){
+  if(panel.id!=='patterns')openOriginalLibrary('all');
+  $('load').click();return
+ }
+ panel.close();
+ if(action==='file'){
+  $('deskMore').open=true;
+  $('deskMore').querySelector('summary').focus()
+ }else $(action).click()
+};
+$('startLibraryTee').onclick=()=>{
+ if(drag||params&&!safeSwitch())return;
+ $('libraryPanel').close();
+ startTee(currentPhoto)
+};
 function showLibrary(){
+ const ready=!!params&&!pattern;
+ $('libraryIntro').hidden=ready;
+ $('libraryTee').hidden=!ready;
+ if(!ready)return openLibraryPanel('libraryPanel','bases');
  $('libraryError').textContent='';$('baseList').replaceChildren();
  $('makeBase').disabled=legacy||!params;
  $('useDemo').disabled=catalog===demos;
@@ -959,7 +1032,7 @@ function showLibrary(){
   pin.onclick=()=>{$('base').value=String(id);changeBase();$('libraryPanel').close()};row.append(pin);
   $('baseList').append(row)
  }
- $('libraryPanel').showModal()
+ openLibraryPanel('libraryPanel','bases')
 }
 $('library').onclick=showLibrary;
 $('dismiss').onclick=()=>$('libraryPanel').close();
@@ -974,9 +1047,21 @@ $('makeBase').onclick=()=>{
   $('libraryError').textContent='';$('libraryPanel').close()
  }catch(e){$('libraryError').textContent=e.message}
 };
+let baseLoad=0;
+function finishBaseLoad(){
+ baseLoad=0;
+ $('chooseBases').disabled=false;
+ $('basesProgress').textContent=''
+}
+$('libraryPanel').addEventListener('close',finishBaseLoad);
+$('chooseBases').onclick=()=>$('importBases').click();
 $('importBases').onchange=async e=>{
  const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;
  const id=++requestId;
+ baseLoad=id;
+ $('chooseBases').disabled=true;
+ $('libraryError').textContent='';
+ $('basesProgress').textContent='Leyendo archivos…';
  try{
   if(files.length>30||files.reduce((n,f)=>n+f.size,0)>48*1024*1024)throw Error('Máximo 30 archivos y 48 MB por lote.');
   const input=[];
@@ -984,8 +1069,10 @@ $('importBases').onchange=async e=>{
    const data=JSON.parse(await file.text());
    input.push({data,label:file.name})
   }
-  if(id===requestId&&$('libraryPanel').open)replaceCatalog(nativeList(input))
- }catch(err){if(id===requestId&&$('libraryPanel').open)$('libraryError').textContent='Se conservó el catálogo. '+(err instanceof SyntaxError?'JSON inválido.':err.message)}
+  if(id===requestId&&baseLoad===id&&$('libraryPanel').open)replaceCatalog(nativeList(input))
+ }catch(err){
+  if(id===requestId&&baseLoad===id&&$('libraryPanel').open)$('libraryError').textContent='Se conservó el catálogo. '+(err instanceof SyntaxError?'El archivo no es una base válida.':err.message)
+ }finally{if(baseLoad===id)finishBaseLoad()}
 };
 
 // En B las herramientas se activan. Guardar, restaurar, fijar y modificar
@@ -1028,8 +1115,8 @@ function commandMatches(query){
   list.push({name,route,aliases,run,reason,shortcut,action:action||run?.action||'Abrir'})
  };
  const photo=home?'photoStart':'deskPhoto';
- add('Catálogo',deskB?'Archivo':'Barra superior','buscar bases prendas moldes',panel('catalogOpen'));
- add('Mis moldes',deskB?'Archivo':'Barra superior','biblioteca guardados carpeta limpiar',panel('myPatterns'));
+ add('Biblioteca',home?'Inicio → Base':'Archivo','catálogo buscar bases prendas moldes favoritos',panel('catalogOpen'));
+ add('Guardados y carpeta','Biblioteca','mis moldes originales limpiar',panel('myPatterns'));
  add('Calcar prenda','Referencia · Marcar','calco trazar contorno de foto curva',()=>{
   referenceControl('markPhoto')();
   if($('markTools').hidden)$('markPhoto').click();
@@ -1041,19 +1128,19 @@ function commandMatches(query){
  add(currentPhoto?'Cambiar foto':'Agregar foto',home?'Inicio':'Archivo','imagen referencia pegar captura cargar'+(needPhoto?' interpretar comparar con mi lote':''),locate(photo));
  add('Crear remera ajustable',home?'Inicio':'Archivo','nueva base entallada recta amplia',locate(home?'teeStart':'deskTee'));
  add('Visor ADS / DXF','Archivo','audaces abrir carpeta capas editar copia',panel(home?'cadOpen':'deskCad'));
- add(photoLot?'Carpeta de moldes':'Vincular carpeta de moldes','Mis moldes','vincular desvincular biblioteca lote ADS'+(currentPhoto&&!photoLot?' comparar con mi lote':''),openLinkLot);
+ add(photoLot?'Carpeta de moldes':'Vincular carpeta de moldes','Biblioteca','vincular desvincular biblioteca lote ADS'+(currentPhoto&&!photoLot?' comparar con mi lote':''),openLinkLot);
  add('Ejemplos de remeras','Archivo','foto demostración',panel(home?'demoStart':'deskExamples'));
- add('Abrir principal','Archivo','estrella favorito',locate(home?'homeMain':'mainShortcut'),!primary&&'Marcá un original como principal en Mis moldes.');
- add('Mis bases','Archivo','importar guardar cargar base propia',panel('library'),needTee);
+ add('Abrir principal','Archivo','estrella favorito',locate(home?'homeMain':'mainShortcut'),!primary&&'Marcá un original como principal en Biblioteca.');
+ add('Bases de remera','Biblioteca','mis bases importar guardar cargar base propia',showLibrary);
  add('Cambiar base de remera','Documento','automática entallada recta amplia',locate('base'),needTee);
  if(!home)add('Volver al inicio','Hilván','cerrar mesa',locate('homeButton'));
 
  add('Buscar herramienta','Barra superior','buscador comandos',panel('commandOpen'));
  add('Ayuda','Barra superior','guía visual instrucciones',panel('guide'));
  add('Guardar proyecto','Barra superior','descargar JSON copia',locate('save'),needModel);
- add('Guardar base en Mis moldes','Mis moldes','biblioteca base guardar',()=>{
-  $('myPatterns').click();focus($('saveOriginal'))
- },needPattern||pattern.fromFolder&&'El molde pertenece a la carpeta local.'||original&&'Ya está guardado en Mis moldes.');
+ add('Guardar original','Biblioteca','mis moldes base guardar',()=>{
+  openOriginalLibrary('saved');focus($('saveOriginal'))
+ },needPattern||pattern.fromFolder&&'El molde pertenece a la carpeta local.'||original&&'Ya está guardado en la biblioteca.');
  if(pocketDesk.supports(pattern))add('Agregar detalle · Bolsillo aplicado','Pieza','parche ubicar accesorio',()=>pocketDesk.open(),mode==='base'&&'Volvé a Edición.');
  add('Revisar molde','Barra superior','control medidas errores simetría detalles cruces tolerancia',panel('reviewOpen'),needModel);
  add('Exportar copia','Barra superior','audaces DXF SVG cm mm descargar',panel('openExports'),needModel||exportBusy&&'Esperá a que termine la exportación.');

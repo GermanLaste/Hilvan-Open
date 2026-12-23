@@ -90,7 +90,7 @@ async function check(browser,blocked){
  if(!blocked){
   await pair('inicio');await page.reload();await ready();assert.equal(await theme(),'dark');
   await click('#guide');await page.fill('#guideSearch','puño');await pair('guia');await click('#guideClose');
-  await click('#catalogOpen');await pair('catalogo');await click('#closeCatalog');
+  await click('#homeCatalog');await pair('catalogo');await click('#closeCatalog');
  }
  await click('#homeJacket');
  const photo=process.argv[4]||{name:'ficticia.png',mimeType:'image/png',buffer:Buffer.from(await E(()=>{

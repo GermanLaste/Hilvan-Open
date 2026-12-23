@@ -1,13 +1,13 @@
 # Hilván · Plan de implementación de la interfaz
 
-Rama `codex/interfaz-hilvan` · Etapas 1 y 2 aprobadas · Etapa 3 implementada para revisión.
+Rama local `codex/interfaz-hilvan` · Etapas 1 a 3 aprobadas · Etapa 4 implementada para revisión.
 
 | Etapa | Alcance | Estado |
 | --- | --- | --- |
 | 1 | Plan y componentes | Aprobada |
 | 2 | Mesa, ajustes y avanzado | Aprobada. Se compactó la barra inferior y se redujeron textos repetidos. |
 | 3 | Datos del taller | [Guardado en el proyecto](etapa-3/guardado.md), ficha y aviso de faltantes implementados. |
-| 4 | Inicio y biblioteca | Pendiente. Incluye el acceso Foto desde Inicio. |
+| 4 | Inicio y biblioteca | [Recorridos integrados](etapa-4/recorridos.md). Incluye el acceso Foto desde Inicio. |
 | 5 | Foto a molde, revisión, exportación y ayuda | Pendiente. Incluye identificación con IA, comparación de bases, contorno con SAM 2 y corrección manual. |
 
 El [inventario](inventario.md) registra 158 capturas. Este plan reemplaza el orden anterior. Cada fila tiene una etapa responsable de integrar la pantalla. Un componente compartido puede prepararse antes. Las capturas son referencias de lo que Hilván ya hace. La aprobación de la base visual no implica que se hayan aprobado las demás pantallas.
@@ -17,7 +17,7 @@ El [inventario](inventario.md) registra 158 capturas. Este plan reemplaza el ord
 1. Contrastar cada recorrido con la fuente y el inventario. Reservar Penpot para las interfaces principales y esperar aprobación antes de integrarlas. Reutilizar los controles existentes para los avisos y los estados de carga, vacío, error y recuperación. Revisar la app a 1440 × 900 y 1280 px, con teclado, mouse y texto ampliado.
 2. Usar una sola apariencia. Cabecera blanco cálido, superficies oscuras, durazno para selección y acción, amarillo con icono y texto para advertencias. Unidad y Exportar en cabecera, también en modo normal. Mantener A+ y A−. Zoom flotante en el lienzo con −, porcentaje, + y Todas. Conservar controles y atajos. Los accesos a Exportar desde la barra y Archivo comparten una sola acción. Grilla de 8 px, texto desde 13 px, contraste AA, una familia de iconos. Revisar foco, teclado, mouse, texto ampliado y nombres largos.
 3. Reutilizar los eventos y el estado del proyecto. **Consultar antes de cambiar cálculos, lógica de moldería o formatos**, incluso extensiones opcionales del JSON. No deducir medidas físicas de fotos, mezclar escala con unidad ni autorizar corte. Mantener el trabajo local y las confirmaciones para compartir datos.
-4. Por etapa, correr el selector con rutas explícitas, las regresiones del flujo, la compilación de Windows y una prueba en Edge con datos ficticios. Comparar la entrada local con el HTML autónomo. Entregar capturas, resultados reales, simulaciones y pendientes. Hacer commits locales separados y esperar aprobación. Sin publicación ni empaquetado.
+4. Por etapa, correr el selector con rutas explícitas, las regresiones del flujo, la compilación de Windows y una prueba en Edge con datos ficticios. Comparar la entrada local con el HTML autónomo. Entregar capturas, resultados reales, simulaciones y pendientes. Publicar las etapas 3 y 4 en sus ramas autorizadas, sin compilados ni material privado. Esperar aprobación para la siguiente etapa.
 
 ## Problemas y responsables
 
@@ -107,6 +107,12 @@ Las capturas locales con prefijos `prenda`, `app-actual`, `archivo`, `avanzado` 
 - [Prueba en Edge](../fuente/test-ficha-tecnica-edge.cjs) con descarga y reapertura, proyecto anterior, error de escritura simulado, unidades, márgenes, PDF y comparación de contornos DXF y SVG. La reorganización general de Exportar queda en la etapa 5.
 
 ### 4 · Inicio y biblioteca
+
+- Inicio reúne Base, Foto y Archivo. La ilustración de Base muestra trazos de construcción e hilo. La de Foto usa una cámara con encuadre. La búsqueda rápida, recientes y prácticas reutilizan las acciones de la aplicación.
+- Desde la mesa se entra por Archivo → Biblioteca. La barra de navegación compartida permite cambiar de origen y volver de una ampliación sin apilar ventanas. La guía conserva los accesos al visor, la carpeta local y la edición de originales sobre copias.
+- [Prueba de la biblioteca](../fuente/test-biblioteca-edge.cjs) con navegación, favoritos, filtros, errores y cancelación con una ficha parcial. [Prueba del catálogo](../fuente/test-catalogo-edge.cjs) con contenido de las tarjetas y aviso al redibujar una marca que toca el borde.
+
+#### Alcance del inventario
 
 - Diseñar inicio limpio y con recientes, biblioteca vacía, filtros, sin resultados, carga, fallo de carpeta, reemplazo con edición abierta, detalle, comparación y visor. Mantener la procedencia de las bases y los créditos.
 - Integrar [catálogo](../fuente/catalogo.js), `showLibrary`, `commandMatches`, `loadProjectFile`, `openOriginal`, [visor CAD](../fuente/cad.js) y [lote](../fuente/foto-lote.js). Conservar los originales solo por decisión de la persona. Mantener separados ADS experimental, DXF y bases ajustables.

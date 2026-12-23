@@ -14,8 +14,8 @@ Las 158 capturas muestran estados y recorridos. **74 se mantienen, 33 se fusiona
 | Editar un molde | Piezas, lienzo, ajuste y una barra inferior | Cambios de medida, avisos, precisión y controles por herramienta | Integrado |
 | Revisar | Revisar en la cabecera y Revisión por tarea en el panel | Informe general o tarea puntual según el acceso | Integrado en la mesa |
 | Completar la ficha | Pieza, borde seleccionado y campos del taller | Usar 2 o 4, copiar a pendientes, revisar excepciones y recuperar datos | [Guardado en el proyecto](etapa-3/guardado.md) |
-| Empezar | Base, Foto, Archivo | Recientes, ejemplos y prácticas | Propuesta · etapa 4 |
-| Elegir una base | Una biblioteca con búsqueda | Procedencia, carpeta, comparación y protección del original | Propuesta · etapa 4 |
+| Empezar | Base, Foto, Archivo | Recientes, ejemplos y prácticas | Integrado · etapa 4 |
+| Elegir una base | Una biblioteca con búsqueda | Procedencia, carpeta, comparación y protección del original | [Integrado · etapa 4](etapa-4/recorridos.md) |
 | Trabajar con una foto | Referencia y elección manual | Calco, IA, SAM 2 y revisión de resultados | Propuesta · etapa 5 |
 | Preparar una salida | Elegir formato y comprobar escala | Pendientes, vista previa y opciones específicas | Aviso en etapa 3 · Salida en etapa 5 |
 
@@ -431,4 +431,4 @@ Estos casos surgen del código. No se cuentan como capturas adicionales.
 
 ## Alcance de la revisión
 
-Las capturas documentan la interfaz anterior. Las correcciones y sus etapas se detallan en el [plan de implementación](implementacion.md). La mesa ya incorpora cambios de jerarquía, escala visible, textos de proyecto y correcciones de concordancia. La etapa 3 incorpora los datos del taller al proyecto. Las etapas 4 y 5 siguen pendientes.
+Las capturas documentan la interfaz anterior. Las correcciones y sus etapas se detallan en el [plan de implementación](implementacion.md). La mesa ya incorpora cambios de jerarquía, escala visible, textos de proyecto y correcciones de concordancia. La etapa 3 incorpora los datos del taller al proyecto. La etapa 4 integra Inicio y Biblioteca. Sigue pendiente la etapa 5.

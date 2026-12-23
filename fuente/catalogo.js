@@ -349,7 +349,8 @@ function refreshCatalogLot(){
  catalogLotFilter.textContent=folderCategory+' · '+count;
  catalogSavedFilter.hidden=!originals.length;
  catalogSavedFilter.textContent=savedCategory+' · '+originals.length;
- $('homeCatalog').textContent='Explorar '+catalogEntries.length+' moldes incluidos'+(count?' + '+count+' de carpeta':'');
+ $('homeCatalog').title=catalogEntries.length+' moldes incluidos'+(count?' y '+count+' de carpeta':'');
+ if(!$('homeSearch').value.trim())$('searchCatalog').textContent=catalogEntries.length+' moldes';
  $('catalogLotGrid').replaceChildren();$('catalogLot').hidden=true;
  if(!count&&category===folderCategory||!originals.length&&category===savedCategory)category='Todos';
  if($('catalogPanel').open)filterPresets()
@@ -364,20 +365,21 @@ function drawCatalogLot(){
  const matches=shelfMatches($('presetSearch').value,source);
  const items=source==='all'?matches.filter(item=>item.path||item.main):matches;
  const count=items.length;
- if(!count)return;
+ if(!count)return 0;
  showCleanup($('catalogCleanup'),items,source==='saved');
  catalogLotOffset=Math.min(catalogLotOffset,Math.floor((count-1)/shelfLimit)*shelfLimit);
  const end=Math.min(count,catalogLotOffset+(sample?4:shelfLimit)),queue=[];
  $('catalogLot').hidden=false;
  $('catalogLot').classList.toggle('savedLot',source==='saved');
- $('catalogLotCount').textContent=(sample?folderCategory:category==='Todos'?'Mis moldes':category)+' · '+count+(count===1?' molde local':' moldes locales');
+ $('catalogLotCount').textContent=(sample?folderCategory:category==='Todos'?'Originales y carpeta':category)+' · '+count+(count===1?' molde local':' moldes locales');
  $('catalogAllAds').hidden=!sample||count<=4;
  $('catalogLotNav').hidden=sample||count<=shelfLimit;
  $('catalogLotPage').textContent=(catalogLotOffset+1)+'–'+end+' de '+count;
  $('catalogLotPrev').disabled=!catalogLotOffset;
  $('catalogLotNext').disabled=end===count;
  for(let i=catalogLotOffset;i<end;i++)grid.append(shelfCard(items,i,queue,true));
- drawShelfPage(queue,$('catalogPanel'))
+ drawShelfPage(queue,$('catalogPanel'));
+ return count
 }
 function focusCatalogLot(index){
  const offset=Math.floor(index/shelfLimit)*shelfLimit;
@@ -414,22 +416,25 @@ function presetCoverage(entry){
 function showPresets(){
  const matches=matchPreset($('presetSearch').value);
  const grid=$('presetGrid');
+ let hasDetails=false;
  const sport=category==='Deportiva';
  $('sportOptions').hidden=!sport;
  const type=sport&&$('sportType').value;
  const extra=sport&&sportExtras.find(([label])=>label===$('sportExtra').value);
  grid.replaceChildren();
  grid.hidden=category===folderCategory||category===savedCategory;
- $('coverageFilter').hidden=grid.hidden;
+ $('toggleCatalogFilters').hidden=grid.hidden;
+ if(grid.hidden)expandCatalogFilters(false);
  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const query=grid.hidden?'':fold($('coverageSearch').value.trim());
  const words=query.split(/\s+/).filter(w=>!['de','del','el','la','y'].includes(w));
+ $('filterLabel').textContent=query?'Filtros · 1':'Filtros';
+ const localCount=query?0:drawCatalogLot();
  if(query)$('catalogLot').hidden=true;
- else drawCatalogLot();
  grid.classList.toggle('featured',category==='ESPECIAL');
  $('catalogIntro').textContent=grid.hidden?'Tocá una miniatura para ampliarla. Podés recorrer los resultados con las flechas.':category==='ESPECIAL'?
   'Moldes de autor. Revisá los créditos, dobleces y condiciones de cada diseño en Origen y licencia.':
-  'Elegí un molde para editar una copia. Verificá medidas y márgenes con el modelista.';
+  'Elegí un molde para editar una copia.';
  if(sport)$('catalogIntro').textContent=extra?
   'Solo bases compatibles. El bolsillo se agrega como pieza aparte. Ajustá tamaño y ubicación antes de revisar las uniones.':
   'Podés sumar bolsillos a las 40 bases nuevas. Medidas de borrador sin márgenes ni talle validado.';
@@ -464,7 +469,9 @@ function showPresets(){
    status.textContent=extra?'Incluye el bolsillo extra':'Admite bolsillo extra';button.append(status)
   }
   if(entry.detail){
-   const detail=document.createElement('span');detail.className='sub';
+   hasDetails=true;
+   button.title=entry.detail;
+   const detail=document.createElement('span');detail.className='presetDetail';
    detail.textContent=entry.detail;button.append(detail)
   }
   if(publication){
@@ -479,47 +486,80 @@ function showPresets(){
   const card=document.createElement('div');card.className='presetCard';
   card.append(button);addFavorite(card,base);grid.append(card)
  }
- $('coverageStatus').textContent=(query?grid.children.length+' de las bases incluidas · ':'')+'Buscá uniones automáticas o de diseño. Los recorridos A/B se marcan a mano.';
- if(sport)$('sportCount').textContent=grid.children.length?grid.children.length+(grid.children.length===1?' base':' bases'):'Sin coincidencias. Probá quitar un filtro.'
- $('catalogError').textContent=grid.children.length||!$('catalogLot').hidden?'':category==='Favoritos'&&!favorites.size?'Marcá la estrella de un molde incluido para verlo acá.':'Probá otro nombre o elegí Todos para buscar en todo el catálogo.';
+ $('coverageStatus').textContent='Buscá uniones automáticas o de diseño. Los recorridos A/B se marcan a mano.';
+ const count=grid.children.length;
+ $('presetDetails').hidden=!hasDetails;
+ const empty=!count&&!localCount,noStars=category==='Favoritos'&&!favorites.size;
+ $('catalogTitle').textContent=grid.hidden||category==='Favoritos'?category:'Incluidos';
+ $('catalogCount').textContent=grid.hidden?'':count+(count===1?' resultado':' resultados');
+ $('catalogIntro').hidden=empty;
+ $('catalogError').textContent=!empty?'':noStars?'Marcá la estrella de un molde para encontrarlo acá.':'No encontramos moldes con esos filtros.';
+ $('resetCatalog').hidden=!empty&&!query&&!type&&!extra;
+ $('resetCatalog').textContent=noStars?'Ver incluidos':'Limpiar filtros'
 }
 function filterPresets(offset=0){
  catalogLotOffset=offset;
- for(const button of $('categories').children){
-  const active=button.dataset.style===category;
-  button.classList.toggle('active',active);
-  button.setAttribute('aria-pressed',String(active))
- }
- $('catalogPanel').scrollTop=0;
+ $('categories').value=category;
+ if($('catalogPanel').open)syncLibrarySource('catalogPanel',category==='Favoritos'?'favorites':'included');
+ $('catalogContent').scrollTop=0;
  showPresets()
 }
-for(const style of ['Todos','Favoritos',folderCategory,savedCategory,'ESPECIAL',...new Set(presets.map(preset=>preset[0]))]){
- const button=document.createElement('button');
- button.textContent=style;
- button.dataset.style=style;
- if(style==='Favoritos')button.id="favoriteTab";
- if(style===folderCategory)catalogLotFilter=button;
- if(style===savedCategory)catalogSavedFilter=button;
- button.onclick=()=>{category=style;$('sportExtra').value=$('sportType').value='';filterPresets()};
- $('categories').append(button)
+function selectPresetCategory(style){
+ category=style;
+ $('sportExtra').value=$('sportType').value='';
+ if(style===folderCategory||style===savedCategory)$('coverageSearch').value='';
+ filterPresets()
 }
+for(const style of ['Todos','Favoritos',folderCategory,savedCategory,'ESPECIAL',...new Set(presets.map(preset=>preset[0]))]){
+ const option=document.createElement('option');
+ option.textContent=style==='Todos'?'Todas las categorías':style==='ESPECIAL'?'Especial':style;
+ option.value=style;
+ if(style==='Favoritos')option.id='favoriteTab';
+ if(style===folderCategory)catalogLotFilter=option;
+ if(style===savedCategory)catalogSavedFilter=option;
+ option.onclick=()=>{if(category!==style)selectPresetCategory(style)};
+ $('categories').append(option)
+}
+$('categories').onchange=()=>selectPresetCategory($('categories').value);
+function expandCatalogFilters(show){
+ $('coverageFilter').hidden=!show;
+ $('toggleCatalogFilters').setAttribute('aria-expanded',String(show));
+ if(show)$('coverageSearch').focus()
+}
+$('toggleCatalogFilters').onclick=()=>expandCatalogFilters($('coverageFilter').hidden);
+$('presetDetails').onclick=()=>{
+ const expanded=$('presetGrid').classList.toggle('showDetails');
+ $('presetDetails').setAttribute('aria-expanded',String(expanded));
+ $('presetDetails').textContent=expanded?'Ocultar detalles':'Ver detalles'
+};
+$('resetCatalog').onclick=()=>{
+ $('presetSearch').value=$('coverageSearch').value='';
+ const retain=category===folderCategory||category===savedCategory||category==='Favoritos'&&favorites.size;
+ selectPresetCategory(retain?category:'Todos');
+ $('presetSearch').focus()
+};
 $('presetSearch').oninput=()=>filterPresets();
 $('coverageSearch').value='';
 $('coverageSearch').oninput=()=>filterPresets();
-function browseCatalog(query=''){
+function browseCatalog(query='',initialCategory='Todos'){
  $('keepRefRow').hidden=!params||!currentPhoto;
  $('keepRef').checked=true;
- category='Todos';
+ category=initialCategory;
  $('sportExtra').value=$('sportType').value='';
  $('presetSearch').value=query;
  $('coverageSearch').value='';
- $('catalogPanel').showModal();
+ expandCatalogFilters(false);
+ openLibraryPanel('catalogPanel',category==='Favoritos'?'favorites':'included');
  refreshCatalogLot()
 }
 $('catalogOpen').onclick=$('homeCatalog').onclick=()=>browseCatalog();
 $('closeCatalog').onclick=()=>$('catalogPanel').close();
 function showHomeMatches(){
  const query=$('homeSearch').value.trim();
+ // Las sugerencias en blanco van dentro de Prácticas. Al buscar, los resultados vuelven junto al campo.
+ const host=$(query?'homeMatches':'homeExtras');
+ if($('startResults').parentElement!==host)host.append($('startResults'));
+ $('searchCatalog').textContent=query?'Ver todos':catalogEntries.length+' moldes';
  const results=query?catalogEntries.filter(matchPreset(query)):
   ['Remera boxy','Jogger','Saco de solapa'].map(name=>catalogEntries.find(entry=>entry.name===name)).filter(Boolean);
  $('sampleCount').textContent=!query?'Bases para empezar':!results.length?'Sin coincidencias en las bases incluidas. Probá otra prenda.':
