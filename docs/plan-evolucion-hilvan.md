@@ -520,3 +520,19 @@ Pasaron el selector, la prueba de piezas y el recorte en Edge. Se verificaron do
 ### Etapa 8 · Coste del índice de búsqueda
 
 La comparación con 99d77af conservó las 750 coincidencias para la consulta común en 1500 fichas ficticias. En cinco procesos por versión la mediana de la búsqueda repetida bajó de 8,20 a 1,94 ms. La primera pasó de 21,05 a 27,07 ms y el incremento de memoria retenida pasó de 50,62 a 1105,17 KiB. Método y alcance en [Validación](validacion.md). Estos datos sólo cubren el filtrado de fichas en Node. Queda medir la biblioteca completa con archivos autorizados y miniaturas en el equipo del taller.
+
+### Sexta pasada · Resumen para el taller
+
+Al abrir **Hilvan.html** probá ocultar y volver a mostrar **Marcar** en el calco de práctica. La silueta sigue disponible hasta que la aceptes o la descartes. En **Mis moldes**, repetir la búsqueda de variantes con la misma referencia aprovecha los recuentos anteriores. En **Revisar molde**, un paño separado por color se puede mover entero y volver a dividir. La mesa indica el número del recorte y mantiene los colores y recorridos cuando logra reconocer la pieza completa. Revisá siempre los bordes, la escala y los piquetes.
+
+Se reemplazaron el recálculo repetido de variantes, el descarte involuntario al ocultar la práctica y la restricción que impedía recortar después de mover un paño aislado. Se conservan las herramientas, los originales y los lectores anteriores. La secuencia nueva se guarda en HilvanDXF9. Se revisó el inventario de licencias. Sólo se usaron fuentes existentes y figuras ficticias propias. Siguen vigentes los avisos y créditos anteriores. No cambiaron los contratos de IA.
+
+### Integración y continuidad · 96 % estimado
+
+La compilación de las cuatro mesas en Windows tardó 156,98 s. Pasaron el conector simulado sin red, las pruebas rápidas, el selector y las métricas sobre 100 registros ficticios. La primera ejecución en Edge apuntó por error a un HTML temporal anterior, que falló en las tres funciones nuevas. Se repitió con el archivo correcto y se verificó su identidad con el HTML instalado en la raíz.
+
+Pasaron en Edge foto a molde, interfaz de 320 a 1440 px, costuras de 123 bases con descarga y reapertura, recortes, bocetos de 24 familias, piezas, tramos y archivos con destino simulado. La diferencia numérica de los dos perímetros exportados en mm y cm fue inferior a 0,001 mm. La interfaz también pasó en la plantilla.
+
+Retomar en codex/evolucion-hilvan. Referencia inicial 99d77af, comienzo de esta pasada 013962d y último cambio del programa b77d2d0. La estimación describe avance funcional. Quedan fuera los cambios ajenos de .gitignore, las notas locales y el plan maestro. No hubo publicación, etiqueta ni paquete.
+
+El siguiente paso es aplicar el [protocolo de validación](validacion.md) a las 100 fotos autorizadas con anotación independiente y bases aceptables. Comparar las dos versiones en los mismos casos. Quedan las pruebas con material real del taller, lector de pantalla y teléfono físico, la IA real con autorización de envío, importación en Audaces, tabla de talles revisada, evaluación del modelista y muestra confeccionada. La simulación no acredita esos resultados. Consultar [pendientes](pendientes.md) para los casos de geometría que requieren referencias adicionales.

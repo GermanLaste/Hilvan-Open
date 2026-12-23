@@ -6,7 +6,9 @@
 
 Ya se probaron digitalmente la detección de siluetas aisladas, el calco de práctica, las líneas interiores, los encuadres y el traslado de pares completos y divididos tras dos recortes sucesivos. En **Recorridos entre paños** se pueden comprobar los tramos dibujados en orden. La revisión comprueba guías de un solo paño después de editarlo. Mis moldes reconoce giros y puntos intermedios en rectas.
 
-Se revisan los recorridos declarados del catálogo después de un recorte por color reconocido y se comprueban las guías de varios tramos. La biblioteca distingue coincidencias estrictas de posibles variantes con otra cantidad de vértices. Queda contrastar curvas de taller, las uniones de recortes encadenados que ya no se puedan reconstruir y las guías sin propietario único. Para contrastar la detección y comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
+Se revisan los recorridos declarados del catálogo después de recortes sucesivos por color, incluso al mover un paño completo antes de subdividirlo. Se comprobaron hasta cinco paños de una pieza con el archivo reabierto. Si se pierde un paño, falta el origen en un archivo antiguo o no coincide el contorno, queda pendiente la revisión manual. Tampoco se atribuyen guías sin propietario único.
+
+La biblioteca distingue coincidencias estrictas de posibles variantes con otra cantidad de vértices y reutiliza los recuentos al repetir la consulta con la misma referencia. Queda contrastar las curvas del taller. Para evaluar la detección y la comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
 
 El [registro de evolución](plan-evolucion-hilvan.md#registro-de-trabajo) distingue las funciones incorporadas en la rama local y los ensayos que siguen abiertos. Priorizar fotos autorizadas con más de una prenda, mangas parcialmente tapadas, pinzas y líneas de contraste sin costura. Comparar una segunda distancia real en calcos y revisar las uniones con un modelista.
 
