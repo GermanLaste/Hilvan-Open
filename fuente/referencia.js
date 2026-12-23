@@ -4,6 +4,7 @@ const referenceMarks=(()=>{
  const layer=$('photoLayer'),tools=$('markTools'),mode=$('markMode'),image=$('picture');
  let marks=[],past=[],future=[],gesture=null,original=null,edges=null,open=false;
  const region=()=>marks.find(m=>m.kind==='region');
+ const distances=new WeakMap();
  let cursor=null,keyboardStart=null;
  function layout(w,h,[x,y]){
   if(!open)return;
@@ -42,18 +43,45 @@ const referenceMarks=(()=>{
   const result=[];let nodes=[];
   for(const m of list)if(m.kind==='trace'){
    const p=[w*m.a[0],h*m.a[1]],handle=[w*m.b[0],h*m.b[1]];
-   nodes.push({p,handle});
+   const incoming=m.incoming?[w*m.incoming[0],h*m.incoming[1]]:mix(p,handle,-1);
+   nodes.push({p,handle,incoming,mark:m});
    if(m.close){result.push({nodes,closed:true});nodes=[]}
   }
   if(nodes.length)result.push({nodes,closed:false});
   for(const part of result)part.nodes.forEach((a,i,ns)=>{
    const b=next(ns,i);
    if(!part.closed&&b===ns[0])return;
-   if(dist(a.handle,a.p)||dist(b.handle,b.p)){
-    a.r=a.handle;b.l=mix(b.p,b.handle,-1)
+   if(dist(a.handle,a.p)||dist(b.incoming,b.p)){
+    a.r=a.handle;b.l=b.incoming
    }
   });
   return result
+ }
+ function insertPoint(p){
+  const {width:w,height:h}=layer.getBoundingClientRect();
+  const target=[w*p[0],h*p[1]],relative=([x,y])=>[x/w,y/h];
+  let best=null;
+  for(const {nodes,closed} of contours(marks,w,h)){
+   if(nodes.length<2)continue;
+   const hit=nearest(nodes,target);
+   if(!closed&&hit.i===nodes.length-1)continue;
+   if(hit.d<18&&(!best||hit.d<best.d))best={...hit,nodes}
+  }
+  if(!best||marks.length>=120){$('markHint').textContent=marks.length>=120?'Límite de 120 marcas.':'Tocá sobre un borde del calco.';return}
+  const {nodes,i,t}=best,a=nodes[i],b=next(nodes,i);
+  const q=curve(nodes,i,t);
+  if(Math.min(dist(q,a.p),dist(q,b.p))<3){$('markHint').textContent='Elegí un punto más alejado del extremo.';return}
+  // El motor subdivide la curva. Cada mitad conserva su propia tangente.
+  split(nodes,i,t);
+  const mid=nodes[i+1],added={kind:'trace',a:relative(mid.p),b:relative(mid.r||mid.p),close:a.mark.close};
+  const updated=marks.slice(),start=marks.indexOf(a.mark);
+  updated[start]={...a.mark,close:false};
+  if(mid.r){
+   added.incoming=relative(mid.l);
+   Object.assign(updated[start],{b:relative(a.r),incoming:relative(a.incoming)});
+   updated[marks.indexOf(b.mark)]={...b.mark,incoming:relative(b.l)}
+  }
+  updated.splice(start+1,0,added);save(updated)
  }
  function traceDrawing(list,ctx,w,h){
   for(const {nodes,closed} of contours(list,w,h)){
@@ -102,7 +130,7 @@ const referenceMarks=(()=>{
   const list=gesture?.preview||marks;
   overlay(ctx,w,h,list);
   if(show)traceDrawing(list,ctx,w,h);
-  if(show)for(const {kind,a,b,nature} of list){
+  if(show)for(const {kind,a,b,nature,incoming} of list){
    const x=a[0]*w,y=a[1]*h,u=b[0]*w,v=b[1]*h;
    ctx.strokeStyle=({scale:'#ffdc58',hidden:'#ff8768',trace:'#f98cd8',fold:'#82adff',dart:'#ff9860',seam:'#ffffff'})[kind]||'#34edd1';
    ctx.lineWidth=5;ctx.beginPath();
@@ -110,6 +138,7 @@ const referenceMarks=(()=>{
     ctx.fillStyle=kind==='hidden'?'#95231966':'#00988222';
     ctx.fillRect(x,y,u-x,v-y);ctx.rect(x,y,u-x,v-y)
    }else{ctx.moveTo(x,y);ctx.lineTo(u,v)}
+   if(incoming){ctx.moveTo(x,y);ctx.lineTo(incoming[0]*w,incoming[1]*h)}
    ctx.stroke();
    if(kind==='line'&&nature){
     ctx.font='bold 24px sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#132736';ctx.fillStyle='white';
@@ -118,7 +147,9 @@ const referenceMarks=(()=>{
     ctx.strokeText(nature,tx,ty);ctx.fillText(nature,tx,ty);
     ctx.strokeStyle='#34edd1';ctx.lineWidth=5
    }
-   for(const [px,py] of [[x,y],[u,v]]){
+   const ends=[[x,y],[u,v]];
+   if(incoming)ends.push([incoming[0]*w,incoming[1]*h]);
+   for(const [px,py] of ends){
     ctx.beginPath();ctx.arc(px,py,10,0,2*Math.PI);ctx.fillStyle='#122833';ctx.fill();ctx.stroke()
    }
   }
@@ -134,7 +165,10 @@ const referenceMarks=(()=>{
   const last=contours(marks,w,h).at(-1);
   $('markNature').hidden=mode.value!=='line';
   hints.line='Elegí el indicio y arrastrá. Para corregir una línea, tocá un extremo con el nuevo indicio.';
-  $('traceTools').hidden=!last&&!['trace','scale'].includes(mode.value);
+  hints.insert='Tocá un borde para dividirlo sin cambiar su forma.';
+  hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
+  $('traceTools').hidden=!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
+  showDistances();
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
   $('traceSmooth').disabled=!last||last.nodes.length<3;
   $('traceMirror').disabled=!last?.closed;
@@ -149,7 +183,7 @@ const referenceMarks=(()=>{
   const r=layer.getBoundingClientRect();
   let best=18,hit=null;
   marks.forEach((m,i)=>{
-   for(const key of ['a','b']){
+   for(const key of m.incoming?['a','b','incoming']:['a','b']){
     const d=Math.hypot((p[0]-m[key][0])*r.width,(p[1]-m[key][1])*r.height);
     if(d<best){best=d;hit={i,key}}
    }
@@ -179,7 +213,7 @@ const referenceMarks=(()=>{
   }
   if(!$('markShow').checked||mode.value==='pan')return;
   const r=layer.getBoundingClientRect(),event=p=>({clientX:r.left+p[0]*r.width,clientY:r.top+p[1]*r.height,pointerId:-1,button:0});
-  if(!keyboardStart&&!['trace','point','erase'].includes(mode.value)){
+  if(!keyboardStart&&!['trace','insert','point','erase'].includes(mode.value)){
    keyboardStart=cursor;$('markHint').textContent='Elegí el segundo extremo con las flechas y pulsá Enter.';return
   }
   layer.onpointerdown(event(keyboardStart||cursor));layer.onpointerup(event(cursor));keyboardStart=null
@@ -187,6 +221,7 @@ const referenceMarks=(()=>{
  layer.onpointerdown=e=>{
   if(e.button!==0||gesture)return;
   const a=position(e),kind=mode.value,hit=nearestEnd(a);
+  if(kind==='insert')return insertPoint(a);
   if(kind==='erase'){
    if(!hit)return;
    const m=marks[hit.i],rest=marks.filter((_,i)=>i!==hit.i);
@@ -210,9 +245,10 @@ const referenceMarks=(()=>{
   const {kind,a,hit}=gesture,b=position(e);
   if(kind==='move'){
    gesture.preview=marks.map((m,i)=>i!==hit.i?m:m.kind==='point'?{kind:m.kind,a:b,b}:
-    m.kind==='trace'&&hit.key==='a'?{...m,a:b,b:plus(b,minus(m.b,m.a))}:{...m,[hit.key]:b})
+    m.kind==='trace'&&hit.key==='a'?{...m,a:b,b:plus(b,minus(m.b,m.a)),
+     incoming:m.incoming&&plus(b,minus(m.incoming,m.a))}:{...m,[hit.key]:b})
   }else{
-   const rest=['region','scale'].includes(kind)?marks.filter(m=>m.kind!==kind):marks;
+   const rest=['region','scale','checkScale'].includes(kind)?marks.filter(m=>m.kind!==kind):marks;
    const nature=kind==='line'?$('markLine').value:undefined;
    gesture.preview=[...rest,{kind,a,b:kind==='point'?a:b,nature}]
   }
@@ -227,7 +263,7 @@ const referenceMarks=(()=>{
    if(!hit||marks[hit.i].kind!=='line')return paint();
    return save(marks.map((m,i)=>i===hit.i?{...m,nature:$('markLine').value}:m))
   }
-  if(next.some(m=>m.kind==='scale'&&dist(m.a,m.b)<.005))return paint();
+  if(next.some(m=>['scale','checkScale'].includes(m.kind)&&dist(m.a,m.b)<.005))return paint();
   if(next.some(({kind,a,b})=>['region','hidden'].includes(kind)&&(Math.abs(a[0]-b[0])*image.naturalWidth<8||Math.abs(a[1]-b[1])*image.naturalHeight<8)))return paint();
   save(next)
  };
@@ -241,25 +277,66 @@ const referenceMarks=(()=>{
   if(action==='mirror'){
    if(marks.length+piece.length>120)return;
    const flip=([x,y])=>[1-x,y];
-   save(marks.concat(piece.map(m=>({...m,a:flip(m.a),b:flip(m.b)}))));return
+   save(marks.concat(piece.map(m=>({...m,a:flip(m.a),b:flip(m.b),incoming:m.incoming&&flip(m.incoming)}))));return
   }
   save(marks.map(m=>{
    const i=piece.indexOf(m);if(i<0)return m;
    if(action==='close')return i===piece.length-1?{...m,close:true}:m;
    const d=minus(next(piece,i).a,piece.at(i-1).a);
-   return {...m,b:plus(m.a,d.map(v=>v/6))}
+   return {...m,b:plus(m.a,d.map(v=>v/6)),incoming:undefined}
   }))
  }
  $('traceClose').onclick=()=>editLast('close');
  $('traceSmooth').onclick=()=>editLast('smooth');
  $('traceMirror').onclick=()=>editLast('mirror');
+ const measureFields={scale:['traceLength'],checkScale:['traceCheck','traceTolerance']};
+ function calibration(){
+  const w=image.naturalWidth,h=image.naturalHeight;
+  const scale=marks.find(m=>m.kind==='scale'),check=marks.find(m=>m.kind==='checkScale');
+  const pixels=m=>Math.hypot((m.a[0]-m.b[0])*w,(m.a[1]-m.b[1])*h);
+  const length=Number($('traceLength').value);
+  if(!scale||!(length>=1&&length<=10000))return {error:'Trazá una referencia de escala e ingresá su distancia conocida en mm.'};
+  const factor=length/pixels(scale);
+  if(!check)return {factor};
+  const control=Number($('traceCheck').value),raw=$('traceTolerance').value,tolerance=Number(raw);
+  if(!(control>=1&&control<=10000)||!raw||!Number.isFinite(tolerance)||tolerance<0)
+   return {error:'Ingresá la segunda distancia en mm y la tolerancia admitida.'};
+  const projected=factor*pixels(check),delta=Math.abs(projected-control);
+  const report='Control calculado '+projected.toFixed(2)+' mm · diferencia '+delta.toFixed(2)+' mm.';
+  if(delta>tolerance+1e-9)return {error:report+' Supera la tolerancia. Revisá ambas referencias y la perspectiva.'};
+  return {factor,report:report+' Dentro de tu tolerancia.'}
+ }
+ function reportDistance(){
+  const result=$('traceResult');
+  if(result.hidden)return;
+  const {report,error}=calibration();result.textContent=error||report
+ }
+ function showDistances(){
+  for(const [kind,fields] of Object.entries(measureFields)){
+   const mark=marks.find(m=>m.kind===kind);
+   for(const id of fields){
+    const input=$(id),value=distances.get(mark)?.[id]||'';
+    if(input.value!==value)input.value=value;
+    input.disabled=!mark
+   }
+   if(kind==='checkScale')$('traceCheckRow').hidden=$('traceToleranceRow').hidden=$('traceResult').hidden=!mark
+  }
+  reportDistance()
+ }
+ for(const [kind,fields] of Object.entries(measureFields))for(const id of fields){
+  $(id).oninput=()=>{
+   const mark=marks.find(m=>m.kind===kind);
+   if(mark)distances.set(mark,{...distances.get(mark),[id]:$(id).value});
+   reportDistance()
+  }
+ }
  $('traceOpen').onclick=()=>{
   try{
    const w=image.naturalWidth,h=image.naturalHeight;
-   const parts=contours(marks,w,h),scale=marks.find(m=>m.kind==='scale'),length=Number($('traceLength').value);
+   const parts=contours(marks,w,h);
    if(!parts.length||parts.some(p=>!p.closed||p.nodes.length<3))throw Error('Cerrá cada pieza con al menos tres puntos.');
-   if(!scale||!(length>=1&&length<=10000))throw Error('Trazá una referencia de escala e ingresá su distancia conocida en mm.');
-   const factor=length/Math.hypot((scale.a[0]-scale.b[0])*w,(scale.a[1]-scale.b[1])*h);
+   const {factor,error}=calibration();
+   if(error)throw Error(error);
    parts.forEach(({nodes},i)=>{
     const {info,cross}=reviewGeometry(nodes,factor);
     if(info.empty>=0||info.area*factor*factor<1||cross)

@@ -554,8 +554,10 @@ También podés abrir **Calcar prenda** desde **Ctrl + K** con una foto cargada.
 
 1. En **Marcar → Calcar prenda**, tocá las esquinas de la primera pieza. Para una curva, arrastrá al poner el punto. La dirección y el largo del tirador controlan la tangente. Usá **Mover extremo** para corregirlo o **Quitar marca** para borrar el punto.
 2. Tocá **Cerrar pieza** y, si corresponde, **Suavizar**. Podés iniciar otra pieza, por ejemplo un bolsillo, o reflejar una copia respecto del centro vertical de la imagen. Los dobleces, pinzas y costuras internas son anotaciones de la foto. Los botones de deshacer y rehacer actúan sobre los trazos.
-3. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.
-4. **Abrir calco editable** crea una edición con los contornos cerrados y sus curvas. Guardá el JSON y verificá otra distancia conocida. Las marcas auxiliares no se guardan. Usá la edición de puntos para insertar nodos o corregir los tiradores por separado.
+3. Con **Insertar punto en calco**, tocá un borde lejos de sus extremos. La curva conserva la forma. Después podés mover cada tirador por separado. **Suavizar** vuelve a calcular las tangentes de la última pieza.
+4. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.
+5. Si conocés otra distancia, usá **Comprobar otra distancia** y escribí su valor y tu tolerancia en mm. Si la diferencia supera el límite, revisá la perspectiva y la posición de ambas marcas. El control no cambia la escala. Al mover o reemplazar una referencia, volvé a ingresar su medida.
+6. **Abrir calco editable** crea una edición con los contornos cerrados y sus curvas. Guardá el JSON y verificá las medidas. Las marcas auxiliares no se guardan.
 
 Una foto en perspectiva, una prenda puesta o los pliegues pueden distorsionar el resultado incluso con una referencia. Faltan márgenes, elasticidad, holgura y partes ocultas. Revisá con el modelista antes de cualquier uso físico.
 

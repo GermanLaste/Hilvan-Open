@@ -1147,7 +1147,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <select id="markMode" aria-label="Herramienta de referencia">
 <option value="region">Elegir prenda</option><option value="point">Punto de referencia</option>
 <option value="hidden">Zona oculta</option><option value="line">Línea a revisar</option>
-<option value="trace">Calcar prenda</option><option value="scale">Referencia de escala</option>
+<option value="trace">Calcar prenda</option><option value="insert">Insertar punto en calco</option>
+<option value="scale">Referencia de escala</option><option value="checkScale">Comprobar otra distancia</option>
 <option value="fold">Doblez</option><option value="dart">Pinza</option><option value="seam">Costura interna</option>
 <option value="move">Mover extremo</option><option value="erase">Quitar marca</option><option value="pan">Desplazar foto</option>
 </select>
@@ -1166,6 +1167,9 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="traceClose">Cerrar pieza</button><button id="traceSmooth">Suavizar</button>
 <button id="traceMirror">Reflejar copia</button>
 <label>Referencia real (mm) <input id="traceLength" type="number" min="1" max="10000" step="any"></label>
+<label id="traceCheckRow" hidden>Control real (mm) <input id="traceCheck" type="number" min="1" max="10000" step="any"></label>
+<label id="traceToleranceRow" hidden>Tolerancia (mm) <input id="traceTolerance" type="number" min="0" step="any"></label>
+<small id="traceResult" hidden role="status"></small>
 <button id="traceOpen">Abrir calco editable</button>
 <small>El contorno visible no equivale al molde de corte. Revisá perspectiva, distorsión, arrugas, elasticidad, holgura, zonas ocultas y márgenes. Usá una referencia del mismo plano.</small>
 </div>

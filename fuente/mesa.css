@@ -427,7 +427,8 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #markHint,#markPiece{width:100%;line-height:1.4;color:var(--steel);font-size:12px;overflow-wrap:anywhere}
 #markNature{max-width:100%;flex-wrap:wrap}
 #traceTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#traceLength{width:82px}
+#traceTools input{width:82px}
+#traceTools label{max-width:100%;flex-wrap:wrap}
 #assemblyReview{padding:10px 14px;background:var(--paper);border-radius:8px}
 #assemblyReview summary{cursor:pointer;font-weight:600;color:var(--accent)}
 #assemblyList{max-height:45vh;overflow:auto}

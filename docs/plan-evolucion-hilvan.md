@@ -161,3 +161,9 @@ Pasó el selector de interfaz, foto, mesa y tema. En Edge se verificó la extens
 Las alternativas locales de la misma familia con manga desconocida pueden cubrir lugares disponibles tras las confirmadas. Se respetan los demás filtros, se excluyen contradicciones y se identifica la apertura manual sin ajustes. No se modificó la elegibilidad automática.
 
 Pasó el selector de prendas y foto a molde. Edge comprobó manga confirmada, contraria y desconocida, tarjeta manual, apertura de un DXF ficticio guardado y prioridad del taller. Sigue la edición del calco y la segunda medida.
+
+### Calco y control de escala
+
+Insertar punto usa la subdivisión Bézier del motor y conserva los tiradores independientes. El control opcional de distancia contrasta la escala con otra referencia y una tolerancia explícita sin corregir la geometría. Al mover una referencia se invalidan sus medidas y al deshacer se recuperan. Sin cambios de formato.
+
+Pasó el selector de interfaz, foto y temas. Edge comprobó el historial, 41 muestras del borde, la escala, el rechazo de una segunda distancia contradictoria y la reapertura. Un ensayo inicial de precisión varió con el redondeo del mouse. Se usan ahora coordenadas fraccionarias simuladas para la prueba de 300 mm y el mouse para gestos de interfaz. Sigue verificar el contorno reconstruido antes de sustituir la mesa.

@@ -126,17 +126,51 @@ const {pathToFileURL}=require('node:url');
   await click('traceOpen');assert.match(await page.innerText('#markHint'),/cruces/);
   for(let i=0;i<4;i++)await click('markUndo');
   await page.selectOption('#markMode','trace');
-  await tap(.7,.7);await tap(.2,.7);
+  // Para medir a centésimas de mm usamos posiciones fraccionarias exactas.
+  // El mouse real, probado arriba, redondea a píxeles de pantalla.
+  await click('markUndo');await click('markUndo');
+  const precise=(x,y,u=x,v=y)=>layer.evaluate((c,[x,y,u,v])=>{
+   const eventAt=(a,b)=>{
+    const r=c.getBoundingClientRect();
+    return {clientX:r.left+r.width*a,clientY:r.top+r.height*b,pointerId:-1,button:0}
+   };
+   c.onpointerdown(eventAt(x,y));c.onpointerup(eventAt(u,v))
+  },[x,y,u,v]);
+  await precise(.2,.2);await precise(.7,.2);await precise(.7,.7);await precise(.2,.7);
   await click('traceClose');await click('traceSmooth');
-  await page.selectOption('#markMode','scale');await stroke(.2,.15,.7,.15);
+  const smooth=await pixels();
+  await page.selectOption('#markMode','insert');await tap(.7625,.45);
+  assert.match(await page.innerText('#markHint'),/5 marcas/);
+  await click('markUndo');assert(smooth===await pixels());
+  await click('markRedo');assert.match(await page.innerText('#markHint'),/5 marcas/);
+  await page.selectOption('#markMode','scale');await precise(.2,.15,.7,.15);
   await page.fill('#traceLength','300');
+  await page.selectOption('#markMode','checkScale');await precise(.1,.2,.1,.7);
+  await page.fill('#traceCheck','200');await page.fill('#traceTolerance','3');
+  await click('traceOpen');assert.match(await page.innerText('#markHint'),/Supera la tolerancia/);
+  assert(!await page.evaluate(()=>!!pattern));
+  await page.fill('#traceCheck','300');
+  assert.match(await page.innerText('#traceResult'),/Dentro de tu tolerancia/);
+  await stroke(.1,.2,.1,.4);assert.equal(await page.inputValue('#traceCheck'),'');
+  await click('markUndo');assert.equal(await page.inputValue('#traceCheck'),'300');
   await click('traceOpen');
   assert(await page.evaluate(()=>!!pattern),await page.innerText('#markHint'));
   const calco=await page.evaluate(()=>{
    const ns=patternShapes(ops)[0].nodes;
    return {json:JSON.stringify(saveState()),path:contour(ns),width:dist(ns[0].p,ns[1].p)*mm}
   });
-  assert.match(calco.path,/C /);assert(Math.abs(calco.width-300)<.01);
+  assert.match(calco.path,/C /);assert(Math.abs(calco.width-300)<.01,JSON.stringify([calco.width,calco.path]));
+  assert(await page.evaluate(()=>{
+   const ns=patternShapes(ops)[0].nodes;
+   if(ns.length!==5||!ns[2].r||!ns[2].l)return false;
+   // Las dos mitades del borde subdividido deben reproducir la curva original.
+   const d=minus(ns[1].p,ns[0].p),v=minus(ns[3].p,ns[1].p);
+   const old=[{p:ns[1].p,r:plus(ns[1].p,plus(d,v).map(x=>x/6))},
+    {p:ns[3].p,l:plus(ns[3].p,minus(d,v).map(x=>x/6))}];
+   const t=nearest(old,ns[2].p).t;
+   return Array.from({length:41},(_,i)=>i/40).every(u=>
+    dist(curve(old,0,u),u<t?curve(ns,1,u/t):curve(ns,2,(u-t)/(1-t)))*mm<.02)
+  }));
   await click('markPhoto');await page.uncheck('#markShow');await page.check('#markOverlay');
   assert.match(await page.innerText('#markPiece'),/sin escala/);
   const pink=()=>layer.evaluate(c=>{
