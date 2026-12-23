@@ -45,6 +45,14 @@ Acordá antes las etiquetas exactas de prenda y detalle según las opciones de l
 
 ## Calcular y leer los resultados
 
+Para contrastar dos versiones, conservá también la planilla de la mesa inicial con los mismos códigos, protocolo y bases disponibles. Alterná el orden de las versiones para reducir el efecto de la práctica. El tercer argumento es opcional.
+
+```powershell
+node fuente/validar-fotos.cjs modelista.json mesa.json inicial.json
+```
+
+La sección `cambio` compara cada código contra su propio resultado anterior. Cuenta aciertos ganados o perdidos en la primera base y entre las tres primeras, y copias editables ganadas o perdidas. El cálculo de tiempo incluye solo los casos con copia editable en ambas versiones. Informa cuántos quedaron fuera. El ahorro suma segundos anteriores menos actuales y divide ese total por el tiempo inicial de los mismos casos. Un valor negativo indica que la versión actual tardó más. La mediana se calcula sobre diferencias individuales. Si ningún caso permite la comparación se informa `null`.
+
 ```powershell
 node fuente/validar-fotos.cjs "D:\Ensayo privado\modelista.json" "D:\Ensayo privado\mesa.json"
 node fuente/test-validar-fotos.cjs

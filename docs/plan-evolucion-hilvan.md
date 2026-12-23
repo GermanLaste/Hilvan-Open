@@ -297,3 +297,9 @@ Pasaron foto a molde e interfaz. Edge comprobó el rechazo de una guía transver
 Se reutilizó la subdivisión de envolventes de revisión para impedir que una guía próxima a una Bézier se acepte sólo por el muestreo poligonal. Se rechaza el contacto incierto. El modo de revisión de contorno sin guía mantiene la lógica anterior.
 
 Pasó el selector con avisos, ficha y foto en Edge. Se comprobó una guía casi tangente alrededor de un máximo situado entre dos muestras y otra separada del mismo borde. Las 123 bases pasaron la revisión de avisos y la ficha en mm y cm. Falta terminar la integración completa del autónomo.
+
+### Comparación con la versión inicial
+
+El validador admite una tercera lista opcional de 100 observaciones de la versión inicial. Empareja códigos antes de contar aciertos ganados y perdidos en la primera base, entre las tres primeras y en apertura editable. Para calcular ahorro, excluye de ambos lados los casos en los que falta una copia editable. El informe conserva los resultados negativos y señala el número de exclusiones.
+
+Pasaron el selector y test-validar-fotos con listas ficticias en orden distinto, tiempos iguales, ahorro y demora, pérdida y recuperación de opciones, entradas incompletas y ausencia de casos comparables. No se midió tiempo de taller real.

@@ -67,17 +67,48 @@ function resumen(pares){
  }
 }
 
-function comparar(modelista,mesa){
+function compararVersiones(pares){
+ const completas=pares.filter(p=>p.inicial.editable&&p.mesa.editable)
+ const diferencias=completas.map(p=>p.inicial.segundos-p.mesa.segundos).sort((a,b)=>a-b)
+ const n=diferencias.length
+ const anterior=completas.reduce((sum,p)=>sum+p.inicial.segundos,0)
+ const ahorro=diferencias.reduce((sum,t)=>sum+t,0)
+ const dosDecimales=t=>+t.toFixed(2)
+ const cambio=(casos,cumple)=>{
+  let mejoran=0,empeoran=0
+  for(const {ref,inicial,mesa} of casos){
+   const antes=cumple(ref,inicial),ahora=cumple(ref,mesa)
+   if(antes&&!ahora)empeoran++
+   if(!antes&&ahora)mejoran++
+  }
+  return {casos:casos.length,mejoran,empeoran,iguales:casos.length-mejoran-empeoran}
+ }
+ const conBase=pares.filter(p=>p.ref.bases.length)
+ return {
+  primeraBase:cambio(conBase,(ref,fila)=>ref.bases.includes(fila.bases[0])),
+  baseEntreTres:cambio(conBase,(ref,fila)=>fila.bases.some(b=>ref.bases.includes(b))),
+  copiaEditable:cambio(pares,(_,fila)=>fila.editable),
+  tiempo:{casos:n,excluidos:pares.length-n,
+   segundosAhorrados:n?dosDecimales(ahorro):null,
+   porcentajeAhorrado:n?dosDecimales(100*ahorro/anterior):null,
+   medianaAhorroSegundos:n?dosDecimales((diferencias[Math.floor((n-1)/2)]+diferencias[Math.floor(n/2)])/2):null,
+   masRapidos:diferencias.filter(t=>t>0).length,masLentos:diferencias.filter(t=>t<0).length}
+ }
+}
+
+function comparar(modelista,mesa,inicial){
  const esperado=indice(modelista,true),obtenido=indice(mesa,false)
- const pares=ids.map(id=>({ref:esperado.get(id),mesa:obtenido.get(id)}))
+ const antes=inicial===undefined?null:indice(inicial,false)
+ const pares=ids.map(id=>({ref:esperado.get(id),mesa:obtenido.get(id),inicial:antes?.get(id)}))
  const prendas=new Set(pares.map(p=>p.ref.prenda))
- return {total:resumen(pares),porPrenda:Array.from(prendas,prenda=>({
-  categoria:prenda,...resumen(pares.filter(p=>p.ref.prenda===prenda))
+ const informe=filas=>antes?{...resumen(filas),cambio:compararVersiones(filas)}:resumen(filas)
+ return {total:informe(pares),porPrenda:Array.from(prendas,prenda=>({
+  categoria:prenda,...informe(pares.filter(p=>p.ref.prenda===prenda))
  }))}
 }
 
 if(require.main===module){
- const [a,b]=process.argv.slice(2)
+ const [a,b,c]=process.argv.slice(2)
  try{
   if(a==='--plantillas'&&b){
    for(const [nombre,filas] of Object.entries(plantillas())){
@@ -85,7 +116,7 @@ if(require.main===module){
    }
   }else if(a&&b){
    const leer=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
-   console.log(JSON.stringify(comparar(leer(a),leer(b)),null,2))
+   console.log(JSON.stringify(comparar(leer(a),leer(b),c?leer(c):undefined),null,2))
   }else throw Error('Usá --plantillas CARPETA o modelista.json mesa.json.')
  }catch(e){
   console.error(e instanceof SyntaxError?'Revisá la sintaxis de los JSON.':e.message)

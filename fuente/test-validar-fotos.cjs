@@ -30,6 +30,18 @@ assert.equal(total.precisionDetalles.porcentaje,50)
 assert.equal(total.copiaEditable.porcentaje,70)
 assert.equal(total.medianaSegundos,35.5)
 assert.equal(total.p90Segundos,63)
+assert(!Object.hasOwn(total,'cambio'))
+const inicial=mesa.slice().reverse().map((item,i)=>({...item,editable:i<3||i===95,
+ segundos:i<3?[5,1,3][i]:i===95?10:null,bases:i===0?[]:i===1?['A']:item.bases}))
+const doble=comparar(modelista,mesa,inicial)
+assert.deepEqual(doble.total.cambio.tiempo,{casos:3,excluidos:97,segundosAhorrados:3,
+ porcentajeAhorrado:33.33,medianaAhorroSegundos:0,masRapidos:1,masLentos:1})
+assert.deepEqual(doble.total.cambio.copiaEditable,{casos:100,mejoran:67,empeoran:1,iguales:32})
+assert.equal(doble.total.cambio.primeraBase.empeoran,1)
+assert.equal(doble.total.cambio.baseEntreTres.mejoran,1)
+assert.equal(doble.porPrenda.find(p=>p.categoria===null).cambio.tiempo.segundosAhorrados,null)
+assert.equal(comparar(modelista,inicial,mesa).total.cambio.tiempo.porcentajeAhorrado,-50)
+assert.throws(()=>comparar(modelista,mesa,inicial.slice(1)),/100 casos/)
 assert.equal(porPrenda.find(p=>p.categoria===null).medianaSegundos,null)
 assert.throws(()=>comparar(modelista,mesa.slice(1)),/100 casos/)
 for(const cambio of [{id:'F099'},{detalles:['A','A']},{bases:['A','B','C','D']},{editable:true},{segundos:0}]){
