@@ -605,6 +605,26 @@ async function saveDesign(){
 
 // La biblioteca guarda originales locales. Las fotos y los cambios van al archivo de edición.
 let originals=[],primary='',sessionOnly=false;
+let repeatedOriginals=[];
+// Al leer otra vez IndexedDB cambian las identidades de objeto. Conservar sólo
+// índices cuyo nombre y contenido completo todavía coincidan.
+function refreshOriginals(previous,next){
+ const prior=new Map(previous.map(item=>[item.key,item]));
+ for(const item of next){
+  const old=prior.get(item.key);
+  if(!old||old.name!==item.name||old.text!==item.text)continue;
+  if(originalProfiles.has(old))originalProfiles.set(item,originalProfiles.get(old));
+  if(shelfDrawings.has(old)){
+   const svg=shelfDrawings.get(old);shelfDrawings.delete(old);shelfDrawings.set(item,svg)
+  }
+ }
+ return next
+}
+function matchingCopies(items){
+ const counts=new Map();
+ for(const {text} of items)if(text)counts.set(text,(counts.get(text)||0)+1);
+ return items.filter(item=>counts.get(item.text)>1)
+}
 function updateShelf(change){
  return new Promise((resolve,reject)=>{
   const request=window.indexedDB.open('HilvanMoldes',1);
@@ -638,7 +658,7 @@ let shelfQueue=Promise.resolve();
 function shelf(change=null,removing=false){
  shelfQueue=shelfQueue.then(async()=>{
   if(!sessionOnly){
-   try{originals=await updateShelf(change)}
+   try{originals=refreshOriginals(originals,await updateShelf(change))}
    catch{
     if(removing){
      const error=$('catalogPanel').open?'catalogError':'shelfError';
@@ -650,7 +670,9 @@ function shelf(change=null,removing=false){
   }
   if(sessionOnly&&change)change(originals);
   originals.sort((a,b)=>Number(b.main)-Number(a.main)||b.time-a.time);
-  for(const item of shelfDrawings.keys())if(!item.path&&!originals.includes(item))shelfDrawings.delete(item);
+  repeatedOriginals=matchingCopies(originals);
+  const active=new Set(originals);
+  for(const item of shelfDrawings.keys())if(!item.path&&!active.has(item))shelfDrawings.delete(item);
   primary=originals.find(item=>item.main)?.key||'';
   if(!$('dialog').hidden&&readingOriginalLabel)showReadingOriginals(readingOriginalLabel,readingOriginalQuery);
   if(removing&&!$('dialog').hidden&&$('garment').value===teeTarget){
@@ -824,7 +846,7 @@ function openOriginal(item){
 }
 // Los filtros recorren solo las fichas. Se dibuja únicamente la página visible.
 const shelfLimit=20;
-const shelfFilters=[['shelfAll','all'],['shelfSaved','saved'],['shelfFolder','folder']];
+const shelfFilters=[['shelfAll','all'],['shelfSaved','saved'],['shelfFolder','folder'],['shelfCopies','copies']];
 let shelfSource='all',shelfOffset=0;
 let zoomItems=[],shelfIndex=-1,zoomCatalog=false;
 const shelfDrawings=new Map();
@@ -939,6 +961,7 @@ function matchFolderEntry(entry,query,words){
 }
 function shelfMatches(input,source){
  const query=lotPlain(input.trim()),words=query.split(/\s+/),entries=photoLot?.entries||[];
+ if(source==='copies')return repeatedOriginals.filter(item=>words.every(word=>lotPlain(item.key).includes(word)));
  const saved=source==='folder'?[]:!query?originals:originals.filter(item=>{
   const text=lotPlain(item.key);
   return words.every(word=>text.includes(word))
@@ -1011,6 +1034,7 @@ function showShelf(){
  for(const [id,source] of shelfFilters)$(id).setAttribute('aria-pressed',String(shelfSource===source));
  $('shelfAll').textContent='Todos · '+(originals.length+entries.length);
  $('shelfSaved').textContent='Guardados · '+originals.length;
+ $('shelfCopies').hidden=!repeatedOriginals.length&&shelfSource!=='copies';
  $('shelfFolder').textContent='Carpeta ADS · '+entries.length;
  $('shelfFolder').disabled=!entries.length;
  const query=$('shelfSearch').value.trim(),shelfItems=shelfMatches(query,shelfSource);
@@ -1026,6 +1050,7 @@ function showShelf(){
  $('patterns').classList.toggle('noLibrary',!originals.length&&!entries.length);
  list.replaceChildren();list.scrollTop=0;
  if(!count)list.textContent=query?'Sin coincidencias. Probá otro nombre, carpeta o talle.':
+  shelfSource==='copies'?'Sin guardados de contenido idéntico. Se compara el archivo completo.':
   shelfSource==='saved'?'Todavía no guardaste originales. Para agregar uno, abrilo y elegí Mis moldes → Guardar base en Mis moldes.':
   !$('saveOriginal').hidden?'Todavía no hay moldes en la biblioteca. Podés guardar la base actual o vincular una carpeta ADS.':
   'Vinculá una carpeta de ADS o abrí un molde y elegí Mis moldes → Guardar base en Mis moldes.';

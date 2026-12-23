@@ -130,6 +130,16 @@ const {pathToFileURL}=require('node:url');
   });
   const original=()=>page.evaluate(name=>presetSource(catalogEntries.find(e=>e.name===name)).text,name);
   const cards=page.locator('#matches button');
+  assert.deepEqual(await page.evaluate(name=>{
+   const first={...presetSource(catalogEntries.find(e=>e.name===name)),name:'Buzo A.dxf',key:'A',main:true};
+   const same={...first,key:'B',main:false,name:'Buzo B.dxf'};
+   const other={...same,key:'C',text:same.text+' '};
+   const profile=originalProfile(first,'BUZOS');
+   const [loaded]=refreshOriginals([first],[{...first}]);
+   const [modified]=refreshOriginals([first],[{...first,text:other.text}]);
+   return [matchingCopies([first,same,other]).map(o=>o.key),first.main,
+    !!profile&&originalProfile(loaded,'BUZOS')===profile,originalProfiles.has(modified)]
+  },name),[['A','B'],true,true,false]);
   const reasons=await page.evaluate(()=>{
    const q={family:'BUZOS',tags:['Capucha'],sleeve:'long',visual:true,ratio:.85};
    const p={family:q.family,tags:[]};

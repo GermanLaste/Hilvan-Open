@@ -86,3 +86,9 @@ Pasaron referencia, costuras, dos bancos de 400 puños y las 123 bases en Edge c
 Construcción probable permite contrastar los rasgos de la propuesta y las piezas de la base con sus uniones identificadas. Cada hipótesis se puede corregir, confirmar o descartar en la sesión. El esquema de revisión se limita a 80 piezas visibles, sin generar geometría oculta. No hay modelos ni recursos externos nuevos.
 
 En Edge se editó y descartó una hipótesis. Al reabrir el informe persistió la decisión y el proyecto fue idéntico. Pasaron también interfaz, tema, avisos y ficha. Pendientes correspondencias entre zonas de imagen y bordes y modelo visual autorizado. Sigue Mis moldes.
+
+### 8 · Biblioteca
+
+Mis moldes agrupa los guardados de contenido idéntico sin borrarlos. Al leer de nuevo la biblioteca se reutilizan perfiles y miniaturas si coinciden clave, nombre y contenido. La búsqueda del grupo no vuelve a analizar geometría. Se conservan original y principal. Sin almacenamiento nuevo ni dependencias.
+
+Pasó la prueba de perfiles renovados, cambio de contenido y dos nombres para el mismo original, junto con archivos, medidas e interfaz en Edge. Falta evaluar bibliotecas grandes y variantes geométricas con distinta codificación. Sigue el acceso por teclado.
