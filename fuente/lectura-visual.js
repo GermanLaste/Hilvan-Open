@@ -88,9 +88,9 @@ const visualFacts=(()=>{
   const adjusted={...data,manga:sleeve};
   if(sleeve!==readSleeve(data.manga))adjusted.ajustes={ruedoMedio:data.ajustes?.ruedoMedio};
   const query=visualQuery(label,adjusted,[...tags.values()]);
-  if(query&&!changedRegion&&family==='CAMPERAS'&&data.visible===true){
+  if(query&&!changedRegion&&data.visible===true){
    const design=photoDesign.read(data);
-   if(design&&sleeve!=='sin')query.design=design
+   if(design&&!(sleeve==='sin'&&design.zone==='MANGA'))query.design=design
   }
   if(query&&!changedRegion&&elements.length){
    query.elements=elements.filter(e=>e.estado!=='visible'||tags.has(e.tipo==='recorte'?'Recorte':'Bolsillo'))

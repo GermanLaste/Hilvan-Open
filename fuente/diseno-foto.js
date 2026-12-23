@@ -3,19 +3,40 @@
 // consumo de tejido. El análisis de contraste sólo sirve para sugerir zonas.
 const photoDesign=(()=>{
  const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
- function inspect(data,w,h){
+ function inspect(data,w,h,panel=false){
   if(Math.min(w,h)<120||w*h>250000||data.length!==4*w*h)return null;
   const edge=[];
   for(let x=0;x<w;x++)edge.push(x,w*(h-1)+x);
   for(let y=0;y<h;y++)edge.push(w*y,w*y+w-1);
   const bg=[0,1,2].map(c=>median(edge.map(i=>data[4*i+c])));
   const distance=i=>Math.max(...bg.map((v,c)=>Math.abs(v-data[4*i+c])));
-  if(edge.filter(i=>distance(i)>18||data[4*i+3]<200).length>edge.length*.04)return null;
+  const noisy=edge.filter(i=>distance(i)>18||data[4*i+3]<200).length>edge.length*.04;
+  if(noisy&&!panel)return null;
   const L=new Float32Array(w*h),mask=new Uint8Array(w*h);
   for(let i=0;i<w*h;i++){
    L[i]=(data[4*i]+2*data[4*i+1]+data[4*i+2])/4;
    mask[i]=distance(i)>13&&data[4*i+3]>200?1:0
   }
+  // En una foto doméstica puede variar la iluminación del fondo. Comparar
+  // con muestras del marco en color y luminancia, sin incluir el centro.
+  if(panel){
+   if(!noisy){
+    const simple=panelSignals(mask,L,w,h);
+    if(simple)return simple
+   }
+   const patches=[];
+   for(let i=0;i<edge.length;i+=24){
+    const ids=edge.slice(i,i+24);
+    if(ids.length<10)continue;
+    const [r,g,b]=[0,1,2].map(k=>median(ids.map(j=>data[j*4+k])));
+    patches.push([(r+2*g+b)/4,r-g,b-g])
+   }
+   for(let i=0;i<w*h;i++){
+    const r=data[4*i]-data[4*i+1],b=data[4*i+2]-data[4*i+1];
+    mask[i]=data[4*i+3]>200&&!patches.some(p=>Math.abs(L[i]-p[0])<35&&Math.abs(r-p[1])<21&&Math.abs(b-p[2])<21)?1:0
+   }
+  }
+  if(panel)return panelSignals(mask,L,w,h,true);
   // Ruedo del torso en las columnas centrales. El cuello y los puños no
   // forman parte de su alto. Exigir aire alrededor de la prenda.
   const at=(x,y)=>mask[y*w+x],cx=Math.floor(w/2),bounds=[];
@@ -119,7 +140,62 @@ const photoDesign=(()=>{
   }
   return {top:top/h,bottom:bottom/h,half:half/w,axis:abscissa,sleeve,level,volume}
  }
- function photo(){
+ // Para una pieza arbitraria no suponer cuello, puños, cierre ni simetría.
+ // Las guías se miden en la caja exterior de la referencia, no en el molde.
+ function panelSignals(mask,L,w,h,complex=false){
+  const rows=new Uint16Array(h),cols=new Uint16Array(w);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){rows[y]++;cols[x]++}
+  const range=(v,min)=>[v.findIndex(n=>n>=min),v.findLastIndex(n=>n>=min)];
+  const [x,r]=range(cols,h*.05),[y,b]=range(rows,w*.05);
+  if(r-x<w*.2||b-y<h*.2||x<2||y<2||r>w-3||b>h-3)return null;
+  function scan(vertical){
+   const len=vertical?r-x:b-y,span=vertical?b-y:r-x;
+   const index=(u,v)=>vertical?(y+v)*w+x+u:(y+u)*w+x+v;
+   const step=Math.max(2,Math.round(len*.012));
+   const widths=[],valleys=[],support=[];
+   for(let u=0;u<=len;u++){
+    let first=span,last=0,n=0,hits=0;
+    for(let v=0;v<=span;v++){
+     const i=index(u,v);
+     if(!mask[i])continue;
+     first=Math.min(first,v);last=v;
+     if(u<step||u>len-step)continue;
+     const a=index(u-step,v),z=index(u+step,v);
+     if(!mask[a]||!mask[z])continue;
+     n++;
+     if(Math.max(Math.abs(L[i]-L[a]),Math.abs(L[i]-L[z]))>10)hits++
+    }
+    widths.push(Math.max(0,last-first));
+    support.push(n>span*.32?hits/n:0)
+   }
+   for(let k=12;k<=88;k+=4){
+    const v=Math.round(k*span/100);
+    let count=0,prev=-2*step;
+    for(let u=step;u<=len-step;u++){
+     const a=index(u-step,v),i=index(u,v),z=index(u+step,v);
+     if(u-prev>=step*2&&mask[a]&&mask[i]&&mask[z]&&Math.min(L[a],L[z])-L[i]>(complex?15:7)){
+      count++;prev=u
+     }
+    }
+    if(count>=(complex?5:4))valleys.push(k)
+   }
+   // Una trama repetida puede dar tanto contraste como una costura.
+   const startAt=Math.ceil(len*.12),scores=support.slice(startAt,Math.floor(len*.88));
+   const peak=Math.max(...scores);
+   let bands=0,last=-Infinity;
+   scores.forEach((n,i)=>{if(n>=.5){if(i-last>step)bands++;last=i}});
+   const sparse=scores.filter(n=>n>=.5).length<scores.length*.28;
+   const level=peak>=.5&&bands<=3&&sparse?Math.round(100*(startAt+scores.indexOf(peak))/len):null;
+   const band=t=>median(widths.slice(Math.floor(len*t),Math.ceil(len*(t+.1))));
+   const start=band(.15),end=band(.76);
+   return {level,score:level?peak:0,folds:valleys.length>=(complex?6:5),
+    flare:start>span*.3&&end>start*1.3}
+  }
+  const across=scan(false),along=scan(true);
+  const vertical=along.score>across.score||(!across.score&&!along.score&&across.folds&&!along.folds);
+  return {x:x/w,y:y/h,w:(r-x)/w,h:(b-y)/h,vertical,across,along,complex}
+ }
+ function photo(panel=false){
   const img=$('picture');
   if(!currentPhoto||img.src!==currentPhoto||!img.complete||!img.naturalWidth)return null;
   try{
@@ -127,7 +203,7 @@ const photoDesign=(()=>{
    const w=canvas.width=Math.round(img.naturalWidth*k),h=canvas.height=Math.round(img.naturalHeight*k);
    const ctx=canvas.getContext('2d');
    ctx.drawImage(img,0,0,w,h);
-   return inspect(ctx.getImageData(0,0,w,h).data,w,h)
+   return inspect(ctx.getImageData(0,0,w,h).data,w,h,panel)
   }catch{return null}
  }
 
@@ -232,19 +308,81 @@ const photoDesign=(()=>{
    add('Manga x2 · costado '+fmt(length*scale)+' a '+mmText(base*scale)+' · boca +'+volume+' %',ps,true);
    notes.push('Manga · cada costado '+mmText(length*scale)+' para '+mmText(base*scale)+'. Boca '+mmText((mouth+2*extra)*scale)+' para '+mmText(mouth*scale)+'. Copa intacta.')
   }
+  return arrange(parts,scale,items,replace,notes)
+ }
+ function arrange(parts,scale,items,replace,notes){
   // Colocar las piezas desarrolladas fuera de todos los trazados existentes.
   const all=box(parts.flatMap(p=>points(p.nodes))),gap=25/scale;
   let cursor=all.x;
   for(const item of items){
    const b=box(points(item.nodes));
-   for(const node of item.nodes)node.p=[node.p[0]-b.x+cursor,node.p[1]-b.y+all.y+all.h+gap];
+   for(const node of item.nodes)for(const key of ['p','l','r']){
+    const q=node[key];
+    if(q)node[key]=[q[0]-b.x+cursor,q[1]-b.y+all.y+all.h+gap]
+   }
    cursor+=b.w+gap
   }
   return {items,replace,notes}
  }
+ // El eje de desarrollo es paralelo a la unión. El panel fruncido
+ // se recoge hasta la longitud exacta del otro lado del recorte.
+ function panelPlan(parts,spec,scale){
+  const {target,action,vertical,first,level,gain}=spec;
+  const source=parts.find(p=>p.name===target);
+  check(source?.closed&&!source.localPocket,'Elegí un contorno cerrado.');
+  check(Number.isFinite(scale)&&scale>0,'Calibrá primero el molde.');
+  check(['cut','gather','volume','flare'].includes(action),'Elegí una transformación.');
+  const divide=action==='cut'||action==='gather';
+  if(divide)check(Number.isFinite(level)&&level>=5&&level<=95,'Ubicá la división entre 5 y 95 %.');
+  if(action!=='cut')check(Number.isFinite(gain)&&gain>=1&&gain<=100,'Elegí entre 1 y 100 % de tela extra.');
+  const items=[],notes=[],replace=[source.name],k=vertical?1:0,j=1-k;
+  const description=(source.label||source.name).replace(/[<>\x00-\x1f]/g,'');
+  const labels=vertical?['Izquierda','Derecha']:['Superior','Inferior'];
+  const factor=1+gain/100;
+  function add(suffix,nodes,extra=false){
+   const review=reviewOutline(nodes);
+   check(review.empty<0&&review.area>0&&!reviewCrossing(review.lines),'La pieza resultante tiene un cruce o un borde nulo.');
+   items.push({label:description.slice(0,77-suffix.length)+' · '+suffix,short:description+' · '+suffix.split(' · ')[0],nodes,extra})
+  }
+  const b=box(points(source.nodes)),lo=[b.x,b.y],size=[b.w,b.h];
+  const middle=lo[k]+size[k]/2;
+  const expand=(p,t)=>{
+   const q=p.slice();
+   q[k]=middle+(p[k]-middle)*t;
+   return q
+  };
+  if(divide){
+   const ps=usable(source),at=lo[j]+size[j]*level/100;
+   const halves=split(ps,j,at);
+   const edge=halves[0].filter(p=>near(p[j],at)).map(p=>p[k]);
+   const join=(Math.max(...edge)-Math.min(...edge))*scale;
+   check(edge.length===2&&join>0,'Revisá la unión de las dos piezas.');
+   notes.push('Recorte a '+mmText(size[j]*level*scale/100)+(vertical?' desde la izquierda.':' desde arriba.')+' Unión de '+mmText(join)+'.');
+   halves.forEach((half,i)=>{
+    const gather=action==='gather'&&i===(first?0:1);
+    const suffix=labels[i]+(gather?' · fruncir '+fmt(join*factor)+' a '+mmText(join):'');
+    add(suffix,outline(gather?half.map(p=>expand(p,factor)):half),gather);
+    if(gather)notes.push('Paño '+labels[i].toLowerCase()+' · recoger la unión de '+mmText(join*factor)+' a '+mmText(join)+'. El excedente se distribuye en todo ese paño.')
+   })
+  }else{
+   const flare=action==='flare';
+   if(flare)usable(source);
+   const map=p=>{
+    const t=(p[j]-lo[j])/size[j];
+    return expand(p,flare?1+(factor-1)*(first?1-t:t):factor)
+   };
+   const nodes=source.nodes.map(n=>Object.fromEntries(['p','l','r'].filter(key=>n[key]).map(key=>[key,map(n[key])])));
+   const after=box(points(nodes)),direction=vertical?'alto':'ancho';
+   const end=labels[first?0:1].toLowerCase();
+   add((flare?'Vuelo '+end:direction)+' +'+fmt(gain)+' %',nodes,true);
+   notes.push((flare?'Amplitud progresiva hacia el extremo '+end+'. ':'Amplitud uniforme. ')+
+    (vertical?'Alto':'Ancho')+' de '+mmText(size[k]*scale)+' a '+mmText((vertical?after.h:after.w)*scale)+'. Revisá bordes y piezas compañeras.')
+  }
+  return arrange(parts,scale,items,replace,notes)
+ }
 
  function read(data){
-  const clauses=lotPlain(String(data.rasgos||'')).split(/[.;\n]/)
+  const clauses=lotPlain(String(data.rasgos||'')).replace(/\bSIN MANGAS?\b/g,'').split(/[.;\n]/)
    .filter(s=>!/\b(SIN|NO|POSIBLE\w*|DUD\w*|PARECE\w*|QUIZA\w*|INCIERT\w*|SOMBRA\w*|ESTAMPA\w*|PLIEGUE\w*)\b|\?/.test(s));
   const gathered=clauses.filter(s=>/\bFRUNC(?:ES?|ID[OA]S?)\b/.test(s)&&!/\b(HORIZONTAL\w*|CUELLO|PU[NÑ]OS?|CINTURA|RUEDO|ESPALDA)\b/.test(s));
   const front=gathered.some(s=>/\bDELANTEROS?\b/.test(s)&&/VERTICAL/.test(s));
@@ -252,23 +390,31 @@ const photoDesign=(()=>{
   const cut=clauses.some(s=>/\b(RECORTE (SUPERIOR|HORIZONTAL)|CANESU DELANTERO)\b/.test(s));
   const volume=clauses.some(s=>/MANGAS? (AMPLIA|ABULLONADA|CON VOLUMEN)/.test(s))||
    Array.isArray(data.detalles)&&data.detalles.includes('Manga amplia');
-  return front||sleeve||cut||volume?{front,sleeve,cut,volume}:null
+  const words=clauses.join(' ');
+  const pleat=/\bFRUNC(?:ES?|ID[OA]S?)\b/.test(words);
+  const flare=/\b(EVASE|ACAMPANAD[OA]S?|CON VUELO)\b/.test(words);
+  const roomy=volume||/\b(VOLUMEN|ABULLONAD[OA]S?|AMPLITUD)\b/.test(words);
+  const divide=cut||/\b(RECORTES? (?:VERTICAL(?:ES)?|TRANSVERSAL(?:ES)?|HORIZONTAL(?:ES)?|EN|A LA)|CANESU)\b/.test(words);
+  if(!pleat&&!roomy&&!divide&&!flare)return null;
+  const vertical=/RECORTES? VERTICAL(?:ES)?\b/.test(words);
+  return {front,sleeve,cut,volume,vertical,flare,pleat,divide,
+   zone:/MANGAS?/.test(words)&&!/DELANTERO/.test(words)?'MANGA':
+    /ESPALDA/.test(words)?'ESPALDA':/DELANTERO/.test(words)?'DELANTERO':null}
  }
  function suggest(query){
-  if(query?.family!=='CAMPERAS'||!query.flat||query.worn||query.uncertain||!query.design||
+  if(!query?.design||!query.flat||query.worn||query.uncertain||
      !currentPhoto||!pattern||!pieceKit.available()||mm!==pattern.scale||!mm)return false;
-  const d=query.design;
-  if(!d.front&&!d.sleeve&&!d.cut&&!d.volume)return false;
   if(query.elements?.some(e=>e.tipo!=='recorte'||e.estado!=='visible'||e.zona!=='delantero')||
-     jacketPilot.eligible()||!currentShapes().some(p=>/^Delantero\b/.test(p.label)))return false;
+     jacketPilot.eligible()&&query.elements?.length)return false;
   const lines=(query.elements||[]).map(e=>e.linea);
   if(lines.length>1||lines.some(l=>!l||Math.abs(l[1]-l[3])>30||Math.abs(l[0]-l[2])<300))return false;
   const line=lines[0];
-  return open(d,line?Math.round((line[1]+line[3])/20):null)
+  return open(query.design,line?Math.round((line[1]+line[3])/20):null,query.family)
  }
+ const supported=p=>p.closed&&!p.localPocket;
  function update(){
   $('designOpen').hidden=!currentPhoto||!pattern||!pieceKit.available()||
-   !pattern.parts.some(p=>/^(Delantero|Manga)\b/i.test(p.label))
+   !pattern.parts.some(p=>supported(p)&&pieceKit.active(pattern,p))
  }
  function overlay(h,s){
   const svg=$('designLines');
@@ -293,12 +439,78 @@ const photoDesign=(()=>{
   const margin=Math.max(b.w,b.h)*.025;
   svg.setAttribute('viewBox',[b.x-margin,b.y-margin,b.w+2*margin,b.h+2*margin].join(' '));
   svg.innerHTML=plan.items.map(i=>'<path class="'+(i.extra?'extra':'normal')+'" d="'+contour(i.nodes)+'"/>').join('');
-  $('designNotes').textContent=plan.notes.join('\n')+'\n'+plan.items.map(i=>i.label.split(' · ')[0]).join('  /  ')
+  $('designNotes').textContent=plan.notes.join('\n')+'\n'+plan.items.map(i=>i.short||i.label.split(' · ')[0]).join('  /  ')
  }
- function open(d=null,line=null){
+ function panelOverlay(signal,spec){
+  if(!signal)return;
+  const {x,y,w,h}=signal,vertical=spec.vertical;
+  const line=(t,color)=>{
+   const p=document.createElementNS('http://www.w3.org/2000/svg','line');
+   const a=1000*(x+w*t),b=1000*(y+h*t);
+   const xy=vertical?[a,1000*y,a,1000*(y+h)]:[1000*x,b,1000*(x+w),b];
+   ['x1','y1','x2','y2'].forEach((key,i)=>p.setAttribute(key,xy[i]));
+   p.setAttribute('stroke',color);$('designLines').append(p)
+  };
+  const t=spec.level/100;
+  if(['cut','gather'].includes(spec.action))line(t,'#a73005');
+  if(spec.action==='gather')line(spec.first?t/2:(1+t)/2,'#00665e');
+  if(spec.action==='volume')line(.5,'#00665e');
+  if(spec.action==='flare')line(spec.first ? .08 : .92,'#00665e')
+ }
+ function panelControls(parts,d,line,signal){
+  const menu=$('designTarget'),dir=$('designDirection'),action=$('designAction');
+  menu.replaceChildren();
+  for(const p of parts){
+   const option=document.createElement('option');
+   option.value=p.name;option.textContent=p.label||p.name;menu.append(option)
+  }
+  const matching=d?.zone?parts.filter(p=>lotPlain(p.label||p.name).includes(d.zone)):[];
+  const selected=parts.find(p=>p.name===piece);
+  const choice=matching.length===1?matching[0]:selected||parts[0];
+  if(choice)menu.value=choice.name;
+  const vertical=line==null&&(d?d.vertical:signal?.vertical);
+  dir.value=vertical?'vertical':'horizontal';
+  const info=vertical?signal?.along:signal?.across;
+  const folds=vertical?signal?.across.folds:signal?.along.folds;
+  action.value=d?(d.pleat?'gather':d.divide?'cut':d.flare?'flare':'volume'):
+   folds&&!signal?.complex?'gather':info?.level?'cut':info?.flare?'flare':'volume';
+  $('designPosition').value=line??info?.level??50;
+  $('designExtra').value=action.value==='gather'?25:15;
+  $('designSide').value='last';
+  const clues=[];
+  if(d)clues.push('Lectura · '+(d.pleat?'frunce':d.divide?'recorte':d.flare?'vuelo':'volumen'));
+  for(const [s,name] of [[signal?.across,'horizontal'],[signal?.along,'vertical']]){
+   if(s?.level)clues.push('línea '+name+' al '+s.level+' %')
+  }
+  if(signal?.across.folds||signal?.along.folds)clues.push(signal.complex?'textura repetida, verificá si hay frunce':'sombras repetidas');
+  if(signal?.across.flare)clues.push('silueta más ancha abajo');
+  return (clues.length?clues.join(' · ')+'.':'Sin indicios claros. Elegí el cambio a mano.')+
+   ' Verificá la pieza y la orientación. Las guías toman como referencia la prenda entera.'
+ }
+ function panelSpec(){
+  const action=$('designAction').value,vertical=$('designDirection').value==='vertical';
+  const side=$('designSide');
+  $('designPosition').disabled=action==='volume'||action==='flare';
+  $('designExtra').disabled=action==='cut';
+  side.disabled=action==='cut'||action==='volume';
+  side.options[0].textContent=vertical?'Derecha':'Abajo';
+  side.options[1].textContent=vertical?'Izquierda':'Arriba';
+  $('designFrom').textContent=vertical?'Desde la izquierda %':'Desde arriba %';
+  return {action,vertical,target:$('designTarget').value,first:side.value==='first',
+   level:$('designPosition').valueAsNumber,gain:$('designExtra').valueAsNumber}
+ }
+ function open(d=null,line=null,family=null){
   const dialog=$('designDialog');
   if(!currentPhoto||!pieceKit.available()||dialog.open)return false;
   const model=pattern,rev=materialRevision,img=currentPhoto,scale=mm,h=photo();
+  const parts=currentShapes().filter(supported),signal=photo(true);
+  if(!parts.length)return false;
+  const jacket=parts.some(p=>/^Delantero\b/i.test(p.label)&&!p.kitId)&&
+   parts.some(p=>/^Manga\b/i.test(p.label)&&!p.kitId)&&
+   (family==='CAMPERAS'||/CAMPERA|CHAQUETA/i.test(pattern.source.name));
+  $('designMode').options[1].disabled=!jacket;
+  $('designMode').value=jacket&&(!d||d.front||d.sleeve||d.cut||d.volume)?'jacket':'panel';
+  const panelMessage=panelControls(parts,d,line,signal);
   const fields=['level','axis','width','gain','sleeve','volume'];
   const el=k=>$('design-'+k);
   const front=d?d.front:!!h?.axis,arm=d?d.sleeve||d.volume:!!(h?.sleeve||h?.volume);
@@ -309,19 +521,22 @@ const photoDesign=(()=>{
   for(const k of fields)el(k).value=defaults[k];
   $('designImage').src=img;
   const clues=[h?.level&&'línea transversal al '+h.level+' %',h?.axis&&'pliegues al '+h.axis+' % del medio delantero',h?.sleeve&&'pliegues en ambas mangas',h?.volume&&'volumen aparente sobre los puños'].filter(Boolean);
-  $('designSignals').textContent=(d?'Lectura · '+[d.cut&&'recorte',d.front&&'frunce delantero',d.sleeve&&'frunce de manga',d.volume&&'manga amplia'].filter(Boolean).join(', ')+'. ':'')+
+  const jacketMessage=(d?'Lectura · '+[d.cut&&'recorte',d.front&&'frunce delantero',d.sleeve&&'frunce de manga',d.volume&&'manga amplia'].filter(Boolean).join(', ')+'. ':'')+
    (clues.length?'Contraste local · '+clues.join(', ')+'.':'Sin indicios claros por contraste. Ajustá las zonas a mano.')+
    (line!==null?' Se usa la altura de la lectura.':'');
   const ok=$('designConfirm'),apply=$('designApply'),notes=$('designNotes');
   function render(commit=false,keep=false){
    apply.disabled=true;
    if(!commit&&!keep)ok.checked=false;
+   const panel=$('designMode').value==='panel';
+   $('designSettings').hidden=panel;$('designPanel').hidden=!panel;
+   $('designSignals').textContent=panel?panelMessage:jacketMessage;
    const front=el('front').checked,arm=el('arm').checked;
    if(front)el('cut').checked=true;
    el('cut').disabled=front;
    const cut=el('cut').checked;
-   const spec={cut,front,arm};
-   for(const k of fields){
+   const spec=panel?panelSpec():{cut,front,arm};
+   if(!panel)for(const k of fields){
     el(k).disabled=!(k==='level'?cut:['sleeve','volume'].includes(k)?arm:front);
     spec[k]=el(k).valueAsNumber
    }
@@ -329,25 +544,26 @@ const photoDesign=(()=>{
    try{
     check(pattern===model&&rev===materialRevision&&img===currentPhoto&&mm===scale&&pieceKit.available(),'Cambió la base o la referencia. Cerrá y volvé a abrir.');
     check(mm>0&&mm===pattern.scale,'Calibrá primero la base y verificá la escala.');
-    const plan=build(currentShapes(),spec,mm);
+    const plan=panel?panelPlan(currentShapes(),spec,mm):build(currentShapes(),spec,mm);
     pieceKit.checkTransform(plan);
-    preview(plan);overlay(h,spec);
+    preview(plan);
+    if(panel)panelOverlay(signal,spec);else overlay(h,spec);
     if(commit&&ok.checked){
      pieceKit.transform(plan);dialog.close();return
     }
     apply.disabled=!ok.checked
    }catch(e){notes.textContent=e.message;ok.checked=false}
   }
-  $('designSettings').oninput=()=>render();
+  $('designOptions').oninput=()=>render();
   ok.onchange=()=>render(false,true);
   apply.onclick=()=>render(true);
   $('designClose').onclick=()=>dialog.close();
   dialog.onclose=()=>{
    $('designImage').removeAttribute('src');
-   $('designSettings').oninput=ok.onchange=apply.onclick=dialog.onclose=null
+   $('designOptions').oninput=ok.onchange=apply.onclick=dialog.onclose=null
   };
   render();dialog.showModal();return true
  }
  $('designOpen').onclick=()=>open();
- return {inspect,photo,build,read,update,suggest}
+ return {inspect,photo,build,panelPlan,read,update,suggest}
 })();

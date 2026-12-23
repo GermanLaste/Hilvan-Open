@@ -128,19 +128,27 @@ const pieceKit=(()=>{
  function canChange(){
   return !!params&&!drag&&mode!=='base'&&!dxfFit&&!reason(pattern)
  }
- function available(){return canChange()&&!params.pieceSet}
+ function available(){return canChange()}
  function checkTransform({items,replace}){
   check(available()&&mm>0&&pattern.scale===mm,'Revisá la base y la escala antes de transformar.');
   const uses=m=>m&&(replace.includes(m.name)||replace.includes(m.target));
   check(!walks.some(uses)&&!walkBook.some(p=>p.edges.some(uses))&&!(params.placements||[]).some(uses),
    'Hay recorridos o marcas en estas piezas. Trabajá en una copia sin ellos.');
   check(!replace.some(name=>ops[name]?.length),'Usá una copia sin retoques de puntos en las piezas a transformar.');
-  return validate(pattern,{added:items.map(({label,nodes},i)=>({id:i+1,label,nodes})),removed:replace})
+  // Conservar las transformaciones anteriores y sus identificadores.
+  const prior=kit(),sources=currentShapes().filter(p=>replace.includes(p.name));
+  check(sources.length===replace.length&&sources.every(p=>p.closed&&!p.localPocket),'Revisá la selección de piezas.');
+  const added=prior.added.filter(a=>!sources.some(p=>p.kitId===a.id));
+  const removed=prior.removed.concat(sources.filter(p=>!p.kitId).map(p=>p.name));
+  const id=1+Math.max(0,...prior.added.map(a=>a.id));
+  check(added.length+items.length<=64&&id+items.length<=100001,'Se alcanzó el límite de detalles de la copia.');
+  const data=validate(pattern,{added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes}))),removed});
+  return {data,id}
  }
  function transform(plan){
-  const next=checkTransform(plan);
-  remember(lastSnap());saveKit(next);
-  finish(nameOf(1),'Diseño aplicado a la copia. Verificá el frunce, la boca y las uniones de las piezas nuevas.')
+  const {data,id}=checkTransform(plan);
+  remember(lastSnap());saveKit(data);
+  finish(nameOf(id),'Diseño aplicado a la copia. Verificá el desarrollo y las uniones de las piezas nuevas.')
  }
  function remove(){
   if(!canChange()||scene.length<2)return;

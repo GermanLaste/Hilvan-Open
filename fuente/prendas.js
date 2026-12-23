@@ -325,7 +325,7 @@ function visualPrompt(label){
  const auto=label===autoTarget,family=garmentLotFamily(label),upper=auto||lotUpper(family);
  const schema={prenda:auto?null:label,visible:true,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
  return JSON.stringify(schema)+'. '+(auto?'prenda en singular rioplatense. ':'Conservá prenda. ')+
-  'Si hay duda de prenda, visible=false y rasgos=null. rasgos: corte, largo y terminaciones. espalda: "visible" o null. '+
+  'Si hay duda de prenda, visible=false y rasgos=null. rasgos: corte, largo, terminaciones, frunces, recortes y volumen por zona. espalda: "visible" o null. '+
   (auto?'Seguí ambas mangas hasta la boca. Cierre no implica campera. Indicá acolchado o forro visible, en buzo puños, banda y canguro. ':
    label==='Campera'?'En camperas observá largo a cintura y ruedo ajustado. ':'')+
   'dudas: lo oculto. Máx. 120 caracteres por texto.\n'+
@@ -333,7 +333,7 @@ function visualPrompt(label){
   'Solo sin proporcion y con límites visibles, zona=[izquierda,arriba,derecha,abajo] del cuerpo sin mangas ni manijas, 0–1000 sobre toda la imagen desde arriba izquierda.\n'+
   'Solo frente plano completo sin pose: silueta=[anchos al 35%,60%,90% del alto], máximo 100, sin mangas, manijas ni huecos. '+
   (upper?'Torso de hombro a ruedo. Indicá cuello, raglán, cierre y paneles. ':'')+
-  (upper?'Opcional elementos (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Recorte: zona delantero, linea=[x1,y1,x2,y2] de cierre a panel. Frente sin mangas 0–1000 desde arriba izquierda. Si dudoso, coordenadas null. Rasgos: frunces verticales, recorte superior y volumen por zona. ':'')+
+  (upper?'Opcional elementos (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Recorte: zona delantero, linea=[x1,y1,x2,y2] de cierre a panel. Frente sin mangas 0–1000 desde arriba izquierda. Si dudoso, coordenadas null. ':'')+
   'ajustes decimales: solo sin silueta, ruedoMedio=ancho al 90%/ancho al 60%.'+
   (upper?' mangaCuerpo=manga extendida de hombro a boca/largo del cuerpo. Omití si está doblada u oculta.':'')
 }
@@ -998,7 +998,7 @@ function reviewVisual({obj,s},target,cards,proposal){
   !dxfFit&&!params.pieceSet&&!params.collarGoals&&!Object.keys(params.tuning).length&&!Object.keys(ops).length;
  // Sobre una copia abierta, revisar un detalle no debe tocar las barras, la
  // escala ni los puntos antes de confirmar el bolsillo o el recorte.
- const inspectDetails=pattern&&(query?.elements?.length||query?.design?.front||query?.design?.sleeve||query?.design?.cut)&&(!manual||manual===active);
+ const inspectDetails=pattern&&(query?.elements?.length||query?.design)&&(!manual||manual===active);
  const keep=inspectDetails||reachable&&params&&(!manual||manual===active)&&!adaptOpen;
  if(keep){
   $('summary').textContent='Se conserva la copia de la mesa y sus retoques.'+info+

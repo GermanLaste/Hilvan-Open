@@ -954,6 +954,16 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <small>Guías aproximadas · naranja para el recorte y verde para las zonas de desarrollo. Verificá que no sean sombras o estampas.</small>
 </div>
 <div>
+<div id="designOptions">
+<label>Modo<select id="designMode"><option value="panel">Por pieza</option><option value="jacket">Campera · delantero y manga</option></select></label>
+<div id="designPanel">
+<label>Pieza<select id="designTarget"></select></label>
+<label>Cambio<select id="designAction"><option value="cut">Recorte recto</option><option value="gather">Recorte con frunce</option><option value="volume">Volumen uniforme</option><option value="flare">Amplitud progresiva</option></select></label>
+<label>Dirección<select id="designDirection"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+<label>Zona<select id="designSide"><option value="last">Abajo</option><option value="first">Arriba</option></select></label>
+<label><span id="designFrom">Desde arriba %</span><input type="number" id="designPosition" min="5" max="95"></label>
+<label>Tela extra % <input type="number" id="designExtra" min="1" max="100"></label>
+</div>
 <div id="designSettings">
 <label><input type="checkbox" id="design-cut"> Recorte horizontal</label>
 <label>Desde arriba % <input type="number" id="design-level" min="15" max="65"></label>
@@ -964,6 +974,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label><input type="checkbox" id="design-arm"> Volumen de manga</label>
 <label>Extra de costado % <input type="number" id="design-sleeve" min="0" max="80"></label>
 <label>Extra de boca % <input type="number" id="design-volume" min="0" max="50"></label>
+</div>
 </div>
 <svg id="designPreview" role="img" aria-label="Piezas nuevas, con desarrollo en color"></svg>
 </div>

@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url');
   await page.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'plantilla.html'))).href);
   const click=id=>page.locator('#'+id).click();
   const state=()=>page.evaluate(()=>JSON.stringify(saveState()));
-  const {url,blank,hint,negative}=await page.evaluate(()=>{
+  const {url,blank,hint,negative,uneven}=await page.evaluate(()=>{
    const canvas=document.createElement('canvas');canvas.width=canvas.height=400;
    const c=canvas.getContext('2d');
    c.fillStyle='#eee';c.fillRect(0,0,400,400);
@@ -25,8 +25,17 @@ const {pathToFileURL}=require('node:url');
    c.fillStyle='#947ab0';c.fillRect(82,350,31,20);c.fillRect(287,350,31,20);
    c.fillStyle='#503372';c.fillRect(120,128,160,3);
    for(const x of [86,141,237,292])for(let y=165;y<311;y+=18)c.fillRect(x,y,22,4);
-   return {url:canvas.toDataURL(),blank,hint:scan(),negative:photoDesign.read({rasgos:'Sin frunces verticales en el delantero. Posible recorte superior.'})}
+   const url=canvas.toDataURL(),hint=scan();
+   // Dos tonos del mismo fondo y un recorte continuo. La lectura de
+   // campera sigue exigiendo fondo liso. Por pieza admite la variación.
+   c.fillStyle='#ad8c70';c.fillRect(0,0,200,400);
+   c.fillStyle='#71503b';c.fillRect(200,0,200,400);
+   c.fillStyle='#2b6697';c.fillRect(72,36,256,328);
+   c.fillStyle='#122b4e';c.fillRect(72,165,256,4);
+   const uneven=photoDesign.inspect(c.getImageData(0,0,400,400).data,400,400,true);
+   return {url,blank,hint,uneven,negative:photoDesign.read({rasgos:'Sin frunces verticales en el delantero. Posible recorte superior.'})}
   });
+  assert(uneven?.complex&&Math.abs(uneven.across.level-40)<3&&!uneven.along.level);
   assert(!blank.axis&&!blank.sleeve&&!blank.level&&!blank.volume&&!negative);
   assert(hint.axis>48&&hint.axis<75&&hint.volume&&hint.sleeve&&hint.level>19&&hint.level<30,JSON.stringify(hint));
   await page.locator('#file').setInputFiles({name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(url.split(',')[1],'base64')});
@@ -105,6 +114,120 @@ const {pathToFileURL}=require('node:url');
   await page.waitForFunction(()=>!!params?.pieceSet);
   assert.equal(await state(),saved);assert.equal(await vector(),art);
   assert.equal(await page.evaluate(()=>readDxf(exportPattern()).paths.length),10);
+  // Segunda operación sobre una pieza recién creada y una tercera sobre
+  // otro paño. Las demás piezas y la fuente se deben mantener.
+  await click('designOpen');
+  const select=(id,value)=>page.selectOption('#'+id,value);
+  await select('designMode','panel');await select('designTarget','Detalle 2');
+  await select('designAction','gather');await select('designDirection','vertical');
+  await page.fill('#designPosition','45');await page.fill('#designExtra','30');
+  const values=await page.evaluate(()=>{
+   const p=currentShapes().find(p=>p.name==='Detalle 2'),b=box(points(p.nodes));
+   const visible=[...$('designPreview').children].map(path=>path.getBBox());
+   return [visible[0].width/b.w,visible[1].height/b.h]
+  });
+  assert(Math.abs(values[0]-.45)<.001&&Math.abs(values[1]-1.30)<.001,JSON.stringify(values));
+  await page.setViewportSize({width:360,height:740});
+  assert(await page.evaluate(()=>$('designDialog').scrollWidth<=$('designDialog').clientWidth+2));
+  await page.setViewportSize({width:1366,height:850});
+  assert.equal(await page.locator('#designPreview path').count(),2,await page.innerText('#designNotes'));
+  await click('designConfirm');await click('designApply');
+  const second=await state();
+  assert.deepEqual(JSON.parse(second).pieceSet.added.map(p=>p.id),[1,3,4,5,6,7]);
+  await click('undo');assert.equal(await state(),saved);
+  await click('redo');assert.equal(await state(),second);
+  await click('designOpen');await select('designMode','panel');await select('designAction','flare');
+  await select('designTarget','Detalle 7');await select('designDirection','horizontal');
+  await click('designConfirm');await click('designApply');
+  const third=await state(),drawing=await vector();
+  assert.equal(JSON.parse(third).pieceSet.added.at(-1).id,8);
+  await page.reload();
+  await page.locator('#load').setInputFiles({name:'paneles.json',mimeType:'application/json',buffer:Buffer.from(third)});
+  await page.waitForFunction(()=>!!params?.pieceSet);
+  assert.equal(await state(),third);assert.equal(await vector(),drawing);
+  assert.equal(await page.evaluate(()=>readDxf(exportPattern()).paths.length),11);
+  const check=await page.evaluate(()=>{
+   const rectangle={closed:true,name:'A',label:'Paño',nodes:[[0,0],[120,0],[120,160],[0,160]].map(p=>({p}))};
+   const original=JSON.stringify(rectangle);
+   const changes={target:'A',level:25,action:'gather',gain:50,vertical:false,first:false};
+   const sizes=opts=>photoDesign.panelPlan([rectangle],{...changes,...opts},1).items.map(i=>{
+    const b=box(points(i.nodes));return [b.w,b.h]
+   });
+   const samples=[sizes({}),sizes({vertical:true,first:true}),sizes({action:'cut'}),sizes({action:'volume',vertical:true}),sizes({action:'flare'})];
+   const invalid=[{level:0},{gain:101},{gain:NaN},{target:'Q'}].every(opts=>{
+    try{sizes(opts);return false}catch{return true}
+   });
+   const ok=invalid&&JSON.stringify(rectangle)===original&&
+    photoDesign.read({rasgos:'Falda con frunce en cintura.'}).pleat&&
+    photoDesign.read({rasgos:'Pantalón con recorte vertical.'}).vertical&&
+    photoDesign.read({rasgos:'Vestido evasé.'}).flare&&
+    !photoDesign.read({rasgos:'Posible volumen por sombra.'});
+   return {ok,samples}
+  });
+  assert(check.ok);
+  assert.deepEqual(check.samples,[[[120,40],[180,120]],[[30,240],[90,160]],[[120,40],[120,120]],[[120,240]],[[180,160]]]);
+  console.log('OK por pieza · corte, frunce, amplitud, giro de eje, paneles sucesivos, móvil, JSON y DXF');
+  await page.reload();
+  const skirt=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=400;
+   const c=canvas.getContext('2d');c.fillStyle='#eee';c.fillRect(0,0,400,400);
+   c.fillStyle='#557596';c.beginPath();c.moveTo(124,55);c.lineTo(276,55);c.lineTo(354,340);c.lineTo(46,340);c.fill();c.clip();
+   c.fillStyle='#223956';c.fillRect(20,176,360,4);
+   for(let x=55;x<352;x+=18)c.fillRect(x,180,4,160);
+   return canvas.toDataURL()
+  });
+  await page.locator('#file').setInputFiles({name:'falda.png',mimeType:'image/png',buffer:Buffer.from(skirt.split(',')[1],'base64')});
+  await page.waitForSelector('#photoIntro #copy');
+  await page.locator('#answer').fill(JSON.stringify({prenda:'Falda',visible:true,
+   rasgos:'Falda con recorte horizontal y frunces en el delantero.',dudas:'Espalda oculta.',espalda:null,
+   detalles:[],proporcion:.92,silueta:[62,80,100],ajustes:{ruedoMedio:null}}));
+  await page.locator('#matches button').first().click();
+  await page.waitForSelector('#designDialog[open]');
+  assert.equal(await page.inputValue('#designAction'),'gather');
+  const signals=await page.evaluate(()=>photoDesign.photo(true));
+  assert(signals.across.flare&&signals.along.folds&&!signals.along.level);
+  assert.equal(await page.inputValue('#designPosition'),String(signals.across.level));
+  const fraction=await page.evaluate(()=>$('designPreview').firstChild.getBBox().height/
+   box(points(currentShapes().find(p=>p.name===$('designTarget').value).nodes)).h);
+  assert(Math.abs(fraction-.42)<.01);
+  await click('designConfirm');await click('designApply');
+  assert.equal(JSON.parse(await state()).pieceSet.added.length,2);
+  console.log('OK falda · lectura, línea, sombras, proporción, vuelo y aplicación');
+  if(process.argv.includes('--catalogo')){
+   const total=await page.evaluate(()=>catalogEntries.length);
+   for(let i=0;i<total;i++){
+    const result=await page.evaluate(i=>{
+     const entry=catalogEntries[i],image=currentPhoto;
+     confirmProject();
+     if(!openPattern(presetSource(entry),'',null,image))throw Error(entry.name);
+     const src=JSON.stringify(saveState()),parts=currentShapes();
+     const candidates=parts.filter(p=>p.closed&&!p.localPocket)
+      .sort((a,b)=>reviewOutline(b.nodes).area-reviewOutline(a.nodes).area);
+     // Un entrante puede impedir una división al 50 %. Buscar otro tramo
+     // válido sin forzar un recorte que atraviese más de dos bordes.
+     function solve(action){
+      let error;
+      for(const p of candidates)for(const level of [50,35,65]){
+       try{
+        const plan=photoDesign.panelPlan(parts,{action,target:p.name,level,gain:25,vertical:false,first:false},mm);
+        pieceKit.checkTransform(plan);
+        return plan
+       }catch(e){error=e}
+      }
+      throw Error(entry.name+' · '+action+' · '+error?.message)
+     }
+     const plans=['gather','cut','volume','flare'].map(solve);
+     if(src!==JSON.stringify(saveState()))throw Error(entry.name+' · mutación previa');
+     pieceKit.transform(plans[0]);
+     const json=JSON.stringify(saveState()),drawing=vectorExport(scene),saved=JSON.parse(json);
+     confirmProject();
+     return {name:entry.name,ok:openPattern(saved.source,saved.layer,saved)&&
+      JSON.stringify(saveState())===json&&vectorExport(scene)===drawing}
+    },i);
+    assert(result.ok,result.name)
+   }
+   console.log('OK por pieza · cuatro operaciones y reapertura en '+total+' bases')
+  }
   assert.deepEqual(errors,[]);
   console.log('OK diseño por foto · indicios, revisión, cancelación, recorte, frunce, manga, historial y reapertura')
  }finally{await browser.close()}

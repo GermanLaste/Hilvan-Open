@@ -1532,6 +1532,13 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 }
 
 #designDialog{width:min(940px,95vw);max-height:94dvh;overflow:auto;padding:18px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:14px}
+#designOptions>label,#designPanel label{justify-content:space-between;min-width:0;margin-bottom:6px}
+#designOptions select{min-width:0;max-width:75%;padding:5px}
+#designPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#designPanel label:nth-child(-n+2){grid-column:1/-1}
+#designPanel input{width:4.2rem;padding:4px}
+#designPanel[hidden],#designSettings[hidden]{display:none}
+@media(max-width:540px){#designPanel{grid-template-columns:1fr}}
 #designDialog::backdrop{background:#11192880}
 #designDialog p,#designDialog label{line-height:1.4;font-size:.92rem}
 #designDialog label{display:flex;align-items:center;gap:6px}

@@ -390,16 +390,37 @@ Hilván deja el envío a tu cargo y no usa una clave de API para esta función. 
 
 ### Transformar según foto
 
-Abrí un frente en plano, centrado, sobre fondo liso. Elegí una copia calibrada, por ejemplo **Campera de entrenamiento**. En **Ajustar pieza**, abrí **Transformar según foto**. La propuesta también puede aparecer al elegir la base si la lectura de campera indica un recorte superior, frunces verticales por zona o una manga amplia. Podés cancelar sin cambiar el molde.
+Cargá la foto frontal de la prenda extendida sobre fondo liso y abrí una base calibrada. En **Ajustar pieza**, elegí **Transformar según foto**. Con una lectura de frente plano que mencione recortes, frunces o volumen, Hilván puede mostrar la propuesta al elegir la base. También podés abrirla sin una lectura externa.
 
-1. Compará la foto con la guía naranja del recorte y las guías verdes de desarrollo. Hilván busca continuidad horizontal, sombras repetidas a ambos lados del cierre y estrechamiento de las mangas sobre los puños. Una estampa o el drapeado de la foto pueden confundirlo. Sin señales claras podés elegir las zonas a mano.
-2. Ajustá la altura desde el punto superior del delantero. El recorte solo genera dos paños. Al sumar frunce, la parte inferior se divide en centro, franja y costado. El eje y el ancho se expresan como porcentajes del ancho del medio delantero. La franja se alarga para recoger ambos bordes hasta el largo original. El cierre se conserva.
-3. En la manga regulá por separado el excedente de costado para fruncir y la amplitud de boca. Cero anula ese excedente. La copa queda intacta. Los valores iniciales son supuestos de prueba. Las medidas salen del molde y la foto no determina el consumo.
-4. Revisá los recorridos indicados antes de confirmar. **Aplicar a la copia** reemplaza las piezas elegidas por contornos editables. Se conservan las demás piezas. Usá **Deshacer** para volver en un paso o guardá la copia como JSON HilvanDXF9. Al reabrir se recuperan los contornos y rótulos, no los controles de la propuesta. Tras nuevos retoques, volvé a medir.
+#### Por pieza
 
-Se requiere una sola capa sin divisiones previas ni piezas agregadas, un medio delantero con cierre recto a la izquierda y, para la manga, una pieza montada con costados rectos simétricos y boca horizontal. Las piezas a transformar deben estar libres de marcas, recorridos manuales y retoques de puntos. Los pares automáticos de las piezas reemplazadas se pierden. Comprobá las uniones, el sostén del frunce y la relación con el puño en una muestra. La propuesta no agrega márgenes ni habilita el corte.
+Elegí el paño por su nombre y verificá la orientación. El molde puede estar girado con respecto a la foto. El análisis local busca líneas continuas, sombras repetidas y ensanche de la silueta. La guía naranja indica la división y la verde señala la zona de desarrollo. Las guías se ubican sobre la prenda completa. Un estampado o una sombra pueden parecer una costura. Si no hay señales útiles, elegí la operación y la posición a mano.
 
-Prueba reproducible con foto ficticia en Edge mediante `node fuente/test-diseno-foto-edge.cjs fuente/plantilla.html`.
+| Cambio | Resultado |
+| --- | --- |
+| Recorte recto | Divide la pieza en dos por una línea horizontal o vertical. La posición se mide desde arriba o desde la izquierda del contorno. |
+| Recorte con frunce | Amplía el paño elegido en dirección paralela a la unión. Hay que recoger su borde hasta la medida de la otra pieza. |
+| Volumen uniforme | Aumenta el ancho o el alto de toda la pieza, incluidos sus bordes. |
+| Amplitud progresiva | Da vuelo hacia el extremo elegido y mantiene el extremo opuesto. El porcentaje es el del extremo, no el de toda la pieza. |
+
+Para una falda con frunce, elegí el delantero, **Recorte con frunce**, **Horizontal** y **Abajo**. Con 25 % extra, una unión de 40 cm requiere recoger 50 cm hasta los 40 cm originales. El aumento afecta a todo el paño inferior. Revisá los costados y repetí la operación en la espalda sólo si corresponde. Para un pantalón podés dividir una pierna en vertical y trabajar sobre el panel resultante.
+
+#### Campera · delantero y manga
+
+En una base como **Campera de entrenamiento**, podés elegir la propuesta conjunta. Se necesita un medio delantero con cierre recto a la izquierda y, para la manga, una pieza montada con costados rectos simétricos y boca horizontal.
+
+1. Ajustá la altura desde el punto superior del delantero. El recorte genera dos paños. Al sumar frunce, la parte inferior se divide en centro, franja y costado. El eje y el ancho se expresan como porcentajes del ancho del medio delantero. La franja se alarga para recoger ambos bordes al largo original. El cierre se conserva.
+2. En la manga regulá por separado el excedente de costado para fruncir y la amplitud de boca. Cero anula ese excedente. La copa queda intacta.
+
+#### Confirmar y seguir trabajando
+
+Cada operación requiere revisar la vista previa y confirmar los porcentajes. Son valores de prueba. Las medidas salen de la escala del molde. **Aplicar a la copia** reemplaza sólo las piezas elegidas. Podés volver a abrir el modo por pieza y transformar otro paño, incluso uno recién creado. **Deshacer** revierte una operación. El JSON HilvanDXF9 conserva los contornos y rótulos. Tras nuevos retoques, volvé a medir.
+
+Usá una copia de catálogo o DXF de una sola capa, con piezas cerradas sin marcas, recorridos manuales ni retoques de puntos en las piezas elegidas. Las copias especiales con recortes vinculados y los ADS quedan fuera. Para dividir, la línea debe cruzar el contorno en sólo dos puntos. El recorte y el vuelo requieren segmentos rectos. Si una posición invade un entrante, mové la línea o elegí otra pieza.
+
+Las piezas reemplazadas pierden sus pares automáticos. Revisá uniones, sostén del frunce, hilo y terminaciones en una muestra. La propuesta no agrega márgenes ni habilita el corte.
+
+Para repetir las pruebas en Edge con fotos ficticias, usá `node fuente/test-diseno-foto-edge.cjs fuente/plantilla.html`. Agregá `--catalogo` al final para recorrer las bases incluidas y comprobar su reapertura.
 
 ### Organizar piezas
 

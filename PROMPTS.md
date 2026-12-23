@@ -64,9 +64,9 @@ En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El
 
 ### Frunces, recortes y volumen
 
-En la lectura general de una campera, usá `rasgos` para ubicar lo que se ve. Por ejemplo, «Recorte superior y frunces verticales en delantero y mangas. Manga amplia». Si corresponde, incluí `Manga amplia` en `detalles`. Conservá las dudas en `dudas`. No estimes porcentajes de frunce, centímetros ni construcción interna. Si una línea puede ser una sombra o un pliegue, usá el estado dudoso con coordenadas nulas.
+En la lectura general de cualquier prenda, usá `rasgos` para ubicar lo que se ve. Indicá la dirección del recorte y dónde cambia el volumen. Por ejemplo, «Falda con recorte horizontal y frunces en el delantero», «Pantalón con recorte vertical», «Vestido evasé» o «Recorte superior y frunces verticales en delantero y mangas. Manga amplia». Si corresponde, incluí `Manga amplia` en `detalles`. Conservá las dudas en `dudas`. No estimes porcentajes de frunce, centímetros ni construcción interna. Si una línea puede ser una sombra o un pliegue, usá el estado dudoso con coordenadas nulas.
 
-Con un frente plano compatible, esos indicios pueden abrir **Transformar según foto**. La propuesta se revisa en la mesa. El análisis de contraste es local y los porcentajes de tela extra los define el modelista. Se conserva el formato de la lectura.
+Con un frente plano compatible, esos indicios pueden abrir **Transformar según foto**. El modo por pieza usa el texto para sugerir una operación. No necesita nuevas claves ni coordenadas en `elementos`. Las coordenadas de recorte de delantero siguen reservadas al caso descrito abajo. El modelista verifica la pieza y el sentido en la mesa. El análisis de contraste es local y los porcentajes de tela extra los define el modelista. Se conserva el formato de la lectura.
 
 ### Elementos visibles del frente
 
