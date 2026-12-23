@@ -354,7 +354,7 @@ const photoShape=(()=>{
  const controls={
   largo:'bodyLength length legLength skirtLength coat apron bagHeight topHeight',
   ancho:'chest fit bust bagWidth',hombro:'shoulder',pendiente:'',escote:'neckDepth neck depth',abertura:'neckOpening',
-  manga:'arm sleeve',brazo:'armWidth',boca:'wrist',puño:'cuff',cuello:'collar',capucha:'hood',solapa:'lapel',
+  manga:'arm sleeve',brazo:'armWidth',boca:'wrist',puño:'cuff cuffHeight',cuello:'collar',capucha:'hood',solapa:'lapel',
   ruedo:'flare',curva:'hem',espalda:'tail',canesu:'yoke',panel:'panel',cintura:'waistLinked midriff',
   tiro:'rise',pierna:'legWidth',botamanga:'',pretina:'bandHeight',cadera:'hip',vuelo:'flare',
   bretel:'strap',vivo:'binding',banda:'elastic brim',pechera:'bib',falda:'skirt',tiras:'tie',

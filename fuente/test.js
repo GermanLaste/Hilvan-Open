@@ -1258,8 +1258,8 @@ vm.runInContext(`{
   assert.equal(garmentLotQuery(label,.8).family,family);
   assert.equal(garmentPrompt(label,'',true),garmentPrompt(label,''));
  }
- // Cada control individual tiene al menos un rasgo de entrada para su familia.
- // jointFit coordina dos recorridos y se reserva para la revisión de costuras.
+ // Los controles automáticos tienen un rasgo de entrada para su familia.
+ // La foto de campera no informa el alto de banda ni la profundidad interior de la bolsa.
  for(const [label] of garmentGroups){
   const keys=photoShape.prompt(label).split('). ').pop().trim().slice(0,-1).split(' ');
   const shapeFacts=photoShape.relevant(Object.fromEntries(keys.map(k=>[k,1])),label,'long',[]);
@@ -1267,7 +1267,8 @@ vm.runInContext(`{
    const actual={},profile={tags:[],sleeve:'long'};
    photoShape.suggestions({shapeFacts,shapeFlat:true,sleeve:'long',garment:label,tags:[],backVisible:true},entry,profile,{},actual,{});
    for(const key of Object.keys(garmentOption(entry).controles)){
-    if(key!=='jointFit')assert.equal(actual[key],2,entry.name+' · '+key)
+    if(key==='jointFit'||label==='Campera'&&['bandHeight','pocketDepth'].includes(key))assert(!Object.hasOwn(actual,key));
+    else assert.equal(actual[key],2,entry.name+' · '+key)
    }
   }
  }
