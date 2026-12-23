@@ -626,3 +626,7 @@ La mesa exporta un PNG privado y su pedido identificado con recuadro y marcas. E
 El [visor local](sewformer.md) valida contornos, curvas y pares de bordes del JSON de predicción. Permite comparar los recorridos sin asignar escala ni modificar la base. Se ensayaron paneles ficticios en la mesa simulada y en Edge. Antes de probar el modelo faltan permisos claros para código y pesos y un entorno aislado.
 
 En el cierre de las etapas 8 a 11 pasaron el selector, las cuatro variantes de Windows con conector simulado y los recorridos de Edge para escritorio, interfaz, foto a molde, visión local, ambos adaptadores, recortes por color y costuras en 124 bases. Las dos fotos de control se verificaron localmente en el HTML compilado y quedaron fuera del repositorio.
+
+### Camperas 12 · SAM 2.1 con pesos reales
+
+Se verificó el [flujo local completo](sam2.md#qué-se-probó) con CUDA y dos camperas. El adaptador entrega a TorchVision una copia RGB escribible y la regresión comprueba que mantenga los píxeles. La mesa sigue funcionando sin el entorno opcional. Quedan otros fondos, prendas distintas y el contraste entre anotadores.

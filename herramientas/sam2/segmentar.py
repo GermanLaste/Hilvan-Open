@@ -52,7 +52,8 @@ def read_input(request, photo):
     with Image.open(io.BytesIO(raw), formats=["PNG"]) as image:
         if image.size != (data["width"], data["height"]) or image.n_frames != 1:
             raise ValueError("Se esperaba una imagen fija del tamaño indicado.")
-        return data, np.asarray(image.convert("RGB"))
+        # TorchVision comparte el búfer con PyTorch. Pillow expone uno de solo lectura.
+        return data, np.array(image.convert("RGB"), copy=True)
 
 
 def load_predictor(checkpoint, device):

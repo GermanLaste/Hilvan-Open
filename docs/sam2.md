@@ -31,4 +31,31 @@ El [predictor de imagen](https://github.com/facebookresearch/sam2/blob/main/note
 
 ## Qué se probó
 
-Desde la raíz, con Python, NumPy y Pillow, ejecutá `python -B herramientas/sam2/test_segmentar.py -v`. Se probaron la lectura de un PNG ficticio, el cálculo de coordenadas, los rechazos y el contorno de una máscara sintética con predictor simulado. La ejecución con pesos reales queda pendiente. Para medirla, registrá dispositivo, versiones, tiempo, pico de RAM y memoria de GPU, zonas omitidas y solapamiento con una anotación independiente. El tamaño de los pesos por sí solo no indica cuánta memoria de GPU se necesita.
+Desde la raíz, con Python, NumPy y Pillow, ejecutá `python -B herramientas/sam2/test_segmentar.py -v`. La prueba usa un PNG ficticio y un predictor simulado para comprobar la lectura, el búfer RGB escribible, el cálculo de coordenadas, los rechazos y el contorno de una máscara sintética.
+
+También se ejecutó el predictor real de Meta (revisión `2b90b9f`) en Windows con Python 3.12.13, PyTorch 2.10.0 y TorchVision 0.25.0 para CUDA 12.8, NumPy 2.3.5 y Pillow 13.0.0. Se usó una RTX 3060 Ti de 8 GB con la extensión de posprocesamiento opcional desactivada.
+
+Para repetir la instalación en un equipo compatible, usá PowerShell en la raíz de una copia del código de Meta, fuera de Hilván. Estos comandos requieren [uv](https://docs.astral.sh/uv/), crean un entorno nuevo e instalan la pareja de [paquetes oficiales de PyTorch](https://pytorch.org/get-started/previous-versions/) del ensayo. Elegí una ruta libre para el entorno.
+
+```powershell
+$entorno = Join-Path $env:LOCALAPPDATA 'Hilvan\SAM2\venv'
+uv venv --python 3.12 --managed-python $entorno
+$python = Join-Path $entorno 'Scripts\python.exe'
+uv pip install --python $python --torch-backend cu128 torch==2.10.0 torchvision==0.25.0 numpy==2.3.5 pillow==13.0.0 hydra-core iopath tqdm setuptools wheel
+$env:SAM2_BUILD_CUDA = '0'
+uv pip install --python $python --no-build-isolation --no-deps .
+uv pip check --python $python
+```
+
+El ajuste desactiva la compilación de la extensión. Al volver a la raíz de Hilván en la misma ventana, reemplazá `python` por `& $python` en el comando del adaptador y agregá `--device cuda` para procesar en la GPU. Hilván no instala ni descarga estas dependencias al abrir la mesa.
+
+En las [dos fotos de control](validacion.md#campera-puesta-y-control-extendido), Edge sin conexión exportó cada pedido y su PNG, se ejecutó el adaptador y se importó y confirmó cada contorno. El acuerdo de área (intersección dividida por unión) compara el polígono final con la referencia manual previa. Las marcas de guía se eligieron visualmente sin extraer puntos de esa referencia.
+
+| Toma | Marcas además del recuadro | Vértices | Acuerdo de área | Proceso con carga |
+| --- | ---: | ---: | ---: | ---: |
+| Puesta | 10 | 254 | 96,3 % | 7,79 s |
+| Extendida | 5 | 176 | 98,4 % | 7,84 s |
+
+En otra ejecución instrumentada, la segmentación con el predictor cargado tardó 0,58 y 0,48 s, respectivamente. PyTorch registró un máximo de 598 MiB asignados y 838 MiB reservados en la GPU. Son mediciones puntuales del proceso. No indican la memoria total del sistema ni el rendimiento en otros equipos.
+
+La entrada por máscara conserva la toma puesta o clasifica la vista como parcial por precaución. Los detalles se confirmaron manualmente y se mantuvo la forma de las bases. Ambas copias reabrieron con ocho piezas cerradas, igual escala, JSON, SVG y DXF. Quedan por evaluar más prendas, referencias de otros anotadores y el calce con medidas reales.

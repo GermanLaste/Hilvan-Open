@@ -46,6 +46,9 @@ class Intercambio(unittest.TestCase):
     def test_predictor_simulado(self):
         data, image = sam.read_input(self.request, self.png)
         self.assertEqual(image.shape, (40, 80, 3))
+        self.assertTrue(image.flags.writeable)
+        self.assertEqual(image.dtype, np.uint8)
+        self.assertTrue(np.all(image == 255))
         predictor = Mock()
         mask = np.zeros((1, 40, 80), dtype=np.float32)
         mask[0, 10:30, 20:60] = 1
