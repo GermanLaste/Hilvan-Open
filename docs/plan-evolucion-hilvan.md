@@ -233,3 +233,9 @@ El selector de foto e interfaz pasó en Edge con figuras ficticias, fondo vacío
 Se buscan cambios de color sostenidos en el interior de la silueta aislada. Se agrupan trazos cercanos por dirección y distancia. Se presentan hasta cuatro segmentos para descartar o añadir en bloque como marcas por revisar. El resultado no confirma uniones ni envía información. Presupuesto máximo de 384 px por lado y 10000 muestras de contraste.
 
 Pasó el selector de foto, silueta e interfaz. Edge distinguió una diagonal interior ficticia de una estampa pequeña, probó aceptación, descarte e historial. La respuesta ante estampas largas, pliegues o sombras sigue requiriendo revisión visual. Sigue separar paños conservando sus recorridos.
+
+### Separación de paños
+
+Se incorporó la separación de una pieza cerrada entre dos anclas no vecinas, con propuesta, confirmación y deshacer. Se comprueban los contornos y su orientación. Se conservan las curvas exteriores, se protegen los extremos compartidos y se asocia cada borde de unión mediante identidad. La pareja se escribe con los campos existentes walks y walkBook de HilvanDXF1. Sin cambios en los lectores ni en los originales.
+
+Pasó el selector de interfaz y foto a molde. En Edge se rechazaron anclas vecinas, se descartó y confirmó el mismo recorte, se verificó deshacer y rehacer, se contrastaron ambas longitudes contra la diagonal de un cuadrado de 600 mm y se reabrieron los dos trazados con el par guardado. Sigue el recorte curvo.

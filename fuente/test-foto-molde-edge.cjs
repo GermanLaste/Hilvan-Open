@@ -283,6 +283,33 @@ const {pathToFileURL}=require('node:url');
   await page.setInputFiles('#load',{name:'doble.json',buffer:Buffer.from(mirrored),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);
   assert.deepEqual(await dimensions(),pairSizes);
+  await image();await click('markPhoto');await page.selectOption('#markMode','trace');
+  for(const [x,y] of [[.2,.2],[.8,.2],[.8,.8],[.2,.8]])await precise(x,y);
+  await click('traceClose');await click('traceSmooth');
+  await page.selectOption('#markMode','divide');
+  await precise(.2,.2,.8,.2);assert.match(await page.innerText('#markHint'),/vecinos/);
+  await precise(.2,.2,.8,.8);assert.match(await page.innerText('#markHint'),/Dos paños/);
+  await click('rejectOutline');assert.match(await page.innerText('#markHint'),/4 marcas/);
+  await precise(.2,.2,.8,.8);await click('acceptOutline');
+  assert.match(await page.innerText('#markHint'),/6 marcas/);
+  await click('markUndo');assert.match(await page.innerText('#markHint'),/4 marcas/);
+  await click('markRedo');await precise(.2,.2,.3,.2);
+  assert.match(await page.innerText('#markHint'),/Extremo compartido/);
+  await page.selectOption('#markMode','scale');await precise(.1,.9,.9,.9);
+  await page.fill('#traceLength','800');await click('traceOpen');
+  assert(await page.evaluate(()=>pattern?.parts.length===2),await page.innerText('#markHint'));
+  const cutState=()=>page.evaluate(()=>{
+   const shapes=patternShapes(ops);
+   const lengths=walks.map(e=>walkLength(shapes.find(p=>p.name===e.name).nodes,e.start,e.end)*mm);
+   return {lengths,book:walkBook,paths:shapes.map(p=>contour(p.nodes))}
+  });
+  const divided=await cutState();
+  assert.equal(divided.book.length,1);assert(divided.paths.every(path=>path.includes('C ')));
+  assert(divided.lengths.every(len=>Math.abs(len-Math.hypot(600,600))<.001));
+  const panels=await page.evaluate(()=>JSON.stringify(saveState()));
+  await page.reload();
+  await page.setInputFiles('#load',{name:'paños.json',buffer:Buffer.from(panels),mimeType:'application/json'});
+  await page.waitForFunction(()=>!!pattern);assert.deepEqual(await cutState(),divided);
   await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},

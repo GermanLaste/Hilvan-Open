@@ -72,7 +72,8 @@ const referenceMarks=(()=>{
  };
  $('acceptOutline').onclick=()=>{
   if(!proposal||gesture)return;
-  $('markShow').checked=true;mode.value=proposal[0].kind==='line'?'line':'move';save(marks.concat(proposal));mode.focus()
+  $('markShow').checked=true;mode.value=proposal[0].kind==='line'?'line':'move';
+  save(proposal[0].result||marks.concat(proposal));mode.focus()
  };
  // Una ancla por gesto. El tirador arrastrado define la tangente simétrica.
  function contours(list,w,h){
@@ -93,6 +94,53 @@ const referenceMarks=(()=>{
   });
   return result
  }
+ // Una unión nueva pertenece a dos paños. Sólo esos dos bordes reciben
+ // la misma identidad, aunque otras piezas tengan la misma longitud.
+ function tracePairs(parts,model){
+  const pairs=new Map();
+  for(const [i,{nodes}] of parts.entries())nodes.forEach(({mark},j)=>{
+   if(!mark.join)return;
+   const list=pairs.get(mark.join)||[];
+   list.push({name:model.parts[i].name,start:j,end:(j+1)%nodes.length});pairs.set(mark.join,list)
+  });
+  return [...pairs.values()].map((edges,i)=>{
+   if(edges.length!==2)throw Error('Se perdió un lado del recorte. Deshacé el cambio.');
+   return {name:'Recorte de calco '+(i+1),edges}
+  })
+ }
+ function divideTrace(a,b){
+  const {width:w,height:h}=layer.getBoundingClientRect();
+  const hits=[];
+  for(const part of contours(marks,image.naturalWidth,image.naturalHeight)){
+   if(!part.closed)continue;
+   const ends=[a,b].map(p=>part.nodes.map(({mark})=>Math.hypot((p[0]-mark.a[0])*w,(p[1]-mark.a[1])*h)));
+   const [i,j]=ends.map(ds=>ds.indexOf(Math.min(...ds)));
+   if(ends[0][i]<=15&&ends[1][j]<=15)hits.push({part,i,j})
+  }
+  if(hits.length!==1)throw Error('Uní dos anclas de una misma pieza cerrada. Podés insertar puntos primero.');
+  const {part:{nodes},i,j}=hits[0],n=nodes.length;
+  if(Math.min(Math.abs(i-j),n-Math.abs(i-j))<2)throw Error('Elegí puntos que no sean vecinos.');
+  if(marks.length+2>120||marks.filter(m=>m.join).length>=pairLimit*2)throw Error('Sin espacio para otro recorte.');
+  const source=reviewGeometry(nodes,0);
+  if(source.cross||source.info.empty>=0||!source.info.direction)throw Error('Revisá el contorno antes de dividir.');
+  const join={};
+  function panel(start,end){
+   const path=nodes.concat(nodes).slice(start,(end>start?end:end+n)+1).map(({mark})=>({...mark,close:false}));
+   const first=path[0],last=path.at(-1);
+   first.incoming=first.a;
+   last.incoming=last.incoming||mix(last.a,last.b,-1);
+   last.b=last.a;last.join=join;last.close=true;
+   const [shape]=contours(path,image.naturalWidth,image.naturalHeight);
+   const {info,cross}=reviewGeometry(shape.nodes,0);
+   if(cross||info.empty>=0||info.direction!==source.info.direction)
+    throw Error('El recorte cruza un borde o sale de la pieza. Elegí otros puntos.');
+   return path
+  }
+  const originals=new Set(nodes.map(p=>p.mark)),result=marks.filter(m=>!originals.has(m));
+  result.splice(marks.indexOf(nodes[0].mark),0,...panel(i,j),...panel(j,i));
+  proposal=[{kind:'divide',a:nodes[i].mark.a,b:nodes[j].mark.a,result}];
+  paint();$('acceptOutline').focus()
+ }
  function insertPoint(p){
   const {width:w,height:h}=layer.getBoundingClientRect();
   const target=[w*p[0],h*p[1]],relative=([x,y])=>[x/w,y/h];
@@ -105,6 +153,7 @@ const referenceMarks=(()=>{
   }
   if(!best||marks.length>=120){$('markHint').textContent=marks.length>=120?'Límite de 120 marcas.':'Tocá sobre un borde del calco.';return}
   const {nodes,i,t}=best,a=nodes[i],b=next(nodes,i);
+  if(a.mark.join){$('markHint').textContent='Insertá en la unión después de abrir el calco editable.';return}
   const q=curve(nodes,i,t);
   if(Math.min(dist(q,a.p),dist(q,b.p))<3){$('markHint').textContent='Elegí un punto más alejado del extremo.';return}
   // El motor subdivide la curva. Cada mitad conserva su propia tangente.
@@ -166,14 +215,14 @@ const referenceMarks=(()=>{
   const list=gesture?.preview||marks;
   overlay(ctx,w,h,list);
   $('acceptOutline').hidden=$('rejectOutline').hidden=!proposal;
-  const lines=proposal?.[0].kind==='line';
+  const lines=proposal?.[0].kind==='line',divide=proposal?.[0].kind==='divide';
   $('detectOutline').hidden=!!proposal||mode.value==='line';
   $('detectLines').hidden=!!proposal||mode.value!=='line';
   if(proposal){
-   $('acceptOutline').textContent=lines?'Agregar líneas':'Usar como calco';
-   $('rejectOutline').textContent=lines?'Descartar líneas':'Descartar silueta';
+   $('acceptOutline').textContent=divide?'Separar paños':lines?'Agregar líneas':'Usar como calco';
+   $('rejectOutline').textContent=divide?'Cancelar recorte':lines?'Descartar líneas':'Descartar silueta';
    ctx.save();ctx.setLineDash([14,7]);
-   if(lines){
+   if(lines||divide){
     ctx.beginPath();
     for(const {a,b} of proposal){ctx.moveTo(a[0]*w,a[1]*h);ctx.lineTo(b[0]*w,b[1]*h)}
     ctx.lineWidth=9;ctx.strokeStyle='#102633';ctx.stroke();
@@ -218,13 +267,18 @@ const referenceMarks=(()=>{
   $('markNature').hidden=mode.value!=='line';
   hints.line='Elegí el indicio y arrastrá. Para corregir una línea, tocá un extremo con el nuevo indicio.';
   hints.insert='Tocá un borde para dividirlo sin cambiar su forma.';
+  hints.divide='Arrastrá entre dos anclas no vecinas de la misma pieza cerrada.';
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
   $('traceTools').hidden=!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
   showDistances();
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
-  $('traceSmooth').disabled=!last||last.nodes.length<3;
+  $('traceSmooth').disabled=!last||last.nodes.length<3||last.nodes.some(n=>n.mark.join);
   $('traceMirror').disabled=!last?.closed;
   $('traceOpen').disabled=!!proposal;
+  if(divide){
+   $('markHint').textContent='Dos paños con una unión recta. Al abrir se guardan los recorridos A y B. Sin márgenes.';
+   return
+  }
   if(proposal){
    $('markHint').textContent=lines?'Líneas por revisar · '+proposal.length+'. Pueden ser sombras, pliegues o estampas. No se asumen costuras.':
     'Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. Sin escala ni márgenes.';
@@ -286,6 +340,12 @@ const referenceMarks=(()=>{
   if(e.button!==0||gesture)return;
   const a=position(e),kind=mode.value,hit=nearestEnd(a);
   if(kind==='insert')return insertPoint(a);
+  if(hit&&['erase','move'].includes(kind)&&marks[hit.i].kind==='trace'){
+   const anchor=marks[hit.i];
+   const linked=contours(marks,1,1).some(({nodes})=>nodes.some((node,i)=>
+    node.mark.join&&(node.mark===anchor||next(nodes,i).mark===anchor)));
+   if(linked){$('markHint').textContent='Extremo compartido. Deshacé el recorte o abrí el calco para editar la unión.';return}
+  }
   if(kind==='erase'){
    if(!hit)return;
    const m=marks[hit.i],rest=marks.filter((_,i)=>i!==hit.i);
@@ -323,6 +383,11 @@ const referenceMarks=(()=>{
   if(e.pointerId!==gesture?.id)return;
   update(e);
   const {preview:next,kind,hit}=gesture;gesture=null;
+  if(kind==='divide'){
+   proposal=null;paint();
+   try{divideTrace(next.at(-1).a,next.at(-1).b)}catch(error){$('markHint').textContent=error.message}
+   return
+  }
   if(kind==='line'&&dist(next.at(-1).a,next.at(-1).b)<.005){
    if(!hit||marks[hit.i].kind!=='line')return paint();
    return save(marks.map((m,i)=>i===hit.i?{...m,nature:$('markLine').value}:m))
@@ -341,7 +406,7 @@ const referenceMarks=(()=>{
   if(action==='mirror'){
    if(marks.length+piece.length>120)return;
    const flip=([x,y])=>[1-x,y];
-   save(marks.concat(piece.map(m=>({...m,a:flip(m.a),b:flip(m.b),incoming:m.incoming&&flip(m.incoming)}))));return
+   save(marks.concat(piece.map(m=>({...m,join:undefined,a:flip(m.a),b:flip(m.b),incoming:m.incoming&&flip(m.incoming)}))));return
   }
   save(marks.map(m=>{
    const i=piece.indexOf(m);if(i<0)return m;
@@ -438,7 +503,9 @@ const referenceMarks=(()=>{
     if(ops.length)edits[model.parts[i].name]=ops
    });
    verifyTrace(parts,factor,model,edits);
-   if(openPattern(source,'',{format:'HilvanDXF1',mm:model.scale,ops:edits,photo:currentPhoto},currentPhoto)){
+   const book=tracePairs(parts,model);
+   const saved={format:'HilvanDXF1',mm:model.scale,ops:edits,photo:currentPhoto,walkBook:book,walks:book.at(-1)?.edges};
+   if(openPattern(source,'',saved,currentPhoto)){
     toggle(false);markEdited();message('Calco editable. Verificá la escala y los contornos antes de adaptar.')
    }
   }catch(e){$('markHint').textContent=e.message}
