@@ -33,7 +33,7 @@ La descarga local HilvanZonas1 usa la selección traducida de la ontología indi
 ### Otros antecedentes para la campera
 
 - [SewFormer](https://github.com/sail-sg/sewformer) estudia la reconstrucción de moldes desde una sola imagen. Su instalación incluye un entorno de ejecución y un modelo preentrenado. Queda como referencia para un ensayo independiente de reconstrucción. Antes de redistribuirlo haría falta verificar por separado las condiciones de los pesos, datos y dependencias.
-- [SAM 2](https://github.com/facebookresearch/sam2) permite investigar máscaras guiadas. Para medir su aporte habría que comparar sobre las mismas prendas el borde del torso, la separación de mangas y la tasa de zonas sin resolver. Una máscara no confirma la construcción interna de la prenda. La versión actual conserva el análisis local sin instalación de modelos.
+- [SAM 2](https://github.com/facebookresearch/sam2) admite máscaras guiadas. El [adaptador opcional de Hilván](sam2.md) documenta SAM 2.1 Hiera Tiny, pesos y código Apache 2.0, condiciones de datos y dependencias. Se distribuye solo el adaptador propio. Queda medir el borde del torso, la separación de mangas y las zonas sin resolver.
 
 ### Fashionpedia
 

@@ -616,3 +616,7 @@ Al pegar una captura, el foco va a Calcar foto. La barra indica la herramienta a
 ### Camperas 9 · Prenda puesta
 
 La lectura local permite delimitar la silueta, corregir, confirmar el borde y elegir los rasgos visibles. La toma puesta o parcial bloquea proporción, tres anchos y ajustes. La regresión de Edge simula el indicador de pose con una ilustración y prueba teclado, cruces, cancelación y comparación. El [ensayo local](validacion.md#campera-puesta-y-control-extendido) comprobó también la detección de pose sobre una foto real. Falta comparar con otro anotador y una muestra medida.
+
+### Camperas 10 · Adaptador de SAM 2.1
+
+La mesa exporta un PNG privado y su pedido identificado con recuadro y marcas. El [adaptador local](sam2.md) verifica imagen y pesos antes de ejecutar el predictor externo. La mesa contrasta la respuesta con el pedido y muestra la silueta para confirmar o descartar. Pasaron las pruebas de Python con predictor simulado y las de intercambio en Edge con una máscara ficticia. Queda ejecutar con pesos reales y medir memoria, tiempo y acuerdo frente a referencias independientes.

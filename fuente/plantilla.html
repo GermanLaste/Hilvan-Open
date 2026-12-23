@@ -1321,7 +1321,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <section id="localVision" hidden>
 <div class="flex"><button id="startTrace">Calcar foto</button><button id="scanJacket" class="main" aria-expanded="false" aria-controls="localJacketResult">Analizar campera sin conexión</button></div>
 <p id="jacketStatus" role="status" class="sub"></p>
-<button id="manualJacket">Delimitar campera a mano</button>
+<button id="manualJacket">Delimitar campera a mano o con SAM 2</button>
 <div id="localJacketResult" hidden>
 <canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto"></canvas>
 <div id="jacketSelection" hidden>
@@ -1332,6 +1332,24 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="cancelJacket">Cancelar</button>
 </div>
 <p id="selectionStatus" class="sub" role="status"></p>
+<details id="samPanel">
+<summary>Separar con SAM 2 · opcional</summary>
+<p class="sub">Requiere el adaptador de Python y pesos locales. Marcá dos esquinas opuestas o usá la foto completa. Podés agregar puntos sobre la prenda y el fondo.</p>
+<label>Marcar en la foto<select id="samMode">
+<option value="box">Recuadro</option><option value="1">Prenda (+)</option><option value="0">Fondo (−)</option>
+</select></label>
+<div class="flex"><button id="samUndo">Deshacer marca SAM</button><button id="samReset">Limpiar marcas SAM</button></div>
+<p class="sub">El PNG contiene la foto completa. Guardá ambos archivos en privado. Ejecutá segmentar.py en tu equipo e importá su resultado acá.</p>
+<div class="flex">
+<button id="samExport">1. Guardar PNG</button><button id="samRequest" disabled>2. Guardar pedido JSON</button>
+<button id="samImport" disabled>3. Abrir máscara JSON</button>
+<input id="samFile" hidden type="file" accept=".json,application/json">
+</div>
+<p id="samStatus" class="sub" role="status"></p>
+<div class="flex" id="samActions" hidden>
+<button id="samUse" class="main">Usar borde propuesto</button><button id="samDiscard">Descartar máscara</button>
+</div>
+</details>
 </div>
 <div id="zoneReview">
 <div id="jacketAutomatic">
@@ -1561,6 +1579,7 @@ const photos=[];
 <script src="construccion.js"></script>
 <script src="lectura-visual.js"></script>
 <script src="silueta.js"></script>
+<script src="sam2.js"></script>
 <script src="vision-local.js"></script>
 <script src="foto-lote.js"></script>
 <script src="boceto-bolsillos.js"></script>

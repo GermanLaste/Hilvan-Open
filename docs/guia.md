@@ -681,6 +681,8 @@ La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marc
 
 Si la campera está puesta, **Analizar campera sin conexión** ofrece marcar el borde. También podés elegir **Delimitar campera a mano** si la detección falla. Tocá los puntos en orden alrededor de la prenda, sin repetir el primero. Usá **Quitar último punto** para corregir o **Cancelar** para descartar. Tras **Confirmar contorno**, indicá la manga y marcá únicamente los detalles visibles. **Comparar bases** conserva las proporciones originales. El color de las mangas, las franjas y los escudos no demuestran cómo se unen las piezas.
 
+Si tenés el entorno opcional para [SAM 2](sam2.md), elegí **Delimitar campera a mano o con SAM 2** y desplegá **Separar con SAM 2**. La máscara importada se revisa antes de confirmar el contorno.
+
 Para una toma plana seguí estos pasos.
 
 1. Elegí **Empezar con una foto**. Usá el frente completo de una campera con cierre y manga larga, extendida sobre fondo uniforme. Dejá espacio entre las mangas y el torso. Trabajá con una sola prenda y sin una respuesta ya pegada.

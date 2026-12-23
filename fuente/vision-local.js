@@ -42,6 +42,7 @@ const localVision=(()=>{
   $('mouthStatus').textContent=mouth.length===2?'Boca marcada a mano. Se guarda en el análisis como referencia visual.':''
  }
  function clear(){
+  samMask.clear();
   editing=false;
   $('manualJacket').hidden=false;$('jacketSleeve').value='';
   found=original=null;acceptedBands=0;
@@ -88,7 +89,9 @@ const localVision=(()=>{
     }
     $('undoJacket').disabled=$('resetJacket').disabled=!path.length;
     $('confirmJacket').disabled=path.length<3;
-    $('selectionStatus').textContent=path.length+' puntos. Tocá el borde en orden o usá flechas y Enter. Escape cancela.'
+    $('selectionStatus').textContent=samMask.active()?'Modo SAM 2. Cerrá el desplegable para seguir el trazado manual.':
+     path.length+' puntos. Tocá el borde en orden o usá flechas y Enter. Escape cancela.';
+    samMask.draw(ctx,w,h)
    }
    $('jacketMeasure').textContent='Sin escala. Se conservan las proporciones de la base.';
    return
@@ -138,7 +141,9 @@ const localVision=(()=>{
  };
  function mark(p){
   if(editing){
+   if(samMask.active()){cursor=p.slice();samMask.mark(p);paint();return}
    if(found.outline.length>=512){$('selectionStatus').textContent='Llegaste a 512 puntos.';return}
+   if(found.source)found.source='SAM 2 con corrección manual';
    found.outline.push(p);cursor=p.slice();paint();return
   }
   const torso=found.regions.find(r=>r.label==='Torso');
@@ -206,13 +211,15 @@ const localVision=(()=>{
   checkAIContour(path.map(p=>({p})),path.map((_,i)=>i+1))
  }
  $('manualJacket').onclick=manual;
- $('undoJacket').onclick=()=>{found.outline.pop();paint()};
- $('resetJacket').onclick=()=>{found.outline=[];paint()};
+ $('undoJacket').onclick=()=>{
+  found.outline.pop();if(found.source)found.source='SAM 2 con corrección manual';paint()
+ };
+ $('resetJacket').onclick=()=>{found.outline=[];delete found.source;paint()};
  $('cancelJacket').onclick=()=>{clear();$('scanJacket').focus()};
  $('correctJacket').onclick=()=>selection(true);
  $('confirmJacket').onclick=()=>{
   try{validateOutline(found.outline)}catch(e){$('selectionStatus').textContent=e.message;return}
-  selection(false);$('jacketSleeve').focus()
+  samMask.clear();selection(false);$('jacketSleeve').focus()
  };
  function analyze(){
   if($('localVision').hidden)return;
@@ -285,5 +292,10 @@ const localVision=(()=>{
  };
  $('scanJacket').onclick=analyze;
  $('jacketZone').onchange=()=>{if(found){if(cursor)discard();else paint()}};
- return {clear,refresh,bands:()=>acceptedBands}
+ function showMask(path){
+  if(!editing)return;
+  if(path){found.outline=path;found.source='SAM 2'}
+  paint()
+ }
+ return {clear,refresh,bands:()=>acceptedBands,validateOutline,showMask,contains}
 })();
