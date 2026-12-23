@@ -49,7 +49,7 @@ En Windows, repetir el [guardado de la campera](guia.md#comprobar-el-guardado-en
 
 ## Verificaciones externas pendientes
 
-- **Audaces.** Importar las dos guías de la prueba de archivos, comprobar una distancia conocida y ambos perímetros. Ante una diferencia de escala, detener el ensayo y conservar el original.
+- **Audaces.** Importar las [dos guías de la campera](validacion.md#preparar-las-guías-para-audaces), comprobar ancho, alto y perímetro de las diez piezas y registrar la versión al reabrir. Ante una diferencia de escala, detener el ensayo y conservar el original.
 - **Conector.** Usar una imagen sintética autorizada con el servicio real. Confirmar envío, respuesta válida y recuperación ante un error. La compilación emplea respuestas simuladas.
 - **Saco sastrero.** El [plano AS 1 de Atacac](https://atacac.com/book/download/AS-1-Tailored-jacket.pdf) identifica delantero, costadillo, espalda, bajomanga y manga superior como piezas 1 a 5. Los [contornos locales](../fuente/sharewear.js) omiten las marcas internas. Como referencia para investigar, el borde 20 → 60 del costadillo y el 100 → 66 de la espalda miden aproximadamente 582 y 580 mm en los vértices originales, numerados desde cero. La cercanía de largos es insuficiente para automatizarlos. Cotejar piquetes, líneas de unión, márgenes y sentido en el plano antes de ampliar los dos pares del cuello.
 

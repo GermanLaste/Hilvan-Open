@@ -544,3 +544,13 @@ El siguiente paso es aplicar el [protocolo de validación](validacion.md) a las 
 Cada persona puede comprobar su propia lista con `--avance` antes de reunir los 100 casos. Se marcan permisos pendientes, filas desconocidas, faltantes, repetidas y campos incompletos sin imprimir las respuestas. El cálculo de resultados sigue exigiendo los 100 códigos válidos. Al crear plantillas se comprueban ambos destinos antes de escribir.
 
 Pasaron el selector y las métricas con 100 registros ficticios, incluidos rechazos y control de privacidad. Se crearon las tres planillas vacías fuera del repositorio y se comprobó el rechazo de una segunda escritura. Falta reunir las fotos autorizadas y anotar las dos versiones por separado. Ver [protocolo](validacion.md).
+
+### Etapa 5 · Prueba de las dos guías DXF
+
+El ensayo de archivos ahora compara ancho, alto y perímetro de las diez piezas de la campera en ambas unidades. Reemplaza el control anterior limitado a dos perímetros. La opción `--guias` deja las dos guías y una ficha de medidas en una carpeta nueva. Se comprobó que rechaza un destino existente. No se modificó la interfaz ni se incorporaron dependencias o material externo. Se conserva el régimen de licencias de la geometría sintética de Hilván.
+
+Pasaron el selector sobre la plantilla y la prueba sobre Hilvan.html en Edge. Se usó un destino simulado para el guardado, con escritura y reapertura del JSON. Se generaron los dos archivos de ensayo en disco. Las 60 diferencias al leer los DXF en Hilván fueron inferiores a 0,001 mm. Las cuatro mesas compilaron en Windows en 115,39 s con conector simulado sin red.
+
+### Continuidad · 96 % estimado
+
+Quedaron listas las planillas de ensayo y la campera de diez piezas. Abrí los DXF de a uno con la unidad del nombre y cotejá las medidas con Control.txt. No usar para corte. No se encontró Audaces en los registros de programas instalados de Windows. La importación sigue pendiente. También faltan las referencias autorizadas, el criterio independiente del modelista, el ensayo de IA con permiso de envío, la prueba en dispositivos físicos y con lector de pantalla, la tabla de talles revisada y la muestra confeccionada. Estos resultados requieren evidencia externa. La preparación de los ensayos no se cuenta como validación realizada.

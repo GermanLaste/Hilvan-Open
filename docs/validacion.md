@@ -36,6 +36,18 @@ Abrí **Probar el calco** con el teclado. Compará la propuesta con el ejemplo y
 3. Si repetís los casos en una base del taller, verificá aparte las uniones automáticas de catálogo, la orientación del hilo, las marcas y la ubicación de las pinzas. La comparación de contornos por sí sola no comprueba esos datos.
 4. Ejecutá `node fuente/test-tramos-edge.cjs Hilvan.html`. Abrí y cerrá los dibujos con el teclado. Seleccioná el inicio y el fin de un tramo inverso antes y después de insertar un punto. Comprobá que la selección siga el borde original y no cambie el JSON. Al deshacer, se debe quitar la inserción, sin un paso adicional por la navegación.
 
+### Preparar las guías para Audaces
+
+Con Edge y la copia compilada, indicá una carpeta nueva en una ubicación existente. Este ensayo usa la campera sintética y no lee archivos del taller.
+
+~~~powershell
+node fuente/test-archivos-edge.cjs Hilvan.html --guias "D:\Ensayo privado\Campera"
+~~~
+
+El ensayo comprueba guardado, cancelación, reapertura y 60 medidas en Hilván. Si pasa, genera dos DXF con las mismas diez piezas en mm y cm y una ficha de control en mm. Si ya existe la carpeta, elegí otro destino. Sin la opción de guías, la prueba no crea la carpeta.
+
+En Audaces abrí cada archivo por separado y elegí la unidad que indica el nombre. Antes de girar o acomodar, cotejá el ancho, el alto y el perímetro de cada pieza con la ficha. Volvé a abrir la copia y registrá el resultado. Si cambia la escala o falta un trazo, detené el ensayo. El umbral digital de 0,01 mm comprueba la conversión de estas guías dentro de Hilván. La tolerancia de confección la establece el taller.
+
 ### Fotos y lecturas
 
 Para el ensayo digital ejecutá `node fuente/test-foto-molde-edge.cjs fuente/plantilla.html`. El banco genera ilustraciones de remera, buzo, campera, camisa, pantalón, short, vestido y calza con franjas, sombra u oclusión. Verifica la categoría y los atributos de respuestas preparadas. En tomas puestas o parciales comprueba que se descarten proporciones y anchos, incluso cuando la respuesta aporta valores. Ningún caso autoriza aplicar una edición automáticamente. Los casos de prenda ambigua, superposición, calco, corrección, descarga y reapertura se prueban en el mismo archivo.
