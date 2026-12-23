@@ -402,6 +402,49 @@ const {pathToFileURL}=require('node:url');
    await click('panelCutConfirm');await click('panelCutApply');
    assert.equal(JSON.parse(await state()).pieceSet.added[0].photoPanel.key,'seam')
   }
+  await page.reload();
+  await page.evaluate(async src=>{
+   reference(src);await $('picture').decode();toggleReading(true);
+   $('garment').value=autoTarget;updateGarment()
+  },src);
+  const zip={version:'HilvanVisual1',prenda:'Campera',visible:true,toma:'plana',espalda:null,
+   manga:'larga',rasgos:'Cierre delantero entero, manga raglán larga y cuello bajo.',
+   detalles:['Cierre','Raglán','Cuello bajo','Bolsillo','Puño','Banda de cintura'],proporcion:.52};
+  const readZip=async patch=>page.evaluate(reading=>{
+   $('answer').value=JSON.stringify(reading);$('answer').oninput();
+   return $('error').textContent
+  },{...zip,...patch});
+  assert.match(await readZip({rasgos:'Cierre delantero entero y frente cerrado.'}),/Frente cerrado y Cierre/);
+  assert.match(await readZip({detalles:[...zip.detalles,'Frente cerrado']}),/Frente cerrado y Cierre/);
+  assert.equal(await readZip({}),'');
+  assert.match(await page.innerText('#summary'),/tres anchos relativos/);
+  const options=page.locator('#matches button');
+  assert.match(await options.first().innerText(),/6 de 6/);
+  assert(!(await options.allInnerTexts()).some(s=>/capucha|cuello alto/i.test(s)));
+  assert(await page.isDisabled('#apply'));
+  assert(!await page.evaluate(()=>!!pattern));
+  assert(await page.evaluate(zip=>{
+   const query=visualQuery('Campera',{...zip,manga:null,silueta:[47,50,45]});
+   const make=(ratio,widths)=>({family:query.family,tags:query.tags,sleeve:'long',silhouette:{ratio,widths}});
+   const close=make(.52,[.94,1,.9]),wide=make(.52,[.7,1,.9]),long=make(.35,[.94,1,.9]);
+   const profiles=[wide,long,close],comparison=compareReachableJackets(profiles,query,catalogProposal);
+   return !comparison.winner&&photoShortlist(profiles,query,comparison)[0].profile===close
+  },zip),'orden por anchos normalizados y proporción sin forzar una propuesta');
+  assert.equal(await readZip({rasgos:'Cremallera delantera entera.',proporcion:.78,silueta:[94,100,90]}),'');
+  assert.match(await page.innerText('#summary'),/Perfil de la copia.*94 \/ 100 \/ 90/);
+  const expected=await page.evaluate(()=>{
+   const {entry,query,changes}=review().answer;
+   const profile=catalogProfile(entry,query.family);
+   if(pattern||!profile.tags.includes('Cuello bajo')||!profile.tags.includes('Raglán'))return null;
+   if(shapeError(projectedCatalog(profile,changes),query)>=shapeError(profile.silhouette,query))return null;
+   return changes
+  });
+  assert(expected&&Object.keys(expected).length);
+  await click('apply');
+  assert.deepEqual(await page.evaluate(()=>mm===pattern.scale&&params.tuning),expected);
+  assert.deepEqual(await page.evaluate(()=>{revert(false);return params.tuning}),{});
+  assert.deepEqual(await page.evaluate(()=>{revert(true);return params.tuning}),expected);
+  console.log('OK · cierre entero, cuello bajo, proporciones y ajuste reversible de campera');
   assert.deepEqual(errors,[]);
   console.log('OK · foto, selección, vista previa, confirmación, móvil, historial, JSON y DXF')
  }finally{await browser.close()}

@@ -115,16 +115,26 @@ function reviewableLocals(locals,query){
  return ranked.concat(incomplete.slice(0,3-ranked.length))
 }
 function photoShortlist(profiles,query,comparison,pick,pinned){
+ const neck=query.family==='CAMPERAS'&&query.tags?.some(t=>t.startsWith('Cuello ')||t==='Escote en V');
  const ranked=profiles.map(profile=>{
   const row=comparison?.rows.get(profile);
-  const compatible=lotDetailsMatch(profile,query)&&!profile.unidentified&&!compareTraits(profile,query).conflicts.length;
-  const available=compatible&&!missingConstruction(profile,query)&&(!row||row.order<1);
+  const conflicts=compareTraits(profile,query).conflicts.length;
+  // Un cuello observado descarta alternativas contradictorias de las tarjetas.
+  // El catálogo manual sigue completo, incluso si se elige una de ellas.
+  if(neck&&conflicts&&!(pinned&&profile===pick))return null;
+  const compatible=lotDetailsMatch(profile,query)&&!profile.unidentified&&!conflicts;
+  const missing=missingConstruction(profile,query);
+  const available=compatible&&!missing&&(!row||row.order<1);
   const local=query.preferWorkshop&&!profile.base&&available;
   const priority=pinned&&profile===pick?3:local?2:profile===pick?1:0;
-  const incomplete=!profile.base&&query.sleeve&&!profile.sleeve&&!compareTraits(profile,query).conflicts.length;
-  return {profile,local,available,priority,score:row?row.order:compatible||incomplete?lotScore(profile,query,lotRatio(query)):Infinity}
- });
- return ranked.sort((a,b)=>b.priority-a.priority||b.available-a.available||a.score-b.score).slice(0,3)
+  const incomplete=!profile.base&&query.sleeve&&!profile.sleeve&&!conflicts;
+  // Si falta el perfil, ordenar las copias para inspección por construcción,
+  // proporción y anchos disponibles. No convertir el desempate en un ajuste.
+  const score=compatible||incomplete?lotScore(profile,query,lotRatio(query)):Infinity;
+  return {profile,local,available,priority,order:row?.order??0,missing,score}
+ }).filter(Boolean);
+ return ranked.sort((a,b)=>b.priority-a.priority||b.available-a.available||a.order-b.order||
+  (neck?a.missing-b.missing:0)||a.score-b.score).slice(0,3)
 }
 function photoReason(profile,query){
  if(!query)return '';
@@ -675,7 +685,7 @@ function checkedJacketDrawing(profile,model,tuning={}){
 function evaluateReachableJacket(profile,query,plan){
  const facts=compareTraits(profile,query);
  const required=query.tags.filter(t=>['Capucha','Raglán','Bolsillo canguro','Cierre','Panel lateral',
-  'Cuello alto','Cuello redondo','Cuello camisero','Escote en V'].includes(t));
+  'Cuello alto','Cuello bajo','Cuello redondo','Cuello camisero','Escote en V'].includes(t));
  const missing=required.filter(t=>!facts.hits.includes(t));
  const conflicts=[...facts.conflicts];
  if(profile.sleeve&&!lotDetailsMatch(profile,query))conflicts.push('tipo de manga');
@@ -688,8 +698,9 @@ function evaluateReachableJacket(profile,query,plan){
  if(missing.length)return {note:'Falta confirmar · '+missing.join(', ')+details,order:2};
  const unknown=note=>({note:note+details,order:2});
  if(query.worn||query.uncertain)return unknown('El perfil de la foto necesita revisión');
- if(!query.widths||!query.observedSleeve)return unknown('Falta el perfil o el tipo de manga de la referencia');
+ if(!query.observedSleeve)return unknown('Falta confirmar el tipo de manga de la referencia');
  if(!profile.silhouette||profile.unidentified)return unknown('Falta un frente comparable');
+ if(!query.widths)return {...unknown('Sin perfil de anchos. Se abre sin cambios.'),needsWidths:true};
  try{
   const model=reachableJacketModel(profile);
   if(model.layers.length!==1)return unknown('Falta elegir un talle o capa comparable');
@@ -1226,8 +1237,11 @@ function reviewVisual({obj,s},target,cards,proposal){
   explain&&decision.other&&label===detected&&query&&!manual&&!comparison&&!locals.length&&!query.elements?.length&&
    !query.evidence.some(t=>t.origin==='corrección local')?
    [alternateProfile(decision.other,query.tags)]:[]));
+ const needsWidths=!row&&comparison&&[...comparison.rows.values()].some(r=>r.needsWidths);
  const comparisonText=comparison?(row?'\nForma alcanzable de la copia · '+row.note:comparison.tie?
   '\nHay alternativas de forma muy cercana. Elegí una base para revisar.':
+  needsWidths?
+  '\nHay opciones por construcción. Faltan los tres anchos relativos del frente para ajustar la forma. Elegí una tarjeta para abrir una copia sin cambios.':
   '\nNo hay una coincidencia verificable. Revisá la construcción, la escala o las alternativas.'):'';
  $('summary').textContent=(entry?(manual?'Base elegida · ':active?'En edición · ':'Sugerido del catálogo · ')+entry.name:
   localWinner?'Sugerido de '+(localWinner.saved?'Mis moldes':'Carpeta ADS')+' · '+localWinner.path:'Prenda · '+label)+info+photoShape.describe(query?.shapeFacts)+
@@ -1246,7 +1260,7 @@ function reviewVisual({obj,s},target,cards,proposal){
   (lines.length?'\nAjustes de forma · '+lines.join(' · ')+'\nRevisá las uniones. Podés deshacer.':
    localWinner&&row.proposal?'\nAjustes de forma · '+lotChangeText(row.proposal):entry?'\nSe conserva la forma de la base.':'')+
   (changed?'\nCambió la zona de la prenda. Se descartaron las proporciones anteriores.':'')+
-  (!entry&&!localWinner?'\nSin base confirmada. Elegí manualmente o corregí lo visible.':'')+
+  (!entry&&!localWinner&&!needsWidths?'\nSin base confirmada. Elegí manualmente o corregí lo visible.':'')+
   (!query&&garmentLotFamily(label)?'\nRevisá la manga y el tipo de prenda antes de comparar.':'')+
   (!hasFamily&&photoLot?(activeAudience?'\nSin coincidencias en '+audienceLabels[activeAudience]+'. Revisá Grupo ADS.':'\nSin coincidencias para esta prenda en la carpeta. Revisá la categoría en Mis moldes.'):'');
  $('apply').disabled=!entry&&!localWinner;

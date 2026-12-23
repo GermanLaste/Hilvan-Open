@@ -82,10 +82,13 @@ function visibleEvidence(family,obj,allowed=traitNames(family)){
   'Puño de tobillo':/\bPUNOS? (?:DE |EN (?:LOS )?)?(?:TOBILLOS?|BOTAMANGAS?)\b/,
   'Calza interior':/\bCALZA (?:INTERIOR|INTERNA)\b/,
   'Cuello bajo':/\bCUELLO (BAJO|CORTO)\b/,'Cuello alto':/\bCUELLO (ALTO|POLERA|CISNE)\b/,'Cuello camisero':/\bCUELLO CAMISERO\b/,
-  'Escote en V':/\b(CUELLO|ESCOTE) (EN )?V\b/,'Cierre':/\b(CIERRE|CREMALLERA) (FRONTAL|DELANTER[OA]|CENTRAL)\b/,
+  'Escote en V':/\b(CUELLO|ESCOTE) (EN )?V\b/,'Cierre':/\b(CIERRE|CREMALLERA)\s+(FRONTAL|DELANTER[OA]|CENTRAL)\b/,
   'Cuello redondo':/\b(CUELLO|ESCOTE) REDONDO\b/,'Hombro caído':/\bHOMBROS? CAIDOS?\b/,
   'Manga amplia':/\bMANGAS? (AMPLIAS?|VOLUMINOSAS?|CON VOLUMEN)\b/,'Cuerpo amplio':/\b(CUERPO|TORSO) (ANCHO|AMPLIO|HOLGADO)\b/,
-  'Banda de cintura':/\b(BANDA|PUNO) (DE |EN LA )?CINTURA\b/,'Frente cerrado':/\b(FRENTE|DELANTERO) (LISO|CERRADO|ENTERO)\b/,
+  'Banda de cintura':/\b(BANDA|PUNO) (DE |EN LA )?CINTURA\b/,
+  // En «cierre delantero entero», entero califica al cierre. Conservar
+  // cualquier otra mención explícita a un frente cerrado en la misma frase.
+  'Frente cerrado':/(?<!\b(?:CIERRE|CREMALLERA)\s+)\b(FRENTE|DELANTERO) (LISO|CERRADO|ENTERO)\b/,
   'Pierna amplia':/\bPIERNAS? (ANCHAS?|AMPLIAS?)\b/,'Pierna angosta':/\bPIERNAS? (ANGOSTAS?|AJUSTADAS?)\b/,
   'Panel lateral':/\b(PANELES? LATERALES?|PANEL LATERAL|COSTADILLOS?)\b/,'Ruedo con vuelo':/\bRUEDO CON VUELO\b/};
  for(const tag of reviewTraits(family)){
@@ -102,6 +105,7 @@ function visibleEvidence(family,obj,allowed=traitNames(family)){
 const visibleTraits=(family,obj)=>visibleEvidence(family,obj).map(t=>t.name);
 const distinctiveTraits=['Capucha','Raglán','Bolsillo canguro','Jogger'];
 const missingConstruction=(profile,query)=>distinctiveTraits.some(tag=>query.tags?.includes(tag)&&!profile.tags?.includes(tag))||
+ (query.visual&&query.family==='CAMPERAS'&&query.tags?.includes('Cuello bajo')&&!profile.tags?.includes('Cuello bajo'))||
  // Un canguro cerrado puede compartir capucha, puños y banda con un buzo
  // abierto. Evitar sugerirlo o ajustarlo si la lectura indica cierre.
  (query.visual&&['BUZOS','CAMPERAS'].includes(query.family)&&query.tags?.includes('Cierre')&&!profile.tags?.includes('Cierre'));
@@ -120,9 +124,9 @@ function compareTraits(e,q){
  for(const group of incompatibleTraits){
   for(const t of group)if(known.includes(t)&&group.some(other=>t!==other&&seen.includes(other))&&!conflicts.includes(t))conflicts.push(t)
  }
- // Un cuello redondo no demuestra que la espalda esté libre. Una capucha
+ // Un cuello visible no demuestra que la espalda esté libre. Una capucha
  // queda para revisión en vez de ganar por el ancho del delantero.
- if(seen.includes('Cuello redondo')&&!seen.includes('Capucha')&&known.includes('Capucha'))conflicts.push('Capucha');
+ if((seen.includes('Cuello redondo')||seen.includes('Cuello bajo'))&&!seen.includes('Capucha')&&known.includes('Capucha'))conflicts.push('Capucha');
  return {hits,near,missing,conflicts}
 }
 function traitSummary(e,q){

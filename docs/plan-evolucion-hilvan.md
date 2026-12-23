@@ -584,3 +584,7 @@ Se recorrieron los ejercicios en Edge con ejemplos sintéticos. Se verificaron n
 ### Camperas 1 · Base editable de cuello bajo
 
 El catálogo reúne 124 bases y 877 relaciones. La nueva base deportiva incorpora tapacierre, banda, cuello, puño y bolsa lateral con boca vinculada al costado. Se comprobaron los largos en 512 combinaciones de los nueve controles, la reapertura y la continuidad de los 17 modelos de torso anteriores. Es una base propia de prueba. Faltan la tabla de talles, la evaluación del modelista y la muestra.
+
+### Camperas 2 · Interpretación y comparación
+
+Se corrigió la falsa contradicción entre «cierre delantero entero» y «frente cerrado». La mesa da prioridad a la construcción compatible y compara anchos y proporción, también al ordenar opciones sin ajuste. En Edge se verificó el rechazo de contradicciones reales y una propuesta con perfil sintético completo, deshacer y rehacer. Con perfil incompleto se ofrecen copias sin cambiar las medidas.
