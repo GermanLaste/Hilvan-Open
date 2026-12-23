@@ -92,3 +92,9 @@ En Edge se editó y descartó una hipótesis. Al reabrir el informe persistió l
 Mis moldes agrupa los guardados de contenido idéntico sin borrarlos. Al leer de nuevo la biblioteca se reutilizan perfiles y miniaturas si coinciden clave, nombre y contenido. La búsqueda del grupo no vuelve a analizar geometría. Se conservan original y principal. Sin almacenamiento nuevo ni dependencias.
 
 Pasó la prueba de perfiles renovados, cambio de contenido y dos nombres para el mismo original, junto con archivos, medidas e interfaz en Edge. Falta evaluar bibliotecas grandes y variantes geométricas con distinta codificación. Sigue el acceso por teclado.
+
+### 9 · Acceso y teclado
+
+Ctrl + K encuentra Calcar prenda y lleva el foco a la capa. Flechas, Mayús, Enter y Escape permiten colocar marcas. El historial de marcas tiene prioridad con foco en la capa. Se actualizó la guía interna. Se corrigió un salto del panel que impedía activar Contraste al cambiar el foco.
+
+Pasaron la prueba de teclado en la foto, el buscador, la interfaz de 320 a 1440 px y los temas en Edge. Sin recursos nuevos. Falta evaluar gestos en dispositivos físicos, lectura en voz alta y recorridos largos del taller. Sigue validar el contrato de lectura.

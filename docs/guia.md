@@ -544,6 +544,8 @@ Con una imagen cargada podés alternar **Foto** y **Pieza** sin cambiar el traba
 
 ### Calcar prenda
 
+También podés abrir **Calcar prenda** desde **Ctrl + K** con una foto cargada. Si la capa tiene el foco, las flechas mueven la cruz y Mayús aumenta el paso. Enter marca un punto. Para un rectángulo o una línea, usá Enter en cada extremo. Escape cancela y vuelve al selector. Ctrl + Z y Ctrl + Y en la capa actúan sobre las marcas.
+
 1. En **Marcar → Calcar prenda**, tocá las esquinas de la primera pieza. Para una curva, arrastrá al poner el punto. La dirección y el largo del tirador controlan la tangente. Usá **Mover extremo** para corregirlo o **Quitar marca** para borrar el punto.
 2. Tocá **Cerrar pieza** y, si corresponde, **Suavizar**. Podés iniciar otra pieza, por ejemplo un bolsillo, o reflejar una copia respecto del centro vertical de la imagen. Los dobleces, pinzas y costuras internas son anotaciones de la foto. Los botones de deshacer y rehacer actúan sobre los trazos.
 3. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.

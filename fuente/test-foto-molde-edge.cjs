@@ -33,6 +33,15 @@ const {pathToFileURL}=require('node:url');
   const full=await page.evaluate(()=>currentPhoto);
   await click('markPhoto');
   const layer=page.locator('#photoLayer');
+  await page.selectOption('#markMode','point');
+  await layer.focus();await page.keyboard.press('Shift+ArrowRight');await page.keyboard.press('Enter');
+  assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
+  await page.keyboard.press('Escape');assert(await page.evaluate(()=>document.activeElement===$('markMode')));
+  await click('markUndo');
+  await page.keyboard.press('Control+k');await page.fill('#commandQuery','Calcar prenda');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement===$('photoLayer')&&$('markMode').value==='trace');
+  await page.selectOption('#markMode','region');
   const stroke=async(x,y,u,v)=>{
    const box=await layer.boundingBox();
    await page.mouse.move(box.x+box.width*x,box.y+box.height*y);

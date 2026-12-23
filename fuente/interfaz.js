@@ -950,6 +950,11 @@ function commandMatches(query){
  const photo=home?'photoStart':'deskPhoto';
  add('Catálogo','Barra superior','buscar bases prendas moldes',panel('catalogOpen'));
  add('Mis moldes','Barra superior','biblioteca guardados carpeta limpiar',panel('myPatterns'));
+ add('Calcar prenda','Referencia · Marcar','calco trazar contorno de foto curva',()=>{
+  referenceControl('markPhoto')();
+  if($('markTools').hidden)$('markPhoto').click();
+  $('markMode').value='trace';$('markMode').onchange();$('photoLayer').focus()
+ },needReference);
  add('Abrir molde o edición','Archivo','archivo importar recuperar ADS DXF JSON',locate(home?'askFile':'fileOpen'));
  add(currentPhoto?'Cambiar foto':'Agregar foto',home?'Inicio':'Archivo','imagen referencia pegar captura cargar'+(needPhoto?' interpretar comparar con mi lote':''),locate(photo));
  add('Crear remera ajustable',home?'Inicio':'Archivo','nueva base entallada recta amplia',locate(home?'teeStart':'deskTee'));

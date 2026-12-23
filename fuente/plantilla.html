@@ -1138,7 +1138,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <div id="manualReference" hidden>Las cotas indican el ancho y el alto máximos de la pieza.</div>
 <div class="photo" id="photoBox" title="Rueda para acercar · Arrastrá para recorrer · Doble clic para encuadrar"><img id="picture" draggable="false" alt="Referencia elegida">
-<canvas hidden id="photoLayer" aria-label="Marcas sobre la referencia"></canvas><div class="photoZoom">
+<canvas hidden id="photoLayer" tabindex="0" aria-label="Marcas sobre la referencia" aria-describedby="markKeys"></canvas><div class="photoZoom">
 <button id="photoLess" aria-label="Alejar foto">−</button>
 <button id="photoFit" title="Encuadrar foto">100%</button>
 <button id="photoMore" aria-label="Acercar foto">+</button>
@@ -1164,6 +1164,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <small>El contorno visible no equivale al molde de corte. Revisá perspectiva, distorsión, arrugas, elasticidad, holgura, zonas ocultas y márgenes. Usá una referencia del mismo plano.</small>
 </div>
 <small id="markHint" role="status"></small>
+<small id="markKeys">Con foco en la foto, usá flechas y Enter para marcar. Mayús acelera. Escape cancela.</small>
 </div>
 <div class="refActions" id="refActions">
 

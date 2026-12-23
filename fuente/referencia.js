@@ -4,6 +4,7 @@ const referenceMarks=(()=>{
  const layer=$('photoLayer'),tools=$('markTools'),mode=$('markMode'),image=$('picture');
  let marks=[],past=[],future=[],gesture=null,original=null,edges=null,open=false;
  const region=()=>marks.find(m=>m.kind==='region');
+ let cursor=null,keyboardStart=null;
  function layout(w,h,[x,y]){
   if(!open)return;
   Object.assign(layer.style,{width:w+'px',height:h+'px',left:'calc(50% + '+(x-w/2)+'px)',top:'calc(50% + '+(y-h/2)+'px)'})
@@ -15,6 +16,7 @@ const referenceMarks=(()=>{
   else gesture=null
  }
  function clear(){
+  cursor=keyboardStart=null;
   marks=[];past=[];future=[];edges=original=null;
   mode.value='region';$('traceLength').value='';$('markEdges').checked=false;$('markShow').checked=true;
   toggle(false)
@@ -87,6 +89,11 @@ const referenceMarks=(()=>{
     ctx.beginPath();ctx.arc(px,py,10,0,2*Math.PI);ctx.fillStyle='#122833';ctx.fill();ctx.stroke()
    }
   }
+  if(cursor&&show){
+   const x=cursor[0]*w,y=cursor[1]*h;
+   ctx.beginPath();ctx.moveTo(x-26,y);ctx.lineTo(x+26,y);ctx.moveTo(x,y-26);ctx.lineTo(x,y+26);
+   ctx.strokeStyle='#142335';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke()
+  }
   $('markUndo').disabled=!past.length;$('markRedo').disabled=!future.length;
   $('markCrop').hidden=!region();$('markRestore').hidden=!original;
   const hints={region:'Arrastrá un recuadro sobre una prenda.',point:'Tocá un detalle visible.',hidden:'Encuadrá lo que está oculto.',line:'Uní dos puntos arrastrando.',move:'Arrastrá un extremo.',erase:'Tocá un extremo para quitar la marca.',pan:'Arrastrá la foto ampliada.'};
@@ -118,6 +125,30 @@ const referenceMarks=(()=>{
   past.push(marks);if(past.length>60)past.shift();
   future=[];marks=next;paint()
  }
+ layer.onfocus=()=>{if(!gesture)cursor=[.5,.5];paint()};
+ layer.onblur=()=>{cursor=keyboardStart=null;paint()};
+ layer.onkeydown=e=>{
+  if(!open||!cursor||gesture||e.altKey)return;
+  if(e.ctrlKey||e.metaKey){
+   if(['z','y'].includes(e.key.toLowerCase())){
+    e.preventDefault();e.stopPropagation();$(e.shiftKey||e.key.toLowerCase()==='y'?'markRedo':'markUndo').click()
+   }
+   return
+  }
+  const arrow={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!arrow&&!['Enter','Escape'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.key==='Escape'){keyboardStart=null;$('markMode').focus();return}
+  if(arrow){
+   cursor=cursor.map((x,i)=>clamp(x+arrow[i]*(e.shiftKey ? .05 : .005),0,1));paint();return
+  }
+  if(!$('markShow').checked||mode.value==='pan')return;
+  const r=layer.getBoundingClientRect(),event=p=>({clientX:r.left+p[0]*r.width,clientY:r.top+p[1]*r.height,pointerId:-1,button:0});
+  if(!keyboardStart&&!['trace','point','erase'].includes(mode.value)){
+   keyboardStart=cursor;$('markHint').textContent='Elegí el segundo extremo con las flechas y pulsá Enter.';return
+  }
+  layer.onpointerdown(event(keyboardStart||cursor));layer.onpointerup(event(cursor));keyboardStart=null
+ };
  layer.onpointerdown=e=>{
   if(e.button!==0||gesture)return;
   const a=position(e),kind=mode.value,hit=nearestEnd(a);
@@ -136,7 +167,8 @@ const referenceMarks=(()=>{
    save(rest);return
   }
   if(kind==='move'&&!hit||marks.length>=120&&!['move','region'].includes(kind))return;
-  gesture={a,kind,hit,id:e.pointerId};layer.setPointerCapture(e.pointerId)
+  gesture={a,kind,hit,id:e.pointerId};
+  if(e.pointerId!==-1){cursor=keyboardStart=null;layer.setPointerCapture(e.pointerId)}
  };
  function update(e){
   if(e.pointerId!==gesture?.id)return;
