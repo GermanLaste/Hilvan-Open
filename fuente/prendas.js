@@ -105,6 +105,15 @@ function matchContext(){
 const workshopFirst=()=>!$('workshopChoice').hidden&&$('preferWorkshop').checked;
 // Ordenar antes de dibujar las miniaturas y de calcular los ajustes de cada
 // tarjeta. El selector manual conserva el catálogo completo.
+function reviewableLocals(locals,query){
+ const ranked=lotRanking(locals,query).slice(0,6);
+ if(ranked.length>=3||!query.sleeve)return ranked;
+ // Conservar los demás filtros, incluso el de construcción. Una manga
+ // desconocida solo habilita la inspección manual de la copia.
+ const incomplete=lotRanking(locals.filter(e=>!e.sleeve),{...query,sleeve:null})
+  .filter(e=>!compareTraits(e,query).conflicts.length);
+ return ranked.concat(incomplete.slice(0,3-ranked.length))
+}
 function photoShortlist(profiles,query,comparison,pick,pinned){
  const ranked=profiles.map(profile=>{
   const row=comparison?.rows.get(profile);
@@ -112,7 +121,8 @@ function photoShortlist(profiles,query,comparison,pick,pinned){
   const available=compatible&&!missingConstruction(profile,query)&&(!row||row.order<1);
   const local=query.preferWorkshop&&!profile.base&&available;
   const priority=pinned&&profile===pick?3:local?2:profile===pick?1:0;
-  return {profile,local,available,priority,score:row?row.order:compatible?lotScore(profile,query,lotRatio(query)):Infinity}
+  const incomplete=!profile.base&&query.sleeve&&!profile.sleeve&&!compareTraits(profile,query).conflicts.length;
+  return {profile,local,available,priority,score:row?row.order:compatible||incomplete?lotScore(profile,query,lotRatio(query)):Infinity}
  });
  return ranked.sort((a,b)=>b.priority-a.priority||b.available-a.available||a.score-b.score).slice(0,3)
 }
@@ -187,7 +197,7 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    'Hay opciones para revisar. Elegí una copia o buscá otra en el catálogo.':
    'Ninguna base confirma la construcción. Revisá la lectura o elegí a mano en el catálogo.'
  }
- if(query?.preferWorkshop&&shortlist&&!shortlist.some(r=>r.local))$('pickHint').textContent+=' Sin base compatible del taller.';
+ if(query?.preferWorkshop&&shortlist&&!shortlist.some(r=>r.local))$('pickHint').textContent+=' Sin base confirmada del taller.';
  if(extra.size)$('pickHint').textContent=query?$('pickHint').textContent+' La otra categoría se abre sin ajustes.':
   'Largo de manga sin confirmar. Elegí una copia sin ajustes o indicá el tipo de remera.';
  grid.hidden=!entries.length&&!own.length;
@@ -232,7 +242,10 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    try{if(openShelfItem(item.saved||item,false)&&query){photoPieceControls();draw()}}catch(error){message(error.message)}
   };
   const row=comparison?.rows.get(item);
-  if(query?.preferWorkshop){
+  if(query?.sleeve&&!item.sleeve){
+   const notice=document.createElement('span');notice.className='traits';notice.textContent='Revisión manual · se abre sin ajustes.';button.append(notice);
+   cardProposal(button,'',()=>applySuggestedLot({entry:item,proposal:{tuning:{}}},query))
+  }else if(query?.preferWorkshop){
    cardProposal(button,'',()=>applySuggestedLot({entry:item,proposal:{tuning:{}}},query))
   }else if(query?.visual&&(!comparison||row?.proposal)){
    const proposal=row?.proposal||(item===local?.entry&&local.proposal)||lotProposal(item,query);
@@ -1203,7 +1216,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  const plan=comparison?row?.plan||{changes:{},lines:[]}:proposal(entry,query,same?params.tuning:{});
  const {changes,lines,hints}=plan;
  cards(()=>showMatches(entry,localWinner?{entry:localWinner,preferred:true}:null,
-  comparison?locals:query?lotRanking(locals,query).slice(0,6):null,query,proposal,comparison,manual?'Elegida por vos':active?'En edición':'Sugerida',
+  comparison?locals:query?reviewableLocals(locals,query):null,query,proposal,comparison,manual?'Elegida por vos':active?'En edición':'Sugerida',
   explain&&decision.other&&label===detected&&query&&!manual&&!comparison&&!locals.length&&!query.elements?.length&&
    !query.evidence.some(t=>t.origin==='corrección local')?
    [alternateProfile(decision.other,query.tags)]:[]));

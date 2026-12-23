@@ -225,6 +225,21 @@ const {pathToFileURL}=require('node:url');
   assert(await page.evaluate(()=>lotCategory('Enterito M.dxf')==='ENTERITOS'&&!lotMatches({family:'ENTERITOS'},'upper')));
   await page.selectOption('#readingType',{label:'Vestido'});
   assert(await page.evaluate(()=>{const q=review().query;return !q.ratio&&!q.shapeFacts&&!q.widths&&!q.tags.length}));
+  await page.evaluate(text=>{originals=[{name:'Enterito M.dxf',text}]},JSON.parse(calco.json).source.text);
+  await page.selectOption('#readingType',{label:'Enterito'});
+  const sparse=page.locator('#matches button');
+  assert.equal(await sparse.count(),1);
+  assert.match(await sparse.innerText(),/Manga sin identificar/);
+  assert.match(await sparse.innerText(),/Revisión manual · se abre sin ajustes/);
+  assert(await page.isDisabled('#apply'));
+  assert(await page.evaluate(()=>{
+   const q=review().query,profile=savedPhotoEntries('ENTERITOS')[0];
+   const known={...profile,sleeve:'long'},opposite={...profile,sleeve:'short'};
+   const sorted=reviewableLocals([opposite,profile,known],q);
+   return sorted.length===2&&sorted[0]===known&&sorted[1]===profile&&!lotCandidate([profile],q,null)
+  }));
+  await sparse.click();
+  assert(await page.evaluate(()=>pattern.source.name==='Enterito M.dxf'&&!Object.keys(params.tuning).length));
   await image();
   await read({prenda:'Remera',visible:true,manga:'corta',rasgos:'Manga raglán',detalles:['Raglán']});
   await page.click('#correctFacts summary');await remove('Raglán');

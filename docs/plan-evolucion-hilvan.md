@@ -155,3 +155,9 @@ Pasó el selector automático con lectura, clasificación, contrato y foto a mol
 Superponer pieza sigue el contorno de la mesa, con sus curvas, y lo centra en el encuadre con un factor uniforme solo visual. Se puede ocultar por separado. Las líneas manuales se pueden clasificar o reclasificar como costura, estampa, sombra, arruga, pliegue, cambio de tela, accesorio o borde. La detección de contraste sigue sin confirmar costuras.
 
 Pasó el selector de interfaz, foto, mesa y tema. En Edge se verificó la extensión de la silueta sobre la imagen completa y sobre una zona, la reversión de un cambio de indicio y la igualdad del proyecto antes y después. Sigue revisar bases propias con manga desconocida.
+
+### Comparación con información incompleta
+
+Las alternativas locales de la misma familia con manga desconocida pueden cubrir lugares disponibles tras las confirmadas. Se respetan los demás filtros, se excluyen contradicciones y se identifica la apertura manual sin ajustes. No se modificó la elegibilidad automática.
+
+Pasó el selector de prendas y foto a molde. Edge comprobó manga confirmada, contraria y desconocida, tarjeta manual, apertura de un DXF ficticio guardado y prioridad del taller. Sigue la edición del calco y la segunda medida.

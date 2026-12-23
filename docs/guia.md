@@ -561,6 +561,8 @@ Una foto en perspectiva, una prenda puesta o los pliegues pueden distorsionar el
 
 ## Elegir una prenda
 
+Si la lectura indica el largo de manga y quedan lugares entre las tres alternativas, una base propia sin manga identificada puede aparecer para **revisión manual**. Se abre sin ajustes automáticos y no cuenta como coincidencia confirmada. Una manga de largo conocido y contrario sigue fuera de esa selección del taller.
+
 **Enterito** permite revisar la prenda completa, incluso si la lectura dice «mameluco» o «jumpsuit». No hay un enterito en el catálogo incluido. Podés calcarlo o revisar una base propia de esa familia. Al cambiar a vestido, torso o pantalón, Hilván descarta las proporciones de la otra categoría.
 
 **Camperas con recortes.** Si la lectura describe cierre, manga raglán y panel lateral, revisá **Campera raglán con paneles**. Cuando el chat nombra una base distinta sin proponer cambios, Hilván puede sugerir esta alternativa y explicar el motivo. El selector **Catálogo incluido** permite volver a la otra base.
