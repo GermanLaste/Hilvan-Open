@@ -44,6 +44,9 @@ La primera orden devuelve totales y resultados por categoría del modelista. La 
 | --- | --- |
 | Prenda | Coincidencias sobre las prendas que el modelista identificó. Las ambiguas se informan aparte según si la mesa también se abstuvo. |
 | Base entre tres | Casos con al menos una sugerencia adecuada sobre los que tienen una base aceptable. En los demás se cuenta cuántas veces quedó vacía la lista. |
+| Primera base | Mismo denominador, contando solo la primera tarjeta. Una lista vacía con base aceptable es un fallo. |
+| Correcciones manuales | En mesa.json anotá en `correcciones` cuántos cambios de identificación hizo el modelista. Cero es una observación válida. Si falta el campo o vale null se excluye del promedio. Se informan casos medidos y suma. |
+| Detalles sin respaldo | Cantidad de detalles propuestos por la mesa que no figuran en las anotaciones. Revisar posibles omisiones de la referencia antes de atribuir errores. |
 | Detalles visibles | Total de detalles coincidentes por foto dividido por el total marcado por el modelista. |
 | Precisión de detalles | Mismas coincidencias divididas por el total indicado por la mesa. |
 | Copia y tiempo | Copias editables sobre los 100 intentos. Mediana y percentil 90 en segundos sólo de los logrados. El percentil usa la posición superior entera. |

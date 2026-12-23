@@ -7,7 +7,7 @@ const ids=Array.from({length:100},(_,i)=>'F'+String(i+1).padStart(3,'0'))
 function plantillas(){
  return {
   modelista:ids.map(id=>({id,autorizada:false,prenda:null,bases:null,detalles:null})),
-  mesa:ids.map(id=>({id,prenda:null,bases:null,detalles:null,editable:null,segundos:null}))
+  mesa:ids.map(id=>({id,prenda:null,bases:null,detalles:null,editable:null,segundos:null,correcciones:null}))
  }
 }
 
@@ -27,6 +27,8 @@ function indice(filas,referencia){
   }
   if(!referencia){
    assert(item.bases.length<=3,id+' · Anotá solo las primeras tres opciones.')
+   assert(item.correcciones==null||Number.isSafeInteger(item.correcciones)&&item.correcciones>=0,
+    id+' · Registrá las correcciones como entero no negativo o null.')
    assert(typeof item.editable==='boolean'&&(item.editable?
     Number.isFinite(item.segundos)&&item.segundos>0:item.segundos===null),
    id+' · Registrá el tiempo en segundos o dejalo en null si no se obtuvo una copia.')
@@ -43,16 +45,22 @@ function resumen(pares){
  const sinBase=pares.filter(({ref})=>!ref.bases.length)
  const sumar=fn=>pares.reduce((n,p)=>n+fn(p),0)
  const comunes=sumar(({ref,mesa})=>ref.detalles.filter(d=>mesa.detalles.includes(d)).length)
+ const anotados=pares.filter(p=>p.mesa.correcciones!=null)
+ const correcciones=anotados.reduce((n,p)=>n+p.mesa.correcciones,0)
  const tiempos=pares.filter(p=>p.mesa.editable).map(p=>p.mesa.segundos).sort((a,b)=>a-b)
  const n=tiempos.length
  return {
   casos:pares.length,
   prenda:tasa(prendas.filter(p=>p.ref.prenda===p.mesa.prenda).length,prendas.length),
   ambiguasSinClasificar:tasa(pares.filter(p=>p.ref.prenda===null&&p.mesa.prenda===null).length,pares.length-prendas.length),
+  primeraBase:tasa(conBase.filter(p=>p.ref.bases.includes(p.mesa.bases[0])).length,conBase.length),
   baseEntreTres:tasa(conBase.filter(p=>p.mesa.bases.some(b=>p.ref.bases.includes(b))).length,conBase.length),
   sinBaseSinPropuesta:tasa(sinBase.filter(p=>!p.mesa.bases.length).length,sinBase.length),
   detallesVisibles:tasa(comunes,sumar(p=>p.ref.detalles.length)),
   precisionDetalles:tasa(comunes,sumar(p=>p.mesa.detalles.length)),
+  detallesSinRespaldo:sumar(p=>p.mesa.detalles.length)-comunes,
+  correcciones:{casos:anotados.length,total:anotados.length?correcciones:null,
+   promedio:anotados.length?+(correcciones/anotados.length).toFixed(2):null},
   copiaEditable:tasa(n,pares.length),
   medianaSegundos:n?(tiempos[Math.floor((n-1)/2)]+tiempos[Math.floor(n/2)])/2:null,
   p90Segundos:tiempos[Math.ceil(n*.9)-1]??null

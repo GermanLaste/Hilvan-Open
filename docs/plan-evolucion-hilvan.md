@@ -104,3 +104,7 @@ Pasaron la prueba de teclado en la foto, el buscador, la interfaz de 320 a 1440 
 HilvanVisual1 mantiene las respuestas preparadas sin versión y la consulta manual. Antes de comparar se revisan versión, listas, zona, silueta, proporción y tipo de manga. Hay ocho casos de rechazo y una lectura válida de vestido. Las rutas de API, adjuntos, confirmación y guardado no cambian. Se mantuvo la consigna por debajo de 2350 caracteres después de detectar una primera versión de 2386. No se instalaron paquetes ni se incorporaron datos de terceros.
 
 Pasaron selector, extensión simulada, ficha, foto a molde, detalles, diseño por foto y recortes en las 123 bases de Edge. La primera ejecución directa de compilar.ps1 fue bloqueada por falta de firma. Se usó una excepción limitada al proceso de PowerShell. Se corrigió el fallo de longitud de consigna sin flexibilizar la prueba. Sigue validar la compilación, completar métricas y documentar resultados.
+
+### Banco de pruebas · Comparación
+
+El protocolo de 100 anotaciones mide ahora la primera sugerencia además de las tres primeras, cuenta los detalles sin respaldo y calcula correcciones sólo en los casos registrados. Conserva los registros antiguos. Pasó el selector, con 100 anotaciones ficticias, ceros, datos ausentes, rechazos y promedios. Son pruebas del contador, no resultados de una IA.
