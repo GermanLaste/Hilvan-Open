@@ -58,6 +58,47 @@ const {pathToFileURL}=require('node:url');
    await page.waitForSelector('#photoIntro #copy')
   };
   await image();
+  // Ilustración geométrica local. Las mangas se despegan después del
+  // pecho, por lo que no corresponde inventar los tres anchos del torso.
+  const jackets=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas'),w=canvas.width=384,h=canvas.height=384;
+   const ctx=canvas.getContext('2d');
+   function sample(mode){
+    ctx.fillStyle='#eee';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#283349';ctx.beginPath();
+    const split=mode==='abierta'?110:186;
+    for(const [x,y] of [[165,20],[219,20],[219,38],[293,69],[314,335],[280,335],[266,split],
+      [266,320],[118,320],[118,split],[104,335],[70,335],[91,69],[165,38]])ctx.lineTo(x,y);
+    ctx.closePath();ctx.fill();ctx.fillStyle='#bac2cd';
+    if(mode!=='sin cierre')ctx.fillRect(190,50,4,mode==='estampa'?95:270);
+    if(mode!=='lisa')ctx.fillRect(120,288,144,3);
+    ctx.strokeStyle='#eee';ctx.lineWidth=3;
+    if(mode!=='lisa')for(const s of [-1,1]){
+     if(s===1&&mode==='asimétrica')continue;
+     ctx.beginPath();ctx.moveTo(192+s*39,52);ctx.lineTo(192+s*81,102);ctx.stroke();
+     const count=typeof mode==='number'?mode:3;
+     for(let k=0;k<count;k++){
+      ctx.beginPath();ctx.moveTo(192+s*(96-7*k),80);ctx.lineTo(192+s*(114-7*k),304);ctx.stroke()
+     }
+    }
+    if(mode==='cortada'){ctx.fillStyle='#eee';ctx.fillRect(259,0,125,h)}
+    return jacketEvidence(ctx.getImageData(0,0,w,h).data,w,h)
+   }
+   return [3,'sin cierre','estampa','asimétrica','lisa','cortada','abierta',1,2,4].map(sample)
+  });
+  const [jacket,closed,print,oneSide,plain,cropped,openArms]=jackets;
+  assert.deepEqual(jacket.tags.slice().sort(),['Banda de cintura','Cierre','Cuello bajo','Puño','Raglán']);
+  assert.equal(jacket.sleeve,'larga');assert.equal(jacket.bands,3);
+  assert.equal(jacket.widths,null);assert(Math.abs(jacket.ratio-148/300)<.01);
+  assert.equal(Math.max(...openArms.widths),100);assert(Math.min(...openArms.widths)>=98);
+  assert(jacket.regions.every(({x,y,w,h})=>x>=0&&y>=0&&w>0&&h>0&&x+w<=1&&y+h<=1));
+  assert(jacket.lines.length===3&&jacket.lines.every(({a,b})=>[...a,...b].every(n=>n>=0&&n<=1)));
+  assert(jacket.outline.length>=12);
+  assert.equal(closed,null);assert.equal(print,null);assert.equal(cropped,null);
+  assert.equal(oneSide.bands,0);assert(!oneSide.tags.includes('Raglán'));
+  assert.deepEqual(plain.tags,['Cierre','Cuello bajo']);assert.equal(plain.bands,0);
+  assert.deepEqual(jackets.slice(7).map(j=>j.bands),[1,2,0]);
+  console.log('OK · indicios de campera en diez ilustraciones, franjas, abstención y proporciones sin escala');
   assert.match(await page.inputValue('#prompt'),/HilvanVisual1/);
   const valid={version:'HilvanVisual1',prenda:'Vestido',visible:true,rasgos:'Frente visible'};
   const cut={tipo:'recorte',vista:'frente',zona:'delantero',estado:'visible'};

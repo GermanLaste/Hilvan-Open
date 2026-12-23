@@ -588,3 +588,7 @@ El catálogo reúne 124 bases y 877 relaciones. La nueva base deportiva incorpor
 ### Camperas 2 · Interpretación y comparación
 
 Se corrigió la falsa contradicción entre «cierre delantero entero» y «frente cerrado». La mesa da prioridad a la construcción compatible y compara anchos y proporción, también al ordenar opciones sin ajuste. En Edge se verificó el rechazo de contradicciones reales y una propuesta con perfil sintético completo, deshacer y rehacer. Con perfil incompleto se ofrecen copias sin cambiar las medidas.
+
+### Camperas 3 · Lectura de píxeles
+
+El detector local busca un frente aislado con manga larga, separación bilateral y un posible cierre. Mide zonas relativas y comprueba indicios de raglán, cuello, puño, cintura y franjas. Devuelve los tres anchos únicamente cuando hay evidencia suficiente. Pasaron en Edge diez ilustraciones y el banco de cien siluetas. Quedan pendientes la validación en prendas variadas y las posiciones poco visibles de los bolsillos.

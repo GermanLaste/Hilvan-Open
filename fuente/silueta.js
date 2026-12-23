@@ -125,6 +125,167 @@ function interiorFeatures(data,w,h,inside){
  }
  return selected.map(({a,b})=>[a,b].map(([x,y])=>[x/w,y/h]))
 }
+// Indicios para una vista frontal extendida. Sólo se consideran camperas
+// con dos mangas largas separadas del torso y una línea central sostenida.
+// Las coordenadas se refieren a la imagen completa, nunca a medidas físicas.
+function jacketEvidence(data,w,h){
+ if(!data||![w,h].every(n=>Number.isInteger(n)&&n>=96&&n<=384))return null;
+ const outline=isolatedOutline(data,w,h);
+ if(!outline)return null;
+ const points=outline.map(([x,y])=>[x*w,y*h]),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const top=Math.round(Math.min(...ys)),bottom=Math.round(Math.max(...ys)),height=bottom-top;
+ const span=Math.max(...xs)-Math.min(...xs),mid=(Math.max(...xs)+Math.min(...xs))/2;
+ if(height<96||span<80||span/height<.48||span/height>1.65)return null;
+ // Cortar el contorno exterior en cada fila. Ignorar huecos de estampas y
+ // conservar el espacio de fondo que separa cada manga del torso.
+ const rows=Array.from({length:h},()=>[]);
+ points.forEach(([x,y],i)=>{
+  const [u,v]=points[(i+1)%points.length];
+  for(let j=Math.round(Math.min(y,v));j<Math.round(Math.max(y,v));j++)
+   rows[j].push(x+(u-x)*(j+.5-y)/(v-y))
+ });
+ const median=values=>values.sort((a,b)=>a-b)[values.length>>1];
+ const body=[],split=[];
+ for(let y=top;y<bottom;y++){
+  const row=rows[y].sort((a,b)=>a-b);
+  for(let j=0;j<row.length;j+=2){
+   const a=row[j],b=row[j+1];
+   if(a>mid||b<mid||b-a<span*.25)continue;
+   body[y]=[a,b];
+   if(row.length!==6||j!==2||y<top+.42*height)continue;
+   const l=a-row[0],r=row[5]-b;
+   if(Math.abs(l-r)<.12*span&&Math.min(row[1]-row[0],row[5]-row[4])>.07*span&&
+      b-a>span*.37&&b-a<span*.8&&Math.abs((a+b)/2-mid)<.07*span)split.push(y)
+  }
+ }
+ if(split.length<height*.12)return null;
+ const hem=body.length,len=hem-top;
+ if(len<.72*height||split.at(-1)<hem-.1*len)return null;
+ const left=median(split.map(y=>body[y][0])),right=median(split.map(y=>body[y][1]));
+ const width=right-left,center=(left+right)/2,level=t=>top+Math.round(t*len);
+ if(width/len<.28||width/len>1.12)return null;
+ for(let y=level(.22);y<level(.55);y++){
+  const r=rows[y];
+  if(!body[y]||r[0]>left-.055*width||r.at(-1)<right+.055*width)return null
+ }
+ const gray=(x,y)=>{
+  const k=4*(w*Math.round(y)+Math.round(x));
+  return (data[k]+2*data[k+1]+data[k+2])*data[k+3]/1020
+ };
+ // Buscar una cresta o un valle fino, con contraste a ambos lados.
+ // Una transición única (por ejemplo una sombra) no alcanza.
+ const ridge=(x,y,d,vertical=true)=>{
+  const c=gray(x,y),a=c-(vertical?gray(x-d,y):gray(x,y-d)),b=c-(vertical?gray(x+d,y):gray(x,y+d));
+  return a*b>0?Math.min(Math.abs(a),Math.abs(b)):0
+ };
+ const step=Math.max(2,Math.round(width*.024));
+ const hasTrack=(x,y)=>{
+  for(let i=x-1;i<=x+1;i++)
+   if(ridge(i,y,step)>=8||ridge(i,y,Math.ceil(step/2))>=8)return true;
+  return false
+ };
+ // Descartar texturas con tanto contraste como la abertura central.
+ let texture=0;
+ const from=level(.17),to=level(.95),length=to-from;
+ for(let y=from;y<to;y++)
+  for(const offset of [-.2,-.1,.1,.2])if(hasTrack(center+offset*width,y))texture++;
+ let zip=null;
+ for(let x=Math.round(center-.045*width);x<=center+.045*width;x++){
+  for(let end=x-step;end<=x+step;end++){
+   const votes=[0,0,0];
+   for(let y=from;y<to;y++){
+    const pos=x+(end-x)*(y-top)/len;
+    if(hasTrack(pos,y))votes[Math.floor(3*(y-from)/length)]++
+   }
+   const score=votes[0]+votes[1]+votes[2];
+   if(Math.min(...votes)>length*.13&&score>length*.57&&score>texture/4+.3*length&&(!zip||zip.score<score))
+    zip={x,end,score}
+  }
+ }
+ if(!zip)return null;
+ const tags=['Cierre'],regions=[],lines=[];
+ const region=(label,x,y,u,v)=>regions.push({label,x:x/w,y:y/h,w:(u-x)/w,h:(v-y)/h});
+ const line=(label,x,y,u,v)=>lines.push({label,a:[x/w,y/h],b:[u/w,v/h]});
+ const collar=rows.findIndex((r,y)=>y>top&&r.length&&r.at(-1)-r[0]>.65*width);
+ if(collar<top||collar>level(.22))return null;
+ const neck=rows[Math.round((top+collar)/2)];
+ if(!neck.length||Math.abs((neck[0]+neck.at(-1))/2-center)>.09*width)return null;
+ if(collar>=level(.025)&&collar<=level(.105)&&neck.at(-1)-neck[0]>.2*width&&neck.at(-1)-neck[0]<.52*width){
+  tags.push('Cuello bajo');region('Cuello bajo',neck[0],top,neck.at(-1),collar)
+ }
+ region('Torso',left,collar,right,hem);
+ line('Cierre',zip.x,from,zip.end,to);
+ // Verificar la banda de cintura por su borde transversal, lejos del cierre.
+ let seam=0,best=.53;
+ for(let y=level(.84);y<=level(.96);y++){
+  let votes=0;
+  for(let x=left+.08*width;x<right-.08*width;x++)
+   if([y-1,y,y+1].some(j=>ridge(x,j,step,false)>=11))votes++;
+  if(votes/(.84*width)>best){best=votes/(.84*width);seam=y}
+ }
+ if(seam){tags.push('Banda de cintura');region('Banda de cintura',left,seam,right,hem)}
+ const sides=[-1,1].map(sign=>{
+  const outer=y=>sign<0?rows[y][0]:rows[y].at(-1);
+  const edge=sign<0?left:right;
+  const start=level(.11),stop=level(.27);
+  const limit=sign<0?Math.min(...xs):Math.max(...xs);
+  region(sign<0?'Manga izquierda de la foto':'Manga derecha de la foto',
+   Math.min(edge,limit),start,Math.max(edge,limit),bottom);
+  // Un vivo diagonal desde el cuello hasta la sisa en ambos lados.
+  let diagonal=null;
+  for(let a=.2;a<.365;a+=.015)for(let b=.46;b<.585;b+=.015){
+   let votes=0;
+   for(let y=start;y<stop;y++){
+    const x=center+sign*width*(a+(b-a)*(y-start)/(stop-start));
+    if(sign*(outer(y)-x)>step+1&&[x-1,x,x+1].some(i=>ridge(i,y,step)>=50))votes++
+   }
+   if(votes>(stop-start)*.68&&(!diagonal||votes>diagonal.votes))
+    diagonal={votes,a,b,x:center+sign*width*a,u:center+sign*width*b,start,stop}
+  }
+  // Contar franjas desde el borde exterior hacia el tejido liso, y
+  // exigir que el mismo número persista durante buena parte del brazo.
+  const counts=[[],[],[],[]],arm=Math.abs(limit-edge);
+  for(let y=level(.48);y<bottom;y++){
+   const rim=outer(y);
+   if(!Number.isFinite(rim))continue;
+   const base=gray(rim-sign*arm*.6,y),bg=gray(sign<0?0:w-1,y);
+   let runs=0,on=false,last=0;
+   for(let i=0;i<arm*.56;i++){
+    const color=gray(rim-sign*i,y);
+    const active=Math.abs(color-base)>70&&(i>1||Math.abs(color-bg)>5);
+    if(active&&!on){
+     // La orla de antialias puede parecer otra franja. Sólo contar un
+     // destello de borde si continúa enseguida la secuencia de franjas.
+     if(runs===1&&last<2&&i-last>arm*.08)runs=0;
+     runs++
+    }
+    if(active)last=i;
+    on=active
+   }
+   if(runs<=3&&last>=arm*.08)counts[runs].push(y)
+  }
+  const n=[3,2,1].find(i=>counts[i].length>len*.19)||0;
+  const cuff=n?counts[n].at(-1)+1:0;
+  return {diagonal,n,cuff,edge,limit,outer}
+ });
+ const [a,b]=sides.map(s=>s.diagonal);
+ if(a&&b&&Math.abs(a.a-b.a)<.065&&Math.abs(a.b-b.b)<.065){
+  tags.push('Raglán');
+  for(const d of [a,b])line('Raglán',d.x,d.start,d.u,d.stop)
+ }
+ const bands=sides[0].n===sides[1].n?sides[0].n:0;
+ if(bands&&Math.abs(sides[0].cuff-sides[1].cuff)<len*.05&&
+    sides.every(s=>bottom-s.cuff>len*.04&&bottom-s.cuff<len*.16)){
+  tags.push('Puño');
+  for(const {outer,cuff,edge} of sides){
+   const x=outer(cuff),u=x+(edge-x)*.72;
+   region('Puño',Math.min(x,u),cuff,Math.max(x,u),bottom)
+  }
+ }
+ const values=profileLevels.map(t=>body[level(t)]);
+ const sizes=values.every(r=>r&&r[1]-r[0]<width*1.2)?relativeWidths(values.map(([a,b])=>(b-a)/w)):null;
+ return {tags,sleeve:'larga',ratio:width/len,widths:sizes&&sizes.map(v=>Math.round(v*100)),bands,regions,lines,outline}
+}
 function relativeWidths(values){
  if(!Array.isArray(values)||values.length!==3||!values.every(n=>Number.isFinite(n)&&n>0&&n<=100))return null;
  const max=Math.max(...values);
