@@ -284,6 +284,8 @@ const {pathToFileURL}=require('node:url');
   await page.keyboard.press('Control+z');assert.match(await page.innerText('#markHint'),/0 marcas/);
   await page.selectOption('#markMode','region');
   const stroke=async(x,y,u,v)=>{
+   // Al enfocar una medida, los controles pueden desplazar la foto fuera de la vista.
+   await layer.scrollIntoViewIfNeeded();
    const box=await layer.boundingBox();
    await page.mouse.move(box.x+box.width*x,box.y+box.height*y);
    await page.mouse.down();await page.mouse.move(box.x+box.width*u,box.y+box.height*v,{steps:3});await page.mouse.up()

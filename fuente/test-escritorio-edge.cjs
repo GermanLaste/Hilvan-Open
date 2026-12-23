@@ -42,7 +42,7 @@ const {pathToFileURL}=require('node:url');
    await capture('foto-'+width);
    assert.equal(await page.isVisible('#pasteNotice'),kind==='paste');
    if(width===1093||width===911){
-    assert.equal(await focused(),'copy');
+    assert.equal(await focused(),kind==='paste'?'startTrace':'copy');
     await page.locator('#manualPhoto').press('Enter');
     assert.equal(await focused(),'pickGarment');
     assert(!await page.isVisible('#dialog'));
@@ -70,6 +70,22 @@ const {pathToFileURL}=require('node:url');
    await photo('file');
    await page.waitForFunction(prev=>materialRevision>prev&&!$('answer').value,revision);
    assert.equal(await state(),before)
+  }
+  for(const width of [390,1366]){
+   await page.setViewportSize({width,height:820});await page.goto(url);
+   await photo('paste');await click('startTrace');
+   const layer=page.locator('#photoLayer'),tool=name=>page.locator('#traceShortcuts [data-mark="'+name+'"]');
+   assert.equal(await tool('trace').getAttribute('aria-pressed'),'true');
+   await layer.scrollIntoViewIfNeeded();
+   const {width:w,height:h}=await layer.boundingBox();
+   for(const [x,y] of [[.2,.2],[.8,.2],[.5,.7],[.2,.2]])await layer.click({position:{x:x*w,y:y*h}});
+   assert(await page.isEnabled('#traceMirror'));
+   await click('markUndo');assert(await page.isEnabled('#traceClose'));
+   await click('markRedo');assert(await page.isEnabled('#traceMirror'));
+   for(const name of ['move','erase','insert','scale','pan']){
+    await tool(name).click();assert.equal(await page.inputValue('#markMode'),name)
+   }
+   assert(await page.evaluate(()=>$('markTools').scrollWidth<=$('markTools').clientWidth+1))
   }
   await page.setViewportSize({width:1366,height:820});await page.goto(url);
   await click('homeGuide');await click('guideClose');await click('homeJacket');

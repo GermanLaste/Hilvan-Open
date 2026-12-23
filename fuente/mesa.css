@@ -424,6 +424,8 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #markTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;border-top:1px solid var(--line)}
 #markTools :is(button,select){min-height:34px;max-width:100%;padding:4px 8px;font-size:inherit}
 #markTools .markGroup{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#markTools #traceShortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr))}
+#traceShortcuts button[aria-pressed=true]{background:#124a51;border-color:#124a51;color:white;box-shadow:inset 0 -3px #6be6c7}
 #markMode{flex:1 1 165px;min-width:0;font-weight:600}
 #markTools .markLayers{gap:4px 14px;padding:4px 0;border-block:1px solid var(--line)}
 #markTools .markLayers label{min-height:28px;cursor:pointer}

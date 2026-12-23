@@ -760,9 +760,12 @@ function importPhoto(files,pasted=false){
  return loadPhoto(files[0],pasted)
 }
 window.addEventListener('paste',e=>{
- const files=e.clipboardData?.files;
- if(e.defaultPrevented||!files?.length||!photoAvailable())return;
- if(e.target.isContentEditable||e.target.matches?.('textarea,select,input:not([type=file])'))return;
+ if(e.defaultPrevented||!photoAvailable())return;
+ if(e.target.isContentEditable||e.target.matches?.('textarea,input:not([type=file])'))return;
+ const data=e.clipboardData;
+ const files=data?.files?.length?data.files:Array.from(data?.items||[])
+  .filter(item=>item.kind==='file'&&item.type.startsWith('image/')).map(item=>item.getAsFile()).filter(Boolean);
+ if(!files.length)return;
  e.preventDefault();
  return importPhoto(files,true)
 });
@@ -801,7 +804,7 @@ async function loadPhoto(f,pasted=false){
  $('pasteNotice').hidden=!pasted;
  if(!params){
   $('garment').value=autoTarget;toggleReading(true);
-  $('copy').focus({preventScroll:true})
+  $(pasted?'startTrace':'copy').focus({preventScroll:true})
  }
  }catch(e){if(id===requestId)message(e.message)}
 };

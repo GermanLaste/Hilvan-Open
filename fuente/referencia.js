@@ -4,6 +4,18 @@ const referenceMarks=(()=>{
  const layer=$('photoLayer'),tools=$('markTools'),mode=$('markMode'),image=$('picture');
  let marks=[],past=[],future=[],gesture=null,original=null,edges=null,open=false;
  const region=()=>marks.find(m=>m.kind==='region');
+ const shortcuts=document.querySelectorAll('#traceShortcuts button[data-mark]');
+ for(const button of shortcuts)button.onclick=()=>{
+  if(gesture)return;
+  $('markShow').checked=true;mode.value=button.dataset.mark;mode.onchange();
+  if(mode.value!=='pan')layer.focus({preventScroll:true})
+ };
+ $('startTrace').onclick=()=>{
+  if(!currentPhoto||drag)return;
+  toggleReading(false);setPhotoFocus(true);
+  $('markShow').checked=true;mode.value='trace';toggle(true);
+  layer.focus();$('photoBox').scrollIntoView({block:'nearest'})
+ };
  const distances=new WeakMap();
  const guideLayers={fold:'DOBLEZ',dart:'PINZA',seam:'COSTURA_INTERNA'};
  let cursor=null,keyboardStart=null,proposal=null,cutTrial=null,practice=false;
@@ -308,6 +320,7 @@ const referenceMarks=(()=>{
   const f=1200/Math.max(image.naturalWidth,image.naturalHeight);
   const w=layer.width=Math.max(1,Math.round(image.naturalWidth*f)),h=layer.height=Math.max(1,Math.round(image.naturalHeight*f));
   const ctx=layer.getContext('2d'),show=$('markShow').checked;
+  for(const button of shortcuts)button.setAttribute('aria-pressed',String(mode.value===button.dataset.mark));
   layer.style.pointerEvents=show&&mode.value!=='pan'?'auto':'none';
   if($('markEdges').checked)ctx.drawImage(edges??=contrast(),0,0,w,h);
   const list=gesture?.preview||marks;
@@ -491,6 +504,14 @@ const referenceMarks=(()=>{
   if(e.pointerId!==gesture?.id)return;
   update(e);
   const {preview:next,kind,hit}=gesture;gesture=null;
+  if(kind==='trace'&&hit&&hit.key==='a'){
+   const last=contours(marks,1,1).at(-1),{a,b}=next.at(-1);
+   const r=layer.getBoundingClientRect(),p=marks[hit.i].a;
+   const near=q=>Math.hypot((p[0]-q[0])*r.width,(p[1]-q[1])*r.height)<=8;
+   if(last&&!last.closed&&last.nodes.length>=3&&marks[hit.i]===last.nodes[0].mark&&near(a)&&near(b)){
+    editLast('close');return
+   }
+  }
   if(kind==='divide'){
    cutTrial=[next.at(-1).a,next.at(-1).b];previewDivision(true);
    return

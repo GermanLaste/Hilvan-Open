@@ -568,6 +568,8 @@ Para recordar dónde se ve una pieza, trazá su encuadre con **Elegir prenda** y
 
 ### Calcar prenda
 
+Pegá una captura con **Ctrl + V** y pulsá **Calcar foto**. En la barra podés alternar entre **Calcar**, **Mover**, **Insertar**, **Borrar**, **Desplazar** y **Escala**. Tocá el primer punto para cerrar una pieza con al menos tres puntos. **Deshacer marca** permite reabrirla. El selector conserva las demás herramientas.
+
 En **Marcar**, el selector agrupa las herramientas de referencia, calco, construcción y edición. Debajo de la herramienta se muestran los controles que corresponden al paso actual. **Teclado y límites del calco** reúne las indicaciones de uso.
 
 #### Elegir el contorno

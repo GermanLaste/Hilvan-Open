@@ -679,7 +679,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <text x="150" y="207" fill="#ffdfab" font-size="12" text-anchor="middle">480 mm</text>
 </svg>
 <div><strong>Calco asistido</strong>
-<p>Practicá con esta remera de ejemplo.</p>
+<p>Pegá tu foto con <kbd>Ctrl + V</kbd> o practicá con esta remera.</p>
 <button id="traceExample" type="button">Probar el calco <span aria-hidden="true">→</span></button></div>
 </div>
 </div>
@@ -1194,6 +1194,11 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="photoMore" aria-label="Acercar foto">+</button>
 <button id="markPhoto" aria-expanded="false" aria-controls="markTools">Marcar</button></div></div>
 <div id="markTools" hidden>
+<div id="traceShortcuts" class="markGroup" role="group" aria-label="Accesos de calco">
+<button data-mark="trace">Calcar</button><button data-mark="move">Mover</button>
+<button data-mark="insert">Insertar</button><button data-mark="erase">Borrar</button>
+<button data-mark="pan">Desplazar</button><button data-mark="scale">Escala</button>
+</div>
 <div class="markGroup" role="group" aria-label="Herramienta e historial">
 <select id="markMode" aria-label="Herramienta de referencia">
 <optgroup label="Referencia">
@@ -1314,7 +1319,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="dialog" hidden>
 <div class="between"><strong>Identificar la prenda</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
 <section id="localVision" hidden>
-<div class="flex"><button id="scanJacket" class="main" aria-expanded="false" aria-controls="localJacketResult">Analizar campera sin conexión</button></div>
+<div class="flex"><button id="startTrace">Calcar foto</button><button id="scanJacket" class="main" aria-expanded="false" aria-controls="localJacketResult">Analizar campera sin conexión</button></div>
 <p id="jacketStatus" role="status" class="sub"></p>
 <div id="localJacketResult" hidden>
 <canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto"></canvas>
