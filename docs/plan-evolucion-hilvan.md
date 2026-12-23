@@ -1,5 +1,25 @@
 # Evolución de Hilván
 
+## Cambios que podés probar en el taller
+
+Abrí **Hilvan.html** y elegí **Probar el calco**. Ocultá y volvé a abrir **Marcar**, aceptá la silueta y elegí **Abrir calco editable**. Mové un punto, deshacé el cambio y guardá la copia. La regla de 480 mm pertenece al dibujo de práctica.
+
+| Área | Cambios desde la versión inicial |
+| --- | --- |
+| Inicio y navegación | La pantalla inicial ofrece una remera de práctica. El buscador, los atajos, el teclado y los controles compactos facilitan el trabajo en pantallas chicas. |
+| Foto y lectura | Se puede aislar una prenda, revisar el contorno y las líneas internas, distinguir dudas de observaciones y conservar las correcciones al cambiar de categoría. |
+| Elección de base | Las tarjetas explican por qué se ofrecen hasta tres bases y qué adaptaciones requieren. Las opciones con datos incompletos quedan disponibles para revisión. |
+| Calco | Se puede superponer una pieza, dibujar curvas, separar paños y comprobar una segunda distancia. Para obtener medidas reales hay que indicar una referencia conocida. |
+| Adaptación y construcción | La vista previa muestra recorridos relacionados. Se pueden contrastar las piezas propuestas con zonas de la foto antes de aplicar cambios. |
+| Recortes y costuras | Se conservan los pares, las marcas intermedias y el sentido al volver a dividir paños compatibles. La revisión muestra los tramos y permite ir a sus extremos. |
+| Mis moldes | La biblioteca diferencia duplicados, contornos coincidentes y curvas parecidas. Reutiliza resultados al repetir la búsqueda con la misma referencia. |
+| Archivos e IA | Se verifican las guías, la escala y la reapertura. La lectura visual incorpora una versión y rechaza claves repetidas o indicaciones incompatibles. |
+| Pruebas y documentación | Se incorporaron casos sintéticos, controles de las planillas de 100 referencias y dos guías DXF de ensayo. La compilación prueba cuatro variantes en paralelo y conserva el modo en serie. |
+
+En Edge se verificaron las costuras de 123 bases y la lectura en Hilván de 60 medidas de la campera de ensayo en DXF. Quedan por comprobar la importación en Audaces, el uso con fotos autorizadas y anotadas, la IA real con permiso de envío, la accesibilidad en dispositivos físicos, los talles y el calce de una muestra. Las guías no autorizan el corte.
+
+Consultá la [guía de uso](guia.md), los [ensayos reproducibles](validacion.md) y los [pendientes](pendientes.md). El registro cronológico que sigue conserva el diagnóstico de partida y los resultados de cada pasada.
+
 ## Punto de partida · 23/12/2026
 
 Rama local `codex/evolucion-hilvan`. La referencia `codex/hilvan-inicial` apunta a `99d77aff2754dbfabeb1de6bc2a4cb38939f6af6`. Para comparar, abrir esa revisión en otra carpeta sin informe privado. Conservar aparte las notas locales, el plan maestro y los cambios anteriores en .gitignore. No subir compilados, datos del taller ni la rama.
