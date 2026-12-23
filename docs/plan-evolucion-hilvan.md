@@ -185,3 +185,9 @@ Pasó el selector con las 123 bases de Edge, control de relaciones, descarte, hi
 Desde Construcción probable se selecciona la pieza de la hipótesis por identidad, se abre su superposición sin escala y se deja el foco en el control de comparación. Las decisiones se conservan en la sesión de la copia. Se bloquea el acceso desde un informe desactualizado.
 
 Pasó el selector con revisión, ficha y foto a molde. Edge comprobó el contorno seleccionado, el foco, la conservación de la decisión al volver y el JSON sin cambios. Sigue medir búsqueda e invalidación en un lote amplio.
+
+### Índice de biblioteca y variantes de nombre
+
+La comparación por nombre, grupo, manga, familia, talle y etiquetas de la carpeta reutiliza fichas normalizadas. El índice débil en memoria se invalida al cambiar los datos. Guardados y su limpieza mantienen el alcance anterior por nombre. Se reconocen también jeans, mameluco, mono y jumpsuit en nombres de bases.
+
+En una ejecución de Edge con 1500 fichas ficticias, la búsqueda inicial tomó 5,70 ms y las diez siguientes promediaron 0,83 ms. Hubo 750 coincidencias y 747 después de modificar una etiqueta, una manga y un talle. No incluye leer los ADS ni dibujar miniaturas. Se corrigieron una colisión de nombre y la prueba que omitía normalizar el texto. Pasó el selector completo de las rutas cambiadas. Sigue el acceso por teclado.

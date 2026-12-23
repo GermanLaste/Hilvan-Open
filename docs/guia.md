@@ -650,6 +650,8 @@ En Windows, elegí los JSON de base en el conector antes de elegir la foto. Con 
 
 ## Buscar en Mis moldes
 
+En **Carpeta ADS**, combiná características como «buzo manga larga puño talle M». La manga se busca según lo que indica la ficha o el nombre del archivo. Una manga sin identificar requiere revisar el dibujo. El índice de búsqueda se prepara en memoria y se actualiza si cambian los datos. La búsqueda en **Guardados** conserva el filtro por nombre que también se usa al limpiar.
+
 **Contenido repetido** aparece si dos o más guardados tienen exactamente el mismo contenido, aunque sus nombres difieran. Buscá por nombre dentro del grupo para revisar cada original. Una diferencia en el archivo, incluso de formato, puede dejarlo fuera. La detección no borra nada y la limpieza en bloque no aparece en esa vista. El principal sigue protegido.
 
 Abrir un molde, probar ajustes o reabrir una edición no agrega guardados. Para conservar la base en el navegador, elegí **Mis moldes → Guardar base en Mis moldes** con el molde abierto. **Usar como molde preferido** también guarda el original y le da un acceso directo al iniciar. **Desmarcar** quita el acceso y conserva el original. En **Todos** se muestra primero el principal, después la carpeta y al final los otros guardados.

@@ -317,6 +317,24 @@ const {pathToFileURL}=require('node:url');
    return [matchingCopies([first,same,other]).map(o=>o.key),first.main,
     !!profile&&originalProfile(loaded,'BUZOS')===profile,originalProfiles.has(modified)]
   },name),[['A','B'],true,true,false]);
+  const bench=await page.evaluate(()=>{
+   const entries=Array.from({length:1500},(_,i)=>({name:i+'.ads',path:'Adultos/Buzo '+i+'.ads',
+    family:'BUZOS',sizes:['M'],tags:['Puño'],sleeve:i%2?'long':'short'}));
+   const run=()=>{
+    const prior=photoLot;
+    try{photoLot={entries};return shelfMatches('Adultos buzo puño manga larga talle M','folder').length}
+    finally{photoLot=prior}
+   };
+   const t=performance.now(),cold=run(),start=performance.now();
+   const old=folderIndex(entries[1]),counts=Array.from({length:10},run);
+   const elapsed=performance.now()-start,reused=old===folderIndex(entries[1]);
+   entries[1].tags[0]='Capucha';entries[3].sizes[0]='L';entries[5].sleeve='short';
+   return {cold,counts,reused,after:run(),first:start-t,average:elapsed/10,
+    family:lotCategory('Mameluco M.dxf')}
+  });
+  assert(bench.reused&&bench.cold===750&&bench.counts.every(n=>n===750)&&bench.after===747,JSON.stringify(bench));
+  assert.equal(bench.family,'ENTERITOS');
+  console.log('OK índice de 1500 fichas · primera búsqueda '+bench.first.toFixed(2)+' ms · repetida '+bench.average.toFixed(2)+' ms');
   const reasons=await page.evaluate(()=>{
    const q={family:'BUZOS',tags:['Capucha'],sleeve:'long',visual:true,ratio:.85};
    const p={family:q.family,tags:[]};

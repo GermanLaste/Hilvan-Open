@@ -944,18 +944,34 @@ function refreshShelfLot(){
  refreshCatalogLot();
  showShelf()
 }
-function matchFolderEntry(entry,query,words){
- const path=lotPlain(entry.path);
- if(path===query||lotPlain(entry.name)===query)return true;
+// Las fichas viven sólo mientras se conserve el lote. Un cambio en la ficha
+// se detecta incluso si se corrigió un talle o una etiqueta en el mismo objeto.
+const shelfSearchIndex=new WeakMap();
+function folderIndex(entry){
+ const cached=shelfSearchIndex.get(entry);
+ const same=(a,b)=>a.length===b.length&&a.every((value,i)=>value===b[i]);
+ if(cached&&cached.path===entry.path&&cached.name===entry.name&&cached.family===entry.family&&
+   cached.audiencePath===entry.audiencePath&&cached.byShape===entry.byShape&&cached.sleeve===entry.sleeve&&
+   same(cached.tags,entry.tags)&&same(cached.sizes,entry.sizes))return cached.index;
+ const path=lotPlain(entry.path),name=lotPlain(entry.name);
  const sizes=entry.sizes.map(s=>lotSize(lotPlain(s)));
- const text=lotPlain([entry.path,entry.family,folderFamily(entry),...entry.tags].join(' '));
+ const arm=({short:'manga corta',long:'manga larga',both:'manga corta larga',none:'sin mangas'})[entry.sleeve]||'';
+ const text=lotPlain([entry.path,entry.family,folderFamily(entry),...entry.tags,arm].join(' '));
+ const index={name,path,sizes,text,words:path.split(/[^A-Z0-9]+/),group:lotAudience(entry).group};
+ shelfSearchIndex.set(entry,{path:entry.path,name:entry.name,family:entry.family,audiencePath:entry.audiencePath,
+  byShape:entry.byShape,sleeve:entry.sleeve,tags:entry.tags.slice(),sizes:entry.sizes.slice(),index});
+ return index
+}
+function matchFolderEntry(entry,query,words){
+ const {path,name,sizes,text,group,words:terms}=folderIndex(entry);
+ if(path===query||name===query)return true;
  return words.every((word,i)=>{
-  if(word==='ADULTOS')return lotAudience(entry).group==='adult';
-  if(word==='INFANTIL')return lotAudience(entry).group==='child';
-  if(word==='REVISAR')return lotAudience(entry).group==='unknown';
+  if(word==='ADULTOS')return group==='adult';
+  if(word==='INFANTIL')return group==='child';
+  if(word==='REVISAR')return group==='unknown';
   if(word==='TALLE')return sizes.length>0||path.includes(word);
   if(words[i-1]==='TALLE'||/^(?:X{0,3}[SL]|M|[2-9]X[SL])$/.test(word))
-   return sizes.includes(lotSize(word))||path.split(/[^A-Z0-9]+/).includes(word);
+   return sizes.includes(lotSize(word))||terms.includes(word);
   return text.includes(word)||sizes.includes(word)
  })
 }

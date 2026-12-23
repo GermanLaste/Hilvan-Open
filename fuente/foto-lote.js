@@ -682,7 +682,8 @@ function lotCategory(path,foldersOnly=false){
  const hit=names.find(([key,label])=>words.includes(key)||words.includes(lotPlain(label)));
  if(hit)return hit[0];
  if(words.some(x=>['CAMISETA','MUSCULOSA','REM'].includes(x)))return 'REMERAS';
- if(words.some(x=>['PANT','JOGGING','JOGGER','JOGGERS','JEAN'].includes(x)))return 'PANTALONES';
+ if(words.some(x=>['PANT','JOGGING','JOGGER','JOGGERS','JEAN','JEANS'].includes(x)))return 'PANTALONES';
+ if(words.some(x=>['JUMPSUIT','MAMELUCO','MONO'].includes(x)))return 'ENTERITOS';
  return 'OTROS'
 }
 async function scanLotFiles(files,progress=()=>{},cancel=()=>false){
