@@ -162,7 +162,7 @@ El cálculo usa el largo de contornos. En el delantal, por ejemplo, vincula la p
 
 El [motor](../fuente/ajuste-costuras.js) conserva el mapa de uniones por molde, calcula las variaciones de longitud y resuelve las restricciones juntas. Antes de aplicar comprueba las diferencias de los recorridos y los contornos modificados. El control numérico de 0,001 mm sirve para detectar regresiones. La tolerancia de confección queda a criterio del modelista.
 
-La [compilación](../fuente/compilar.ps1) incluye la comprobación de 864 relaciones en 123 bases con modelos del catálogo. La [prueba opcional de Edge](../fuente/test-costuras-edge.cjs) usa Node, playwright-core y Microsoft Edge. Desde la raíz del repositorio compilado, ejecutá `node fuente/test-costuras-edge.cjs`. Usa un perfil temporal, prueba los cambios de −10, +5 y +10 %, y guarda las descargas de prueba y el informe en una carpeta temporal nueva. El selector de destino de Windows se desactiva para probar la descarga del navegador.
+La [compilación](../fuente/compilar.ps1) incluye la comprobación de 877 relaciones en 124 bases con modelos del catálogo. La [prueba opcional de Edge](../fuente/test-costuras-edge.cjs) usa Node, playwright-core y Microsoft Edge. Desde la raíz del repositorio compilado, ejecutá `node fuente/test-costuras-edge.cjs`. Usa un perfil temporal, prueba los cambios de −10, +5 y +10 %, y guarda las descargas de prueba y el informe en una carpeta temporal nueva. El selector de destino de Windows se desactiva para probar la descarga del navegador.
 
 ## Revisar molde
 
@@ -719,7 +719,7 @@ Si cambiás de carpeta y no se recupera ningún ADS editable, se conserva la ant
 
 Desde **Explorar moldes incluidos** en el inicio o **Catálogo** en la mesa, elegí **Carpeta ADS** en azul o **Guardados** en violeta. Cada filtro aparece si hay moldes de ese origen. **ESPECIAL** sigue en verde para los diseños de autor.
 
-En **Todos** aparecen hasta cuatro ejemplos de la carpeta junto a las 123 bases incluidas. Con más de cuatro, **Ver toda la carpeta** abre la lista completa. El buscador de **Todos** compara el texto con las bases incluidas, el principal y los ADS de la carpeta. Para buscar o limpiar los demás originales del navegador, elegí **Guardados**. En los resultados locales, tocá el dibujo para ampliarlo o **Abrir copia** para editar. Con una foto en la mesa podés elegir **Mantener la foto** antes de abrir la copia.
+En **Todos** aparecen hasta cuatro ejemplos de la carpeta junto a las 124 bases incluidas. Con más de cuatro, **Ver toda la carpeta** abre la lista completa. El buscador de **Todos** compara el texto con las bases incluidas, el principal y los ADS de la carpeta. Para buscar o limpiar los demás originales del navegador, elegí **Guardados**. En los resultados locales, tocá el dibujo para ampliarlo o **Abrir copia** para editar. Con una foto en la mesa podés elegir **Mantener la foto** antes de abrir la copia.
 
 ## Editar un DXF
 

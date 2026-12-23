@@ -122,7 +122,7 @@ const {pathToFileURL}=require('node:url');
    }
    return count
   });
-  assert.equal(checked,123);
+  assert.equal(checked,124);
   // Una remera sintética sin escala se edita en unidades de dibujo.
   await page.evaluate(()=>{confirmProject();startTee(currentPhoto)});
   assert.equal(await page.innerText('#sizeWidthLabel'),'Ancho (u)');
@@ -160,6 +160,6 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(()=>revert(false));assert.equal(await state(),rotated);
   await page.evaluate(()=>revert(true));assert(await reopen());
   assert.deepEqual(errors,[]);
-  console.log('OK medidas · bolsillo agregado, nativo y anterior, arrastre con mouse y táctil, giro, cancelación, duplicado curvo, foto con y sin ajustes, 123 bases, historial, JSON, DXF y móvil')
+  console.log('OK medidas · bolsillo agregado, nativo y anterior, arrastre con mouse y táctil, giro, cancelación, duplicado curvo, foto con y sin ajustes, 124 bases, historial, JSON, DXF y móvil')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

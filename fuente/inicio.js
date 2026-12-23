@@ -6,7 +6,7 @@ function startupCheck(){
  try{
   verify(typeof $('load').onchange==='function'&&typeof $('guide').onclick==='function'&&typeof $('editCad').onclick==='function');
   stage='el catálogo';
-  verify(catalogEntries.length===123&&catalogEntries.every(e=>e.parts.length>0));
+  verify(catalogEntries.length===124&&catalogEntries.every(e=>e.parts.length>0));
   const boxy=catalogEntries.find(e=>e.name==='Remera boxy');
   verify(boxy&&boxy.parts.length===4);
   stage='los ajustes de forma';

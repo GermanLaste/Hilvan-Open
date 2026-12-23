@@ -293,7 +293,7 @@ caso('seleccion',`{
  assert(own.silhouette);
  const ownGoal={...fixed,ratio:own.silhouette.ratio,widths:own.silhouette.widths,tags:['Bolsillo']};
  const mixed=compareReachableJackets(profiles.concat(own,ads),ownGoal,catalogProposal);
- assert.equal(mixed.rows.size,9);
+ assert.equal(mixed.rows.size,profiles.length+2);
  assert.equal(mixed.winner,own);
  assert.match(mixed.rows.get(ads).note,/Escala sin confirmar/);
  assert.match(mixed.rows.get(own).note,/boca y fondo/);
@@ -807,6 +807,22 @@ caso('ajustes',`{
   }
  }
  assert.equal(supported,catalogEntries.length);
+ const bomber=catalogEntries.find(e=>e.name==='Campera raglán de cuello bajo');
+ assert(openPattern(presetSource(bomber)));
+ const pairs=seamFit.options();
+ assert.equal(pairs.length,13);
+ assert(!scene.some(p=>/capucha|cuello alto/i.test(p.label)));
+ for(const v of [-10,10]){
+  params.tuning={bodyLength:v,chest:-v,flare:v,arm:v,collar:-v,bandHeight:v,cuffHeight:-v,pocketDepth:v,neckOpening:v};
+  draw();
+  const parts=new Map(scene.map(p=>[p.name,p]));
+  const measure=edges=>edges.reduce((n,e)=>n+(e.weight||1)*walkLength(parts.get(e.part.name).nodes,e.start,e.end)*mm,0);
+  for(const pair of pairs)assert(Math.abs(measure(pair.A)-measure(pair.B))<.01,pair.title+' · '+v);
+  const state=copy(saveState()),svg=vectorExport(scene);
+  assert.equal(state.format,'HilvanDXF4');
+  assert(openPattern(state.source,state.layer,state));
+  assert.equal(vectorExport(scene),svg)
+ }
  console.log('OK D99 · '+supported+' bases con ajuste conjunto, '+trials+' variantes y diez reaperturas con historial');
 }`);
 caso('costuras',`{
@@ -886,13 +902,13 @@ caso('costuras',`{
 }`);
 caso('punos',`{
  const title='Boca de manga y puño',setups=[
-  {amounts:[-5,-1,1,5],modes:['control','manga','.37','opuesto'],markAt:.37,expected:[200,200,0]},
-  {amounts:[-3,3],modes:['control','manga','traslado','.13','.83','dos','lados','movido'],markAt:.13,expected:[150,200,50]}
+  {amounts:[-5,-1,1,5],modes:['control','manga','.37','opuesto'],markAt:.37,expected:[208,208,0]},
+  {amounts:[-3,3],modes:['control','manga','traslado','.13','.83','dos','lados','movido'],markAt:.13,expected:[156,208,52]}
  ];
  const snapshot=()=>JSON.stringify([saveState(),vectorExport(scene),before,after,piece,idx,mark]);
  const indexOf=list=>list.findIndex(p=>p.title===title);
  const bases=catalogEntries.filter(entry=>indexOf(seamFit.network(photoModel(entry)))>=0);
- assert.equal(bases.length,25);
+ assert.equal(bases.length,26);
  let half=0;
  for(const {amounts,modes,markAt,expected} of setups){
   const counts=[0,0,0];
@@ -958,7 +974,7 @@ caso('punos',`{
    [part.name+' · '+ops[part.name].length]:'start'}}).result.length);
   anchored++
  }
- assert.equal(anchored,100);
+ assert.equal(anchored,104);
  for(const direction of [1,-1])for(const type of ['simple','varios','cizalla','fuera','pérdida','orden']){
   const raw=[[0,0,0],[45,0,0],[250,0,1],[250,120,2],[0,120,3]];
   if(type!=='simple')raw.splice(2,0,[165,0,0]);
@@ -1004,7 +1020,7 @@ caso('punos',`{
  revert(true);assert.equal(vectorExport(scene),vector);
  assert(openPattern(edited.source,edited.layer,edited));
  assert.equal(vectorExport(scene),vector);assert.equal(JSON.stringify(saveState()),JSON.stringify(edited));
- console.log('OK D107 · dos bancos de 400 puños, 12 figuras, medio puño, propuestas vencidas, historial y reapertura')
+ console.log('OK D107 · dos bancos de 416 puños, 12 figuras, medio puño, propuestas vencidas, historial y reapertura')
 }`);
 // Dos piezas iguales con nombres ficticios. La referencia de una no sirve en la otra.
 const rect=y=>[0,'LWPOLYLINE',8,'Manga_TallerFicticio',90,4,70,1,10,0,20,y,10,100,20,y,10,100,20,y+40,10,0,20,y+40];
@@ -2200,7 +2216,7 @@ async function asyncChecks(){
    Object.assign(item,{family:'CAMPERAS',tags:['Cierre','Puño'],sleeve:'long'});
    setPhotoLot(lot);
    assert.equal(review().answer.entry.name,trackName);
-   assert($('summary').textContent.includes('Catálogo 7 · Carpeta ADS 1 · Guardados 1'));
+   assert($('summary').textContent.includes('Catálogo '+photoCatalog('Campera').length+' · Carpeta ADS 1 · Guardados 1'));
    assert.equal($('matches').children[0].className,'recommended');
    assert.equal($('matches').children.length,3);
    $('lotAnswer').onclick();$('lpImage').onload();
@@ -2399,7 +2415,7 @@ async function asyncChecks(){
    sliders+=controls.length;tested++
   }
  }
- assert.equal(tested,112);assert.equal(sliders,615);
+ assert.equal(tested,113);assert.equal(sliders,624);
  console.log('OK forma · 23 categorías, '+tested+' bases, '+sliders+' controles, JSON anterior, confirmación, deshacer y reapertura');
  }
  await shelfQueue;
@@ -2663,7 +2679,7 @@ async function asyncChecks(){
  console.log('OK DXF editable, bloques repetidos, capas, foto opcional, original, principal y recuperación');
  const uniqueNames=new Set();
  const sports=catalogEntries.filter(entry=>entry.detail);
- assert.equal(sports.length,67);
+ assert.equal(sports.length,68);
  function verifyTrainingBottom(entry,lines,match){
   const find=label=>lines[entry.parts.findIndex(p=>p.label===label)];
   const [front,back]=lines,panel=find('Panel lateral x2'),yoke=find('Canesú trasero x2');
@@ -2731,6 +2747,12 @@ async function asyncChecks(){
    if(hood){
     size(width(center),pathLength(hood.slice(0,17)));
     size(2*dist(hood[0],hood.at(-1))+dist(center[1],center[2]),neck)
+   }else if(part('Cuello bajo')){
+    const collar=part('Cuello bajo'),band=part('Banda de cintura'),pocket=part('Bolsillo lateral x4');
+    size(width(collar),neck);
+    size(width(part('Tapacierre')),dist(front[25],front[0])+(dist(collar[1],collar[2])+dist(band[1],band[2]))/2);
+    match(pocket.slice(0,5),front.slice(19,24));
+    match(pocket.slice(0,5),back.slice(19,24))
    }else size(width(part('Cuello alto')),neck);
    size(width(part('Puño')),dist(sleeve[9],sleeve[10]));
    if(part('Banda de cintura'))size(width(part('Banda de cintura')),(panel?2:4)*dist(back[24],back[25]))
@@ -2811,7 +2833,7 @@ async function asyncChecks(){
  $('presetSearch').value='bolsillo celular';category='Deportiva';showPresets();
  assert.equal($('presetGrid').children.length,5);
  $('presetSearch').value='medio cierre capucha';showPresets();assert.equal($('presetGrid').children.length,1);
- $('presetSearch').value='';showPresets();assert.equal($('presetGrid').children.length,74);
+ $('presetSearch').value='';showPresets();assert.equal($('presetGrid').children.length,75);
  $('sportType').value='Remera';$('sportExtra').value='Celular';$('sportExtra').onchange();
  assert.equal($('presetGrid').children.length,12);
  $('presetGrid').children[0].children[0].onclick();
@@ -2836,7 +2858,7 @@ async function asyncChecks(){
    variants++
   }
  }
- assert.equal(variants,250);
+ assert.equal(variants,255);
  {
   const stateBefore=JSON.stringify(saveState());
   assert.equal(commandMatches('nano banana')[0].name,'Ver prenda');
@@ -2917,7 +2939,7 @@ async function asyncChecks(){
   assert.equal($('productPrompt').value,'');
   console.log('OK producto · variantes, privacidad, enlaces fijos y edición intacta')
  }
- console.log('OK bolsillos · 250 combinaciones, rótulos, dimensiones en cm y reapertura');
+ console.log('OK bolsillos · '+variants+' combinaciones, rótulos, dimensiones en cm y reapertura');
  $('presetSearch').value='';category='Todos';
  console.log('OK deportiva · '+sports.length+' bases con detalles, contornos, recorridos de recortes y búsqueda por detalle');
  for(const entry of catalogEntries){
@@ -3498,7 +3520,7 @@ async function asyncChecks(){
    const cat=$('catalogPanel');
    cat.showModal=shelfDialog.showModal;cat.close=shelfDialog.close;
    shelfDialog.close();$('homeCatalog').onclick();
-   assert.equal($('presetGrid').children.length,123);
+   assert.equal($('presetGrid').children.length,124);
    assert.equal($('catalogLotGrid').children.length,4);
    catalogSavedFilter.onclick();
    assert.equal($('catalogLotGrid').children.length,Math.min(kept.length,20));
@@ -3827,7 +3849,7 @@ function checkCatalogSeams(){
   }
  }
  assert.deepEqual(missing,['Delantal','Saco sastrero']);
- assert.equal(total,641);assert.equal(known,634);assert.equal(designed,626);
+ assert.equal(total,650);assert.equal(known,643);assert.equal(designed,635);
  const find=name=>catalogEntries.find(e=>e.name===name);
  const get=()=>reviewPattern(reviewDefaults()).rows.filter(r=>r.action?.pair);
  const revised=catalogEntries.filter(e=>e.previous);

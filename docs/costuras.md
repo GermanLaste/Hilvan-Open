@@ -4,9 +4,17 @@
 
 Buscá la prenda por nombre. Cada fila indica qué relaciones aparecen en **Revisar molde → Ajustar costuras en conjunto**. Los dos lados de un mismo modelo pueden tener recorridos propios. La cuenta incluye las proporciones de diseño, como la longitud de las tiras del delantal. Una pieza al doblez puede aportar dos veces el mismo borde.
 
+## Campera raglán de cuello bajo
+
+En **Catálogo → Deportiva**, buscá **Campera raglán de cuello bajo**. Es una base propia de ejemplo, sin talle ni márgenes validados. Tiene delantero abierto, espalda, manga raglán, cuello bajo doblado, puño, banda de cintura, tapacierre y bolsa de bolsillo. La marca **x4** de la bolsa corresponde a dos caras por bolsillo.
+
+En **Forma** probá ajustar el largo del cuerpo, la amplitud, el ruedo y la manga. También podés cambiar el alto del cuello, los puños y la banda, la profundidad del bolsillo y el escote junto al cuello. La boca de la bolsa sigue cuatro tramos del costado. La profundidad cambia hacia adentro sin modificar la abertura. La longitud del tapacierre suma el centro delantero y la mitad de la altura desplegada de cada pieza doblada, cuello y banda.
+
+En **Ajustar costuras en conjunto** verificá las 13 relaciones, incluidas las uniones de la bolsa con el delantero y ambos costados de la espalda. Antes de preparar una muestra, comprobá en tela la abertura y la posición de las bolsas, la holgura, la elasticidad de las bandas y el largo comercial del cierre. No se deducen de la foto.
+
 ## Recorte doble · D106
 
-La campera raglán con paneles admite ambas divisiones en cualquier orden. La copia contiene 12 comparaciones con el panel del torso entero o 15 si se divide. La curva y cada uno de los tres tramos del cierre de manga sustituyen la comparación única de ese cierre. Estos recuentos corresponden al proyecto dividido y no aumentan las 864 relaciones del catálogo. [Guía de uso](guia.md#delantero-y-manga-en-la-misma-copia) y [pruebas de historial y reapertura](../fuente/test-doble-edge.cjs).
+La campera raglán con paneles admite ambas divisiones en cualquier orden. La copia contiene 12 comparaciones con el panel del torso entero o 15 si se divide. La curva y cada uno de los tres tramos del cierre de manga sustituyen la comparación única de ese cierre. Estos recuentos corresponden al proyecto dividido y no aumentan las relaciones del catálogo. [Guía de uso](guia.md#delantero-y-manga-en-la-misma-copia) y [pruebas de historial y reapertura](../fuente/test-doble-edge.cjs).
 
 ## Recorte curvo de manga · D105
 
@@ -30,7 +38,7 @@ Los márgenes y el embebido deben verificarse sobre la línea de costura. Una un
 
 ## Catálogo
 
-La lista incluye 864 relaciones en 123 bases. Si quitás una pieza, la edición omite las uniones que la necesitan. Los duplicados y detalles nuevos se pueden comprobar con recorridos manuales.
+La lista incluye 877 relaciones en 124 bases. Si quitás una pieza, la edición omite las uniones que la necesitan. Los duplicados y detalles nuevos se pueden comprobar con recorridos manuales.
 
 | Base | Cantidad | Relaciones disponibles |
 |---|---:|---|
@@ -75,6 +83,7 @@ La lista incluye 864 relaciones en 123 bases. Si quitás una pieza, la edición 
 | Campera de running de media estación | 10 | Boca de manga y puño, Centro delantero y tapacierre, Escote y capucha, Costado ×2, Raglán delantero ×2, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
 | Campera raglán con capucha | 13 | Boca de manga y puño, Ruedo y banda, Fondo de bolsillo y vista, Centro delantero y tapacierre, Escote y capucha, Recorte delantero, Costado con panel ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga, Gajo de capucha |
 | Campera raglán con paneles | 11 | Boca de manga y puño, Ruedo y banda, Centro delantero y tapacierre, Escote y cuello, Recorte delantero, Costado con panel ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga |
+| Campera raglán de cuello bajo | 13 | Boca de manga y puño, Ruedo y banda, Centro delantero y tapacierre, Escote y cuello, Costado ×2, Bolsillo y delantero, Bolsillo y espalda ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga |
 | Campera raglán entallada | 9 | Boca de manga y puño, Centro delantero y tapacierre, Escote y cuello, Costado ×2, Raglán delantero, Raglán trasero ×2, Cierre de manga |
 | Cárdigan | 9 | Abertura y vista, Costados de frente y espalda, Hombro ×2, Costado ×2, Copa y sisas ×2, Cierre de manga |
 | Chaleco acolchado | 5 | Escote y cuello, Hombro ×2, Costado ×2 |

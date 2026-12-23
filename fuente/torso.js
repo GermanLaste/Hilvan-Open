@@ -66,11 +66,21 @@ function activeShell(o,t={}){
   parts.push({label:'Manga raglán x2',vertices:sleeve.concat(mirror(sleeve))})
  }
  const collar=o.hood?0:o.collar*f('collar');
+ const waistHeight=o.low?52*f('bandHeight'):52;
  if(o.hood)parts.push(...activeHood(neck,352*f('hood')));
- else parts.push(band('Cuello alto',neck,2*collar));
- parts.push(band('Puño elástico x2',2*o.cuff,98));
- if(o.band)parts.push(band('Banda de cintura',4*hem,104));
- if(o.zip)parts.push(band('Tapacierre',h-76+collar+(o.band?52:0),46));
+ else parts.push(band(o.low?'Cuello bajo':'Cuello alto',neck,2*collar));
+ parts.push(band('Puño elástico x2',2*o.cuff,o.low?98*f('cuffHeight'):98));
+ if(o.band)parts.push(band('Banda de cintura',4*hem,2*waistHeight));
+ if(o.zip)parts.push(band('Tapacierre',h-76+collar+(o.band?waistHeight:0),46));
+ if(o.sidePocket){
+  // Las dos caras de cada bolsa copian cuatro tramos del costado, entre
+  // las marcas 19 y 23. El fondo queda por encima de la banda del cuerpo.
+  const mouth=parts[0].vertices.slice(19,24),[x,y]=mouth[0],[u,v]=mouth.at(-1);
+  const depth=o.sidePocket*f('pocketDepth'),bottom=v+(h-v)*.6;
+  const bag=arc(`M ${u} ${v} Q ${u-depth*.1} ${bottom} ${u-depth*.68} ${bottom}
+   Q ${u-depth} ${bottom} ${u-depth} ${v-30} L ${x-depth} ${y+32} Q ${x-depth} ${y} ${x} ${y}`);
+  parts.push({label:'Bolsillo lateral x4',vertices:mouth.concat(bag.slice(1,-1))})
+ }
  if(o.panel)parts.push(...zipPockets());
  if(!o.zip&&o.hood)parts.push(symmetric('Bolsillo canguro','M 0 0 L 109 0 Q 133 96 200 124 L 200 196 L 0 196'));
  if(!o.zip&&!o.hood)parts.push(band('Vista de cierre x2',216+collar,48));
@@ -86,6 +96,8 @@ function trainingTorsos(){
  const shell=(name,detail,o)=>{
   const controls={...body,arm:'Largo de manga',...o.hood?{hood:'Alto de capucha'}:{collar:'Alto de cuello'}};
   if(o.panel)controls.panel='Ancho de panel';
+  if(o.low)Object.assign(controls,{cuffHeight:'Alto de puños',bandHeight:'Alto de banda'});
+  if(o.sidePocket)controls.pocketDepth='Profundidad del bolsillo';
   return {name,detail,controls,create:t=>activeShell(o,t)}
  };
  return [
@@ -122,6 +134,8 @@ function trainingTorsos(){
   tank('Musculosa de básquet','Sisa amplia · Escote en V · Espalda recta',
    {width:589,height:794,hem:596,neck:112,depth:143,back:40,shoulder:86,arm:293,inset:4,v:true}),
   tank('Top de entrenamiento largo','Espalda nadadora · Banda bajo busto · Escote redondo',
-   {top:true,width:409,height:405,hem:364,neck:80,depth:92,back:58,shoulder:64,arm:188,inset:23,racer:true,band:92})
+   {top:true,width:409,height:405,hem:364,neck:80,depth:92,back:58,shoulder:64,arm:188,inset:23,racer:true,band:92}),
+  shell('Campera raglán de cuello bajo','Cuello bajo tipo bomber · Cierre entero · Puños y banda de cintura · Bolsillos laterales en la costura',
+   {width:282,height:634,hem:264,armhole:242,inset:12,cuff:102,arm:735,collar:34,low:true,zip:true,band:true,sidePocket:155})
  ]
 }

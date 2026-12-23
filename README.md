@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>De una foto de referencia a un molde editable en el navegador.</strong><br>
-  Elegí entre 123 bases o abrí tu DXF. Ajustá las piezas y compará costuras sin crear una cuenta.
+  Elegí entre 124 bases o abrí tu DXF. Ajustá las piezas y compará costuras sin crear una cuenta.
 </p>
 
 <p align="center">
@@ -67,9 +67,9 @@ Podés deshacer el ajuste con <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Para encontrar otr
 | [Convertir un panel en paños](docs/guia.md#aplicar-paneles-de-color-al-molde) | Revisá hombros, mangas, laterales, franjas y terminaciones. Probá líneas rectas, inclinadas o curvas. |
 | [Ver la prenda](docs/guia.md#ver-prenda) | Alterná entre el dibujo técnico y la vista en tela para comprobar la forma y los detalles. |
 | [Agregar, duplicar o quitar piezas](docs/guia.md#organizar-piezas) | Elegí entre 32 detalles y marcá la ubicación de un bolsillo sobre el delantero. |
-| [Buscar por puño o pie de cuello](docs/guia.md#uniones-y-accesorios) | Explorá **123 moldes** por prenda, detalle o unión. Guardá tus favoritos. |
+| [Buscar por puño o pie de cuello](docs/guia.md#uniones-y-accesorios) | Explorá **124 moldes** por prenda, detalle o unión. Guardá tus favoritos. |
 | [Alargar una manga 10 mm](docs/tutoriales.md#probar-un-retoque-sin-cuenta-ni-api) | Mové puntos y curvas, medí en mm o cm y [superponé el original](docs/boxy.svg). |
-| [Ajustar el cuello de una camisa](docs/guia.md#ejemplo-de-camisa) | Compará dos bordes a mano o usá las [**864 relaciones** del catálogo](docs/costuras.md), que incluyen lados y proporciones de diseño. |
+| [Ajustar el cuello de una camisa](docs/guia.md#ejemplo-de-camisa) | Compará dos bordes a mano o usá las [**877 relaciones** del catálogo](docs/costuras.md), que incluyen lados y proporciones de diseño. |
 | [Dividir la campera en 10 u 11 piezas](docs/guia.md#delantero-y-manga-en-la-misma-copia) | Combiná el recorte del delantero y el de la manga. Revisá los recorridos por tramo. |
 | [Elegir una base por foto](docs/guia.md#de-una-foto-a-una-copia-editable) | Agregá una referencia junto al dibujo o comparala con tus propias bases. |
 

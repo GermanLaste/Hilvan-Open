@@ -580,3 +580,7 @@ Quedaron listas las planillas de ensayo y la campera de diez piezas. Abrí los D
 [De la foto al molde](recorrido.html) reúne 22 pasos con capturas numeradas y ampliables. Incluye la remera de calco, una ilustración de buzo y su lectura ficticia para comparar bases, la campera de 8 a 10 piezas, el guardado de la edición, la exportación y Mis moldes. Se puede abrir desde la documentación descargada y usar sin red. Para actualizar las capturas, conservar la vista de escritorio de 1360 × 850 y revisar la posición de las marcas.
 
 Se recorrieron los ejercicios en Edge con ejemplos sintéticos. Se verificaron navegación y zoom, la apertura local y descarga del dibujo, la lectura preparada con portapapeles simulado, los anchos de 360, 768, 1280 y 1450 px y el PDF de 23 páginas A4 apaisadas. Pasó el selector de documentación. Se conservan los límites de las pruebas digitales. No cambió el programa ni se enviaron archivos.
+
+### Camperas 1 · Base editable de cuello bajo
+
+El catálogo reúne 124 bases y 877 relaciones. La nueva base deportiva incorpora tapacierre, banda, cuello, puño y bolsa lateral con boca vinculada al costado. Se comprobaron los largos en 512 combinaciones de los nueve controles, la reapertura y la continuidad de los 17 modelos de torso anteriores. Es una base propia de prueba. Faltan la tabla de talles, la evaluación del modelista y la muestra.

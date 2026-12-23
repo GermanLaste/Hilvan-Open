@@ -36,7 +36,8 @@ const seamFit=(()=>{
    const panel=find(/^Panel lateral/),hugo=preset.publication?.key==='hugo';
    const hem=(p,i)=>edge(p,i,p.nodes.length-i);
    const lower=hugo?[edge(f,0,1),edge(b,0,1)]:panel?
-    [edge(f,29,30),edge(panel,11,12)]:f.label.includes('x2')?[edge(f,33,41)]:[];
+    [edge(f,29,30),edge(panel,11,12)]:f.label.includes('x2')?
+     [f.nodes.length===26?edge(f,24,25):edge(f,33,41)]:[];
    const runs=hugo?[...lower,...lower]:[
     ...lower,...lower,...(lower.length?[]:[hem(f,f.nodes.length===82?33:f.nodes.length===50?24:25)]),
     hem(b,panel?24:b.nodes.length===82?33:b.nodes.length===50?24:25)];
@@ -74,7 +75,7 @@ const seamFit=(()=>{
   const zip=find(/^Tapacierre/),guard=find(/^Vista de cierre/);
   if(zip&&guard)add('Vista y tapacierre',edge(guard,0,1),edge(zip,0,1));
   else if(zip&&f.label.includes('x2')){
-   const run=[edge(f,f.nodes.length-1,0)],collar=find(/^Cuello alto/);
+   const run=[edge(f,f.nodes.length-1,0)],collar=find(/^Cuello (alto|bajo)/);
    for(const part of [collar,band])if(part)run.push({...edge(part,1,2),weight:.5,len:walkLength(part.nodes,1,2)/2});
    add('Centro delantero y tapacierre',run,edge(zip,0,1))
   }

@@ -26,7 +26,7 @@ function linkedCatalogFit(model,entry){
  if(!entry||!model.scale||presetSource(entry).text!==model.source.text)return null;
  const {parts}=model,find=re=>parts.find(p=>re.test(p.label));
  const f=find(/^Delantero/),b=find(/^Espalda/),s=find(/^Manga/);
- const band=find(/^(Tira cuello|Vivo cuello|Vivo cuello redondo|Vivo escote|Vivo escote en V|Cuello alto|Pretina)$/);
+ const band=find(/^(Tira cuello|Vivo cuello|Vivo cuello redondo|Vivo escote|Vivo escote en V|Cuello alto|Cuello bajo|Pretina)$/);
  const hood=find(/^(Capucha|Lateral capucha)/),strip=find(/^Gajo central capucha/);
  const yoke=find(/^Canesú (espalda|trasero)/),leg=find(/^Trasero/),panel=find(/^Panel lateral/);
  const wrap=p=>p.nodes.length-1;
@@ -167,6 +167,11 @@ function linkedCatalogFit(model,entry){
   if(rule.front){
    const p=raw.get(rule.front),anchor=p.nodes[rule.span].p[1],n=p.nodes.length;
    move(p.name,(x,y,i)=>[x,i<rule.span||rule.full&&i>n-rule.span?y+(y-anchor)*amount:y])
+   // Al bajar el escote del delantero se acorta el cierre en igual medida.
+   if(band?.label==='Cuello bajo'){
+    const zip=find(/^Tapacierre$/),delta=(p.nodes[0].p[1]-anchor)*amount;
+    if(rectangle(zip))move(zip.name,(x,y,i)=>[i===1||i===2?x-delta:x,y])
+   }
   }
   for(const j of joins){
    const target=run(raw,j.driver)*j.ratio;

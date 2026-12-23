@@ -75,6 +75,7 @@ function catalogSeams(entry,parts){
   const split=f.label.includes('x2'),raglan=s?.label.includes('raglán');
   const shirt=entry.design?.shirt;
   const strap=part(/^Bretel/),top=yoke||b;
+  const pocket=part(/^Bolsillo lateral x4$/);
   // Primera curva de sisa. En escote V hay una recta en lugar de ocho tramos.
   const first=shirt?.v||[35,68].includes(f.nodes.length)?1:8;
   const u=first+(raglan?0:1),v=raglan?8:9;
@@ -91,6 +92,10 @@ function catalogSeams(entry,parts){
     if(!flip)joinPanel('Recorte delantero',front(13,29),edge(panel,12,0),true);
     joinPanel('Costado con panel'+label,edge(panel,3,11),rear(16,24),flip,flip)
    }else add('Costado'+label,front(u+8,u+8+span),rear(backSide,backSide+span));
+   if(pocket){
+    if(!flip)add('Bolsillo y delantero',edge(pocket,0,4),front(19,23));
+    add('Bolsillo y espalda'+label,edge(pocket,0,4),rear(19,23))
+   }
    const frontHole=panel?[front(8,13),edge(panel,0,3)]:[front(u,u+8)];
    const backHole=yoke?[upper(v,v+5),rear(8,11)]:[rear(v,v+8)];
    if(raglan){

@@ -11,7 +11,7 @@ const {chromium}=require('playwright-core');
   await page.locator('#homeCatalog').tap();
   const search=page.locator('#coverageSearch'),cards=page.locator('#presetGrid .presetCard');
   await search.fill('puno');
-  assert.equal(await cards.count(),25);
+  assert.equal(await cards.count(),26);
   await search.fill('diseño');
   assert.equal(await cards.count(),1);
   assert.match(await cards.first().innerText(),/Delantal/);
@@ -99,6 +99,6 @@ const {chromium}=require('playwright-core');
   await page.locator('#accessoryRemove').tap();
   assert.equal(await marker.count(),0);
   assert.deepStrictEqual(errors,[]);
-  console.log('OK',browser.version(),'1366px · 25 puños, delantal, camisa, bolsillo girado, borde cóncavo, distancia mínima, sin escala, alerta, deshacer, rehacer, descarga y reapertura');
+  console.log('OK',browser.version(),'1366px · 26 puños, delantal, camisa, bolsillo girado, borde cóncavo, distancia mínima, sin escala, alerta, deshacer, rehacer, descarga y reapertura');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

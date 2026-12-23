@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Turn a reference photo into an editable sewing pattern in your browser.</strong><br>
-  Start with one of 123 patterns or open your own DXF. Adjust pieces and check seam lengths without an account.
+  Start with one of 124 patterns or open your own DXF. Adjust pieces and check seam lengths without an account.
 </p>
 
 <p align="center">
@@ -62,9 +62,9 @@ Press <kbd>Ctrl</kbd> + <kbd>Z</kbd> to undo. To find a tool, press <kbd>Ctrl</k
 | [Split a piece into panels](docs/guia.md#aplicar-paneles-de-color-al-molde) | Review shoulders, sleeves, side panels, stripes and edge finishes. Try straight, diagonal or curved seams. |
 | [Preview the garment](docs/guia.md#ver-prenda) | Switch between a technical flat and a fabric preview to check the silhouette and details. |
 | [Add, duplicate or remove pieces](docs/guia.md#organizar-piezas) | Choose from 32 design details and mark a pocket placement on the front. |
-| [Find a cuff or collar stand](docs/guia.md#uniones-y-accesorios) | Browse **123 patterns** by garment, detail or seam. Save your favorites. |
+| [Find a cuff or collar stand](docs/guia.md#uniones-y-accesorios) | Browse **124 patterns** by garment, detail or seam. Save your favorites. |
 | [Lengthen a sleeve by 10 mm](docs/tutoriales.md#probar-un-retoque-sin-cuenta-ni-api) | Move points and curves, measure in mm or cm and [overlay the original pattern](docs/boxy.svg). |
-| [Adjust a shirt collar](docs/guia.md#ejemplo-de-camisa) | Compare two edges manually or use the [**864 relationships in the catalog**](docs/costuras.md), including matching sides and design proportions. |
+| [Adjust a shirt collar](docs/guia.md#ejemplo-de-camisa) | Compare two edges manually or use the [**877 relationships in the catalog**](docs/costuras.md), including matching sides and design proportions. |
 | [Split the jacket into 10 or 11 pieces](docs/guia.md#delantero-y-manga-en-la-misma-copia) | Add panel seams to both the front and the sleeve in one working copy. Check the lengths segment by segment. |
 | [Choose a pattern from a photo](docs/guia.md#de-una-foto-a-una-copia-editable) | Place a reference photo beside the drawing or compare it with your own patterns. |
 

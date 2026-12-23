@@ -210,8 +210,8 @@ const {pathToFileURL}=require('node:url');
    }
    return {tested,paired}
   });
-  assert.deepEqual(count,{tested:123,paired:60});
+  assert.deepEqual(count,{tested:124,paired:60});
   assert.deepEqual(errors,[]);
-  console.log('OK avisos · 123 bases, 60 ejes verticales, vista previa y centrado de V, asimetría intencional, bloqueo por contacto, zigzag, guía, curva, media pieza, inserción, traslado, unidad sin escala, historial, revisión y móvil');
+  console.log('OK avisos · 124 bases, 60 ejes verticales, vista previa y centrado de V, asimetría intencional, bloqueo por contacto, zigzag, guía, curva, media pieza, inserción, traslado, unidad sin escala, historial, revisión y móvil');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
