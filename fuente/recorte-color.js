@@ -95,7 +95,8 @@ const colorReview=(()=>{
    const part=existing&&parts.find(p=>existing.test(tag(p)));
    const done=applied.find(p=>{
     const c=p.appliedPanel;
-    if(c.key!==zone.key||!zone.line)return c.key===zone.key;
+    if(!zone.line)return c.key===zone.key||c.steps?.some(step=>step.key===zone.key);
+    if(c.key!==zone.key)return false;
     if(!matchesPiece(zone.line,p))return false;
     const q=defaults(zone,p,0);
     return q.mode===c.mode&&Math.abs(q.start-c.start)<3&&Math.abs(q.tilt-c.tilt)<3&&Math.abs(q.bend-c.bend)<3
@@ -250,7 +251,12 @@ const colorReview=(()=>{
     if(invalid)throw Error('La línea atraviesa el centro. Elegí una pieza completa o ajustá la línea manualmente.');
     const plan=photoDesign.colorPlan(currentShapes(),spec,mm);
     plan.photoPanel={...spec,end:spec.mode==='band'?spec.end:0,key:zone.key,color:zone.color};
-    const {divided,continued}=pieceKit.checkTransform(plan);
+    const {data,id,divided,continued}=pieceKit.checkTransform(plan);
+    if(parts.find(p=>p.name===spec.target)?.kitId){
+     const steps=data.added.find(a=>a.id===id)?.photoPanel?.steps;
+     plan.notes.push('Los porcentajes se miden sobre el paño elegido.');
+     if(steps)plan.notes.push('Recorte '+(steps.length+1)+' de la misma pieza.');
+    }
     if(continued)plan.notes.push('Recorridos entre paños actualizados · '+continued);
     if(divided)plan.notes.push('Pares que pasan de Mis pares a Revisar molde → Recorridos entre paños en modo de consulta · '+divided);
     draw(plan,zone.color,separate.checked);

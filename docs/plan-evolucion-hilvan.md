@@ -504,3 +504,9 @@ Pasaron el selector y la prueba en Edge a 320 y 1366 px con cierre, reapertura, 
 HilvanDXF9 conserva el origen y los pasos del recorte en la copia. El boceto hereda el color de cada paño y Revisar molde vuelve a medir los tramos del catálogo sólo cuando coincide toda la geometría inicial. No se cambia la escritura de recortes simples.
 
 Pasaron el selector, el boceto, los detalles y el recorte por color en Edge. En Buzo de entrenamiento se subdividió tanto el primer paño como el último de una franja. Se comprobaron cuatro paños, tres uniones, vista previa sin efectos, historial, archivo reabierto, boceto y recorridos de catálogo con diferencia inferior a 0,001 mm. Se rechazaron referencias ajenas, identificadores repetidos, color inválido y posición no numérica sin cambiar la mesa. Siguiente prueba en el diálogo de recorte con más de una subdivisión.
+
+### Etapa 7 · Revisión de una subdivisión
+
+La vista previa indica qué recorte se está probando y recuerda que el porcentaje corresponde al paño seleccionado. Al volver a Revisar molde se distingue una zona de color aplicada en una subdivisión. Las líneas con posición propia requieren coincidencia geométrica.
+
+Pasaron el selector y el diálogo de Edge con una franja y dos terminaciones sucesivas. Se comprobaron cinco paños, confirmación sin edición anticipada, reapertura y rechazo de un paso que intentaba reutilizar un paño retirado. El ensayo en 123 bases verificó las propuestas y en los seis ejemplos de aplicación se recuperaron 25 relaciones de catálogo, 14 con más tramos. Falta cotejar el sentido y los piquetes en el taller.

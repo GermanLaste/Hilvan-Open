@@ -161,7 +161,10 @@ const {pathToFileURL}=require('node:url');
     if(kind==='sport'){
      for(const x of [12,194]){rect('#334477',x,48,34,182);rect('#901322',x,133,34,97)}
      for(const x of [62,160])rect('#ffcc11',x,22,18,50)
-    }else if(kind==='stripe')rect('#ffcc11',46,144,148,28);
+    }else if(kind==='stripe'||kind==='trim'){
+     rect('#ffcc11',46,144,148,28);
+     if(kind==='trim')rect('#902233',46,212,148,28)
+    }
     else if(kind==='side')for(const x of [46,179])rect('#ffcc11',x,18,15,220);
     displayPhoto(c.toDataURL());await $('picture').decode()
    },[name,kind])
@@ -280,6 +283,39 @@ const {pathToFileURL}=require('node:url');
   }
   assert(restoredCount&&splitCount,'Faltan uniones completas y divididas');
   console.log('OK relaciones de catálogo trasladadas',restoredCount,'con más tramos',splitCount);
+  await prepare('Buzo de entrenamiento','trim');
+  await click('reviewOpen');await probe('Franja horizontal');
+  await click('panelCutConfirm');await click('panelCutApply');
+  for(const step of [2,3]){
+   const prior=await state();
+   const name=await page.evaluate(()=>scene.filter(p=>p.kitId).sort((a,b)=>b.kitId-a.kitId)[0].name);
+   await click('reviewOpen');
+   const action=step===2?'Probar recorte':'Aplicar a otra pieza';
+   await page.getByRole('button',{name:action+' · Terminación',exact:true}).click();
+   await page.selectOption('#panelCutPiece',name);
+   await page.selectOption('#panelCutMode','bottom');
+   await page.fill('#panelCutStart','55');
+   await page.fill('#panelCutBend','2');
+   const note=await page.innerText('#panelCutNotes');
+   assert(note.includes('Recorte '+step+' de la misma pieza.'),note);
+   await click('panelCutConfirm');
+   assert.equal(await state(),prior);
+   await click('panelCutApply');
+   const saved=await state();
+   assert.equal(JSON.parse(saved).pieceSet.added.find(a=>a.photoPanel).photoPanel.steps.length,step-1);
+   assert.equal(await page.evaluate(()=>{
+    const s=copy(saveState());confirmProject();openPattern(s.source,s.layer,s);
+    return verifiedColorPanels(pattern.parts)[0]?.members.length
+   }),step+2);
+   assert.equal(saved,await state())
+  }
+  assert(await page.evaluate(()=>{
+   const original=JSON.stringify(saveState()),before=pattern;
+   const bad=JSON.parse(original),steps=bad.pieceSet.added.find(a=>a.photoPanel).photoPanel.steps;
+   steps[1].parent=steps[0].parent;
+   try{openPattern(bad.source,bad.layer,bad);return false}
+   catch{return pattern===before&&JSON.stringify(saveState())===original}
+  }),'No se puede dividir dos veces el mismo paño retirado');
   await prepare('Campera de entrenamiento','sport');
   for(const label of ['Mangas','Hombros']){
    await click('reviewOpen');await probe(label);
