@@ -303,7 +303,10 @@ function promptGroups(label){
   const {unidad,controles,nombre,estilo,detalle,piezas}=garmentOption(entry);
   const key=JSON.stringify([unidad,controles]);
   if(!groups.has(key))groups.set(key,{unidad,controles:{...controles},bases:[]});
-  groups.get(key).bases.push([nombre,estilo,detalle||'',piezas])
+  // Solo la proyección de la base pública original. Sin escala ni datos de la mesa.
+  const s=catalogProfile(entry,garmentLotFamily(label)).silhouette;
+  const perfil=s?.widths?[+s.ratio.toFixed(3),...s.widths.map(v=>Math.round(v*100))]:null;
+  groups.get(key).bases.push([nombre,estilo,detalle||'',piezas,perfil])
  }
  const grupos=[...groups.values()],comunes={};
  if(grupos.length>1)for(const [k,v] of Object.entries(grupos[0].controles)){
@@ -314,28 +317,30 @@ function promptGroups(label){
  return {comunes,grupos}
 }
 function photoTraits(label,family){
- const lower=lotLower(family);
- const ratio=label===autoTarget?'ancho corporal sin mangas/largo, en piernas cadera/largo exterior, en bolsos ancho/alto sin manijas':
-  label==='Bolso'?'ancho/alto sin manijas':lower?'ancho de cadera/largo exterior':'ancho máximo del cuerpo sin mangas/largo';
- return 'proporcion: '+ratio+' (0.2–2.4), solo frente completo sin distorsión. '+
-  'detalles: solo visibles sin repetir de '+JSON.stringify(traitNames(family))+'. '+
-  (label===autoTarget||lotUpper(family)?'manga: corta, larga, sin o null si recogida o incierta. ':'')
+ const ratio=label===autoTarget?'ancho sin mangas/largo, piernas cadera/largo exterior, bolso ancho/alto sin manijas':
+  label==='Bolso'?'ancho/alto sin manijas':lotLower(family)?'cadera/largo exterior':'ancho máximo sin mangas/largo';
+ const collar=label===autoTarget||['Campera','Buzo','Chaleco'].includes(label);
+ return (collar?'Cuello bajo si bordea la base del cuello, alto si cubre el cuello. Si dudás, omitilo. ':'')+'proporcion: '+ratio+' (0.2–2.4). detalles: solo visibles sin repetir de '+JSON.stringify(traitNames(family))+'. '+
+  (label===autoTarget||lotUpper(family)?'manga: corta, larga, sin o null si incierta. ':'')
+}
+function viewPrompt(){
+ return 'toma: plana (frente extendido completo), puesta (persona/maniquí), parcial (giro, recorte de foto u oclusión) o null. '+
+  'Incluí toma. Salvo plana, proporciones y ajustes null. '+
+  'Recorte: costura continua. Frunce: pliegues en unión. Ignorá pose, sombras y estampas. '
 }
 function visualPrompt(label){
  const auto=label===autoTarget,family=garmentLotFamily(label),upper=auto||lotUpper(family);
- const schema={prenda:auto?null:label,visible:true,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
+ const schema={prenda:auto?null:label,visible:true,toma:null,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
  return JSON.stringify(schema)+'. '+(auto?'prenda en singular rioplatense. ':'Conservá prenda. ')+
-  'Si hay duda de prenda, visible=false y rasgos=null. rasgos: corte, largo, terminaciones, frunces, recortes y volumen por zona. espalda: "visible" o null. '+
-  (auto?'Seguí ambas mangas hasta la boca. Cierre no implica campera. Indicá acolchado o forro visible, en buzo puños, banda y canguro. ':
-   label==='Campera'?'En camperas observá largo a cintura y ruedo ajustado. ':'')+
-  'dudas: lo oculto. Máx. 120 caracteres por texto.\n'+
+  'Si es ambigua, visible=false y rasgos=null. '+viewPrompt()+
+  'rasgos: construcción y volumen claros por zona. dudas: qué verificar. Máx. 120 caracteres cada uno. espalda: "visible" o null. '+
+  (auto?'Seguí mangas a la boca. Cierre solo no define campera. Mirá forro, puños y canguro. ':'')+
   photoTraits(label,family)+
-  'Solo sin proporcion y con límites visibles, zona=[izquierda,arriba,derecha,abajo] del cuerpo sin mangas ni manijas, 0–1000 sobre toda la imagen desde arriba izquierda.\n'+
-  'Solo frente plano completo sin pose: silueta=[anchos al 35%,60%,90% del alto], máximo 100, sin mangas, manijas ni huecos. '+
-  (upper?'Torso de hombro a ruedo. Indicá cuello, raglán, cierre y paneles. ':'')+
-  (upper?'Opcional elementos (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Recorte: zona delantero, linea=[x1,y1,x2,y2] de cierre a panel. Frente sin mangas 0–1000 desde arriba izquierda. Si dudoso, coordenadas null. ':'')+
-  'ajustes decimales: solo sin silueta, ruedoMedio=ancho al 90%/ancho al 60%.'+
-  (upper?' mangaCuerpo=manga extendida de hombro a boca/largo del cuerpo. Omití si está doblada u oculta.':'')
+  'Solo sin proporcion en plana: zona=[izq,arriba,der,abajo] del cuerpo en foto 0–1000. '+
+  'silueta=[anchos al 35%,60%,90% del alto], máximo 100, sin mangas, manijas ni huecos. '+
+  (upper?'Torso de hombro a ruedo. Solo plana, elementos opcionales (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Recorte: zona delantero, linea=[x1,y1,x2,y2] de cierre a panel. Frente sin mangas 0–1000. Dudoso: coordenadas null. ':'')+
+  'solo sin silueta, ruedoMedio=ancho 90%/ancho 60%.'+
+  (upper?' mangaCuerpo=manga extendida de hombro a boca/largo cuerpo, null si flexionada.':'')
 }
 function garmentPrompt(label,detail,catalogMode=false){
  if(!label)return '';
@@ -348,14 +353,15 @@ function garmentPrompt(label,detail,catalogMode=false){
  const family=garmentLotFamily(label);
  const features=lotLower(family)?'largo respecto de rodilla o tobillo, amplitud de pierna, cintura, bolsillos y terminación':
   'silueta, largo relativo, proporciones, recortes y terminaciones';
- const schema={prenda:label,visible:true,base:null,rasgos:null,dudas:null,ajustes:null,...(family?{proporcion:null,detalles:[]}:{}),...(family&&lotUpper(family)?{manga:null}:{})};
- return focus+JSON.stringify(schema)+'. Conservá prenda. Si es ambigua o indistinta, visible=false y resto null. '+
+ const schema={prenda:label,visible:true,toma:null,base:null,rasgos:null,dudas:null,ajustes:null,...(family?{proporcion:null,detalles:[]}:{}),...(family&&lotUpper(family)?{manga:null}:{})};
+ return focus+JSON.stringify(schema)+'. '+viewPrompt()+'Conservá prenda. Si es ambigua o indistinta, visible=false y resto null. '+
   'rasgos: '+features+' visibles. dudas: lo oculto o null. Máx. 120 caracteres por texto.\n'+
   (label==='Buzo'?'Con cuello redondo, cuerpo ancho corto y hombro caído priorizá boxy, si recto compará entrenamiento. Amplitud no implica capucha ni canguro. No ajustes manga recogida. ':
-   label==='Campera'?'Distinguí montada de raglán con paneles laterales y cierre. Observá largo a cintura y ruedo ajustado. No estimes manga doblada. ':'')+
+   label==='Campera'?'Distinguí montada de raglán con paneles. Mirá cintura y ruedo. No copies el cuello de la base. ':'')+
   (family?photoTraits(label,family)+'Ante dudas null, detalles [].\n':'')+
-  'Bases [nombre,estilo,detalle,piezas]. En base copiá solo el nombre exacto más parecido por silueta y largo, luego paneles, terminaciones y bolsillos. Sin evidencia, base y ajustes null. '+
-  'ajustes: objeto solo con controles comunes o del grupo elegido. Enteros de -10 a 10 desde el original (+ aumenta, - reduce), preferí 1–3, 0 solo restablece. Omití dudosos u ocultos. Sin cambios null.\n'+
+  'Bases [nombre,estilo,detalle,piezas,perfil]. perfil del molde original=[proporcion, anchos al 35/60/90% del alto con máximo 100] o null. '+
+  'Elegí por construcción visible. base: nombre exacto como texto, nunca lista. Solo en plana compará proporciones equivalentes. Sin evidencia, base y ajustes null. '+
+  'Justificá cambios en rasgos. No conviertas diferencias de proporción en porcentajes directos. ajustes: objeto solo con controles comunes o del grupo elegido. Enteros de -10 a 10 desde el original (+ aumenta, - reduce), preferí 1–3, 0 solo restablece. Omití dudosos u ocultos. Sin cambios null.\n'+
   'Grupos: '+JSON.stringify(promptGroups(label))
 }
 function updateGarment(refreshBases=true){
@@ -903,9 +909,22 @@ function visualQuery(label,obj,evidence){
  }
  return query
 }
+// Las lecturas previas no tenían toma. Un null explícito sí expresa incertidumbre.
+function limitedView(obj){
+ if(!Object.hasOwn(obj,'toma'))return false;
+ if(![null,'plana','puesta','parcial'].includes(obj.toma))throw Error('Revisá toma. Usá plana, puesta, parcial o null.');
+ return obj.toma!=='plana'
+}
+function limitPhotoQuery(query){
+ if(!query)return;
+ query.uncertain=true;query.flat=false;query.ratio=null;query.widths=null;
+ for(const key of ['armRatio','hemRatio','apparentRatio','discardedRatio','elements','design','waistLength','wideBody','fittedHem'])delete query[key]
+}
+const viewNotice='\nSolo construcción visible. Se conserva la forma del molde. Para ajustar proporciones, usá una foto frontal de la prenda extendida.';
 function reviewVisual({obj,s},target,cards,proposal){
  const elements=readElements(obj.elementos);
- const fields=['prenda','visible','rasgos','dudas','espalda','proporcion','silueta','detalles','manga','base','ajustes','zona','elementos'];
+ const limited=limitedView(obj);
+ const fields=['prenda','visible','toma','rasgos','dudas','espalda','proporcion','silueta','detalles','manga','base','ajustes','zona','elementos'];
  const keys=Object.keys(obj);
  const goals=obj.ajustes??{};
  if(typeof goals!=='object'||Array.isArray(goals)||Object.entries(goals).some(([k,n])=>
@@ -929,7 +948,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  $('dialog').classList.toggle('ready',true);
  $('apply').dataset.visual='true';
  const explain=auto&&!menu.dataset.manual&&decision.note;
- const info=(explain?'\n'+explain:'')+'\nLectura original · '+obj.rasgos+(obj.dudas?'\nPor revisar · '+obj.dudas:'');
+ const info=(limited?viewNotice:'')+(explain?'\n'+explain:'')+'\nLectura original · '+obj.rasgos+(obj.dudas?'\nPor revisar · '+obj.dudas:'');
  if(!label&&decision.pending){
   const tags=visibleTraits('REMERAS',obj);
   const variants=[teeTarget,'Remera de manga larga'].map(type=>alternateProfile(type,tags));
@@ -945,7 +964,8 @@ function reviewVisual({obj,s},target,cards,proposal){
  // Un cambio entre torso, piernas y bolso invalida la proporción que se pidió.
  const region=type=>['Bolso','Gorro','Falda / pollera'].includes(type)?type:lotLower(garmentLotFamily(type))?'legs':'body';
  const changed=detected&&region(detected)!==region(label);
- const query=visualFacts.read(label,obj,changed,elements);
+ const query=visualFacts.read(label,obj,changed,limited?[]:elements);
+ if(limited)limitPhotoQuery(query);
  if(query?.elements?.length||query?.design){
   // Un perfil de anchos no alcanza cuando la propia lectura contradice la vista.
   const text=lotPlain([obj.prenda,obj.rasgos,obj.dudas].join(' '));
@@ -956,7 +976,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  // Para desempatar necesitamos los anchos de la lectura antes de completar
  // datos ausentes con los de la propia foto.
  const scan=query?.widths&&label===detected&&!$('garmentDetail').value.trim()?photoScan:null;
- if(query&&!changed&&!$('garmentDetail').value.trim()&&photoScan?.family&&
+ if(query&&!limited&&!changed&&!$('garmentDetail').value.trim()&&photoScan?.family&&
   (photoScan.family==='REMERAS'?lotUpper(query.family):lotLower(query.family))){
   // No sustituir un null explícito por una medición sobre una pose.
   if(!query.ratio&&!query.apparentRatio&&!query.discardedRatio)query.apparentRatio=photoScan.ratio;
@@ -1038,7 +1058,7 @@ function reviewVisual({obj,s},target,cards,proposal){
   (query?.evidence.some(t=>t.origin==='descripción'&&['Capucha','Raglán','Panel lateral'].includes(t.name))?
    '\nDescripción para confirmar · '+query.evidence.filter(t=>t.origin==='descripción').map(t=>t.name).join(', '):'')+
   (query?.apparentRatio?'\nRecuadro estimado · solo para ordenar.':'')+
-  (query?.uncertain?'\nLa foto y la lectura difieren. Revisá la prenda antes de ajustar.':'')+
+  (!limited&&query?.uncertain?'\nLa foto y la lectura difieren. Revisá la prenda antes de ajustar.':'')+
   explainShape(hints)+(comparison?comparisonText:explainProjection(entry,query,plan))+
   (lines.length?'\nAjustes de forma · '+lines.join(' · ')+'\nRevisá las uniones. Podés deshacer.':
    localWinner&&row.proposal?'\nAjustes de forma · '+lotChangeText(row.proposal):entry?'\nSe conserva la forma de la base.':'')+
@@ -1053,10 +1073,21 @@ function reviewVisual({obj,s},target,cards,proposal){
  const match=localWinner?{entry:localWinner,preferred:true,proposal:row.proposal||{tuning:{}}}:null;
  return {entry,source,same,changes,query,scan,locals,manual:!!manual,comparison,match}
 }
+// El chat puede copiar la fila de Grupos en lugar de su primera celda.
+function catalogRowName(label,row){
+ const entry=matchGarmentBase(garmentBases(label),row[0]);
+ if(entry&&row.length<=5){
+  const original=promptGroups(label).grupos.flatMap(group=>group.bases).find(r=>r[0]===entry.name);
+  if(original&&row.slice(1).every((field,i)=>JSON.stringify(field)===JSON.stringify(original[i+1])))return entry.name
+ }
+ throw Error('La fila de base no coincide con el catálogo. En «base» dejá solo el nombre del molde.')
+}
 function reviewGarment({obj,s},label,cards,proposal){
  if(obj&&(!Object.hasOwn(obj,'base')||obj.base===null&&obj.ajustes==null&&Object.hasOwn(obj,'proporcion')))
   return reviewVisual({obj,s},label,cards,proposal);
+ if(label===autoTarget&&obj?.base!=null&&garmentGroups.some(([k])=>k===obj.prenda&&k!==teeTarget))label=obj.prenda;
  const keys=['prenda','visible','base','rasgos','dudas'];
+ if(obj&&Object.hasOwn(obj,'toma'))keys.push('toma');
  const family=garmentLotFamily(label);
  if(obj&&Object.hasOwn(obj,'ajustes')){
   keys.push('ajustes');
@@ -1072,7 +1103,7 @@ function reviewGarment({obj,s},label,cards,proposal){
  const valid=s=>typeof s==='string'&&s.trim()&&s.length<=350;
  if(!valid(obj.rasgos)||(obj.dudas!==null&&!valid(obj.dudas)))throw Error('Revisá los rasgos y las dudas de la respuesta.');
  const wrapped=obj.base&&typeof obj.base==='object'&&Object.keys(obj.base).length===1&&Object.hasOwn(obj.base,'nombre');
- const name=wrapped?obj.base.nombre:obj.base;
+ const name=Array.isArray(obj.base)?catalogRowName(label,obj.base):wrapped?obj.base.nombre:obj.base;
  if(obj.base!==null&&!valid(name))throw Error('En base se espera un nombre del catálogo como texto o null.');
  if(obj.ajustes!=null&&(typeof obj.ajustes!=='object'||Array.isArray(obj.ajustes)))
   throw Error('En ajustes se espera un objeto con los controles de la base o null.');
@@ -1081,7 +1112,8 @@ function reviewGarment({obj,s},label,cards,proposal){
   throw Error('Hay campos repetidos en la respuesta.');
  const ratio=obj.proporcion??null;
  if(ratio!==null&&(!Number.isFinite(ratio)||ratio<.2||ratio>2.4))throw Error('Revisá la proporción visual. Usá un número entre 0,2 y 2,4 o null.');
- const query=garmentLotQuery(label,ratio);
+ const limited=limitedView(obj);
+ const query=garmentLotQuery(label,limited?null:ratio);
  if(query){
   const tags=obj.detalles??[];
   if(!Array.isArray(tags)||new Set(tags).size!==tags.length||
@@ -1102,7 +1134,8 @@ function reviewGarment({obj,s},label,cards,proposal){
  // Una respuesta sin valores puede describir una construcción que la base
  // nombrada no tiene. Conservar la elección explícita y ofrecer la alternativa.
  const fallback=matched&&obj.ajustes===null&&query;
- if(fallback){query.visual=true;jacketHints(query,obj)}
+ if(fallback){query.visual=true;if(!limited)jacketHints(query,obj)}
+ if(limited)limitPhotoQuery(query);
  const alternative=fallback&&trackMatch(query)&&matched.name!==trackName?
   entries.find(e=>e.name===trackName):null;
  const chosen=alternative&&catalogMenu(label,entries);
@@ -1110,19 +1143,20 @@ function reviewGarment({obj,s},label,cards,proposal){
  const source=entry?presetSource(entry):null;
  const same=source&&sameDxf(source);
  // No trasladar ajustes sugeridos para una base desconocida.
- const {changes,lines,hints}=fallback?proposal(entry,query,same?params.tuning:{}):
-  garmentChanges(entry,mismatch?null:obj.ajustes,same?params.tuning:{});
+ const explicit=garmentChanges(entry,mismatch?null:obj.ajustes,same?params.tuning:{});
+ const {changes,lines,hints}=limited?{changes:{},lines:[]}:fallback?proposal(entry,query,same?params.tuning:{}):explicit;
  $('lotAnswer').hidden=!(query&&currentPhoto&&comparisonEntries().some(e=>e.family===query.family));
  cards(()=>showMatches(entry,null,null,query,proposal));
  $('summary').textContent=(entry?(mismatch||chosen?'Base elegida · ':'Base sugerida · ')+entry.name:'Sin base sugerida')+
   (alternative?(entry===alternative?'\nEl chat indicó '+matched.name+'. Esta variante incluye raglán y paneles laterales.':'\nRevisá si esta base incluye raglán y paneles laterales.'):'')+
   (entry?.detail?'\nEn el molde · '+entry.detail:'')+'\nEn la foto · '+obj.rasgos+
   (obj.dudas?'\nPor revisar · '+obj.dudas:'')+
-  explainShape(hints)+
+  (query?.tags.includes('Cuello bajo')&&entry?.detail?.includes('Cuello alto')?'\nLa base trae cuello alto. En Ver prenda podés probar un cuello bajo antes de aplicarlo.':'')+
+  (limited?viewNotice:'')+explainShape(hints)+
   (lines.length?'\nAjustes de forma · '+lines.join(' · ')+'\n'+(same?'Se reemplazan solo esos valores.':'Se aplican sobre una copia.')+' Revisá las uniones.':
    entry?(same?'\nYa tenés abierta esta base. Se conservan tus retoques.':'\nSe abrirá una copia con la foto, sin ajustes.'):
    mismatch||Object.hasOwn(folderGarments,label)?'':'\nElegí una base manualmente en Catálogo.')+
-  (!$('lotAnswer').hidden&&ratio?'\nPara tu carpeta · ancho/largo estimado '+String(ratio).replace('.',','):'');
+  (!limited&&!$('lotAnswer').hidden&&ratio?'\nPara tu carpeta · ancho/largo estimado '+String(ratio).replace('.',','):'');
  $('dialog').classList.toggle('ready',true);
  $('apply').disabled=!entry;
  $('apply').textContent=lines.length?'Aplicar ajustes de forma':same?'Seguir con mi copia':entry?'Abrir '+entry.name:'Sin base sugerida';

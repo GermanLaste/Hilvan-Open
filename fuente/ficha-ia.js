@@ -274,7 +274,7 @@ function reviewChatJSON(kind,raw){
  const photo=kind==='photo',field=$(photo?'answer':'aiText');
  if(field.value.trim())throw Error('Ya hay una respuesta. Revisala o borrala antes de traer otra.');
  if(photo){
-  const {obj}=parseResponse(raw);
+  const {obj}=parsePhotoResponse(raw);
   if(!obj||typeof obj!=='object'||!Object.hasOwn(obj,$('garment').value===teeTarget?'supported':'prenda'))
    throw Error('Se esperaba una lectura de la prenda.');
   field.value=raw;

@@ -169,7 +169,11 @@ function readElements(list=[]){
  })
 }
 function detailSummary(query){
- if(!query?.elements?.length)return query?.tags?.includes('Bolsillo')?'\nBolsillo · confirmá el tipo y la ubicación en Agregar detalle si es una remera compatible.':'';
+ if(!query?.elements?.length){
+  if(!query?.tags?.includes('Bolsillo'))return '';
+  return query.family==='REMERAS'?'\nBolsillo · confirmá el tipo y la ubicación en Agregar detalle si es una remera compatible.':
+   '\nBolsillo · verificá el tipo y la ubicación antes de agregarlo.'
+ }
  return query.elements.map(item=>{
   const pocket=item.tipo==='bolsillo_aplicado';
   const ready=item.estado==='visible'&&(pocket?item.caja:item.linea)&&query.flat&&!query.uncertain&&!query.worn;

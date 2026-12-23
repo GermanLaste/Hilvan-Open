@@ -47,13 +47,21 @@ function productPockets(ctx){
    });
    if(row.length!==2||row[0]===row[1])return;
    const fraction=(x-Math.min(...row))/Math.abs(row[1]-row[0]);
-   const outside=sideAt(cy),inside=ctx.gap*clamp((cy-ctx.rise)/(494-ctx.rise),0,1);
+   const outside=sideAt(cy),inside=ctx.inside?ctx.inside(cy):ctx.gap*clamp((cy-ctx.rise)/(494-ctx.rise),0,1);
    cx=-outside+(outside-inside)*fraction
   }
   const outline=polygon.map(([u,v])=>[cx+(u-x)*scale,cy+(v-y)*scale]);
   if(outline.some(([u,v])=>!Number.isFinite(u+v)))return;
   const d='M'+outline.map(pt=>pt.map(round).join(' ')).join('L')+'Z';
-  const one='<g data-accessory="'+kind+'">'+panel(d)+'</g>';
+  // Usar la misma transformación del contorno para el pespunte y la boca.
+  const inset=outline.map(pt=>mix(pt,[cx,cy],.105));
+  const lip=outline[0],right=outline[1];
+  let patch=ctx.path(d)+ctx.stitch('M'+inset.map(pt=>pt.map(round).join(' ')).join('L')+'Z');
+  if(!pouch&&/^Bolsillo/i.test(item.label)&&outline.length>=4&&dist(lip,right)>box(outline).w*.65){
+   const start=mix(lip,outline.at(-1),.16),end=mix(right,outline[2],.16);
+   patch+=ctx.seam('M'+start.map(round).join(' ')+'L'+end.map(round).join(' '))
+  }
+  const one='<g data-accessory="'+kind+'">'+patch+'</g>';
   // Una marca sobre el delantero entero ya identifica su lado.
   art+=split&&/\bx2\b/i.test(item.label)?pair(one):one
  }

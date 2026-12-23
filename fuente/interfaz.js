@@ -492,6 +492,10 @@ function parseResponse(str,limit=2500){
  const s=block?block[1]:raw;
  return {obj:JSON.parse(s),s}
 }
+function parsePhotoResponse(str){
+ // Una única respuesta puede venir numerada en el chat. JSON.parse sigue rechazando objetos concatenados.
+ return parseResponse(str.replace(/^\s*1[.)]\s+(?=\{)/,''))
+}
 function parseAnalysis(str){
  const {obj,s}=parseResponse(str);
  if((s.match(/:/g)||[]).length!==9&&obj?.supported!==false)throw Error('Revisá los campos faltantes o repetidos.');
@@ -512,7 +516,7 @@ function reviewBase(cards,plan){
  if(!target||!$('answer').value.trim())return;
  try{
   if(target!==teeTarget){
-   return reviewGarment(parseResponse($('answer').value),target,cards,plan)
+   return reviewGarment(parsePhotoResponse($('answer').value),target,cards,plan)
   }
   const obs=parseAnalysis($('answer').value);
   if(photoOptions===pendingPhotoOptions){

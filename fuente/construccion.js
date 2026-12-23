@@ -4,7 +4,7 @@ const pieceRules={
  'Bolsillo canguro':/\bCANGURO\b/,
  'Puño':/PUNO|CUFF/,'Canesú':/CANESU|YOKE/,'Raglán':/RAGLAN|RANGLAN/,
  'Cierre':/CIERRE|CREMALLERA|ZIPPER/,'Cartera':/CARTERA|BOTONERA|TAPETA/,
- 'Cuello camisero':/PIE (DE )?CUELLO|CUELLO CAMISERO/,'Cuello alto':/CUELLO (ALTO|POLERA|CISNE|MAO)/,
+ 'Cuello camisero':/PIE (DE )?CUELLO|CUELLO CAMISERO/,'Cuello bajo':/CUELLO (BAJO|CORTO)\b/,'Cuello alto':/CUELLO (ALTO|POLERA|CISNE|MAO)/,
  'Cuello redondo':/CUELLO REDONDO|ESCOTE REDONDO/,'Escote en V':/ESCOTE (EN )?V\b|CUELLO (EN )?V\b/,
  'Solapa':/SOLAPA/,'Breteles':/BRETEL|TIRANTE/,'Cinturón':/\b(CINTO|CINTURON)\b/,
  'Banda de cintura':/CINTURA\b|PRETINA|FAJA/,'Pasacintos':/PASACINTO|PRESILLA CINTURA|TRABILLA/,
@@ -23,7 +23,7 @@ function traitNames(family){
  const shared=['Bolsillo','Cierre','Canesú','Panel lateral','Recorte','Banda de cintura','Cinturón'];
  if(lotLower(family))return [...shared,'Pasacintos','Puño de tobillo','Calza interior','Pierna amplia','Pierna angosta',...(family==='PANTALONES'?['Jogger']:[])];
  if(family==='POLLERAS')return [...shared,'Pasacintos','Volado','Ruedo con vuelo'];
- const upper=[...shared,'Capucha','Cartera','Solapa','Cuello redondo','Cuello camisero','Cuello alto','Escote en V',
+ const upper=[...shared,'Capucha','Cartera','Solapa','Cuello redondo','Cuello camisero','Cuello alto','Cuello bajo','Escote en V',
   'Frente cerrado','Breteles','Cuerpo amplio','Ruedo con vuelo','Volado'];
  return lotUpper(family)?[...upper,'Bolsillo canguro','Raglán','Puño','Hombro caído','Manga amplia']:upper
 }
@@ -41,7 +41,7 @@ function shapeTraits(family,pieces,parts,front,split,ratio,tags){
  const open=split||['Cierre','Cartera','Solapa'].some(has);
  const whole=!split&&!has('Panel lateral')&&!/DOBLEZ|MITAD/.test(front.label);
  if(torso&&!open&&whole&&ratio>.5)inferred.push('Frente cerrado');
- if(torso&&!open&&!['Capucha','Cuello camisero','Cuello alto','Escote en V','Cuello redondo'].some(has)&&
+ if(torso&&!open&&!['Capucha','Cuello camisero','Cuello alto','Cuello bajo','Escote en V','Cuello redondo'].some(has)&&
     pieces.some(p=>/^(TIRA (DE )?(CUELLO|ESCOTE)|CUELLO\b)/.test(p.label)&&
     Math.max(p.width,p.length)>4*Math.min(p.width,p.length)))inferred.push('Cuello redondo');
  if(torso&&whole&&ratio>=.9&&ratio<1.4)inferred.push('Cuerpo amplio');
@@ -77,7 +77,7 @@ function visibleEvidence(family,obj){
   'Bolsillo canguro':/\b(?:BOLSILLO (?:TIPO )?|BUZO )CANGURO\b/,'Jogger':/\bJOGGERS?\b/,
   'Puño de tobillo':/\bPUNOS? (?:DE |EN (?:LOS )?)?(?:TOBILLOS?|BOTAMANGAS?)\b/,
   'Calza interior':/\bCALZA (?:INTERIOR|INTERNA)\b/,
-  'Cuello alto':/\bCUELLO (ALTO|POLERA|CISNE)\b/,'Cuello camisero':/\bCUELLO CAMISERO\b/,
+  'Cuello bajo':/\bCUELLO (BAJO|CORTO)\b/,'Cuello alto':/\bCUELLO (ALTO|POLERA|CISNE)\b/,'Cuello camisero':/\bCUELLO CAMISERO\b/,
   'Escote en V':/\b(CUELLO|ESCOTE) (EN )?V\b/,'Cierre':/\b(CIERRE|CREMALLERA) (FRONTAL|DELANTER[OA]|CENTRAL)\b/,
   'Cuello redondo':/\b(CUELLO|ESCOTE) REDONDO\b/,'Hombro caído':/\bHOMBROS? CAIDOS?\b/,
   'Manga amplia':/\bMANGAS? (AMPLIAS?|VOLUMINOSAS?|CON VOLUMEN)\b/,'Cuerpo amplio':/\b(CUERPO|TORSO) (ANCHO|AMPLIO|HOLGADO)\b/,
@@ -98,7 +98,7 @@ const missingConstruction=(profile,query)=>distinctiveTraits.some(tag=>query.tag
  // abierto. Evitar sugerirlo o ajustarlo si la lectura indica cierre.
  (query.visual&&['BUZOS','CAMPERAS'].includes(query.family)&&query.tags?.includes('Cierre')&&!profile.tags?.includes('Cierre'));
 const incompatibleTraits=[
- ['Cuello redondo','Cuello alto','Cuello camisero','Escote en V'],
+ ['Cuello redondo','Cuello alto','Cuello bajo','Cuello camisero','Escote en V'],
  ['Pierna amplia','Pierna angosta'],['Frente cerrado','Cartera'],['Frente cerrado','Cierre'],['Frente cerrado','Solapa']
 ];
 function compareTraits(e,q){

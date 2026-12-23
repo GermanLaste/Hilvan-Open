@@ -63,8 +63,19 @@ const {pathToFileURL}=require('node:url');
   assert(hint.axis>48&&hint.axis<75&&hint.volume&&hint.sleeve&&hint.level>19&&hint.level<30,JSON.stringify(hint));
   await page.locator('#file').setInputFiles({name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(url.split(',')[1],'base64')});
   await page.waitForSelector('#photoIntro #copy');
+  const posed={prenda:'Campera',visible:true,toma:'puesta',rasgos:'Cierre central, cuello alto, ruedo ajustado, manga amplia.',
+   dudas:'Verificar bolsillo y espalda.',manga:'larga',espalda:null,detalles:['Cuello alto','Cierre'],
+   proporcion:.61,silueta:[94,97,100],zona:[100,100,600,700],ajustes:{mangaCuerpo:.8,ruedoMedio:.9}};
+  await page.fill('#answer',JSON.stringify(posed));
+  assert.match(await page.innerText('#summary'),/Solo construcción visible/);
+  assert(await page.evaluate(()=>{
+   const q=review().answer.query;
+   return q.uncertain&&!q.flat&&!q.ratio&&!q.widths&&!q.apparentRatio&&!q.armRatio&&!q.hemRatio&&!q.design&&
+    q.tags.includes('Cierre')&&photoCatalog('Campera').every(e=>!Object.keys(catalogProposal(e.base,q).changes).length)
+  }));
+  await click('editAnswer');
   await page.locator('#answer').fill(JSON.stringify({
-   prenda:'Campera',visible:true,rasgos:'Cierre central, recorte superior y frunces verticales en delantero y mangas.',
+   prenda:'Campera',visible:true,toma:'plana',rasgos:'Cierre central, recorte superior y frunces verticales en delantero y mangas.',
    dudas:'Espalda oculta.',manga:'larga',espalda:null,detalles:['Cuello alto','Cierre','Recorte','Manga amplia'],
    proporcion:.61,silueta:[94,97,100],ajustes:{mangaCuerpo:null,ruedoMedio:null}
   }));

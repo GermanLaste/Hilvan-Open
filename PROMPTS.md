@@ -47,17 +47,19 @@ Al pegar, arrastrar o abrir la primera foto se prepara **Detectar por la foto**.
 La lectura visual sirve también para una carpeta vinculada después de pegar la respuesta. Esta es una respuesta de prueba para un buzo.
 
 ```json
-{"prenda":"Buzo","visible":true,"rasgos":"Cuerpo ancho y cuello redondo.","dudas":"Mangas recogidas. No se ve la espalda.","proporcion":null,"silueta":null,"detalles":["Cuello redondo","Cuerpo amplio","Puño"],"manga":null,"zona":[160,150,560,490],"ajustes":{"mangaCuerpo":null,"ruedoMedio":null}}
+{"prenda":"Buzo","visible":true,"toma":"puesta","rasgos":"Cuerpo ancho y cuello redondo.","dudas":"Mangas recogidas. No se ve la espalda.","proporcion":null,"silueta":null,"detalles":["Cuello redondo","Cuerpo amplio","Puño"],"manga":null,"zona":null,"ajustes":null}
 ```
 
-Para detectar por foto, seguí ambas mangas hasta la boca. Si están dobladas, recogidas u ocultas, dejá `manga` en null. El cierre solo no distingue un buzo de una campera. Registrá el acolchado o forro visible y los puños, la banda de cintura o el bolsillo canguro que se distingan. No deduzcas materiales ocultos.
+Para detectar por foto, seguí ambas mangas hasta la boca. Si no se distingue hasta dónde llegan, dejá `manga` en null. Una manga larga reconocible con el codo flexionado admite `manga` larga y `mangaCuerpo` en null. El cierre solo no distingue un buzo de una campera. Registrá el acolchado o forro visible y los puños, la banda de cintura o el bolsillo canguro que se distingan. No deduzcas materiales ocultos.
+
+Para el cuello, distinguí `Cuello bajo` (banda corta en la base del cuello) de `Cuello alto` (cubre parte del cuello). Mirá la altura de la banda y dónde termina el cierre. No copies el detalle de la base. Ante dudas omití el rasgo y anotá la duda. Una lectura con la prenda puesta no redimensiona la pieza.
 
 En `detalles` se enumeran solo rasgos visibles y sin repetir. La [lista de construcción](fuente/construccion.js) varía según la prenda. Puede incluir cuello, hombro, amplitud de manga, cartera, cintura, pierna, vuelo, recortes, manijas o visera. Una lista vacía indica falta de información. En una manga recogida se pide `manga` en null. Se conservan las respuestas anteriores y se reconocen algunas expresiones afirmativas de `rasgos`.
 
 En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El campo opcional `espalda` admite `"visible"` o `null`. Si se omite o la descripción indica que está tapada, queda desconocida. Con un bolsillo canguro identificado se usa el detalle específico una sola vez. El subtipo `Jogger` se compara dentro de Pantalón. Para reproducir la demo sin enviar una foto, cargá una referencia de prueba y pegá esta respuesta en **Detectar por la foto**.
 
 ```json
-{"prenda":"Buzo","visible":true,"manga":"larga","espalda":null,"detalles":["Capucha","Raglán","Puño","Banda de cintura","Bolsillo canguro"],"proporcion":0.83,"rasgos":"Capucha y bolsillo canguro.","dudas":"La espalda no se ve."}
+{"prenda":"Buzo","visible":true,"toma":"plana","manga":"larga","espalda":null,"detalles":["Capucha","Raglán","Puño","Banda de cintura","Bolsillo canguro"],"proporcion":0.83,"rasgos":"Capucha y bolsillo canguro.","dudas":"La espalda no se ve."}
 ```
 
 **Corregir lo visible** actualiza únicamente la comparación local. Quitar un rasgo inferido impide que la descripción vuelva a introducirlo. Cambiar la manga descarta la proporción de manga anterior. La visibilidad de la espalda no habilita a reconstruirla. Los controles de catálogo opcionales y la lectura específica de remeras mantienen sus formatos.
@@ -80,6 +82,10 @@ La lectura general admite `elementos` como lista opcional con hasta seis entrada
 - Las coordenadas van de 0 a 1000 **sobre el frente plano y completo sin mangas**, desde su esquina superior izquierda. La `zona` general de la prenda usa otra referencia, la imagen completa. La `caja` del parche indica izquierda, arriba, derecha y abajo y debe tener área positiva. La `linea` del recorte indica dos puntos distintos en el orden x1, y1, x2, y2.
 - Usá `estado` igual a `visible` únicamente con evidencia clara. Ante una sombra, un pliegue o una vista incierta, usá `dudoso` y coordenadas nulas. Quedan pendientes los elementos sin ubicación, la vista incompleta y el tipo de bolsillo sin confirmar. No envíes medidas físicas, talles, código ni identificadores de la mesa.
 - En una remera compatible, la caja propone proporciones sobre el delantero calibrado. La mesa exige revisar la marca y la pieza antes de incorporarlas. En la campera raglán con paneles, una línea del cierre al panel puede proponer alturas para el cálculo local. Por ejemplo, `{"tipo":"recorte","vista":"frente","zona":"delantero","linea":[500,450,850,570],"estado":"visible"}` propone 45 % y 57 %. La apertura de la copia dividida requiere confirmación. Los puntos de una manga se indican sobre la referencia en la herramienta específica.
+
+### Vista y límites de la foto
+
+La consigna general y la de catálogo piden `toma` con `plana` para un frente completo extendido, `puesta` sobre persona o maniquí, `parcial` para giro, foto recortada u oclusión, o `null` ante dudas. Solo la primera permite proponer ajustes. En las otras se conservan la categoría y la construcción visible, y se descartan proporciones, ubicaciones y cambios automáticos, incluso si llegan números. Las respuestas anteriores sin esa clave mantienen su recorrido. La remera corta específica conserva sus nueve claves.
 
 ### Proporciones de la lectura
 
@@ -105,9 +111,11 @@ Para camperas, la lectura visual y la consigna de catálogo piden describir el l
 
 Una respuesta con `ajustes: null` no confirma que la base ya coincida. Si una campera se describe como corta a la cintura y amplia, una proporción inferior a 0,65 se descarta por contradictoria. Este umbral es experimental. Sin proporción fiable, la mesa puede proponer −2 % de largo si la base no es corta y +2 % de amplitud si el frente es más alto que ancho y la lectura confirma ambos rasgos. Para un ruedo ajustado puede sugerir −3 % o −1 % si el ajuste es leve, según los controles disponibles. Son propuestas de diseño revisables, independientes de la escala. La pose del brazo no determina el largo de manga. No se deducen bolsillos ni detalles de espalda.
 
-Solo al activar **Incluir también los controles del catálogo en la consulta a ChatGPT** se agregan a la consulta las bases públicas de la categoría, sus piezas y controles. Cada fila contiene el nombre exacto, el estilo, el detalle y las piezas, en ese orden. El grupo aporta la unidad y los controles específicos. Los controles compartidos por todos los grupos con la misma descripción aparecen una sola vez en `comunes`. En ese modo el JSON incluye `base` y las claves de `ajustes` corresponden a los controles de esa base. Se admiten las respuestas anteriores de cinco campos.
+Solo al activar **Incluir también los controles del catálogo en la consulta a ChatGPT** se agregan a la consulta las bases públicas de la categoría, sus piezas, controles y perfil. Cada fila contiene el nombre exacto, el estilo, el detalle, las piezas y el perfil de la base pública original, en ese orden. El perfil es null si no se puede proyectar o contiene la proporción ancho/largo y tres anchos relativos al 35, 60 y 90 % de altura con máximo 100. Se compara la construcción primero. No se envían dibujos privados, medidas del taller ni retoques de la copia. El grupo aporta la unidad y los controles específicos. Los controles compartidos por todos los grupos con la misma descripción aparecen una sola vez en `comunes`. En ese modo el JSON incluye `base` y las claves de `ajustes` corresponden a los controles de esa base. Se admiten las respuestas anteriores de cinco campos.
 
 Para **Buzo** la consigna enumera los nombres permitidos en el catálogo actual. Se pide escribir el nombre en `base` y reservar la descripción para `rasgos`. Se compara el ancho y el largo del cuerpo y la caída del hombro. Una silueta amplia por sí sola no demuestra que haya capucha o bolsillo canguro. Una manga arremangada no permite proponer su largo.
+
+En la lectura de prenda se admite un solo objeto con el prefijo de lista «1. » o «1) ». En `base` se pide el nombre como texto. Si el chat devuelve una fila, se acepta el nombre seguido de las celdas del catálogo en orden, completas o hasta la última que haya incluido. Los datos adicionales deben coincidir exactamente con la misma base pública de la categoría.
 
 La revisión local admite diferencias de mayúsculas, tildes, espacios y separadores, el nombre de archivo de la base y el formato alternativo `{"nombre":"Buzo boxy"}` en `base`. Solo acepta una coincidencia inequívoca dentro de la prenda elegida. Un nombre desconocido permite elegir una base de reemplazo y conserva la foto. Esa elección descarta los ajustes recibidos para otra base. Nunca se abre una ruta indicada por el chat.
 

@@ -160,6 +160,8 @@
 !/fuente/test-boceto-bolsillos-edge.cjs
 !/fuente/test-boceto-recortes-edge.cjs
 !/fuente/test-boceto-mangas-edge.cjs
+!/fuente/boceto-color.js
+!/fuente/test-boceto-color-edge.cjs
 !/fuente/piezas.js
 !/fuente/diseno-foto.js
 !/fuente/test-diseno-foto-edge.cjs

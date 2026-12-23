@@ -29,8 +29,16 @@ const {pathToFileURL}=require('node:url');
   await preset('Buzo con capucha');
   const initial=await state();
   await click('showProduct');
+  const technical=await page.getAttribute('#productImage','src');
+  assert(decodeURIComponent(technical).includes('class="draft"'));
+  await click('sketchCompare');await page.locator('#sketchSplit').press('ArrowRight');
+  const compare=await page.getAttribute('#productImage','src');
+  assert(decodeURIComponent(compare).includes('clip-path="url(#left)"'));
+  assert.equal(await page.inputValue('#sketchSplit'),'51');
+  await click('sketchTechnical');assert.equal(await page.getAttribute('#productImage','src'),technical);
   await page.fill('#productColor','#a65f62');
   const src=await page.getAttribute('#productImage','src');
+  assert(decodeURIComponent(src).includes('class="fabric"'));assert.equal(await state(),initial);
   await capture('buzo','#product');
   await click('productPin');
   assert((await frame())===src);
@@ -95,6 +103,25 @@ const {pathToFileURL}=require('node:url');
   await click('redo');assert.equal(await frame(),centered);
   await preset('Campera raglán con paneles');
   await page.evaluate(()=>{
+   const w=384,h=320,rgba=new Uint8ClampedArray(w*h*4);
+   for(let i=0;i<w*h;i++)rgba.set([55,62,81,255],4*i);
+   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+   check(!sleevePalette(rgba,w,h).stripes,'Falso positivo en tela plana');
+   for(const side of [0,1]){
+    for(let y=120;y<190;y++)for(const x of [41,49,57])
+     for(let i=0;i<3;i++)rgba.set([180,183,186,255],4*(y*w+(side?w-x-i:x+i)));
+    check(sleevePalette(rgba,w,h).stripes===(side?3:0),'La señal tiene que repetirse en ambos lados')
+   }
+  });
+  const jacketState=await state();
+  await click('showProduct');
+  await page.selectOption('#bandCount','3');
+  const striped=decodeURIComponent(await page.getAttribute('#productImage','src'));
+  assert(striped.includes('data-sleeve-bands="3"')&&striped.includes('data-product-front="contour"'));
+  await page.selectOption('#bandCount','0');
+  assert(!decodeURIComponent(await page.getAttribute('#productImage','src')).includes('data-sleeve-bands'));
+  await click('productClose');assert.equal(await state(),jacketState);
+  await page.evaluate(()=>{
    const saved=jacketPilot.proposal(null,[45,57,true]).split.saved;
    confirmProject();openPattern(saved.source,saved.layer,saved)
   });
@@ -114,6 +141,25 @@ const {pathToFileURL}=require('node:url');
     check(profile.s&&!/NaN|Infinity|undefined/.test(svg),'Perfil inválido');
     return svg
    }
+   open('Camisa de vestir');
+   const saved=JSON.stringify(saveState()),shirt=productModel(),front=shirt.parts.find(p=>p.label==='Delantero x2');
+   const svg=()=>productArt(productProfile(shirt,shirt.kind),'#a45232');
+   const shape=()=>new DOMParser().parseFromString(svg(),'image/svg+xml').querySelector('[data-product-front] path').getAttribute('d');
+   const original=shape();
+   check(svg().includes('data-button="suggested"'),'Botonadura de camisa');
+   front.nodes=copy(front.nodes);
+   front.nodes.at(-3).p[1]-=3;
+   check(original!==shape(),'El dibujo debe seguir la curva real del bajo');
+   check(saved===JSON.stringify(saveState()),'La proyección no debe editar el molde');
+   for(const [name,index] of [['Jean recto',16],['Short de running con calza',28],['Minifalda',25],['Bermuda',24]]){
+    open(name);
+    const model=productModel(),profile=productProfile(model,model.kind),piece=profile.front;
+    const original=view();
+    check(original.includes('data-product-front="lower"'),name+' · delantero');
+    piece.nodes=copy(piece.nodes);
+    piece.nodes[index].p[1]-=3;
+    check(original!==productArt(profile,'#a65f62'),name+' · curva editada')
+   }
    for(const [name,key] of [['Buzo canguro corto','hood'],['Buzo raglán de medio cierre','collar'],
     ['Campera raglán con paneles','panel'],['Remera de equipo','neckDepth'],
     ['Top de breteles finos','strap'],['Top al cuello nadador','elastic']]){
@@ -132,6 +178,45 @@ const {pathToFileURL}=require('node:url');
     check(svg!==view(),name+' · '+label)
    }
   });
+  for(const name of ['Campera de entrenamiento','Campera raglán con paneles','Campera raglán entallada','Buzo raglán de medio cierre']){
+   await preset(name);
+   if(name==='Campera de entrenamiento'){
+    await click('reviewOpen');
+    await page.evaluate(()=>{$('reviewSettings').open=true});
+    await page.fill('#reviewDetails','Cierre, Cuello alto, Banda de cintura, Puño');
+    await click('reviewRun');
+    for(const label of ['Banda de cintura','Puño']){
+     await page.getByRole('button',{name:'Agregar · '+label,exact:true}).click();
+     await click('partConfirm')
+    }
+    await click('reviewClose')
+   }
+   const original=await state();
+   const sizes=()=>page.evaluate(()=>{
+    const bounds=rx=>box(points(currentShapes().find(p=>rx.test(p.label)).nodes));
+    const band=bounds(/^Cuello alto$/);
+    return [band.w,band.h,bounds(/^(Tapacierre|Vista de cierre x2)$/).w]
+   });
+   const before=await sizes();
+   await click('showProduct');await click('tryCollar');
+   const low=await page.getAttribute('#productImage','src');
+   assert(decodeURIComponent(low).includes('data-collar="low"'));
+   assert(!(await page.inputValue('#productPrompt')).includes('Cuello alto'));
+   assert.equal(await state(),original);
+   await click('tryCollar');assert.equal(await state(),original);
+   await click('tryCollar');await click('applyCollarDraft');
+   assert.equal(await page.getAttribute('#productImage','src'),low);
+   assert(!await page.isVisible('#tryCollar'));
+   await click('productClose');
+   const after=await sizes();
+   assert.equal(before[0],after[0]);
+   assert(Math.abs(before[1]*.35-after[1])<1e-6);
+   assert(Math.abs((before[1]-after[1])/2-(before[2]-after[2]))<1e-6);
+   await page.evaluate(()=>revert(false));assert.equal(await state(),original);
+   await page.evaluate(()=>{revert(true);const saved=JSON.parse(JSON.stringify(saveState()));confirmProject();openPattern(saved.source,saved.layer,saved)});
+   assert.deepEqual(await sizes(),after);
+   if(name==='Campera de entrenamiento')assert.deepEqual(JSON.parse(await state()).pieceSet,JSON.parse(original).pieceSet)
+  }
   await page.setViewportSize({width:390,height:844});
   await page.reload();await preset('Remera boxy');await click('showSketch');await frame();
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -139,7 +224,11 @@ const {pathToFileURL}=require('node:url');
   const boxy=await frame();
   await page.setInputFiles('#file',{name:'prueba.png',mimeType:'image/png',buffer:png});
   await page.waitForSelector('#photoBox img');
-  await click('showSketch');assert((await frame())===boxy,'la foto no altera el dibujo');
+  await click('showSketch');
+  assert.equal(await page.evaluate(([a,b])=>{
+   const shapes=s=>[...new DOMParser().parseFromString(decodeURIComponent(s.split(',')[1]),'image/svg+xml').querySelectorAll('path.shape')].map(p=>p.getAttribute('d')).join();
+   return shapes(a)===shapes(b)
+  },[boxy,await frame()]),true,'el color de la foto no altera los contornos');
   await click('showPhoto');assert(await page.isVisible('#photoBox'));
   await page.reload();await page.evaluate(()=>startTee(''));
   await click('showSketch');

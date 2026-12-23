@@ -90,7 +90,14 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 .productLayout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
 .productLayout section{display:flex;flex-direction:column;gap:13px;min-width:0;padding:22px}
 .productStage{background:var(--paper);align-items:center}
-#productImage{width:100%;height:clamp(250px,48vh,480px);object-fit:contain;background:#f4f4f2;border-radius:9px;flex:1 1 auto;min-height:0}
+#productCanvas{position:relative;width:100%;height:clamp(250px,48vh,520px);flex:1 1 auto;min-height:130px;display:grid;place-items:center;background:#fbfaf5;border-radius:9px;overflow:hidden;container-type:size}
+#productImage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#sketchModes{max-width:100%;padding:3px;flex-wrap:wrap}
+#sketchModes button{padding:6px 13px;font-size:13px;flex:auto}
+#sketchModes [aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+#product #sketchSplit{position:absolute;width:calc(min(100cqw,100cqh) + 34px);margin:0;padding:0;appearance:none;background:transparent;cursor:ew-resize;border:none;height:44px}
+#sketchSplit::-webkit-slider-thumb{appearance:none;width:34px;height:34px;border:2px solid #fff;border-radius:50%;background:#106c61 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M12 10l-5 5 5 5m6-10 5 5-5 5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");box-shadow:0 1px 6px #16342b40}
+#sketchSplit::-moz-range-thumb{background:#106c61;border:2px solid white;border-radius:50%;width:30px;height:30px}
 #product .flex{flex-wrap:wrap}
 #productSources{padding:3px;max-width:100%;flex-wrap:wrap}
 #productSources button{flex:auto;padding:5px 10px;font-size:13px}
@@ -101,6 +108,9 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 #product :is(select,input,textarea){min-width:0;width:100%;background:var(--paper);color:var(--ink);font-size:13px}
 #product input[type=color]{height:36px;padding:3px;cursor:pointer}
 #product textarea{resize:vertical;line-height:1.5}
+#zoneChoices>div{display:grid;grid-template-columns:1fr 56px;align-items:center;gap:12px;margin-top:8px}
+#zoneChoices input[type=checkbox]{width:17px;height:17px;accent-color:var(--primary)}
+#product #zoneChoices label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .productPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .productSteps{display:grid;gap:10px;padding:14px 0;border-block:1px solid var(--rule)}
 #product .productSteps button{flex:auto}
@@ -130,7 +140,8 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 @media(max-width:720px){
  .productLayout{grid-template-columns:1fr}
  .productLayout section{padding:14px}
- #productImage{height:33dvh}
+ #productCanvas{height:38dvh}
+ #sketchModes button{padding-inline:8px}
  #product .aiHead{padding:10px 14px}
 }
 #deskMore #count{background:var(--panel);color:var(--ink)}
@@ -1445,11 +1456,11 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
  #editor:has(#photoIntro:not([hidden])) .workspace{height:clamp(455px,63dvh,590px)}
 }
 /* Boceto local en la referencia. La imagen no participa del tamaño de la mesa. */
-#sketchBox{flex:1 0 184px;min-height:150px;display:flex;flex-direction:column;align-items:stretch;background:#f4f4f2}
+#sketchBox{flex:1 0 230px;min-height:165px;display:flex;flex-direction:column;align-items:stretch;background:#fbfaf5}
 #sketchBox #enlargeSketch{flex:1;position:relative;min-height:80px;background:transparent;border:none;border-radius:0;cursor:zoom-in}
 #liveSketch{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #liveCaption{text-align:center;font-size:12px;line-height:1.4;color:#4b5862;padding:3px}
-#editor.deskB #sketchBox{min-height:110px;flex-basis:110px}
+#editor.deskB #sketchBox{min-height:145px;flex-basis:clamp(165px,27vh,320px)}
 #editor.deskB .refBar:has(#showSketch:not([hidden])) #photoPicker span{display:none}
 #product .productStage .flex{justify-content:center}
 @media(min-width:721px) and (min-height:560px){

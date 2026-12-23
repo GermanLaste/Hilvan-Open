@@ -819,20 +819,33 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="tabs" id="productSources" role="group" aria-label="Imagen para copiar">
 <button id="productSketch">Boceto</button><button id="productPhoto">Foto original</button><button id="productResult" hidden>Resultado</button>
 </div>
+<div id="productCanvas">
 <img id="productImage" alt="Propuesta de la prenda vista de frente">
+<input id="sketchSplit" type="range" min="0" max="100" value="50" aria-label="Porcentaje de vista en tela" hidden>
+</div>
+<div class="tabs" id="sketchModes" role="group" aria-label="Estilo del boceto">
+<button id="sketchTechnical">Técnico</button><button id="sketchCloth">Tela</button><button id="sketchCompare">Comparar</button>
+</div>
 <p id="productCaption"></p>
+<div class="flex"><button id="tryCollar" hidden>Probar cuello bajo</button><button id="applyCollarDraft" class="main" hidden>Aplicar al molde</button></div>
 <div class="flex"><button id="productCopy">Copiar imagen</button><button id="productDownload">Guardar PNG</button><button id="productPin">Ver en la mesa</button></div>
 </section>
 <section class="productOptions">
 <h2>Foto de producto</h2>
 <div class="productPair">
 <label>Prenda<select id="productKind"></select></label>
-<label id="productTint">Color del boceto<input type="color" id="productColor" value="#346e84"></label>
+<label id="productTint">Color de tela<input type="color" id="productColor" value="#a45232"></label>
 </div>
 <div class="productPair">
 <label>Presentación<select id="productStyle"><option value="flat">En plano</option><option value="volume">Con volumen</option><option value="person">En modelo adulto</option></select></label>
 <label>Tejido<select id="productFabric"><option value="">Según la imagen</option><option>Jersey de algodón</option><option>Dry fit</option><option>Lycra</option><option>Frisa</option><option>Microfibra</option><option>Tejido plano</option></select></label>
 </div>
+<details id="productZones" class="chatInstall" hidden>
+<summary>Paneles de color de la foto</summary>
+<div id="zoneChoices"></div>
+<p>Desmarcá las zonas que no coincidan. El color solo afecta la vista en tela.</p>
+</details>
+<label id="productBands" hidden>Franjas por manga · solo boceto<select id="bandCount"><option value="0">Sin franjas</option><option value="1">Una franja</option><option value="2">Dos franjas</option><option value="3">Tres franjas</option></select></label>
 <label>Detalles opcionales<input id="productDetails" type="text" maxlength="250" placeholder="Ej. vivos blancos y cierre al tono"></label>
 <div class="productSteps">
 <p id="productAccount"></p>
@@ -1368,6 +1381,7 @@ const photos=[];
 <script src="silueta.js"></script>
 <script src="foto-lote.js"></script>
 <script src="boceto-bolsillos.js"></script>
+<script src="boceto-color.js"></script>
 <script src="boceto-mangas.js"></script>
 <script src="boceto-recortes.js"></script>
 <script src="producto.js"></script>

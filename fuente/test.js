@@ -1255,7 +1255,10 @@ vm.runInContext(`{
    const g=matches[0];
    assert.equal(g.unidad,option.unidad);
    assert.deepEqual({...comunes,...g.controles},option.controles);
-   assert.deepEqual(g.bases.find(b=>b[0]===entry.name),[entry.name,option.estilo,option.detalle||'',option.piezas]);
+   const row=g.bases.find(b=>b[0]===entry.name);
+   assert.deepEqual(row.slice(0,4),[entry.name,option.estilo,option.detalle||'',option.piezas]);
+   const shape=lotCatalogProfile(entry,garmentLotFamily(label)).silhouette;
+   assert.deepEqual(row[4],shape?.widths?[+shape.ratio.toFixed(3),...shape.widths.map(w=>Math.round(w*100))]:null);
   }
  }
  assert(catalogPrompt.includes('Pantalón Paco')&&catalogPrompt.length<3000+240*garmentBases('Pantalón').filter(e=>e.design).length);
@@ -1269,6 +1272,7 @@ vm.runInContext(`{
   assert(!/Grupos:|"base"|"controles"|"piezas"|data:image/i.test(prompt),label);
   assert.equal(prompt.includes('"manga"'),lotUpper(family));
   assert.equal(prompt.includes('"mangaCuerpo"'),lotUpper(family));
+  assert(prompt.includes('"toma"')&&prompt.includes('puesta')&&prompt.includes('plana'));
   assert(prompt.includes('Solo sin proporcion')&&prompt.includes('solo sin silueta'));
   if(!family)continue;
   const saved=photoLot;
@@ -1418,6 +1422,9 @@ vm.runInContext('('+function(){
  assert(q.tags.includes('Cuello redondo')&&q.tags.includes('Hombro caído')&&q.tags.includes('Manga amplia'));
  assert.deepEqual(visibleTraits('BUZOS',{rasgos:'No se distingue el cuello redondo. Sin hombro caído.'}),[]);
  assert.deepEqual(visibleTraits('BUZOS',{prenda:'Buzo con capucha',rasgos:'Manga raglán. Puños ocultos. Posible cuello alto.'}),['Capucha','Raglán']);
+ assert(garmentPrompt('Campera','',true).includes('Cuello bajo si'));
+ assert.deepEqual(visibleTraits('CAMPERAS',{rasgos:'Cuello corto, cierre frontal.'}),['Cuello bajo','Cierre']);
+ assert.deepEqual(visibleTraits('CAMPERAS',{rasgos:'Cuello bajo o alto.'}),[]);
  assert.deepEqual(visibleTraits('CAMPERAS',{rasgos:'Cuello alto, cierre frontal. Sin capucha.'}),['Cuello alto','Cierre']);
  assert.equal(detectedGarment('Remera raglán','Manga larga'),'Remera de manga larga');
  const zip={prenda:'Campera',rasgos:'Cierre frontal',detalles:['Capucha','Puño','Banda de cintura']};
@@ -2204,6 +2211,26 @@ async function asyncChecks(){
   const jacket={prenda:'Campera',visible:true,base:'Campera de entrenamiento',
    rasgos:'Largo a la cintura, terminación inferior ajustada.',dudas:'Bolsillos sin confirmar.',
    ajustes:null,proporcion:null,detalles:['Cierre','Panel lateral','Recorte','Banda de cintura','Cuello alto','Raglán','Puño'],manga:'larga'};
+  const copied={...jacket,toma:'puesta',base:[jacket.base,'Deportiva','Cuello alto · Cierre entero con tapacierre y bolsillos'],
+   detalles:['Bolsillo','Cierre','Banda de cintura','Cuello alto','Puño']};
+  assert.deepEqual(parsePhotoResponse('1. '+JSON.stringify(copied)).obj,copied);
+  assert.throws(()=>parsePhotoResponse('1. {} 2. {}'));
+  answer(copied);
+  assert.equal(review().answer.entry.name,jacket.base);
+  assert.deepEqual(review().answer.changes,{});
+  answer({...copied,base:[jacket.base,'Campera corta']});
+  assert($('apply').disabled&&$('error').textContent.includes('fila'));
+  answer({...copied,base:promptGroups('Campera').grupos.flatMap(g=>g.bases).find(row=>row[0]===jacket.base)});
+  assert.equal(review().answer.entry.name,jacket.base);
+  for(const toma of ['puesta','parcial',null]){
+   answer({...jacket,toma,proporcion:.84,ajustes:{bodyLength:3}});
+   const guarded=review().answer;
+   assert.deepEqual(guarded.changes,{});assert.equal(guarded.query.ratio,null);
+   assert($('summary').textContent.includes('Solo construcción visible'));
+   answer({...jacket,toma});assert.deepEqual(review().answer.changes,{})
+  }
+  answer({...jacket,toma:'plana',ajustes:{bodyLength:1}});
+  assert.deepEqual(review().answer.changes,{bodyLength:1});
   answer(jacket);
   const plan=review().answer;
   assert.equal(plan.entry.name,trackName);

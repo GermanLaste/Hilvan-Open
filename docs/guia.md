@@ -331,7 +331,9 @@ Los demás controles usan porcentajes o índices. Sin una escala definida no se 
 
 La extensión opcional de Hilván ayuda a pasar de la foto a una base editable y ajustar su forma. Usa la sesión de ChatGPT abierta en ese perfil. No requiere una clave de API. Se mantienen la copia y el pegado manuales.
 
-**Para buscar una base** abrí **Identificar con IA** y elegí **Detectar por la foto** o una prenda. Si hay varias, indicá cuál. Para que el chat reciba los controles de las bases incluidas, marcá **Incluir también los controles del catálogo en la consulta a ChatGPT** cuando esté disponible. La comparación con los moldes del taller se hace en tu computadora.
+**Si la prenda está puesta**, en movimiento o parcialmente tapada, usá la foto para reconocer la construcción. En la lectura general y la de catálogo, ChatGPT indica el tipo de toma. Si dice «puesta», «parcial» o expresa dudas con `null`, Hilván conserva la forma del molde y muestra qué comprobar. Para comparar proporciones, pedí una foto frontal de la prenda extendida, con el ruedo completo y las mangas estiradas. Usá **Revisar respuesta** si necesitás corregir la lectura. Los centímetros siguen viniendo del molde calibrado.
+
+**Para buscar una base** abrí **Identificar con IA** y elegí **Detectar por la foto** o una prenda. Si hay varias, indicá cuál. Para que el chat reciba los controles y las proporciones de las bases incluidas, marcá **Incluir también los controles del catálogo en la consulta a ChatGPT** cuando esté disponible. La comparación con los moldes del taller se hace en tu computadora.
 
 **Para modificar una pieza** elegí la pieza en Edición o Propuesta. Abrí **Modificar con IA** y especificá la distancia en mm y qué conservar. Por ejemplo, «Alargá 10 mm desde el ruedo sin cambiar el ancho». Si falta escala, usá **Medir** con una referencia conocida.
 
@@ -359,6 +361,12 @@ Para simetría, el umbral orientativo es de 0,5 mm con escala o del 0,2 % de la 
 ### Ver prenda
 
 Abrí una base o cargá una foto. Tocá **Ver prenda** junto a **Exportar**. También podés buscar «Ver prenda» con Ctrl + K.
+
+En **Boceto**, elegí **Técnico** para revisar líneas, pespuntes y puntos de referencia. **Tela** muestra el color y una textura ilustrativa. **Comparar** superpone las dos vistas del mismo dibujo. Arrastrá el control o usá las flechas. **Ver en la mesa** mantiene el estilo elegido al editar y **Guardar PNG** exporta la vista actual sin el control.
+
+En camperas y buzos con cuello doble y vista de cierre rectangulares, **Probar cuello bajo** muestra una alternativa al 35 % del alto actual. Es una proporción de diseño. **Aplicar al molde** modifica la tira y acorta el tapacierre o la vista por la diferencia de alto terminado. Se deshace en un paso. Revisá las uniones y el largo del cierre. La opción se oculta si hay retoques incompatibles. Los nombres originales de las piezas se conservan.
+
+En delanteros reconocibles de una pieza se sigue el contorno editado desde el escote y el hombro hasta la sisa y el bajo. En pantalones y shorts con delantero reconocido se proyectan el tiro, la entrepierna y la botamanga. En faldas se sigue la curva de cintura y del ruedo. Las bases con paneles, recortes o geometría ambigua usan la proyección del frente. En **Campera raglán con paneles** el boceto sigue el encuentro entre delantero y lateral si se reconoce la disposición de los vértices. En **Tela** se estima el tono dominante para cualquier prenda. En un pantalón se muestrean ambas piernas. Si hay contraste suficiente, **Paneles de color de la foto** permite cambiar u ocultar cada sugerencia de hombros, mangas, laterales, franjas horizontales y terminaciones. **Franjas por manga** permite corregir las líneas claras repetidas. Ante una estampa, un fondo complejo o varias prendas, revisá el resultado y elegí **Color de tela** a mano si hace falta. La detección es local. Las zonas se recortan dentro del boceto y no agregan costuras ni piezas. Los paneles de color no se dibujan en **Técnico**. El estilo es temporal. Las guías, las franjas, los pliegues de tela, los botones y las posiciones sin marca son ilustrativos. No equivalen a piquetes, márgenes ni a una simulación del calce.
 
 **Sin instalar nada.** Podés guardar el boceto localmente o preparar el mensaje a mano. Elegí ChatGPT o Gemini, tocá **Copiar imagen y abrir** y pegá la imagen en el chat. Volvé a Hilván, tocá **Copiar prompt** y pegalo en el mismo mensaje. Revisá los dos antes de enviar. Este recorrido también sirve en una computadora de trabajo con instalación de extensiones restringida.
 
