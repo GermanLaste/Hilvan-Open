@@ -4,6 +4,8 @@ El ensayo con fotos autorizadas y revisión de un modelista sigue pendiente. La 
 
 ## Preparar el lote
 
+Para el ensayo digital ejecutá `node fuente/test-foto-molde-edge.cjs fuente/plantilla.html`. El banco genera ilustraciones de remera, buzo, campera, camisa, pantalón, short, vestido y calza con franjas, sombra u oclusión. Verifica la categoría y los atributos de respuestas preparadas. En tomas puestas o parciales comprueba que se descarten proporciones y anchos, incluso cuando la respuesta aporta valores. Ningún caso autoriza aplicar una edición automáticamente. Los casos de prenda ambigua, superposición, calco, corrección, descarga y reapertura se prueban en el mismo archivo.
+
 Al registrar la versión, distinguí respuestas antiguas y `HilvanVisual1`. Anotá por separado lo declarado en detalles, lo sugerido por la descripción y lo corregido por el modelista. Medí primera opción y tres primeras antes y después de corregir. Para una foto con varias prendas guardá en el registro privado cuál era el objetivo y si se aisló con un recorte. Una misma prenda con otro encuadre no cuenta como una muestra independiente.
 
 1. Reuní 100 referencias distintas con autorización documentada para el uso previsto. Reservá los códigos F001 a F100 en un registro privado. Una distribución de ensayo posible es 20 buzos, 16 remeras, 16 camperas, 16 shorts, 16 joggers y 16 calzas. Empezá por un buzo con capucha y bolsillo canguro. Incluí fotos ambiguas, prendas con partes tapadas, vistas sin escala y prendas que no tengan una base adecuada. Evitá varias fotos del mismo modelo.

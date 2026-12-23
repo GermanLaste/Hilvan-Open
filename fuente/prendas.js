@@ -423,7 +423,7 @@ function photoTraits(label,family){
  const ratio=label===autoTarget?'ancho sin mangas/largo, pierna cadera/largo, bolso sin manijas':
   label==='Bolso'?'ancho/alto sin manijas':lotLower(family)?'cadera/largo exterior':'ancho máximo sin mangas/largo';
  const collar=label===autoTarget||['Campera','Buzo','Chaleco'].includes(label);
- return (collar?'Cuello bajo en la base, alto si lo cubre. Omití dudas. ':'')+'proporcion: '+ratio+' (0.2–2.4). detalles visibles únicos de '+(label===autoTarget?'cuello, cierre, puño, bolsillo, raglán y otros':JSON.stringify(traitNames(family)))+'. '+
+ return (collar?'Cuello bajo si bordea la base, alto si cubre. Omití dudas. ':'')+'proporcion: '+ratio+' (0.2–2.4). detalles visibles únicos de '+(label===autoTarget?'cuello, cierre, puño, bolsillo, raglán y otros':JSON.stringify(traitNames(family)))+'. '+
   (label===autoTarget||lotUpper(family)?'manga: corta/larga/sin/null. ':'')
 }
 // Líneas relativas de la pieza visible. No son medidas ni ajustes del catálogo.

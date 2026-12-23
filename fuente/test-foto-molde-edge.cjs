@@ -14,18 +14,30 @@ const {pathToFileURL}=require('node:url');
   const url=pathToFileURL(path.resolve(process.argv[2]||'fuente/plantilla.html')).href;
   const click=id=>page.locator('#'+id).click();
   const read=obj=>page.fill('#answer',JSON.stringify(obj));
-  const image=async(kind='Buzo')=>{
+  const image=async(kind='Buzo',scene=null)=>{
    await page.goto(url);
-   const png=await page.evaluate(async kind=>{
+   const png=await page.evaluate(async ([kind,scene])=>{
     const canvas=document.createElement('canvas'),image=new Image();
     canvas.width=canvas.height=600;
-    image.src=sketchUri({kind,tags:['Capucha','Raglán','Puño','Banda de cintura'],sleeve:'long',pouch:true},'#376769');
+    image.src=sketchUri(scene?{kind,tags:scene.tags,sleeve:scene.sleeve,pouch:false}:
+     {kind,tags:['Capucha','Raglán','Puño','Banda de cintura'],sleeve:'long',pouch:true},'#376769');
     await image.decode();
     const ctx=canvas.getContext('2d');
     ctx.drawImage(image,0,0,600,600);
     if(kind==='ambigua')ctx.drawImage(image,-200,15,600,600);
+    if(scene?.effect==='oculta'){ctx.fillStyle='#ddd';ctx.fillRect(335,0,265,600)}
+    if(scene?.effect==='estampa'){
+     ctx.fillStyle='#e1a34b';
+     for(let i=0;i<4;i++)ctx.fillRect(236,244+i*20,128,7)
+    }
+    if(scene?.effect==='sombra'){
+     const g=ctx.createLinearGradient(165,140,410,470);
+     for(const p of [0,.4,.65,.9])g.addColorStop(p,'#0000');
+     g.addColorStop(.53,'#0008');g.addColorStop(.75,'#0004');
+     ctx.fillStyle=g;ctx.fillRect(0,0,600,600)
+    }
     return canvas.toDataURL().split(',')[1]
-   },kind);
+   },[kind,scene]);
    await page.setInputFiles('#file',{name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
    await page.waitForSelector('#photoIntro #copy')
   };
@@ -41,6 +53,29 @@ const {pathToFileURL}=require('node:url');
   }
   await read(valid);
   assert.equal(await page.innerText('#error'),'');
+  // La clasificación se evalúa desde una lectura aportada. Las perturbaciones
+  // de píxeles ejercitan el escaneo local sin convertirlo en una IA simulada.
+  for(const [prenda,expected,effect,toma,manga,tags] of [
+   ['Remera','Remera / camiseta de manga corta','estampa','plana','corta',['Cuello redondo']],
+   ['Buzo','Buzo','sombra','puesta','larga',['Puño']],
+   ['Campera','Campera','oculta','parcial',null,['Cierre']],
+   ['Camisa','Camisa','sombra','plana','larga',['Cuello camisero']],
+   ['Pantalón','Pantalón','oculta','parcial',null,['Banda de cintura']],
+   ['Short','Short','estampa','plana',null,['Bolsillo']],
+   ['Vestido','Vestido','sombra','puesta',null,['Breteles']],
+   ['Calzas','Calza','estampa','plana',null,['Panel lateral']]
+  ]){
+   await image(prenda,{effect,tags,sleeve:manga==='corta'?'short':manga?'long':'none'});
+   await read({...valid,prenda,toma,manga,detalles:tags,rasgos:'Frente con '+effect,
+    proporcion:.75,silueta:[95,100,92]});
+   assert.equal(await page.inputValue('#readingType'),expected,prenda);
+   const checked=await page.evaluate(()=>{
+    const q=review().query;
+    return [q.tags,!!q.ratio,!!q.widths,!!params]
+   });
+   assert.deepEqual(checked,[tags,toma==='plana',toma==='plana',false],prenda)
+  }
+  console.log('OK · ocho lecturas simuladas con estampa, oclusión o sombra y límites de vista');
   await image();
   const full=await page.evaluate(()=>currentPhoto);
   await click('markPhoto');

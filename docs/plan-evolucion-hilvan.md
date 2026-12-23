@@ -108,3 +108,7 @@ Pasaron selector, extensión simulada, ficha, foto a molde, detalles, diseño po
 ### Banco de pruebas · Comparación
 
 El protocolo de 100 anotaciones mide ahora la primera sugerencia además de las tres primeras, cuenta los detalles sin respaldo y calcula correcciones sólo en los casos registrados. Conserva los registros antiguos. Pasó el selector, con 100 anotaciones ficticias, ceros, datos ausentes, rechazos y promedios. Son pruebas del contador, no resultados de una IA.
+
+### Regresión de consigna y banco visual
+
+Una aserción de la mesa completa detectó que al abreviar la consigna se había perdido la frase que diferencia el cuello bajo. Se repuso el criterio explícito manteniendo el límite de caracteres. Pasaron pruebas de foto, ficha IA, selector, extensión simulada, detalles, diseño y recorte de color. La prueba foto a molde suma ocho prendas sintéticas con lecturas preparadas, perturbaciones visuales y controles de proporción según vista. Los ocho casos pasaron en la plantilla de Edge. No miden la precisión de un detector.
