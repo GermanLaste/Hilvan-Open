@@ -62,3 +62,9 @@ Pasaron test-comandos, el selector y Edge para foto, interfaz y temas. Se compro
 Las tarjetas muestran coincidencias registradas y dificultad estimada. Desconocer la manga deja la adaptación por determinar. Una diferencia conocida pide revisar la construcción. Se evitó una distancia no numérica al faltar la proporción. Se conservan selección manual, tres alternativas y prioridad del taller. Sin recursos nuevos.
 
 Pasaron selección, detalles, silueta y Edge con casos de mangas desconocida y distinta, correcciones, biblioteca y reapertura. Falta evaluar aciertos primera y tres primeras sobre fotos anotadas, cobertura de espaldas y uniones fuera de las tareas verificables. Sigue Calcar prenda.
+
+### 4 · Calcar prenda
+
+Se sumaron anclas rectas y tangentes Bézier, suavizado, cierre, reflejo, varias piezas y marcas auxiliares. Se reutilizan validación, operaciones y formato HilvanDXF1. Los extremos de una distancia conocida y su largo son obligatorios para convertir. No se añadieron dependencias.
+
+Edge rechazó falta de escala y cruce. Una referencia de 300 mm quedó dentro de 0,01 mm y la curva coincidió al reabrir el JSON. Pasaron foto, temas e interfaz. Las líneas internas quedan en la sesión. La inserción de nodos se hace en el editor después de convertir. Faltan ajuste magnético, flujo de recortes internos y pruebas con prendas físicas. Sigue la revisión de referencias geométricas.

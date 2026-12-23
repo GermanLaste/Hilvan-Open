@@ -16,7 +16,7 @@ const referenceMarks=(()=>{
  }
  function clear(){
   marks=[];past=[];future=[];edges=original=null;
-  mode.value='region';$('markEdges').checked=false;$('markShow').checked=true;
+  mode.value='region';$('traceLength').value='';$('markEdges').checked=false;$('markShow').checked=true;
   toggle(false)
  }
  // El contraste de color también puede corresponder a estampas y sombras.
@@ -34,6 +34,37 @@ const referenceMarks=(()=>{
   }
   ctx.putImageData(out,0,0);return c
  }
+ // Una ancla por gesto. El tirador arrastrado define la tangente simétrica.
+ function contours(list,w,h){
+  const result=[];let nodes=[];
+  for(const m of list)if(m.kind==='trace'){
+   const p=[w*m.a[0],h*m.a[1]],handle=[w*m.b[0],h*m.b[1]];
+   nodes.push({p,handle});
+   if(m.close){result.push({nodes,closed:true});nodes=[]}
+  }
+  if(nodes.length)result.push({nodes,closed:false});
+  for(const part of result)part.nodes.forEach((a,i,ns)=>{
+   const b=next(ns,i);
+   if(!part.closed&&b===ns[0])return;
+   if(dist(a.handle,a.p)||dist(b.handle,b.p)){
+    a.r=a.handle;b.l=mix(b.p,b.handle,-1)
+   }
+  });
+  return result
+ }
+ function traceDrawing(list,ctx,w,h){
+  for(const {nodes,closed} of contours(list,w,h)){
+   ctx.beginPath();ctx.moveTo(...nodes[0].p);
+   nodes.forEach((a,i)=>{
+    if(!closed&&i===nodes.length-1)return;
+    const b=next(nodes,i);
+    if(a.r)ctx.bezierCurveTo(...a.r,...b.l,...b.p);
+    else ctx.lineTo(...b.p)
+   });
+   ctx.strokeStyle='#102633';ctx.lineWidth=9;ctx.stroke();
+   ctx.strokeStyle=closed?'#4affb8':'#fff';ctx.lineWidth=5;ctx.stroke()
+  }
+ }
  function paint(){
   if(!open||!image.naturalWidth)return;
   const f=1200/Math.max(image.naturalWidth,image.naturalHeight);
@@ -41,9 +72,11 @@ const referenceMarks=(()=>{
   const ctx=layer.getContext('2d'),show=$('markShow').checked;
   layer.style.pointerEvents=show&&mode.value!=='pan'?'auto':'none';
   if($('markEdges').checked)ctx.drawImage(edges??=contrast(),0,0,w,h);
-  if(show)for(const {kind,a,b} of gesture?.preview||marks){
+  const list=gesture?.preview||marks;
+  if(show)traceDrawing(list,ctx,w,h);
+  if(show)for(const {kind,a,b} of list){
    const x=a[0]*w,y=a[1]*h,u=b[0]*w,v=b[1]*h;
-   ctx.strokeStyle=kind==='hidden'?'#ff8768':'#34edd1';
+   ctx.strokeStyle=({scale:'#ffdc58',hidden:'#ff8768',trace:'#f98cd8',fold:'#82adff',dart:'#ff9860',seam:'#ffffff'})[kind]||'#34edd1';
    ctx.lineWidth=5;ctx.beginPath();
    if(kind==='region'||kind==='hidden'){
     ctx.fillStyle=kind==='hidden'?'#95231966':'#00988222';
@@ -57,6 +90,12 @@ const referenceMarks=(()=>{
   $('markUndo').disabled=!past.length;$('markRedo').disabled=!future.length;
   $('markCrop').hidden=!region();$('markRestore').hidden=!original;
   const hints={region:'Arrastrá un recuadro sobre una prenda.',point:'Tocá un detalle visible.',hidden:'Encuadrá lo que está oculto.',line:'Uní dos puntos arrastrando.',move:'Arrastrá un extremo.',erase:'Tocá un extremo para quitar la marca.',pan:'Arrastrá la foto ampliada.'};
+  Object.assign(hints,{trace:'Tocá para una recta o arrastrá para una curva. Cerrá antes de iniciar otra pieza.',scale:'Arrastrá entre los extremos de una distancia conocida.',fold:'Trazá el doblez.',dart:'Marcá los lados de la pinza.',seam:'Marcá la costura interna.'});
+  const last=contours(marks,w,h).at(-1);
+  $('traceTools').hidden=!last&&!['trace','scale'].includes(mode.value);
+  $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
+  $('traceSmooth').disabled=!last||last.nodes.length<3;
+  $('traceMirror').disabled=!last?.closed;
   $('markHint').textContent=(show?hints[mode.value]:'Activá Ver marcas para editar.')+' '+marks.length+(marks.length===1?' marca':' marcas')+' de sesión.'+
    ($('markEdges').checked?' El amarillo indica contraste. Puede ser sombra, arruga o estampa.':'')
  }
@@ -82,7 +121,20 @@ const referenceMarks=(()=>{
  layer.onpointerdown=e=>{
   if(e.button!==0||gesture)return;
   const a=position(e),kind=mode.value,hit=nearestEnd(a);
-  if(kind==='erase'){if(hit)save(marks.filter((_,i)=>i!==hit.i));return}
+  if(kind==='erase'){
+   if(!hit)return;
+   const m=marks[hit.i],rest=marks.filter((_,i)=>i!==hit.i);
+   if(m.kind==='trace'){
+    const anchors=marks.filter(t=>t.kind==='trace'),index=anchors.indexOf(m);
+    const start=anchors.slice(0,index).findLastIndex(t=>t.close)+1,end=anchors.findIndex((t,i)=>i>=index&&t.close);
+    if(end>=0&&end-start<3){$('markHint').textContent='Una pieza cerrada requiere tres puntos. Deshacé el cierre para quitar otro.';return}
+    if(m.close){
+     const previous=rest.indexOf(anchors[index-1]);
+     rest[previous]={...rest[previous],close:true}
+    }
+   }
+   save(rest);return
+  }
   if(kind==='move'&&!hit||marks.length>=120&&!['move','region'].includes(kind))return;
   gesture={a,kind,hit,id:e.pointerId};layer.setPointerCapture(e.pointerId)
  };
@@ -90,9 +142,10 @@ const referenceMarks=(()=>{
   if(e.pointerId!==gesture?.id)return;
   const {kind,a,hit}=gesture,b=position(e);
   if(kind==='move'){
-   gesture.preview=marks.map((m,i)=>i!==hit.i?m:m.kind==='point'?{kind:m.kind,a:b,b}:{...m,[hit.key]:b})
+   gesture.preview=marks.map((m,i)=>i!==hit.i?m:m.kind==='point'?{kind:m.kind,a:b,b}:
+    m.kind==='trace'&&hit.key==='a'?{...m,a:b,b:plus(b,minus(m.b,m.a))}:{...m,[hit.key]:b})
   }else{
-   const rest=kind==='region'?marks.filter(m=>m.kind!=='region'):marks;
+   const rest=['region','scale'].includes(kind)?marks.filter(m=>m.kind!==kind):marks;
    gesture.preview=[...rest,{kind,a,b:kind==='point'?a:b}]
   }
   paint()
@@ -102,12 +155,64 @@ const referenceMarks=(()=>{
   if(e.pointerId!==gesture?.id)return;
   update(e);
   const next=gesture.preview;gesture=null;
+  if(next.some(m=>m.kind==='scale'&&dist(m.a,m.b)<.005))return paint();
   if(next.some(({kind,a,b})=>['region','hidden'].includes(kind)&&(Math.abs(a[0]-b[0])*image.naturalWidth<8||Math.abs(a[1]-b[1])*image.naturalHeight<8)))return paint();
   save(next)
  };
  layer.onlostpointercapture=layer.onpointercancel=()=>{if(gesture){gesture=null;paint()}};
  $('markUndo').onclick=()=>{if(past.length){future.push(marks);marks=past.pop();paint()}};
  $('markRedo').onclick=()=>{if(future.length){past.push(marks);marks=future.pop();paint()}};
+ function editLast(action){
+  const points=marks.filter(m=>m.kind==='trace');
+  const piece=points.slice(points.slice(0,-1).findLastIndex(m=>m.close)+1);
+  if(piece.length<3)return;
+  if(action==='mirror'){
+   if(marks.length+piece.length>120)return;
+   const flip=([x,y])=>[1-x,y];
+   save(marks.concat(piece.map(m=>({...m,a:flip(m.a),b:flip(m.b)}))));return
+  }
+  save(marks.map(m=>{
+   const i=piece.indexOf(m);if(i<0)return m;
+   if(action==='close')return i===piece.length-1?{...m,close:true}:m;
+   const d=minus(next(piece,i).a,piece.at(i-1).a);
+   return {...m,b:plus(m.a,d.map(v=>v/6))}
+  }))
+ }
+ $('traceClose').onclick=()=>editLast('close');
+ $('traceSmooth').onclick=()=>editLast('smooth');
+ $('traceMirror').onclick=()=>editLast('mirror');
+ $('traceOpen').onclick=()=>{
+  try{
+   const w=image.naturalWidth,h=image.naturalHeight;
+   const parts=contours(marks,w,h),scale=marks.find(m=>m.kind==='scale'),length=Number($('traceLength').value);
+   if(!parts.length||parts.some(p=>!p.closed||p.nodes.length<3))throw Error('Cerrá cada pieza con al menos tres puntos.');
+   if(!scale||!(length>=1&&length<=10000))throw Error('Trazá una referencia de escala e ingresá su distancia conocida en mm.');
+   const factor=length/Math.hypot((scale.a[0]-scale.b[0])*w,(scale.a[1]-scale.b[1])*h);
+   parts.forEach(({nodes},i)=>{
+    const outline=reviewOutline(nodes);
+    if(outline.empty>=0||outline.area*factor*factor<1||reviewCrossing(outline.lines)||reviewCurveContact(nodes,factor))
+     throw Error('Revisá cruces, puntos repetidos y área de la pieza '+(i+1)+'.')
+   });
+   // El DXF guarda anclas. Los tiradores se reconstruyen con operaciones nativas.
+   const shapes=parts.map(({nodes},i)=>({label:'Calco '+(i+1),group:i+1,layer:'1',closed:true,nodes:nodes.map(({p})=>({p}))}));
+   const source={name:'Calco de referencia.dxf',text:drawDxf(shapes,factor)};
+   checkGuide(source.text,shapes,factor,'mm');
+   const model=preparePattern(source),edits={};
+   parts.forEach(({nodes},i)=>{
+    const ops=[];
+    nodes.forEach((a,j)=>{
+     if(!a.r)return;
+     const b=next(nodes,j),k=factor/model.scale;
+     const delta=(p,q)=>minus(p,q).map(v=>v*k);
+     ops.push(['bend',j,0,0],['r',j,...delta(a.r,mix(a.p,b.p,1/3))],['l',(j+1)%nodes.length,...delta(b.l,mix(a.p,b.p,2/3))])
+    });
+    if(ops.length)edits[model.parts[i].name]=ops
+   });
+   if(openPattern(source,'',{format:'HilvanDXF1',mm:model.scale,ops:edits,photo:currentPhoto},currentPhoto)){
+    toggle(false);markEdited();message('Calco editable. Verificá la escala y los contornos antes de adaptar.')
+   }
+  }catch(e){$('markHint').textContent=e.message}
+ };
  $('markPhoto').onclick=()=>toggle(!open);
  mode.onchange=$('markShow').onchange=$('markEdges').onchange=paint;
  async function replace(src,restore){

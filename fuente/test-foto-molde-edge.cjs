@@ -33,8 +33,8 @@ const {pathToFileURL}=require('node:url');
   const full=await page.evaluate(()=>currentPhoto);
   await click('markPhoto');
   const layer=page.locator('#photoLayer');
-  const box=await layer.boundingBox();
   const stroke=async(x,y,u,v)=>{
+   const box=await layer.boundingBox();
    await page.mouse.move(box.x+box.width*x,box.y+box.height*y);
    await page.mouse.down();await page.mouse.move(box.x+box.width*u,box.y+box.height*v,{steps:3});await page.mouse.up()
   };
@@ -44,14 +44,40 @@ const {pathToFileURL}=require('node:url');
   await page.selectOption('#markMode','hidden');await stroke(.3,.3,.5,.5);
   await click('markUndo');assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
   await click('markRedo');assert.match(await page.innerText('#markHint'),/2 marcas/);
-  await click('photoMore');assert((await layer.boundingBox()).width>box.width);
+  const oldWidth=(await layer.boundingBox()).width;
+  await click('photoMore');assert((await layer.boundingBox()).width>oldWidth);
   await click('markCrop');
   await page.waitForFunction(()=>$('picture').naturalWidth===300&&$('picture').naturalHeight===420);
   assert.equal(await page.inputValue('#answer'),'');
   await click('markRestore');
   await page.waitForFunction(()=>$('picture').naturalWidth===600);
   assert.equal(await page.evaluate(()=>currentPhoto),full);
-  await click('markPhoto');
+  await page.selectOption('#markMode','trace');
+  const tap=(x,y)=>stroke(x,y,x,y);
+  await tap(.2,.2);await tap(.7,.2);await tap(.2,.7);await tap(.7,.7);
+  await click('traceClose');await click('traceOpen');
+  assert.match(await page.innerText('#markHint'),/escala/);
+  await page.selectOption('#markMode','scale');
+  await stroke(.2,.15,.7,.15);await page.fill('#traceLength','300');
+  await click('traceOpen');assert.match(await page.innerText('#markHint'),/cruces/);
+  for(let i=0;i<4;i++)await click('markUndo');
+  await page.selectOption('#markMode','trace');
+  await tap(.7,.7);await tap(.2,.7);
+  await click('traceClose');await click('traceSmooth');
+  await page.selectOption('#markMode','scale');await stroke(.2,.15,.7,.15);
+  await page.fill('#traceLength','300');
+  await click('traceOpen');
+  assert(await page.evaluate(()=>!!pattern),await page.innerText('#markHint'));
+  const calco=await page.evaluate(()=>{
+   const ns=patternShapes(ops)[0].nodes;
+   return {json:JSON.stringify(saveState()),path:contour(ns),width:dist(ns[0].p,ns[1].p)*mm}
+  });
+  assert.match(calco.path,/C /);assert(Math.abs(calco.width-300)<.01);
+  await page.reload();
+  await page.setInputFiles('#load',{name:'calco.json',buffer:Buffer.from(calco.json),mimeType:'application/json'});
+  await page.waitForFunction(()=>!!pattern);
+  assert.equal(await page.evaluate(()=>contour(patternShapes(ops)[0].nodes)),calco.path);
+  await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},
    paneles:[['espalda','H',24,24,0,'costura']]});

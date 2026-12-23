@@ -423,6 +423,9 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #markTools :is(button,select){min-height:30px;max-width:100%;padding:4px 7px;font-size:inherit}
 #markTools label{display:flex;align-items:center;gap:4px;margin:0}
 #markHint{width:100%;line-height:1.4;color:var(--steel);font-size:12px}
+#traceTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#traceLength{width:82px}
+#traceTools small{line-height:1.4;font-size:12px}
 #reference:has(#photoBox[hidden]) #markTools,#reference.folded #markTools{display:none}
 #editor.photoFocus #photoBox{flex-basis:clamp(310px,58dvh,820px)}
 #emptyPhoto{display:flex;flex-direction:column}

@@ -538,6 +538,15 @@ Tocá una fila para acercar la pieza. Cada fila muestra la forma actual y el anc
 
 Con una imagen cargada podés alternar **Foto** y **Pieza** sin cambiar el trabajo. El botón de las cuatro esquinas amplía la referencia junto al molde. **Esc** recupera la vista anterior.
 
+### Calcar prenda
+
+1. En **Marcar → Calcar prenda**, tocá las esquinas de la primera pieza. Para una curva, arrastrá al poner el punto. La dirección y el largo del tirador controlan la tangente. Usá **Mover extremo** para corregirlo o **Quitar marca** para borrar el punto.
+2. Tocá **Cerrar pieza** y, si corresponde, **Suavizar**. Podés iniciar otra pieza, por ejemplo un bolsillo, o reflejar una copia respecto del centro vertical de la imagen. Los dobleces, pinzas y costuras internas son anotaciones de la foto. Los botones de deshacer y rehacer actúan sobre los trazos.
+3. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.
+4. **Abrir calco editable** crea una edición con los contornos cerrados y sus curvas. Guardá el JSON y verificá otra distancia conocida. Las marcas auxiliares no se guardan. Usá la edición de puntos para insertar nodos o corregir los tiradores por separado.
+
+Una foto en perspectiva, una prenda puesta o los pliegues pueden distorsionar el resultado incluso con una referencia. Faltan márgenes, elasticidad, holgura y partes ocultas. Revisá con el modelista antes de cualquier uso físico.
+
 ## Elegir una prenda
 
 **Camperas con recortes.** Si la lectura describe cierre, manga raglán y panel lateral, revisá **Campera raglán con paneles**. Cuando el chat nombra una base distinta sin proponer cambios, Hilván puede sugerir esta alternativa y explicar el motivo. El selector **Catálogo incluido** permite volver a la otra base.
