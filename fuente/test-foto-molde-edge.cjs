@@ -88,6 +88,10 @@ const {pathToFileURL}=require('node:url');
   await page.keyboard.press('Control+k');await page.fill('#commandQuery','Calcar prenda');
   await page.keyboard.press('Enter');
   await page.waitForFunction(()=>document.activeElement===$('photoLayer')&&$('markMode').value==='trace');
+  await page.keyboard.press('Shift+Enter');assert.match(await page.innerText('#markHint'),/tirador/);
+  await page.keyboard.press('Shift+ArrowRight');await page.keyboard.press('Enter');
+  assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
+  await page.keyboard.press('Control+z');assert.match(await page.innerText('#markHint'),/0 marcas/);
   await page.selectOption('#markMode','region');
   const stroke=async(x,y,u,v)=>{
    const box=await layer.boundingBox();
@@ -180,7 +184,9 @@ const {pathToFileURL}=require('node:url');
    return Array.from({length:41},(_,i)=>i/40).every(u=>
     dist(curve(old,0,u),u<t?curve(ns,1,u/t):curve(ns,2,(u-t)/(1-t)))*mm<.02)
   }));
-  await click('markPhoto');await page.uncheck('#markShow');await page.check('#markOverlay');
+  await page.keyboard.press('Control+k');await page.fill('#commandQuery','Superponer pieza');await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement===$('markOverlay')&&$('markOverlay').checked);
+  await page.uncheck('#markShow');
   assert.match(await page.innerText('#markPiece'),/sin escala/);
   const pink=()=>layer.evaluate(c=>{
    const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;

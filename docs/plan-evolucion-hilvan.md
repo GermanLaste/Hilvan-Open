@@ -191,3 +191,9 @@ Pasó el selector con revisión, ficha y foto a molde. Edge comprobó el contorn
 La comparación por nombre, grupo, manga, familia, talle y etiquetas de la carpeta reutiliza fichas normalizadas. El índice débil en memoria se invalida al cambiar los datos. Guardados y su limpieza mantienen el alcance anterior por nombre. Se reconocen también jeans, mameluco, mono y jumpsuit en nombres de bases.
 
 En una ejecución de Edge con 1500 fichas ficticias, la búsqueda inicial tomó 5,70 ms y las diez siguientes promediaron 0,83 ms. Hubo 750 coincidencias y 747 después de modificar una etiqueta, una manga y un talle. No incluye leer los ADS ni dibujar miniaturas. Se corrigieron una colisión de nombre y la prueba que omitía normalizar el texto. Pasó el selector completo de las rutas cambiadas. Sigue el acceso por teclado.
+
+### Teclado y ayuda
+
+Mayús + Enter fija un ancla y permite mover el tirador con flechas antes de confirmar. Ctrl + K abre Superponer pieza con una copia y una foto, y Calcar prenda recupera la visibilidad de las marcas. Se actualizó la guía de la mesa.
+
+Pasó el selector de teclado, foto e interfaz, incluido el foco al abrir la comparación y deshacer el trazo. En esta repetición, el índice de 1500 fichas tomó 7,10 ms y 1,14 ms de media en las búsquedas siguientes. Sigue validar claves repetidas en respuestas de IA.

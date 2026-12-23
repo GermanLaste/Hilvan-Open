@@ -212,6 +212,11 @@ const referenceMarks=(()=>{
    cursor=cursor.map((x,i)=>clamp(x+arrow[i]*(e.shiftKey ? .05 : .005),0,1));paint();return
   }
   if(!$('markShow').checked||mode.value==='pan')return;
+  if(!keyboardStart&&mode.value==='trace'&&e.shiftKey){
+   keyboardStart=cursor;
+   $('markHint').textContent='Punto fijado. Mové el tirador con las flechas y pulsá Enter para crear la curva.';
+   return
+  }
   const r=layer.getBoundingClientRect(),event=p=>({clientX:r.left+p[0]*r.width,clientY:r.top+p[1]*r.height,pointerId:-1,button:0});
   if(!keyboardStart&&!['trace','insert','point','erase'].includes(mode.value)){
    keyboardStart=cursor;$('markHint').textContent='Elegí el segundo extremo con las flechas y pulsá Enter.';return
@@ -380,7 +385,8 @@ const referenceMarks=(()=>{
   }catch(e){$('markHint').textContent=e.message}
  };
  $('markPhoto').onclick=()=>toggle(!open);
- mode.onchange=$('markShow').onchange=$('markEdges').onchange=$('markOverlay').onchange=paint;
+ mode.onchange=()=>{keyboardStart=null;paint()};
+ $('markShow').onchange=$('markEdges').onchange=$('markOverlay').onchange=paint;
  async function replace(src,restore){
   if(drag||!src)return;
   const id=++requestId;let scan;

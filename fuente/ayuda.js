@@ -32,7 +32,7 @@
    'En Windows, pegá los ADS en <b>Agregar moldes</b> y abrí <b>Abrir Hilvan con moldes</b>. Buscalos por nombre o talle en <b>Mis moldes → Carpeta ADS</b>. En <b>Carpeta de moldes</b> podés revisar omisiones y elegir otra carpeta.'],
   ['Interpretar foto','Elegí qué prenda querés copiar','En una foto con dos prendas se selecciona la bermuda',
    shape(shirt,124,43,.69)+shape(shorts,124,108,.7)+'<rect x="76" y="76" width="96" height="65" rx="7" stroke="var(--proposal)" stroke-dasharray="6 4"/>'+arrow+shape(shorts,376,63)+label(376,128,'Bermuda'),
-   ['Si hay varias prendas, en <b>Marcar</b> elegí la zona o usá <b>Dar una pista</b>. Para dibujar buscá <b>Calcar prenda</b> con Ctrl + K. Tocá las esquinas y arrastrá para crear curvas. Cerrá la pieza y marcá una distancia conocida antes de convertir.',
+   ['Si hay varias prendas, en <b>Marcar</b> elegí la zona o usá <b>Dar una pista</b>. Con Ctrl + K buscá <b>Superponer pieza</b> para comparar sin escala o <b>Calcar prenda</b> para dibujar. Para una curva arrastrá o usá Mayús + Enter, flechas y Enter. Podés insertar puntos. Cerrá la pieza y marcá una distancia conocida antes de convertir.',
     'Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
     'El catálogo se compara siempre en tu equipo. Para pedir al chat cambios sobre controles específicos, activá <b>Incluir también los controles del catálogo en la consulta a ChatGPT</b> antes de copiar la consigna.'],
    'Una foto sin escala sirve para comparar formas. Las medidas reales y las partes ocultas quedan por comprobar.'],

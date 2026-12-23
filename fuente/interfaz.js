@@ -953,8 +953,10 @@ function commandMatches(query){
  add('Calcar prenda','Referencia · Marcar','calco trazar contorno de foto curva',()=>{
   referenceControl('markPhoto')();
   if($('markTools').hidden)$('markPhoto').click();
+  $('markShow').checked=true;
   $('markMode').value='trace';$('markMode').onchange();$('photoLayer').focus()
  },needReference);
+ add('Superponer pieza','Referencia · Marcar','comparar silueta de la pieza sobre foto',referenceMarks.comparePiece,needModel||needReference);
  add('Abrir molde o edición','Archivo','archivo importar recuperar ADS DXF JSON',locate(home?'askFile':'fileOpen'));
  add(currentPhoto?'Cambiar foto':'Agregar foto',home?'Inicio':'Archivo','imagen referencia pegar captura cargar'+(needPhoto?' interpretar comparar con mi lote':''),locate(photo));
  add('Crear remera ajustable',home?'Inicio':'Archivo','nueva base entallada recta amplia',locate(home?'teeStart':'deskTee'));
