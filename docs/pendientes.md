@@ -4,6 +4,8 @@
 
 ## Cambios y comprobaciones digitales
 
+La segunda pasada incorporó la comparación de piezas sobre foto, la inserción de puntos en el calco y una segunda medida de control. Falta probarlas con un modelista. En el próximo bloque, verificar la correspondencia de bordes después de separar paños, conservar los trazos auxiliares útiles y medir la búsqueda de variantes que no tienen archivos idénticos. Para contrastar reconocimiento y comparación con fotos reales hace falta un lote autorizado y anotado.
+
 El [registro de evolución](plan-evolucion-hilvan.md#registro-de-trabajo) distingue las funciones incorporadas en la rama local y los ensayos que siguen abiertos. Priorizar fotos autorizadas con más de una prenda, mangas parcialmente tapadas, pinzas y líneas de contraste sin costura. Comparar una segunda distancia real en calcos y revisar las uniones con un modelista.
 
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |

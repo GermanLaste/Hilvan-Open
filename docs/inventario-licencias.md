@@ -4,6 +4,8 @@ Revisión técnica del 23 de diciembre de 2026 sobre [99d77aff2754dbfabeb1de6bc2
 
 ## Material presente al inicio
 
+En la segunda pasada se reutilizaron el motor geométrico, el catálogo y las herramientas de prueba existentes. Las fichas para medir la búsqueda y las imágenes de ensayo se generan con datos ficticios. No se añadieron dependencias, modelos, fotografías ni bases de terceros. Los créditos de distribución permanecen sin cambios.
+
 | Recurso y evidencia | Archivos, cambios y dependencias | Condiciones y control antes de distribuir |
 |---|---|---|
 | Hilván, contribuyentes del repositorio. [MPL 2.0, sección 3](../LICENSE) y [aclaraciones de Mozilla](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) | Código original, pruebas, consignas, documentación y recursos propios. La plantilla reúne JS y CSS locales. Los conectores de Windows se compilan por separado. | Uso comercial y modificación permitidos. Mantener MPL y avisos en archivos cubiertos, incluidas modificaciones. Al distribuir ejecutables indicar cómo obtener oportunamente las fuentes correspondientes. Revisar el enlace de la revisión efectivamente entregada. |

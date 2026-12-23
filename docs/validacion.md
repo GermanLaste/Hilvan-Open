@@ -4,6 +4,14 @@ El ensayo con fotos autorizadas y revisión de un modelista sigue pendiente. La 
 
 ## Preparar el lote
 
+### Controles digitales previos
+
+En Edge, la prueba de foto a molde comprueba la comparación sobre una zona y sobre la imagen entera sin alterar el JSON. El mouse maneja marcas y la inserción de un punto. La prueba de precisión usa posiciones fraccionarias simuladas y compara 41 muestras de una curva. Se comprueba una referencia de 300 mm, un segundo control contradictorio y la detección de una variación simulada del 1 % en la escala del lector. Esos ensayos no miden la precisión de un operador.
+
+La misma prueba construye 1500 fichas ADS ficticias, mide la primera búsqueda y promedia diez repeticiones. Tras modificar tres fichas, la búsqueda pasa de 750 a 747 resultados. Para repetir la comparación con la rama inicial, usar las mismas fichas en ambas versiones, alternar talles M y L, identificar la carpeta como Adultos y buscar «Adultos buzo puño talle M». La consulta común omite la manga, que no era un filtro de la versión inicial.
+
+### Fotos y lecturas
+
 Para el ensayo digital ejecutá `node fuente/test-foto-molde-edge.cjs fuente/plantilla.html`. El banco genera ilustraciones de remera, buzo, campera, camisa, pantalón, short, vestido y calza con franjas, sombra u oclusión. Verifica la categoría y los atributos de respuestas preparadas. En tomas puestas o parciales comprueba que se descarten proporciones y anchos, incluso cuando la respuesta aporta valores. Ningún caso autoriza aplicar una edición automáticamente. Los casos de prenda ambigua, superposición, calco, corrección, descarga y reapertura se prueban en el mismo archivo.
 
 Al registrar la versión, distinguí respuestas antiguas y `HilvanVisual1`. Anotá por separado lo declarado en detalles, lo sugerido por la descripción y lo corregido por el modelista. Medí primera opción y tres primeras antes y después de corregir. Para una foto con varias prendas guardá en el registro privado cuál era el objetivo y si se aisló con un recorte. Una misma prenda con otro encuadre no cuenta como una muestra independiente.

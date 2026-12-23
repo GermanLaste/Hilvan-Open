@@ -4,6 +4,14 @@ La referencia de esta auditoría es `99d77af`. La mesa trabaja sobre una copia. 
 
 ## De la fuente a la mesa
 
+La marca de escala del calco y la segunda distancia opcional tienen valores asociados a cada trazo en memoria. Reemplazar o mover el trazo exige volver a ingresar el valor. Al deshacer se recupera el dato asociado. La pieza superpuesta se dibuja desde la selección actual de la mesa con un factor visual uniforme. Este factor nunca interviene en la escala ni en el DXF.
+
+La subdivisión del calco utiliza `split` del motor y conserva por separado la tangente entrante y la saliente. Antes de abrir, `verifyTrace` reproduce las operaciones sobre los puntos leídos del DXF y compara todas las piezas desde un origen común en mm. Una diferencia de geometría o escala bloquea el reemplazo.
+
+En Mis moldes, `folderIndex` almacena en memoria el texto normalizado, talles y grupo de cada ficha ADS. La búsqueda comprueba nombre, ruta, familia, origen de la clasificación, grupo, manga, talles y etiquetas antes de reutilizar la entrada. La apertura sigue usando el original. La lista de guardados mantiene el filtro por nombre para no cambiar el alcance de la limpieza.
+
+La función `parseResponse` comprueba que la cantidad de claves del JSON recibido coincida con las propiedades leídas en todos los objetos. Los lectores de cada contrato siguen controlando los tipos, campos y límites antes de proponer una edición.
+
 La referencia se procesa en tres niveles. `referencia.js` conserva una capa temporal en coordenadas de imagen y comparte el zoom de `interfaz.js`. El recorte es una imagen nueva para el mismo flujo de análisis. Al convertir un calco, el DXF contiene las anclas y las operaciones de HilvanDXF1 reconstruyen los tiradores. Guardar el JSON preserva las curvas editables.
 
 La consigna visual de `prendas.js` usa HilvanVisual1. El lector valida forma, zona, proporciones y listas antes de construir la consulta. `lectura-visual.js` separa las correcciones por categoría dentro de una respuesta. El comparador utiliza sólo rasgos que pueden contrastarse con los perfiles locales. `revision.js` permite revisar hipótesis sin persistirlas. Las imágenes, los nombres de la biblioteca y las decisiones de revisión no se agregan a la consigna.

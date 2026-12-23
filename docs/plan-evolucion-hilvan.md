@@ -207,3 +207,15 @@ Pasó el selector, con el control del estado anterior a la propuesta, ejemplos v
 ### Regresión de calcos múltiples
 
 Se añadió un ensayo en Edge con dos piezas reflejadas y una inserción recta en el último borde de la primera. Al convertir con una referencia ficticia de 800 mm se conservaron las cinco anclas de cada pieza, los 250 mm de ancho y la separación de 260 mm. Las distancias fueron idénticas tras guardar y reabrir. Pasó el selector específico sobre las fuentes. Sin cambios del programa.
+
+### Comparación con la versión inicial y estado para retomar
+
+En Node 20.19.6 se comparó el buscador de codex/hilvan-inicial con el de dbc1fb4 sobre 1500 fichas ADS generadas, con la misma consulta sin manga descrita en [validación](validacion.md). Las dos versiones devolvieron las mismas 750 coincidencias. En una ejecución alternada la mediana de 31 repeticiones fue de 6,233 ms en la inicial y 1,942 ms con el índice. En frío se midieron 15,867 ms y 15,794 ms respectivamente. Es una medición de filtrado en memoria, sin lectura de archivos ni miniaturas. Los tiempos de Edge se registraron por separado.
+
+Pasaron las pruebas rápidas y la compilación de Windows de las cuatro variantes en 342,81 s, con fotos ficticias, conector simulado sin red y excepción de firma de PowerShell limitada al proceso. Edge verificó la interfaz de 320 a 1440 px, teclado, calco de dos piezas, foto a molde y costuras en las 123 bases. El HTML de la raíz tiene la misma huella que el autónomo probado. No se empaquetó ni publicó. Sin material o dependencias de terceros nuevos.
+
+Avance global estimado del 71 %. Es una estimación del alcance, no una medida de precisión. La auditoría y el plan están terminados. Hay primeras implementaciones comprobadas en las etapas 1 a 10. Persisten desarrollos y validaciones pendientes. Para continuar, usar la rama local codex/evolucion-hilvan, la referencia 99d77aff y los commits por etapa de esta segunda pasada desde cbe5dbc. Conservar los cambios previos del usuario separados.
+
+1. Ampliar la detección de líneas y regiones y medir primera opción, tres primeras, errores y correcciones con las 100 fotos autorizadas y anotadas de forma independiente. Hasta disponer de ese lote, usar casos ficticios con líneas ambiguas y combinaciones de oclusiones. No se verificó una IA real.
+2. Continuar con los recortes internos del calco, la relación entre bordes de origen y paños separados y las propuestas de ajuste entre piezas. Comprobar conservación de marcas, tolerancias, signos, simetría, escala y reapertura. Evitar inferir uniones por similitud de largos.
+3. Completar agrupación de variantes geométricas, pruebas de accesibilidad en dispositivos reales y evaluación del tiempo de uso. Pendientes prueba con modelista, importación en Audaces y muestra física. Ningún ensayo autoriza corte.
