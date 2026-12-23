@@ -4,7 +4,7 @@
 
 ## Cambios y comprobaciones digitales
 
-Ya se probaron digitalmente la detección de siluetas aisladas, las líneas interiores, los encuadres, dos recortes sucesivos y el traslado de pares completos. La revisión comprueba guías rectas de un solo paño después de editarlo. Mis moldes reconoce giros y puntos intermedios en rectas.
+Ya se probaron digitalmente la detección de siluetas aisladas, el calco de práctica, las líneas interiores, los encuadres y el traslado de pares completos y divididos tras dos recortes sucesivos. En **Recorridos entre paños** se pueden comprobar los tramos dibujados en orden. La revisión comprueba guías de un solo paño después de editarlo. Mis moldes reconoce giros y puntos intermedios en rectas.
 
 Se revisan los recorridos declarados del catálogo después de un recorte por color reconocido y se comprueban las guías de varios tramos. Queda cubrir las uniones de recortes encadenados que ya no se puedan reconstruir, las variantes con otra aproximación de una curva y las guías sin propietario único. Para contrastar la detección y comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
 

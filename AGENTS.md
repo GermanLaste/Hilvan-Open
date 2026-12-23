@@ -45,7 +45,7 @@ Seguí `saveState` en [mesa.js](fuente/mesa.js), `patternState`, `openPattern` y
 | `HilvanDXF6` | Copia doble sin traslado de inserciones intermedias. Recuperar el primer recorte y respetar la escala de cada fuente. |
 | `HilvanDXF7` | Copia doble con marcas intermedias. Reconstruir el destino desde la arista de origen antes de abrir. Conservar nombres, vías y el primer estado al deshacer desde disco. |
 | `HilvanDXF8` | Conservar posiciones y geometría de bolsillos y el formato de la base. |
-| `HilvanDXF9` | Reconstruir el conjunto de piezas antes de validar sus operaciones y posiciones. |
+| `HilvanDXF9` | Reconstruir el conjunto de piezas antes de validar sus operaciones y posiciones. `pieceSet.multiWalks` es opcional y refiere a las aristas de los paños antes de las operaciones. Preservar el orden y la vía al volver a recortar, al consolidar un cambio de tamaño y al reabrir. |
 | `HilvanADS1` | Copia experimental ADS. Comprobar los contornos recuperados, operaciones y procedencia de la calibración. |
 
 Los ajustes de costura D101 producen desplazamientos en `ops` de la edición. El formato depende de la base y los controles activos. Al reabrir comprobá tanto el estado como el dibujo vectorial y los recorridos. Si cambia el catálogo, preservá los trazados anteriores.
@@ -65,6 +65,8 @@ D101 cubre 778 relaciones en 113 bases, contando lados y proporciones de diseño
 | Interfaz, foto e importación | [plantilla.html](fuente/plantilla.html) y [interfaz.js](fuente/interfaz.js) |
 | Marcas, calco y superposición | [referencia.js](fuente/referencia.js) comparte la cámara de la foto. Los puntos son relativos a la imagen. La pieza superpuesta usa solo escala visual. Para convertir, verificar ambas tangentes, la medida de control opcional y el contorno reconstruido en mm en [foto a molde](fuente/test-foto-molde-edge.cjs). |
 | Detección local y calco | [silueta.js](fuente/silueta.js) extrae indicios sin escala. [referencia.js](fuente/referencia.js) controla las propuestas y convierte las aceptadas. Al separar paños, verificar el orden de creación de los pares, ambos sentidos, curvas y guías abiertas intercaladas con los contornos en [foto a molde](fuente/test-foto-molde-edge.cjs). |
+| Inicio y práctica de calco | El ejemplo se dibuja desde `practiceOutline` con una referencia propia de 480 mm. El lienzo `draftCanvas` muestra los puntos, sin intervenir en las medidas. Verificar que la escala no pase a otra imagen en [interfaz](fuente/test-interfaz-edge.cjs). |
+| Recortes por color y sus uniones | [piezas.js](fuente/piezas.js) conserva el informe de tramos en la copia. [boceto-color.js](fuente/boceto-color.js) y [costuras.js](fuente/costuras.js) verifican procedencia antes de revisar recorridos del catálogo. Probar [recortes sucesivos](fuente/test-recorte-color-edge.cjs) y [tramos](fuente/test-tramos-edge.cjs). |
 | Unidades, texto, favoritos, recientes y ajustes de medida | [preferencias.js](fuente/preferencias.js) · Sin persistir proyectos ni fotos. Conservá la lectura de ajustes enteros y la marca precision para valores fraccionarios compatibles. |
 | Estilos de la mesa y panel de referencia | [mesa.css](fuente/mesa.css) · Se incorpora al HTML autónomo al compilar. |
 | Visor local ADS y DXF | [cad.js](fuente/cad.js) |
