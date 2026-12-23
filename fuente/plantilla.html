@@ -1131,10 +1131,25 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="pieceFacts"><span id="pointCount"></span><span id="outlineSize"></span></div>
 </div>
 <div id="manualReference" hidden>Las cotas indican el ancho y el alto máximos de la pieza.</div>
-<div class="photo" id="photoBox" title="Rueda para acercar · Arrastrá para recorrer · Doble clic para encuadrar"><img id="picture" draggable="false" alt="Referencia elegida"><div class="photoZoom">
+<div class="photo" id="photoBox" title="Rueda para acercar · Arrastrá para recorrer · Doble clic para encuadrar"><img id="picture" draggable="false" alt="Referencia elegida">
+<canvas hidden id="photoLayer" aria-label="Marcas sobre la referencia"></canvas><div class="photoZoom">
 <button id="photoLess" aria-label="Alejar foto">−</button>
 <button id="photoFit" title="Encuadrar foto">100%</button>
-<button id="photoMore" aria-label="Acercar foto">+</button></div></div>
+<button id="photoMore" aria-label="Acercar foto">+</button>
+<button id="markPhoto" aria-expanded="false" aria-controls="markTools">Marcar</button></div></div>
+<div id="markTools" hidden>
+<select id="markMode" aria-label="Herramienta de referencia">
+<option value="region">Elegir prenda</option><option value="point">Punto de referencia</option>
+<option value="hidden">Zona oculta</option><option value="line">Línea a revisar</option>
+<option value="move">Mover extremo</option><option value="erase">Quitar marca</option><option value="pan">Desplazar foto</option>
+</select>
+<button id="markUndo">Deshacer marca</button><button id="markRedo">Rehacer</button>
+<label><input type="checkbox" id="markEdges"> Contraste</label>
+<label><input type="checkbox" id="markShow" checked> Ver marcas</label>
+<button id="markCrop" hidden>Usar zona y reiniciar lectura</button>
+<button id="markRestore" hidden>Volver a foto completa</button>
+<small id="markHint" role="status"></small>
+</div>
 <div class="refActions" id="refActions">
 
 <button id="photoExpand" title="Ampliar referencia" aria-label="Ampliar referencia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
@@ -1387,6 +1402,7 @@ const photos=[];
 </script>
 <script src="motor.js"></script>
 <script src="interfaz.js"></script>
+<script src="referencia.js"></script>
 <script src="mesa.js"></script>
 <script src="ads.js"></script>
 <script src="cad.js"></script>

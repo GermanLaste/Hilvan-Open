@@ -30,6 +30,28 @@ const {pathToFileURL}=require('node:url');
    await page.waitForSelector('#photoIntro #copy')
   };
   await image();
+  const full=await page.evaluate(()=>currentPhoto);
+  await click('markPhoto');
+  const layer=page.locator('#photoLayer');
+  const box=await layer.boundingBox();
+  const stroke=async(x,y,u,v)=>{
+   await page.mouse.move(box.x+box.width*x,box.y+box.height*y);
+   await page.mouse.down();await page.mouse.move(box.x+box.width*u,box.y+box.height*v,{steps:3});await page.mouse.up()
+  };
+  await stroke(.2,.1,.7,.8);
+  await page.check('#markEdges');
+  assert.match(await page.innerText('#markHint'),/contraste/);
+  await page.selectOption('#markMode','hidden');await stroke(.3,.3,.5,.5);
+  await click('markUndo');assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
+  await click('markRedo');assert.match(await page.innerText('#markHint'),/2 marcas/);
+  await click('photoMore');assert((await layer.boundingBox()).width>box.width);
+  await click('markCrop');
+  await page.waitForFunction(()=>$('picture').naturalWidth===300&&$('picture').naturalHeight===420);
+  assert.equal(await page.inputValue('#answer'),'');
+  await click('markRestore');
+  await page.waitForFunction(()=>$('picture').naturalWidth===600);
+  assert.equal(await page.evaluate(()=>currentPhoto),full);
+  await click('markPhoto');
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},
    paneles:[['espalda','H',24,24,0,'costura']]});
@@ -183,6 +205,9 @@ const {pathToFileURL}=require('node:url');
   }
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>applyTextSize(true));
+  await click('markPhoto');
+  assert(await page.evaluate(()=>$('markTools').scrollWidth<=$('markTools').clientWidth+1));
+  await click('markPhoto');
   await page.evaluate(name=>{
    originals=[{...presetSource(catalogEntries.find(e=>e.name===name)),name:'Buzo privado M.dxf'}]
   },name);

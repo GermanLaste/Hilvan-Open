@@ -416,6 +416,14 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #reference .photo{margin:8px 10px 0;border-radius:2px;background:var(--reference);flex-basis:clamp(160px,23dvh,280px)}
 .photoZoom{position:absolute;bottom:6px;left:6px;border-radius:4px;background:var(--panel)}
 .photoZoom button{min-height:24px;padding:2px 7px}
+#photoLayer{position:absolute;cursor:crosshair;touch-action:none}
+#photoBox #markPhoto{font-weight:600;font-family:inherit;font-size:13px;border-left:1px solid var(--line)}
+#markPhoto[aria-expanded=true]{color:var(--accent);background:var(--wash)}
+#markTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;border-top:1px solid var(--line)}
+#markTools :is(button,select){min-height:30px;max-width:100%;padding:4px 7px;font-size:inherit}
+#markTools label{display:flex;align-items:center;gap:4px;margin:0}
+#markHint{width:100%;line-height:1.4;color:var(--steel);font-size:12px}
+#reference:has(#photoBox[hidden]) #markTools,#reference.folded #markTools{display:none}
 #editor.photoFocus #photoBox{flex-basis:clamp(310px,58dvh,820px)}
 #emptyPhoto{display:flex;flex-direction:column}
 #manualReference{display:grid;place-items:center;text-align:center;flex:1;padding:24px;color:var(--steel);background:var(--paper);line-height:1.6}

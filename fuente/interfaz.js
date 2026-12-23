@@ -239,6 +239,7 @@ $('reviewAll').onclick=()=>{reviewLayout(false);$('reviewDialog').scrollTop=0};
 function displayPhoto(src){
  foldReference(false);
  if(currentPhoto!==src){
+  referenceMarks.clear();
   photoScan=null;photoChatRevision++;colorReview.clear();
   if(reviewCriteria)reviewCriteria.panels=null
  }
@@ -685,6 +686,7 @@ function renderPhoto(){
  const limits=[Math.min(w,h*ratio),Math.min(h,w/ratio)].map((n,i)=>Math.max(0,(n*photoZoom-[w,h][i])/2));
  photoOffset=photoOffset.map((v,i)=>clamp(v,-limits[i],limits[i]));
  img.style.transform='translate('+photoOffset[0]+'px,'+photoOffset[1]+'px) scale('+photoZoom+')';
+ referenceMarks.layout(width*photoZoom,width*photoZoom/ratio,photoOffset);
  img.style.cursor=photoZoom===1?'zoom-in':photoDrag?'grabbing':'grab';
  $('photoFit').textContent=Math.round(photoZoom*100)+'%';$('photoLess').disabled=photoZoom===1;$('photoMore').disabled=photoZoom===6
 }
@@ -695,7 +697,7 @@ function photoScale(f,e){
  photoOffset=mix(at,photoOffset,z/photoZoom);photoZoom=z;renderPhoto()
 }
 $('photoMore').onclick=()=>photoScale(1.35);$('photoLess').onclick=()=>photoScale(1/1.35);$('photoFit').onclick=resetPhoto;
-$('picture').onload=renderPhoto;
+$('picture').onload=()=>{renderPhoto();referenceMarks.paint()};
 $('picture').ondblclick=resetPhoto;
 photoBox.addEventListener('wheel',e=>{e.preventDefault();photoScale(e.deltaY>0?1/1.16:1.16,e)},{passive:false});
 photoBox.onpointerdown=e=>{
@@ -705,7 +707,6 @@ photoBox.onpointerdown=e=>{
 };
 photoBox.onpointermove=e=>{if(photoDrag?.id===e.pointerId){photoOffset=plus(photoDrag.offset,[e.clientX-photoDrag.x,e.clientY-photoDrag.y]);renderPhoto()}};
 photoBox.onpointerup=photoBox.onpointercancel=photoBox.onlostpointercapture=()=>{photoDrag=null;renderPhoto()};
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderPhoto).observe(photoBox);
 function reference(src){
  const target=params&&$('garment').value;
  if(params)remember(lastSnap());

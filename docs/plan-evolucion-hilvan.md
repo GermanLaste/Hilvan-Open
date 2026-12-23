@@ -50,3 +50,9 @@ La serie inicial dio OK en mesa completa con fuentes (68,51 s), interfaz (16,87 
 La lectura distingue datos explícitos, menciones probables, dudas, correcciones y retiros. Hay hasta doce detalles adicionales de revisión. Se reemplazó el único borrador por una memoria de categorías limitada a la respuesta. En Edge, cambiar la manga de una camisa, ocultar espalda, explorar campera y volver conserva ambos cambios. Restaurar y pegar otra lectura reinician los datos. El selector de construcción, lectura, prendas, estilos, consigna y foto pasó con tema, interfaz de 320 a 1440 px y foto a molde. Sin recursos nuevos.
 
 La clasificación depende de lo visible y de la lectura aportada. Falta medir precisión con fotos autorizadas, ampliar familias sin base como enterito y contrastar postura, caída y confección con un modelista. Siguiente incremento, región de interés y marcas sobre la foto.
+
+### 2 · Análisis visual interactivo
+
+En Marcar se puede elegir una prenda, obtener una copia recortada, volver a la foto completa y revisar contrastes, líneas, puntos y oclusiones. La capa comparte cámara con la imagen, sin cambiar las medidas de la base. No se quitó ninguna herramienta ni se añadieron dependencias. Se corrigió una carrera entre la primera notificación de tamaño y la carga del módulo.
+
+Pasaron test-comandos, el selector y Edge para foto, interfaz y temas. Se comprobó recorte de 300 × 420 sobre imagen ficticia de 600 × 600 después del zoom, deshacer, rehacer, recuperación exacta de la foto y ancho móvil. Queda pendiente distinguir semánticamente los indicios, probar gestos táctiles en un dispositivo y medir con fotos autorizadas. Sigue la explicación del comparador.

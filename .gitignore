@@ -31,6 +31,10 @@
 !/fuente/Retoque.cs
 !/fuente/freesewing.js
 !/fuente/interfaz.js
+!/fuente/referencia.js
+!/docs/plan-evolucion-hilvan.md
+!/docs/arquitectura.md
+!/docs/inventario-licencias.md
 !/fuente/lectura.txt
 !/fuente/mesa.js
 !/fuente/preferencias.js

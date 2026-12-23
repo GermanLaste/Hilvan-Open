@@ -524,6 +524,12 @@ En DXF, **Restaurar** en el panel de ajustes vuelve esas barras a cero, incluida
 
 ## Panel de piezas y referencia
 
+### Marcar sobre la foto
+
+En la barra de zoom de la foto tocá **Marcar**. En **Elegir prenda**, arrastrá un rectángulo alrededor de la que querés interpretar. **Usar zona y reiniciar lectura** crea una referencia local y descarta la lectura y las marcas anteriores. Solo se analiza esa zona. Volvé a **Marcar → Volver a foto completa** para recuperar la imagen durante esa sesión. Si guardás mientras está recortada, la foto del proyecto será el recorte. La fuente del disco queda intacta.
+
+Elegí **Punto de referencia**, **Zona oculta** o **Línea a revisar**. Podés mover extremos, quitar una marca o deshacer y rehacer. **Ver marcas** alterna la superposición. **Desplazar foto** permite arrastrarla ampliada. **Contraste** resalta en amarillo cambios de color u opacidad, incluidas posibles estampas, arrugas y sombras. Comprobá la construcción antes de proponer una unión. Los trazos son temporales, no cambian la escala ni se copian al molde o al chat.
+
 Desde el inicio o con la mesa abierta, hacé una captura con **Win + Mayús + S** y pegala con **Ctrl + V** fuera de los campos de texto. También podés arrastrar una imagen a la ventana o elegir un archivo. Se admite una imagen PNG, JPG o WebP de hasta 8 MB. Si al arrastrar desde otra página llega solo un enlace, usá **Copiar imagen** y después pegala en Hilván.
 
 Si cargás la referencia primero, elegí un molde del catálogo o abrí un DXF para verla al lado. Una edición JSON recupera su propia referencia. Si ya estás editando, **Ctrl + Z** deshace el cambio de foto. **Guardar proyecto** incluye la imagen en el JSON. Mantenelo en privado.

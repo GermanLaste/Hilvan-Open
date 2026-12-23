@@ -31,7 +31,7 @@ const rules = [
   ['detalles', 'detalles', 'detalles'],
   ['medidas-pieza', 'escala', 'medidas-pieza'],
   ['piezas', 'escala', 'piezas recorte-color'],
-  ['foto-dxf foto-lote geometria-lote prendas lectura-visual construccion silueta', 'foto seleccion detalles silueta', 'foto-molde'],
+  ['foto-dxf foto-lote geometria-lote prendas lectura-visual construccion silueta referencia', 'foto seleccion detalles silueta', 'foto-molde'],
   ['producto', 'detalles', 'boceto'],
   ['boceto-color', 'detalles', 'boceto-color recorte-color'],
   ['recorte-color', 'detalles', 'recorte-color'],
