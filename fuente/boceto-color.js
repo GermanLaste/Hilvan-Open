@@ -156,18 +156,61 @@ function garmentColors(data,w,h,kind){
  return result
 }
 
+// Reunir sólo para la vista frontal, nunca para editar ni exportar DXF.
+// El enlace opcional de HilvanDXF9 se verifica contra todos los vértices.
+// Se admite mover los paños en la mesa, pero no fingir una unión después
+// de borrar una pieza o cambiar su contorno.
+function assembledColorParts(parts){
+ const records=params.pieceSet?.added.filter(a=>a.photoPanel);
+ if(!records?.length||!pattern?.removedParts)return parts;
+ const all=patternShapes(ops,false,params.tuning,{...pattern,removedParts:null});
+ let result=parts;
+ for(const record of records){
+  const spec=record.photoPanel;
+  if(!pattern.removedParts.has(spec.target))continue;
+  const source=all.find(p=>!p.kitId&&p.name===spec.target);
+  if(!source)continue;
+  let plan;
+  try{plan=photoDesign.colorPlan([source],spec,mm)}catch{continue}
+  const members=plan.items.map((_,i)=>result.find(p=>p.kitId===record.id+i));
+  if(!members.every((part,i)=>{
+   const item=plan.items[i];
+   if(!part||part.label!==item.label||part.nodes.length!==item.nodes.length)return false;
+   const offset=minus(part.nodes[0].p,item.nodes[0].p);
+   return part.nodes.every((n,k)=>!n.l&&!n.r&&dist(n.p,plus(item.nodes[k].p,offset))<1e-6)
+  }))continue;
+  result=result.filter(p=>!members.includes(p));
+  result.push({...source,appliedPanel:{...spec,pieces:plan.pieces,joins:plan.joins}})
+ }
+ return result
+}
+
 // Las manchas se recortan con el trazado de la edición antes de aplicar la
 // textura. La vista técnica conserva únicamente la construcción del molde.
 function colorPanels(zones,pair){
  let defs='',serial=0;
  function paint(d,frame){
-  if(!frame||!zones?.length)return '';
+  if(!frame)return '';
+  const cut=frame.cut;
+  const line=rows=>'M'+rows.map(p=>p.map(round).join(' ')).join('L');
+  const clip=layers=>{
+   if(!layers)return '';
+   const id='zone'+serial++;
+   defs+='<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
+   return '<g clip-path="url(#'+id+')">'+layers+'</g>'
+  };
+  let applied='';
+  if(cut&&frame.map){
+   const patch=cut.pieces.filter(p=>p.extra).map(p=>'<path class="colors" d="'+line(p.ps.map(frame.map))+'Z" fill="'+cut.color+'"/>').join('');
+   const edges=cut.joins.map(j=>'<path class="detail" data-panel-seam="1" d="'+line(j.seam.map(frame.map))+'"/>').join('');
+   applied=clip(frame.mirror?pair(patch+edges):patch+edges)
+  }
+  if(!zones?.length)return applied;
   let layers='';
   const {arm,shoulder,neck,under,sideAt,leg,top=0,bottom=494}=frame;
-  const line=rows=>'M'+rows.map(p=>p.map(round).join(' ')).join('L');
   for(const zone of zones){
    const {key,color,from,to,width}=zone;
-   if(!Object.hasOwn(colorZoneNames,key)||!/^#[0-9a-f]{6}$/i.test(color)||![from,to,width].every(Number.isFinite))continue;
+   if(key===cut?.key||!Object.hasOwn(colorZoneNames,key)||!/^#[0-9a-f]{6}$/i.test(color)||![from,to,width].every(Number.isFinite))continue;
    const add=(shape,both=false)=>{
     const patch='<path data-color-zone="'+key+'" d="'+shape+'" fill="'+color+'"/>';
     layers+=both?pair(patch):patch
@@ -205,10 +248,7 @@ function colorPanels(zones,pair){
     add(line(rows)+'H1400V'+start+'Z',!leg)
    }
   }
-  if(!layers)return '';
-  const id='zone'+serial++;
-  defs+='<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
-  return '<g class="colors" clip-path="url(#'+id+')">'+layers+'</g>'
+  return applied+clip(layers?'<g class="colors">'+layers+'</g>':'')
  }
  return {paint,defs:()=>defs}
 }

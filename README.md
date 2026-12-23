@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <strong>Editá moldes y compará costuras en el navegador.</strong><br>
-  Trabajá sin cuenta desde la web o descargá la aplicación para usarla sin conexión.
+  <strong>De una foto de referencia a un molde editable en el navegador.</strong><br>
+  Elegí entre 123 bases o abrí tu DXF. Ajustá las piezas y compará costuras sin crear una cuenta.
 </p>
 
 <p align="center">
@@ -19,14 +19,29 @@
   <a href="docs/tutoriales.md">Tutoriales</a>
 </p>
 
+[De una foto a los paños](#de-una-foto-a-los-paños) · [Primer ajuste guiado](#probá-tu-primer-ajuste) · [Formatos](#qué-archivo-usar) · [Privacidad](#privacidad-e-ia-opcional)
+
+## De una foto a los paños
+
+¿La franja del buzo es una estampa o está hecha con otra tela? Hilván te muestra dónde cambia el color. Si hay una costura, podés dividir el delantero en tres piezas editables y comprobar cuánto mide cada unión.
+
+1. **Abrí la versión del repositorio.** En GitHub elegí **Code → Download ZIP**, extraé la carpeta completa y abrí `Abrir Hilván.html`. La beta publicada puede tener menos herramientas.
+2. **Cargá la referencia.** En **Inicio → Empezar con una foto**, elegí una vista frontal. Tocá **Elegir sin IA** y abrí una base parecida, por ejemplo **Buzo de entrenamiento**.
+3. **Probá la división.** En **Revisar molde → Paneles de la foto**, tocá **Probar recorte** junto al color. Elegí la pieza y ajustá la posición, la inclinación o la curva.
+4. **Compará los paños.** Activá **Ver paños separados** y revisá las uniones sin márgenes. Al confirmar **Aplicar recorte**, la copia incorpora los nuevos contornos. Guardá el proyecto en JSON para seguir editándolo.
+
+![Ejemplo de Hilván con un buzo ilustrado y el delantero separado en parte superior, franja amarilla y parte inferior. Se muestran las dos longitudes de unión.](docs/recorte-color.png)
+
+La foto orienta la posición. Los largos salen del molde calibrado. Si la franja está estampada, cancelá la propuesta y conservá el color en **Ver prenda**. [Qué zonas se detectan y cuándo se puede dividir una pieza](docs/guia.md#aplicar-paneles-de-color-al-molde).
+
+## Probá tu primer ajuste
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/mesa-nocturna.png">
   <img src="docs/mesa-clara.png" width="100%" alt="Vista previa de la campera raglán en Hilván. A la izquierda se comparan los largos, en el centro se destacan la manga y el puño, y a la derecha se elige el ajuste.">
 </picture>
 
 *Al agrandar la boca de la manga un 5 %, Hilván calcula cuánto debe crecer el puño para conservar la proporción original.*
-
-## Probá tu primer ajuste
 
 1. **[Probá Hilván online](https://hilvan-open.vercel.app/app/)** o descargá el [ZIP de la beta](https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip) para trabajar sin conexión. Si elegís la descarga, extraé todo el ZIP y abrí `Abrir Hilván.html` con Edge o Chrome. Dejá la carpeta `fuente` junto al archivo.
 2. **Elegí la campera.** En **Prácticas, ejemplos y visor → Práctica guiada**, seleccioná **Campera · Manga y puño** y tocá **Iniciar tutorial**. El molde de ocho piezas ya está incluido.
@@ -42,6 +57,8 @@ Podés deshacer el ajuste con <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Para encontrar otr
 
 | Probá con un ejemplo | Herramientas de la mesa |
 | --- | --- |
+| [Convertir un panel de color en paños](docs/guia.md#aplicar-paneles-de-color-al-molde) | Revisá hombros, mangas, laterales, franjas y terminaciones. Probá líneas rectas, inclinadas o curvas. |
+| [Ver la prenda](docs/guia.md#ver-prenda) | Alterná entre el dibujo técnico y la vista en tela para comprobar la forma y los detalles. |
 | [Agregar, duplicar o quitar piezas](docs/guia.md#organizar-piezas) | Elegí entre 32 detalles y marcá la ubicación de un bolsillo sobre el delantero. |
 | [Buscar por puño o pie de cuello](docs/guia.md#uniones-y-accesorios) | Explorá **123 moldes** por prenda, detalle o unión. Guardá tus favoritos. |
 | [Alargar una manga 10 mm](docs/tutoriales.md#probar-un-retoque-sin-cuenta-ni-api) | Mové puntos y curvas, medí en mm o cm y [superponé el original](docs/boxy.svg). |

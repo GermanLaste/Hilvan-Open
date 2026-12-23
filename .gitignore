@@ -10,6 +10,7 @@
 !/docs/descargar.svg
 !/docs/probar.svg
 !/docs/mesa-clara.png
+!/docs/recorte-color.png
 !/docs/mesa-nocturna.png
 !/docs/version-0.24.md
 !/docs/guia.md
@@ -161,6 +162,8 @@
 !/fuente/test-boceto-recortes-edge.cjs
 !/fuente/test-boceto-mangas-edge.cjs
 !/fuente/boceto-color.js
+!/fuente/recorte-color.js
+!/fuente/test-recorte-color-edge.cjs
 !/fuente/test-boceto-color-edge.cjs
 !/fuente/piezas.js
 !/fuente/diseno-foto.js

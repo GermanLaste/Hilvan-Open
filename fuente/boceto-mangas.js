@@ -82,7 +82,12 @@ function productSleeves(ctx){
   'L'+rows.slice().reverse().map(r=>coord(r.inner)).join('L')+
   (ctx.draft?'L'+ctx.draft.right.arm.slice().reverse().map(coord).join('L'):'Q'+coord([shoulder,under*.8])+' '+coord(start))+'Z';
  const bounds=rows.flatMap(r=>[r.inner,r.outer]).concat([start,c1,c2]);
- let art=path(shape,null,{arm:{row}});
+ // Desplegar la línea transversal entre ambos bordes de la manga visible.
+ function projectPanel([x,y]){
+  const r=row(clamp((y-cap.y)/(end-cap.y),0,1));
+  return mix(r.inner,r.outer,clamp((x-r.lo)/(r.hi-r.lo||1),0,1))
+ }
+ let art=path(shape,null,{arm:{row},cut:sleeve.appliedPanel,map:projectPanel});
  // Luces y sombras ilustrativas dentro de la manga. No representan recortes.
  if(long){
   for(const [t,side,reach] of [[.18,1,.42],[.4,0,.68],[.46,0,.44],[.68,1,.61],[.83,0,.46]]){

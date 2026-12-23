@@ -82,7 +82,19 @@ const pieceKit=(()=>{
    });
    const b=box(nodes.map(n=>n.p));
    check(b.w>0&&b.h>0);
-   return {id:item.id,label:item.label,nodes}
+   const result={id:item.id,label:item.label,nodes};
+   if(item.photoPanel!==undefined){
+    const c=item.photoPanel;
+    check(c&&typeof c.target==='string'&&removed.has(c.target)&&
+     ['bottom','top','left','right','both','band'].includes(c.mode)&&
+     typeof c.key==='string'&&Object.hasOwn(colorZoneNames,c.key)&&
+     typeof c.color==='string'&&/^#[0-9a-f]{6}$/i.test(c.color)&&
+     [c.start,c.end,c.tilt,c.bend].every(Number.isFinite)&&c.start>0&&c.start<100&&
+     c.end>=0&&c.end<=100&&Math.abs(c.tilt)<=300&&Math.abs(c.bend)<=35);
+    const {target,mode,start,end,tilt,bend,key,color}=c;
+    result.photoPanel={target,mode,start,end,tilt,bend,key,color}
+   }
+   return result
   });
   return {added,removed:[...removed]}
  }
@@ -129,7 +141,7 @@ const pieceKit=(()=>{
   return !!params&&!drag&&mode!=='base'&&!dxfFit&&!reason(pattern)
  }
  function available(){return canChange()}
- function checkTransform({items,replace}){
+ function checkTransform({items,replace,photoPanel}){
   check(available()&&mm>0&&pattern.scale===mm,'Revisá la base y la escala antes de transformar.');
   const uses=m=>m&&(replace.includes(m.name)||replace.includes(m.target));
   check(!walks.some(uses)&&!walkBook.some(p=>p.edges.some(uses))&&!(params.placements||[]).some(uses),
@@ -142,7 +154,7 @@ const pieceKit=(()=>{
   const removed=prior.removed.concat(sources.filter(p=>!p.kitId).map(p=>p.name));
   const id=1+Math.max(0,...prior.added.map(a=>a.id));
   check(added.length+items.length<=64&&id+items.length<=100001,'Se alcanzó el límite de detalles de la copia.');
-  const data=validate(pattern,{added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes}))),removed});
+  const data=validate(pattern,{added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes,...(!i&&photoPanel?{photoPanel}:{})}))),removed});
   return {data,id}
  }
  function transform(plan){

@@ -444,6 +444,92 @@ const photoDesign=(()=>{
   }
   return {items,replace,notes}
  }
+ // Dividir en las coordenadas de la pieza, sin trasladar píxeles de la foto.
+ // Primero enderezar el eje en un plano auxiliar. Al volver a la mesa se
+ // intercala la misma curva, en sentidos opuestos, en los dos contornos.
+ function colorPlan(parts,spec,scale){
+  const {target,mode,start,end,tilt,bend}=spec,source=parts.find(p=>p.name===target);
+  check(source?.closed&&!source.localPocket,'Elegí una pieza cerrada.');
+  check(Number.isFinite(scale)&&scale>0,'Calibrá primero el molde.');
+  check(['bottom','top','band','left','right','both'].includes(mode),'Revisá la dirección del recorte.');
+  check(Number.isFinite(start)&&start>0&&start<100,'Indicá una posición entre 0 y 100 %.');
+  check(Number.isFinite(tilt)&&Math.abs(tilt)<=300&&Number.isFinite(bend)&&Math.abs(bend)<=35,'Revisá la inclinación y la curva.');
+  if(mode==='band')check(Number.isFinite(end)&&end>start&&end<100,'El fin de la franja debe quedar después del inicio y antes del borde.');
+  const initial=usable(source),b=box(initial),joins=[],pieces=[];
+  const vertical=['left','right','both'].includes(mode);
+  const k=vertical?1:0,j=1-k,lo=[b.x,b.y],size=[b.w,b.h];
+  const length=size[k],width=size[j],slope=tilt*width/(100*length);
+  const divide=(ps,position,reverse=false)=>{
+   const sign=reverse?-1:1,origin=lo[j]+(reverse?width:0);
+   const at=width*position/100;
+   const project=p=>[p[k],sign*(p[j]-origin)+(p[k]-lo[k])*slope];
+   const back=([a,v])=>{
+    const u=origin+sign*(v-(a-lo[k])*slope);
+    return vertical?[u,a]:[a,u]
+   };
+   const halves=split(ps.map(project),1,at);
+   const edge=halves[0].filter(p=>near(p[1],at)).sort((a,b)=>a[0]-b[0]);
+   check(edge.length===2&&edge[1][0]>edge[0][0],'Revisá los extremos del recorte.');
+   const [a,z]=edge,segments=bend?24:1;
+   const seam=Array.from({length:segments+1},(_,i)=>{
+    const t=i/segments;
+    return back([a[0]+(z[0]-a[0])*t,at+width*bend/100*4*t*(1-t)])
+   });
+   const mm=seam.slice(1).reduce((total,p,i)=>total+dist(seam[i],p),0)*scale;
+   joins.push({seam,mm});
+   return halves.map(part=>{
+    const result=[];let joined=false;
+    part.forEach((q,i)=>{
+     const next=part[(i+1)%part.length];
+     result.push(back(q));
+     if(near(q[1],at)&&near(next[1],at)){
+      const middle=seam.slice(1,-1);
+      result.push(...(q[0]<next[0]?middle:middle.reverse()));
+      joined=true
+     }
+    });
+    check(joined,'La división no tiene dos bordes compatibles.');
+    outline(result);
+    return result
+   })
+  };
+  const add=(ps,name,extra=false)=>pieces.push({ps,name,extra});
+  const [first,rest]=divide(initial,start,mode==='right');
+  if(mode==='band'){
+   const [strip,last]=divide(rest,end);
+   add(first,'Superior');add(strip,'Franja',true);add(last,'Inferior')
+  }else if(mode==='both'){
+   const [right,center]=divide(rest,start,true);
+   add(first,'Izquierda',true);add(center,'Centro');add(right,'Derecha',true)
+  }else{
+   const bottom=mode==='bottom';
+   add(first,vertical?(mode==='left'?'Izquierda':'Derecha'):'Superior',!bottom);
+   add(rest,vertical?'Centro':'Inferior',bottom)
+  }
+  // La segunda línea no puede atravesar ni recortar la unión anterior.
+  const same=(p,q)=>dist(p,q)<1e-6;
+  for(const {seam} of joins){
+   for(let i=1;i<seam.length;i++){
+    let balance=0,count=0;
+    for(const {ps} of pieces)ps.forEach((p,j)=>{
+     const q=ps[(j+1)%ps.length];
+     if(same(p,seam[i-1])&&same(q,seam[i])){count++;balance++}
+     if(same(p,seam[i])&&same(q,seam[i-1])){count++;balance--}
+    });
+    check(count===2&&balance===0,'Los recortes se cruzan. Separá las líneas o reducí la curva.')
+   }
+  }
+  const area=ps=>reviewOutline(ps.map(p=>({p}))).area;
+  const original=area(initial),sum=pieces.reduce((total,p)=>total+area(p.ps),0);
+  check(Math.abs(sum-original)<=original*1e-7,'Revisá la división. No se conservó la superficie del molde.');
+  const label=(source.label||source.name).replace(/[<>\x00-\x1f]/g,'');
+  const items=pieces.map(({ps,name,extra})=>{
+   const suffix=' · '+(extra?'Panel ':'')+name;
+   return {label:label.slice(0,80-suffix.length)+suffix,short:name,extra,nodes:outline(ps)}
+  });
+  const notes=joins.map(({mm},i)=>'Unión '+(i+1)+' · '+mmText(mm));
+  return {...arrange(parts,scale,items,[target],notes),pieces,joins}
+ }
  // El eje de desarrollo es paralelo a la unión. El panel fruncido
  // se recoge hasta la longitud exacta del otro lado del recorte.
  function panelPlan(parts,spec,scale){
@@ -716,5 +802,5 @@ const photoDesign=(()=>{
  }
  $('picture').addEventListener?.('load',refresh);
  $('designOpen').onclick=()=>open();
- return {inspect,photo,build,panelPlan,read,update,suggest}
+ return {inspect,photo,build,panelPlan,colorPlan,read,update,suggest}
 })();

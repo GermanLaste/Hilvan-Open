@@ -393,6 +393,11 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="sampleOpen" aria-haspopup="dialog">Ficha técnica · PDF</button>
 <p id="samplePending">Revisá márgenes por borde, piquetes, hilo y cantidades de corte.</p>
 <p id="seamSummary" hidden></p>
+<section id="reviewColors" aria-labelledby="colorReviewTitle" hidden>
+<h3 id="colorReviewTitle">Paneles de la foto</h3>
+<p id="colorHint"></p>
+<div id="colorProposals"></div>
+</section>
 <div id="reviewFilters" role="group" aria-label="Filtrar resultados"></div>
 <div id="reviewAdded" hidden><strong role="status"></strong><button>Ver pieza</button></div>
 <div id="reviewRows" aria-live="polite"></div>
@@ -967,6 +972,32 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <strong id="removePartName"></strong><p id="removePartInfo"></p>
 <div class="flex"><button id="partCancelDelete" autofocus>Cancelar</button><button id="confirmPartDelete">Quitar pieza</button></div>
 </dialog>
+<dialog id="panelCutDialog" aria-labelledby="panelCutTitle">
+<div class="between"><h2 id="panelCutTitle">Recorte de la foto</h2><button id="panelCutCancel">Cancelar</button></div>
+<div class="panelCutGrid">
+<div>
+<div class="panelCutVisual"><img id="panelCutPhoto" alt="Foto de referencia"><svg id="panelCutPreview" role="img" aria-label="Vista del recorte sobre la pieza elegida"></svg></div>
+<label><input type="checkbox" id="panelCutSeparate"> Ver paños separados</label>
+</div>
+<div>
+<div id="panelCutFields">
+<label>Pieza<select id="panelCutPiece"></select></label>
+<label id="panelCutBandField">Franja de la foto<select id="panelCutBand"></select></label>
+<label>Zona de color<select id="panelCutMode"><option value="bottom">Inferior</option><option value="top">Superior</option><option value="band">Franja horizontal</option><option value="left">Lateral izquierdo</option><option value="right">Lateral derecho</option><option value="both">Ambos laterales</option></select></label>
+<div class="panelCutNumbers">
+<label><span><span id="panelCutFrom">Desde arriba</span> %</span><input type="number" id="panelCutStart" step="0.1" min="0.1" max="99.9"></label>
+<label id="panelCutEndField">Fin desde arriba %<input type="number" id="panelCutEnd" step="0.1" min="0.1" max="99.9"></label>
+<label>Inclinación %<input type="number" id="panelCutTilt" min="-300" max="300" step="1"></label>
+<label>Curva %<input type="number" id="panelCutBend" min="-35" max="35" step="1"></label>
+</div>
+</div>
+<button id="panelCutReset">Restablecer propuesta</button>
+</div>
+</div>
+<p id="panelCutNotes" role="status"></p>
+<p>Los porcentajes se refieren a la pieza. La foto orienta el diseño. Al aplicar, los paños reemplazan la pieza en esta copia y se pierden sus pares automáticos.</p>
+<div class="panelCutActions"><label><input type="checkbox" id="panelCutConfirm"> Revisé las uniones sin márgenes</label><button id="panelCutApply" class="main" disabled>Aplicar recorte</button></div>
+</dialog>
 <dialog id="designDialog" aria-labelledby="designTitle">
 <div class="between"><strong id="designTitle">Transformar según foto</strong><button id="designClose">Cancelar</button></div>
 <p id="designSignals"></p>
@@ -1398,6 +1429,7 @@ const photos=[];
 <script src="foco-recortes.js"></script>
 <script src="piezas.js"></script>
 <script src="diseno-foto.js"></script>
+<script src="recorte-color.js"></script>
 <script src="medidas-pieza.js"></script>
 <script src="avisos-trazo.js"></script>
 <script src="inicio.js"></script>

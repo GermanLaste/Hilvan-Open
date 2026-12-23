@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: MPL-2.0
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1350,height:900}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort()});
+  page.setDefaultTimeout(8000);
+  await page.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'plantilla.html'))).href);
+  const stats=await page.evaluate(()=>{
+   const check=(ok,message)=>{if(!ok)throw Error(message)};
+   const rectangle={name:'A',label:'Paño',closed:true,nodes:[[10,15],[210,15],[210,315],[10,315]].map(p=>({p}))};
+   const calc=(spec,src=rectangle)=>photoDesign.colorPlan([src],{target:'A',mode:'band',start:25,end:50,tilt:0,bend:0,...spec},2);
+   const original=JSON.stringify(rectangle),plan=calc({});
+   check(plan.items.length===3&&plan.joins.every(j=>j.mm===400),'franja y escala');
+   check(calc({mode:'both',tilt:5,bend:3}).joins.every(j=>j.mm>600),'dos uniones curvas');
+   check(calc({mode:'right',tilt:130,bend:3}).items.length===2,'hombro');
+   check(JSON.stringify(rectangle)===original,'original alterado');
+   const reject=fn=>{let blocked=false;try{fn()}catch{blocked=true}check(blocked,'se esperaba un bloqueo')};
+   for(const spec of [{start:50,end:15},{start:0},{bend:NaN},{tilt:400},{mode:'both',start:60}])reject(()=>calc(spec));
+   reject(()=>calc({mode:'top',start:50},{...rectangle,nodes:[[0,0],[100,0],[100,100],[70,100],[70,20],[30,20],[30,100],[0,100]].map(p=>({p}))}));
+   let tested=0;
+   for(const entry of catalogEntries){
+    confirmProject();openPreset(entry);
+    const baseline=JSON.stringify(saveState()),parts=currentShapes().filter(p=>p.closed&&!p.localPocket);
+    const main=parts.sort((a,b)=>reviewOutline(b.nodes).area-reviewOutline(a.nodes).area)[0];
+    let proposal;
+    for(const start of [52,65,43,77,31]){
+     try{
+      const plan=photoDesign.colorPlan(parts,{target:main.name,mode:'bottom',start,tilt:3,bend:2},mm);
+      pieceKit.checkTransform(plan);proposal=plan;break
+     }catch{}
+    }
+    check(proposal?.items.length===2&&proposal.joins[0].mm>0,entry.name);
+    check(baseline===JSON.stringify(saveState()),'edición alterada · '+entry.name);
+    tested++
+   }
+   return tested
+  });
+  console.log('OK · recorte inclinado y curvo sobre '+stats+' bases, franja, laterales, escala y bloqueos');
+  const click=id=>page.locator('#'+id).click();
+  const state=()=>page.evaluate(()=>JSON.stringify(saveState()));
+  async function prepare(name,kind){
+   await page.evaluate(async([name,kind])=>{
+    confirmProject();
+    if(name)openPreset(catalogEntries.find(e=>e.name===name));
+    else{
+     const part={name:'Cuerpo',label:'Cuerpo',layer:'0',closed:true,
+      nodes:[[100,0],[300,0],[380,200],[370,540],[30,540],[20,200]].map(p=>({p}))};
+     openPattern({name:'Molde.dxf',text:drawDxf([part],1)})
+    }
+    const c=document.createElement('canvas');c.width=240;c.height=260;
+    const g=c.getContext('2d'),rect=(color,...bounds)=>{g.fillStyle=color;g.fillRect(...bounds)};
+    rect('#eee',0,0,240,260);rect('#334477',46,18,148,222);
+    if(kind==='sport'){
+     for(const x of [12,194]){rect('#334477',x,48,34,182);rect('#901322',x,133,34,97)}
+     for(const x of [62,160])rect('#ffcc11',x,22,18,50)
+    }else if(kind==='stripe')rect('#ffcc11',46,144,148,28);
+    else if(kind==='side')for(const x of [46,179])rect('#ffcc11',x,18,15,220);
+    displayPhoto(c.toDataURL());await $('picture').decode()
+   },[name,kind])
+  }
+  const probe=label=>page.getByRole('button',{name:'Probar recorte · '+label,exact:true}).click();
+  await prepare('Campera de entrenamiento','sport');
+  const first=await state();
+  await click('reviewOpen');await probe('Mangas');await click('panelCutConfirm');
+  assert(await page.isEnabled('#panelCutApply'));
+  await page.fill('#panelCutStart','77');assert(await page.isDisabled('#panelCutApply'));
+  await click('panelCutCancel');assert(await page.isVisible('#reviewDialog'));assert.equal(first,await state());
+  await click('reviewClose');
+  for(const [name,kind,label,n,part] of [['Campera de entrenamiento','sport','Mangas',2,/Manga/],
+   ['Campera de entrenamiento','sport','Hombros',2,/Delantero/],['Remera de equipo','sport','Hombros',3,/Delantero/],
+   ['Buzo de entrenamiento','stripe','Franja horizontal',3,/Delantero/],['Jean recto','side','Laterales',2,/Delantero/],
+   ['Minifalda','stripe','Franja horizontal',3,/Delantero/]]){
+   await prepare(name,kind);
+   if(name==='Minifalda')await page.setViewportSize({width:360,height:780});
+   const before=await state();
+   await click('reviewOpen');await probe(label);
+   assert.match(await page.locator('#panelCutPiece option:checked').innerText(),part);
+   const notes=await page.innerText('#panelCutNotes');
+   assert(notes.includes(n+' paños'),name+' · '+label+' · '+notes);
+   await click('panelCutSeparate');
+   assert.equal(await page.locator('#panelCutPreview path').count(),n);
+   assert(await page.evaluate(()=>$('panelCutDialog').scrollWidth<=$('panelCutDialog').clientWidth+1));
+   assert.equal(before,await state());
+   await click('panelCutConfirm');await click('panelCutApply');
+   const result=JSON.parse(await state());
+   const sketch=await page.evaluate(()=>{
+    const m=productModel(),p=productProfile(m,m.kind);
+    const svg=productArt(p,'#112233','technical');
+    return [!!p.s,svg.includes('data-panel-seam'),!svg.includes('NaN')]
+   });
+   assert.deepEqual(sketch,[true,true,true],name+' · reconstrucción del boceto');
+   assert.equal(result.format,'HilvanDXF9');
+   assert.equal(result.pieceSet.added.length,n);assert.equal(result.pieceSet.removed.length,1);
+   await page.evaluate(()=>revert(false));assert.equal(before,await state());
+   const ok=await page.evaluate(()=>{
+    revert(true);const saved=JSON.parse(JSON.stringify(saveState())),drawing=vectorExport(currentShapes()),scale=mm;
+    const art=()=>{const m=productModel();return productArt(productProfile(m,m.kind),'#445566','cloth')};
+    const svg=art(),dxf=drawDxf(currentShapes(),mm);
+    confirmProject();
+    return openPattern(saved.source,saved.layer,saved)&&drawing===vectorExport(currentShapes())&&
+     scale===mm&&svg===art()&&dxf===drawDxf(currentShapes(),mm)&&!(/NaN|Infinity/.test(dxf))
+   });
+   assert(ok,name+' · reapertura')
+  }
+  await prepare('Campera de entrenamiento','sport');
+  for(const label of ['Mangas','Hombros']){
+   await click('reviewOpen');await probe(label);
+   await click('panelCutConfirm');await click('panelCutApply')
+  }
+  assert(await page.evaluate(()=>{
+   const saved=JSON.parse(JSON.stringify(saveState()));
+   confirmProject();
+   if(!openPattern(saved.source,saved.layer,saved))return false;
+   const m=productModel(),p=productProfile(m,m.kind);
+   const front=p.front,b=box(points(front.nodes));
+   const end=front.appliedPanel.joins[0].seam.at(-1)[1];
+   return m.parts.filter(p=>p.appliedPanel).length===2&&p.sleeve==='long'&&end<b.y+.4*b.h
+  }),'reapertura de hombro y manga larga en la misma copia');
+  await prepare(null,'stripe');await click('reviewOpen');await probe('Franja horizontal');
+  await click('panelCutConfirm');await click('panelCutApply');
+  assert(await page.evaluate(()=>{
+   const s=JSON.parse(JSON.stringify(saveState())),prior=pattern;
+   const rec=preparePattern({name:'vuelta.dxf',text:drawDxf(currentShapes(),mm)});
+   if(rec.parts.filter(p=>p.closed).length!==3)return false;
+   for(const patch of [{color:'url(#otro)'},{mode:'otro'},{target:'otro'},{key:'otro'},{start:-1}]){
+    const invalid=JSON.parse(JSON.stringify(s));
+    Object.assign(invalid.pieceSet.added[0].photoPanel,patch);
+    try{openPattern(invalid.source,invalid.layer,invalid);return false}catch{if(pattern!==prior)return false}
+   }
+   return true
+  }),'DXF de una capa y rechazo de datos de recorte inválidos');
+  await prepare('Remera de equipo','plain');await click('reviewOpen');assert(await page.isHidden('#reviewColors'));
+  assert.deepEqual(errors,[]);
+  console.log('OK · foto, selección, vista previa, confirmación, móvil, historial, JSON y DXF')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

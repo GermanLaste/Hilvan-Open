@@ -12,7 +12,7 @@ function changedFiles(root, run = spawnSync) {
 
 // Archivo de fuente, casos de mesa, pruebas de Edge. Un cambio puede tocar varios grupos.
 const rules = [
-  ['diseno-foto', 'foto detalles', 'diseno-foto'],
+  ['diseno-foto', 'foto detalles', 'diseno-foto recorte-color'],
   ['ficha-ia', 'ficha-ia escala'],
   ['ficha-tecnica', 'escala', 'ficha-tecnica'],
   ['revision avisos-trazo', 'referencia escala', 'avisos-trazo ficha-tecnica'],
@@ -30,10 +30,11 @@ const rules = [
   ['uniones tramos', 'tramos referencia', 'tramos pares'],
   ['detalles', 'detalles', 'detalles'],
   ['medidas-pieza', 'escala', 'medidas-pieza'],
-  ['piezas', 'escala', 'piezas'],
+  ['piezas', 'escala', 'piezas recorte-color'],
   ['foto-dxf foto-lote geometria-lote prendas lectura-visual construccion silueta', 'foto seleccion detalles silueta', 'foto-molde'],
   ['producto', 'detalles', 'boceto'],
-  ['boceto-color', 'detalles', 'boceto-color'],
+  ['boceto-color', 'detalles', 'boceto-color recorte-color'],
+  ['recorte-color', 'detalles', 'recorte-color'],
   ['boceto-bolsillos', 'detalles', 'boceto-bolsillos'],
   ['boceto-mangas', 'manga', 'boceto-mangas'],
   ['boceto-recortes', 'campera', 'boceto-recortes']

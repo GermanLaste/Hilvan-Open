@@ -1563,6 +1563,34 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #cuffGuide:not([hidden]){display:grid;gap:7px}
 #cuffGuide label{margin:0}
 #cuffUse{white-space:normal}
+#reviewColors{border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin:10px 0 15px;background:var(--panel)}
+#reviewColors h3,#panelCutDialog h2{margin:0;font-size:1.05rem;color:var(--ink)}
+#reviewColors p,#panelCutDialog p{font-size:.9rem;line-height:1.45;color:var(--steel)}
+#colorProposals>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0;border-top:1px solid var(--rule)}
+#colorProposals>div>div{flex:1 1 130px;overflow-wrap:anywhere}
+#colorProposals i{width:18px;height:18px;border:1px solid var(--rule);border-radius:50%}
+#colorProposals small{display:block;margin-top:3px;color:var(--steel)}
+#panelCutDialog{width:min(930px,96vw);max-height:94dvh;overflow:auto}
+#panelCutDialog::backdrop{background:#11192885}
+.panelCutGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin:14px 0}
+.panelCutVisual{display:grid;grid-template-columns:40% 60%;background:var(--wash);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.panelCutVisual>*{display:block;width:100%;height:clamp(180px,39vh,380px);object-fit:contain}
+#panelCutPreview{background:var(--panel)}
+#panelCutPreview path,#panelCutPreview polyline{stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke;fill:var(--wash);stroke-linejoin:round}
+#panelCutPreview polyline{fill:none;stroke:var(--accent);stroke-width:2.4}
+#panelCutDialog label{font-size:.9rem;line-height:1.45}
+#panelCutFields label{display:grid;gap:4px;margin:0 0 10px;min-width:0}
+#panelCutFields input,#panelCutFields select{width:100%;min-width:0}
+.panelCutNumbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-items:end}
+#panelCutDialog #panelCutNotes{border-radius:8px;background:var(--wash);padding:10px;font-weight:650;color:var(--ink)}
+#panelCutDialog #panelCutNotes.warn{color:var(--error)}
+.panelCutActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:760px){
+ .panelCutGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .panelCutVisual>*{height:24vh}
+ #panelCutDialog{padding:14px}
+ .panelCutActions button{width:100%}
+}
 #designDialog::backdrop{background:#11192880}
 #designDialog p,#designDialog label{line-height:1.4;font-size:.92rem}
 #designDialog label{display:flex;align-items:center;gap:6px}

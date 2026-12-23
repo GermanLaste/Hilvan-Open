@@ -667,7 +667,7 @@ function openReview(task,added){
  };
  openAccessories();tramos.open();
  settings.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('reviewRun').onclick()}};
- run();seamFit.open();openCollarReview();jacketPilot.open();panelRepair.open();sleeveDesk.open();$('reviewDialog').showModal();
+ run();colorReview.review();seamFit.open();openCollarReview();jacketPilot.open();panelRepair.open();sleeveDesk.open();$('reviewDialog').showModal();
  $('reviewDialog').scrollTop=0;
  if(!$('reviewAdded').hidden)$('reviewAdded').querySelector('button').focus()
 }

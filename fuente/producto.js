@@ -5,7 +5,7 @@ const productFamily=kind=>({Top:'REMERAS',Musculosa:'REMERAS',Jogger:'PANTALONES
  Object.keys(lotFamilies).find(k=>lotFamilies[k]===kind);
 function productModel(shapes){
  if(!params)return {parts:[],kind:''};
- const parts=(shapes||currentShapes()).map(p=>({...p,label:p.label||p.name,closed:true}));
+ const parts=assembledColorParts((shapes||currentShapes()).map(p=>({...p,label:p.label||p.name,closed:true})));
  const model={parts,pattern,params};
  if(!pattern)return {...model,kind:'Remera',upright:true};
  const base=pattern.shape.preset;
@@ -262,7 +262,7 @@ function lowerDraft(tools,dimension,node,guide){
   const center=([x,y])=>[x-width/2,y];
   const waist=segment(42,n).concat(segment(0,8).slice(1)).map(center);
   const outline=segment(8,42).map(center).concat(waist);
-  art=path(line(outline)+'Z',null,{sideAt:()=>width/2})+stitch(line(segment(17,33).map(center)),0,-10);
+  art=path(line(outline)+'Z',null,{sideAt:()=>width/2,cut:p.front.appliedPanel,map:q=>center(at(q))})+stitch(line(segment(17,33).map(center)),0,-10);
   if(belt)art+=path(line(waist)+'L'+waist.slice().reverse().map(([x,y])=>[x,y-belt].map(round).join(' ')).join('L')+'Z');
   guides=[8,16,17,33,34,42].map(i=>node(center(pts[i]))).join('')+guide('M0 0V494');
   extent=width/2
@@ -284,7 +284,11 @@ function lowerDraft(tools,dimension,node,guide){
   if(!outline.every(([x,y])=>Number.isFinite(x+y)&&x>=-.1))return null;
   extent=Math.max(...outline.map(([x])=>x));
   const top=waist[0][0];
-  let half=path(line(outline)+'Z',null,{leg:true,sideAt,hasCuff:has('Puño de tobillo')})+stitch(line(end),0,-9)+stitch(line(seamLine),5,0);
+  const projectLeg=q=>{
+   const [x,y]=at(q),l=inter(outer,y),r=y>rise?inter(inner,y):axis;
+   return [side(y)-(side(y)-inside(y))*clamp((x-l)/(r-l||1),0,1),y]
+  };
+  let half=path(line(outline)+'Z',null,{leg:true,sideAt,hasCuff:has('Puño de tobillo'),cut:p.front.appliedPanel,map:projectLeg})+stitch(line(end),0,-9)+stitch(line(seamLine),5,0);
   if(p.s.inner)half+=seam(line(outer.map(([,y])=>[side(y),y])));
   if(belt)half+=path(line(waist)+`V0H${top}Z`)+stitch(`M0 6H${top}`);
   if(has('Calza interior')&&!p.name?.includes('oculta'))art+=pair(path(`M${gap} 470H${side(475)}V541H${gap}Z`,'deep'));
@@ -446,6 +450,11 @@ function productArt(p,color,view='technical',split=50,accents={}){
   const tipX=round(clamp((p.tip?.offset||0)*scale,4-neck,neck-4));
   const neckline=(r,h)=>p.v?`M${-r} 0 L${tipX} ${h} L${r} 0`:`M${-r} 0 C${-r*.92} ${h*1.3} ${r*.92} ${h*1.3} ${r} 0`;
   const face={neck,shoulder,under,sideAt,bottom:hemY};
+  if(p.front?.appliedPanel&&scale){
+   const b=box(points(p.front.nodes)),mirror=/x2|doblez/i.test(p.front.label);
+   const cx=b.x+(mirror?0:b.w/2);
+   Object.assign(face,{cut:p.front.appliedPanel,mirror,map:([x,y])=>[(x-cx)*scale,(y-b.y)*scale]})
+  }
   if(draft){
    const {right,left,opening,back,hem:bottomEdge}=draft;
    // La espalda asoma por el escote. Conservar el contorno real, incluso si la V se desplazó.
