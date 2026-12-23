@@ -1,0 +1,135 @@
+<!doctype html><html lang="es-AR"><meta charset="utf-8"><title>Hilván · Propuesta de ficha técnica</title>
+<link rel="stylesheet" href="../../fuente/tipografia.css"><style>*{box-sizing:border-box}body{margin:0;background:#0D141A;color:#FAF8F3;font:16px 'IBM Plex Sans',sans-serif}main{max-width:1440px;margin:auto;padding:24px}h1{font:600 32px Lora,serif}p{color:#C3D1D9;line-height:1.55}button,select{color:inherit;background:#19242C;border:1px solid #5E7784;padding:10px 16px;font:inherit;border-radius:8px;margin-right:8px}button:hover,button:focus,select:focus{border-color:#FFA578}svg{display:block;max-width:100%;height:auto}section{margin-top:24px;border:1px solid #3A4E58}strong{color:#FFA578}</style>
+<main><h1>Datos del taller</h1><p><strong>Propuesta de diseño · Etapa 3</strong> &nbsp; Los controles dentro de las vistas son ilustrativos. Ningún valor se guarda. El molde y los pendientes iniciales son reales. Los datos completados son ejemplos de prueba.</p>
+<nav><select aria-label="Estado" id="estado"></select><select aria-label="Ancho" id="ancho"><option>1440</option><option>1280</option></select><button id="prev">← Anterior</button><button id="next">Siguiente →</button></nav>
+<section id="vista"></section></main><script>
+const cam={"factor":2.314985243902439,"format":"HilvanDXF1","pieces":[{"name":"Pieza 1","label":"Delantero x2","layer":"1","w":302.00000000000006,"h":724,"length":1944.334063341174,"nodes":[[0,82],[18.88,80.72],[35.5,76.88],[49.88,70.47],[62,61.5],[71.88,49.97],[79.5,35.88],[84.88,19.22],[88,0],[237,40],[228.06,67.51],[224.94,99.19],[227.16,133.02],[234.25,167],[245.75,199.1],[261.19,227.31],[280.09,249.62],[302,264],[302,310.83],[302,352.41],[302,388.75],[302,419.85],[302,445.7],[302,466.31],[302,481.68],[302,491.8],[302,527.63],[302,561.51],[302,593.45],[302,623.45],[302,651.5],[302,677.61],[302,701.78],[302,724],[274.16,724],[243.49,724],[209.98,724],[173.65,724],[134.48,724],[92.49,724],[47.66,724],[0,724]]},{"name":"Pieza 2","label":"Espalda","layer":"1","w":604.0000000000001,"h":724,"length":2514.419140223631,"nodes":[[302,22],[320.88,21.66],[337.5,20.63],[351.87,18.91],[364,16.5],[373.88,13.41],[381.5,9.63],[386.87,5.16],[390,0],[539,40],[534.66,67.51],[533.69,99.19],[536.19,133.02],[542.25,167],[551.97,199.1],[565.44,227.31],[582.75,249.62],[604,264],[604,310.83],[604,352.41],[604,388.75],[604,419.85],[604,445.7],[604,466.31],[604,481.68],[604,491.8],[604,527.63],[604,561.51],[604,593.45],[604,623.45],[604,651.5],[604,677.61],[604,701.78],[604,724],[576.16,724],[545.49,724],[511.98,724],[475.65,724],[436.48,724],[394.49,724],[349.66,724],[302,724],[254.34,724],[209.51,724],[167.52,724],[128.35,724],[92.02,724],[58.51,724],[27.84,724],[0,724],[0,701.78],[0,677.61],[0,651.5],[0,623.45],[0,593.45],[0,561.51],[0,527.63],[0,491.8],[0,481.68],[0,466.31],[0,445.7],[0,419.85],[0,388.75],[0,352.41],[0,310.83],[0,264],[21.25,249.62],[38.56,227.31],[52.03,199.1],[61.75,167],[67.81,133.02],[70.31,99.19],[69.34,67.51],[65,40],[214,0],[217.12,5.16],[222.5,9.63],[230.13,13.41],[240,16.5],[252.13,18.91],[266.5,20.63],[283.13,21.66]]},{"name":"Pieza 3","label":"Manga x2","layer":"1","w":373.28790000000015,"h":628.0000000000001,"length":1683.5293610835963,"nodes":[[0,147.84],[27.16,141.49],[48.59,124.74],[66.6,101.06],[83.52,73.92],[101.67,46.78],[123.36,23.1],[150.91,6.35],[186.64,0],[219.08,6.35],[245.99,23.1],[268.83,46.78],[289.06,73.92],[308.16,101.06],[327.59,124.74],[348.81,141.49],[373.29,147.84],[292.64,628],[80.64,628]]},{"name":"Pieza 4","label":"Cuello alto","layer":"1","w":484,"h":166,"length":1300,"nodes":[[0,0],[484,0],[484,166],[0,166]]},{"name":"Pieza 5","label":"Tapacierre","layer":"1","w":742.0000000000001,"h":58.00000000000005,"length":1600,"nodes":[[0,0],[742,0],[742,58],[0,58]]},{"name":"Pieza 6","label":"Fondo bolsillo x4","layer":"1","w":158.00000000000003,"h":230,"length":703.658517273467,"nodes":[[0,7],[17.66,3.94],[35.63,1.75],[53.91,0.44],[72.5,0],[91.41,0.44],[110.63,1.75],[130.16,3.94],[150,7],[158,175],[153.72,188.33],[146.88,199.81],[137.47,209.45],[125.5,217.25],[110.97,223.2],[93.87,227.31],[74.22,229.58],[52,230],[39.81,227.77],[29.25,224.56],[20.31,220.39],[13,215.25],[7.31,209.14],[3.25,202.06],[0.81,194.02],[0,185]]},{"name":"Pieza 7","label":"Vista cierre x4","layer":"1","w":165.00000000000006,"h":31.99999999999999,"length":394.00000000000006,"nodes":[[0,0],[165,0],[165,32],[0,32]]}]},states=["01-sin-datos","02-en-edicion","03-relleno","04-guardando","05-guardado","06-error-guardado","07-cargando","08-revisar-borde","09-dato-invalido","10-ficha-completa","11-exportar","12-vista-previa","13-verificar-descarga","14-ficha-incompatible","15-sin-escala"];
+const design=(w,n,cam)=>{
+const p=cam.pieces, a=[], x=w-408,L=264,C=(L+x)/2,wd=x-L, old=n===1, load=n===7,conf=n===8,invalid=n===9,done=n===10,empty=old||load||invalid||n===11||conf||n===14||n===15,partial=n===2,filled=!empty&&!partial,review=n===12||n===11,exporting=n===11
+const ink='#F7F7F3',sub='#B9C8CF',muted='#9FB2BB',accent='#FFA578',warm='#FAF8F3',panel='#19242C',deep='#111C24',board='#202D35',rule='#394D58',warn='#FFDA78',gold='#362F21',red='#FFB4B3',dark='#242824',mono='IBM Plex Mono',sans='IBM Plex Sans',serif='Lora'
+let group='Cabecera'
+const box=(x,y,w,h,fill,r=0,stroke='',name='Fondo')=>a.push({k:'r',x,y,w,h,fill,r,stroke,group,name})
+const t=(x,y,str,sz=15,fill=ink,b=500,align='start',font=sans)=>a.push({k:'t',x,y,str,sz,fill,b,align,font,group,name:str})
+const path=(x,y,d,col,width=1.7,fill='none',name='Trazo')=>a.push({k:'p',x,y,d,col,width,fill,group,name})
+const line=(x,y,w,h=1,c=rule)=>box(x,y,w,h,c,0,'','Separador')
+const icons={arrow:'M4 12H20M13 5L20 12 13 19',back:'M20 12H4M11 5L4 12 11 19',down:'M6 9L12 15 18 9',save:'M4 3H16L21 8V21H3V3H4ZM8 3V9H16V3M8 21V14H16V21',check:'M4 12L10 18 20 6',warn:'M12 3L22 21H2ZM12 9V14M12 17V17.2',dot:'M15 12A3 3 0 1 0 9 12A3 3 0 1 0 15 12',clock:'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 7V12L16 14',doc:'M5 2H15L20 7V22H5ZM14 2V8H20M9 12H16M9 16H15',export:'M4 14V20H20V14M12 15V3M7 8L12 3 17 8',undo:'M4 12L9 7M4 12L9 17M4 12H14Q20 12 20 18',close:'M5 5L19 19M5 19L19 5',print:'M6 8V2H18V8M6 17H2V8H22V17H18M6 13H18V22H6ZM18 10H19',alert:'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 7V13M12 16V16.3'}
+const ic=(name,x,y,c=sub)=>path(x,y,icons[name],c,1.75,'none',name)
+const btn=(x,y,w,str,kind='line',ico='')=>{const c=kind==='main'?dark:kind==='warm'?dark:kind==='link'?accent:kind==='off'?muted:ink;box(x,y,w,40,kind==='main'?accent:kind==='warm'?warm:kind==='off'?board:panel,8,kind==='line'?'#607784':kind==='warm'?'#92978D':'',str);if(ico)ic(ico,x+12,y+8,c);t(x+w/2+(ico?14:0),y+26,str,15,c,600,'middle')}
+const note=(x,y,w,title,desc,kind='warn')=>{let c=kind==='error'?red:kind==='warn'?warn:ink;box(x,y,w,72,kind==='error'?'#43272B':kind==='warn'?gold:'#253842',8,kind==='error'?'#92545A':kind==='warn'?'#786339':rule);ic(kind==='error'?'alert':kind==='warn'?'warn':'check',x+16,y+14,c);t(x+52,y+29,title,16,c,600);t(x+52,y+53,desc,14,ink,400)}
+const shape=(i,cx,cy,maxw,maxh,sel=false,edge=-1)=>{
+ let f=p[i],s=Math.min(maxw/f.w,maxh/f.h),x0=cx-f.w*s/2,y0=cy-f.h*s/2
+ let pts=f.nodes.map(([u,v])=>[+(u*s).toFixed(2),+(v*s).toFixed(2)])
+ path(x0,y0,'M'+pts.map(z=>z.join(' ')).join('L')+'Z',sel?accent:'#B5CAD3',maxw>100?2:1.3,sel?'#523B34':'#324650',f.label)
+ if(edge>=0){let r=pts[edge],q=pts[(edge+1)%pts.length];path(x0,y0,'M'+r.join(' ')+'L'+q.join(' '),accent,5);[r,q].forEach(([u,v],j)=>{box(x0+u-5,y0+v-5,10,10,warm,5,accent);t(x0+u+(j?15:-15),y0+v-13,''+(edge+1+j),14,accent,600,'middle',mono)})}
+}
+box(0,0,w,900,panel);box(0,0,w,72,warm);t(24,45,'Hilván',26,dark,700,'start',serif);line(128,16,1,40,'#D3D5CF');ic('back',152,24,dark);t(184,42,'Mesa',15,dark,600);line(248,16,1,40,'#D3D5CF');t(272,33,'Campera de entrenamiento',17,dark,600);t(272,54,'Genérico.dxf',13,'#545E58',400,'start',mono)
+box(552,16,80,40,warm,8,'#92978D');t(568,42,'cm',15,dark,600);ic('down',600,24,dark)
+let status=({1:'Proyecto anterior',2:'Cambios sin guardar',3:'Cambios sin guardar',4:'Guardando…',5:'Proyecto guardado',6:'Error al guardar',7:'Abriendo proyecto…',8:'Revisión pendiente',9:'Revisá la cantidad',10:'Proyecto guardado',11:'Sin cambios',12:'Proyecto guardado',13:'Verificá la descarga',14:'Ficha sin abrir',15:'Sin escala'})[n]
+let clean=[1,5,10,11,12].includes(n)
+t(w-328,42,status,14,clean?'#414F48':'#903E1B',600,'end')
+btn(w-312,16,136,load||n===4?'Esperá…':n===14?'Guardar copia':'Guardar','warm','save');ic('export',w-144,24,'#525C54');t(w-112,42,'Exportar',15,'#454D48',600)
+group='Navegación'
+line(0,151,w);t(24,121,exporting?'Exportar copia':'Ficha técnica',25,ink,600,'start',serif)
+if(!exporting){for(let [i,name] of ['Datos del taller','Vista previa'].entries()){let xx=L+24+i*152,sel=i===(review?1:0);t(xx,120,name,16,sel?accent:sub,600);if(sel)line(xx,149,i?96:120,3,accent)}
+ if(!load&&n!==14){let label=done?'7 de 7 completas':(filled?'6 de 7 pendientes':'7 de 7 pendientes');t(w-248,119,label,15,done?sub:warn,600,'end');btn(w-224,92,200,done?'Imprimir o PDF':'Próximo pendiente',done?'line':'line',done?'print':'arrow')}}
+const bottom=(msg,tag='Borrador · No usar para corte')=>{group='Estado de la ficha';box(0,844,w,56,deep);line(0,844,w);ic('warn',24,860,warn);t(56,878,tag,14,warn,600);t(w-24,878,msg,14,sub,500,'end')}
+const list=()=>{group='Piezas';line(L-1,152,1,692);t(24,195,'Piezas',19,ink,600,'start',serif);t(L-24,195,'07',14,sub,500,'end',mono)
+p.forEach((piece,i)=>{let y=216+80*i,ok=done||(!i&&filled);if(!i)box(12,y,240,72,'#47342F',8,'#AB7155');shape(i,42,y+36,34,48,i===0);t(72,y+29,piece.label,15,!i?accent:ink,600);t(72,y+52,ok?'Completa':!i&&conf?'Revisar':!i&&partial?'En edición':'Pendiente',14,sub,400);ic(ok?'check':conf&&!i?'warn':'dot',212,y+24,ok?accent:warn)})
+line(24,788,216);t(24,819,'Capa 1',14,sub);t(240,819,'7 contornos',14,sub,500,'end')}
+if(n===14){
+ group='Recuperación';box(0,152,w,692,board)
+ const u=w/2-360;box(u,288,720,384,panel,12,rule)
+ ic('alert',u+40,328,red);t(u+80,350,'No se pudo abrir la ficha del taller',23,ink,600,'start',serif)
+ t(u+40,407,'Esta versión de Hilván no reconoce los datos de la ficha.',17,ink)
+ t(u+40,439,'El molde se abrió sin aplicar esos datos.',17,ink)
+ line(u+40,472,640)
+ t(u+40,516,'Conservá el archivo original. Si seguís trabajando, guardá una copia',16,sub)
+ t(u+40,543,'para no perder la información anterior.',16,sub)
+ btn(u+40,592,200,'Volver a la mesa','line','back');btn(u+440,592,240,'Guardar una copia','main','save')
+ bottom('No se sobrescribió el original.');return a}
+if(load){
+ group='Carga de la ficha';box(0,152,w,692,board);box(24,176,w-48,72,panel,8);ic('clock',48,200,accent);t(88,207,'Abriendo los datos del taller…',17,ink,600);t(88,230,'Verificando la escala y los bordes de cada pieza.',14,sub)
+ for(let i=0;i<7;i++){let y=272+i*72;box(24,y,48,48,'#31434D',8);box(88,y+4,152,14,'#31434D',6);box(88,y+28,96,10,'#31434D',4)}
+ box(280,272,w-760,536,panel,12);box(w-456,272,432,536,panel,12);for(let i=0;i<5;i++){box(w-424,304+i*96,152,12,rule,5);box(w-424,330+i*96,368,38,board,6)}
+ bottom('Todavía no se aplicó ningún dato.');return a}
+if(exporting){
+ group='Control antes de exportar';box(0,152,w,692,board)
+ let u=w/2-460;box(u,192,920,608,panel,16,rule)
+ t(u+40,253,'Campera de entrenamiento',24,ink,600,'start',serif);t(u+40,282,'7 contornos   ·   Capa 1   ·   Escala de la copia',15,sub)
+ note(u+40,320,840,'Quedan datos del taller por completar','7 de 7 piezas pendientes  ·  181 bordes sin margen informado')
+ t(u+40,439,'Delantero x2',17,ink,600);t(u+40,467,'Faltan cantidad de corte, hilo, piquetes y 42 márgenes.',15,sub)
+ btn(u+40,492,224,'Revisar pendientes','main','arrow')
+ line(u+40,568,840);t(u+40,612,'Si seguís con el borrador',17,ink,600)
+ t(u+40,644,'El DXF o SVG conserva los contornos. Los márgenes informados no se suman al dibujo.',15,sub)
+ t(u+40,669,'Para conservar los datos del taller, guardá el proyecto editable.',15,sub)
+ btn(u+40,720,184,'Volver a la mesa','line','back');btn(u+624,720,256,'Continuar con el borrador','line')
+ bottom('Verificá las medidas con el modelista.');return a}
+if(review){
+ group='Vista previa de impresión';box(0,152,w,692,deep);let u=(w-1168)/2
+ box(u,184,768,660,warm,3);t(u+40,232,'HILVÁN    /    FICHA TÉCNICA',14,'#445047',600,'start',mono);t(u+728,232,'23/12/2026',14,'#445047',500,'end',mono)
+ t(u+40,278,'Campera de entrenamiento',26,dark,600,'start',serif);t(u+40,314,'Capa 1   ·   7 contornos   ·   Medidas en cm   ·   Dibujos sin escala',15,'#49524D')
+ t(u+40,348,'Borrador para el modelista. No usar para corte.',15,'#81441B',600);line(u+40,372,688,1,'#BAC0BA')
+ t(u+40,416,'Piezas y datos del taller',20,dark,600,'start',serif)
+ for(let i=0;i<3;i++){let y=440+i*128;shape(i,u+84,y+52,68,88);t(u+144,y+18,p[i].label,16,dark,600);t(u+144,y+44,['30,20 × 72,40 cm    ·    Perímetro 194,43 cm','60,40 × 72,40 cm    ·    Perímetro 251,44 cm','37,33 × 62,80 cm    ·    Perímetro 168,35 cm'][i],14,dark);t(u+144,y+69,i?'Cantidad, hilo y piquetes pendientes':'Cortar 2    ·    Hilo vertical    ·    Un piquete en el borde 2',14,dark)
+ t(u+144,y+92,i?'Márgenes pendientes':'Márgenes    1   0 cm     /     2–42   0,75 cm',14,dark);line(u+40,y+112,688,1,'#BAC0BA')}
+ let q=u+800;t(q,222,'Imprimir la ficha',22,ink,600,'start',serif);t(q,260,'La foto queda afuera del PDF.',15,sub);t(q,284,'Se incluyen las piezas y la revisión.',15,sub)
+ note(q,320,368,'6 piezas pendientes','139 márgenes pendientes')
+ btn(q,416,368,'Revisar pendientes','main','arrow');btn(q,472,368,'Imprimir borrador o guardar PDF','line','print')
+ t(q,564,'En la ventana de impresión, elegí',15,sub);t(q,588,'«Guardar como PDF» y desactivá los',15,sub);t(q,612,'encabezados y pies del navegador.',15,sub);bottom('Vista previa   ·   Sin foto');return a}
+list()
+group='Lienzo · Pieza 1';box(L,152,wd,692,board)
+let left=L+24,yy=328,cy=536
+if(n===13){note(left,176,wd-48,'Verificá la copia en Descargas','Confirmá que el archivo se descargó antes de cerrar.');btn(x-216,264,192,'Ya lo verifiqué','line','check')}
+else if(n===15)note(left,176,wd-48,'Falta calibrar la copia','Usá Medir en la mesa. El dibujo todavía no tiene escala.')
+else if(n===1)note(left,176,wd-48,'Este proyecto no tiene datos de taller','Podés completarlos y guardar una copia editable.')
+else if(n===6)note(left,176,wd-48,'No se pudo guardar el proyecto','Los datos siguen en esta sesión. Volvé a intentar.','error')
+else if(conf)note(left,176,wd-48,'Cambió el contorno del delantero','Revisá los datos anteriores antes de volver a usarlos.')
+else if(done)note(left,176,wd-48,'Datos del taller completos','7 piezas completas  ·  181 bordes informados','good')
+else if(n===5)note(left,176,wd-48,'Se guardó el proyecto con la ficha','Podés completar las otras 6 piezas más adelante.','good')
+else if(n===4){box(left,176,wd-48,72,'#263A44',8);ic('clock',left+16,199,accent);t(left+56,205,'Guardando el proyecto y la ficha…',17,ink,600);t(left+56,229,'Esperá antes de cerrar la mesa.',14,sub)}
+else note(left,176,wd-48,partial?'40 márgenes pendientes en el delantero':invalid?'Revisá la cantidad de corte':'Delantero completo',partial?'El borde 1 tiene 0 cm y el borde 9 tiene 0,75 cm.':invalid?'La cantidad tiene que ser un entero mayor que cero.':'6 piezas pendientes  ·  139 márgenes pendientes',invalid?'error':partial?'warn':'good')
+t(left,288,'Delantero x2',20,ink,600,'start',serif);if(n!==6&&n!==13)t(x-24,288,'Pieza 1   /   42 bordes',14,sub,500,'end',mono)
+for(let i=0;i<Math.floor((wd-64)/32);i++)for(let j=0;j<14;j++)if(Math.abs(left+16+i*32-C)>120)box(left+16+i*32,324+32*j,2,2,'#445660',1)
+shape(0,C,cy,224,416,false,empty?-1:8)
+if(!empty){
+ let x1=C+6;path(x1,340,'M0 0 L40 -22 H120',accent,1.4);t(x1+124,323,'Borde 9',14,accent,600);t(x1+124,345,'0,75 cm',14,ink,600,'start',mono)
+}
+t(C,cy+28,'Delantero x2',15,ink,600,'middle');t(C,cy+54,n===15?'Sin escala':'30,20 × 72,40 cm',13,sub,500,'middle',mono)
+line(left,776,wd-48);t(left,815,'Perímetro',14,sub);t(left+84,815,n===15?'Sin calibrar':'194,43 cm',14,ink,600,'start',mono)
+t(x-24,815,conf?'Por revisar':empty?'42 por informar':partial?'40 por informar':'42 márgenes informados',14,empty||partial?warn:sub,500,'end')
+group='Datos del taller';line(x,152,1,692);const u=x+24
+t(u,201,conf?'Revisar datos':'Datos de la pieza',21,ink,600,'start',serif)
+const field=(y,title,val,ph,arrow=false,bad=false)=>{t(u,y,title,15,ink,600);box(u,y+12,360,42,deep,7,bad?red:'#607783');t(u+14,y+39,val||ph,15,val?ink:muted,val?500:400);if(arrow)ic('down',u+320,y+21)}
+if(conf){
+ t(u,240,'La ficha anterior queda como referencia.',15,sub);t(u,265,'No se aplicó al contorno actual.',15,sub)
+ box(u,296,360,240,deep,8,rule);t(u+16,328,'Versión anterior',16,ink,600);line(u+16,348,328)
+ ;[['Cantidad de corte','2'],['Hilo','Vertical'],['Piquetes','Uno en el borde 2'],['Borde 1','0 cm'],['Bordes 2 a 42','0,75 cm']].forEach(([k,v],i)=>{t(u+16,382+i*32,k,14,sub);t(u+344,382+i*32,v,14,ink,600,'end')})
+ t(u,582,'Volvé a indicar los datos que correspondan',15,sub);t(u,607,'a esta pieza. El número de borde puede',15,sub);t(u,632,'haber cambiado.',15,sub)
+ btn(u,680,360,'Revisar pieza actual','main','arrow')
+}else{
+ field(240,'Cantidad de corte',invalid?'0':empty?'':'2','Pendiente',false,invalid)
+ if(old||n===15){t(u,322,'El nombre indica x2.',14,sub);t(u+360,322,'Usar 2',15,accent,600,'end')}
+ else if(invalid)t(u,322,'Ingresá un entero mayor que cero.',14,red,600)
+ else t(u,322,'Cantidad confirmada para esta pieza.',14,sub,400)
+ field(360,'Sentido del hilo',empty?'':'Vertical','Pendiente')
+ field(448,'Piquetes y posición',empty?'':'Uno en el borde 2','Pendiente')
+ line(u,528,360);t(u,565,'Márgenes de costura',18,ink,600);t(u+360,565,empty?'0 / 42':partial?'2 / 42':'42 / 42',14,sub,500,'end',mono)
+ field(604,'Borde',empty?'Todos los bordes':'9    ·    Punto 9 → 10','',true)
+ field(692,'Margen (cm)',empty?'':'0,75','Pendiente')
+ if(n===15)btn(u,768,360,'Volver a Medir','line','back');else if(partial)btn(u,768,360,'Copiar a los 40 bordes pendientes','line')
+ else if(n===3)btn(u,768,360,'Deshacer relleno de márgenes','line','undo')
+ else{t(u,777,empty?'Dejá el campo vacío si falta el dato.':'Borde 1 sin margen (0 cm).',14,sub);t(u,800,empty?'Usá 0 si el borde no lleva margen.':'Bordes 2 a 42 con 0,75 cm.',14,sub)}
+}
+bottom(done?'Revisá la muestra con el modelista.':n===6?'No cierres la mesa hasta guardar.':conf?'Datos anteriores sin aplicar.':(empty?'181':partial?'179':'139')+' bordes sin margen informado   ·   Los márgenes no cambian el contorno.')
+if(n===6){group='Recuperación';btn(x-216,264,192,'Volver a intentar','line','save')}
+return a
+};
+const svg=(w,a)=>{const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="900" viewBox="0 0 '+w+' 900">'+a.map(o=>o.k==='r'?'<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" fill="'+o.fill+'" rx="'+o.r+'" '+(o.stroke?'stroke="'+o.stroke+'"':'')+'/>':o.k==='p'?'<path transform="translate('+o.x+' '+o.y+')" d="'+o.d+'" stroke="'+o.col+'" stroke-width="'+o.width+'" stroke-linejoin="round" stroke-linecap="round" fill="'+o.fill+'"/>':'<text x="'+o.x+'" y="'+o.y+'" fill="'+o.fill+'" font-family="'+o.font+'" font-size="'+o.sz+'" font-weight="'+o.b+'" text-anchor="'+o.align+'">'+esc(o.str)+'</text>').join('')+'</svg>'};
+const estado=document.getElementById('estado'), ancho=document.getElementById('ancho');
+states.forEach((s,i)=>estado.add(new Option(s.replaceAll('-',' '),i+1)));
+function mostrar(){let w=Number(ancho.value);document.getElementById('vista').innerHTML=svg(w,design(w,+estado.value,cam))}
+estado.onchange=ancho.onchange=mostrar;
+for(const [id,delta] of [['prev',-1],['next',1]])document.getElementById(id).onclick=()=>{estado.selectedIndex=(estado.selectedIndex+delta+states.length)%states.length;mostrar()};
+mostrar();
+</script></html>

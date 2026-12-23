@@ -7,59 +7,17 @@ function writePreference(key,value){
  catch{message('El navegador solo permite recordar esta preferencia durante la sesión.')}
 }
 // El tema se aplica en la raíz. No se redibuja la mesa ni se toca el proyecto.
-function setupTheme(){
- const main=$('themeToggle'),follow=$('followSystem'),buttons=[main];
- // Los diálogos nativos dejan inerte la cabecera. Reutilizar la misma acción.
- for(const dialog of document.querySelectorAll('dialog')){
-  const button=main.cloneNode(true);
-  button.removeAttribute('id');
-  const close=dialog.querySelector('button');
-  close.before(button);
-  buttons.push(button)
- }
- function update(){
-  const action=viewTheme.dark?'Activar modo claro':'Activar modo nocturno';
-  for(const button of buttons){
-   button.title=action;
-   button.setAttribute('aria-label','Tema · '+action)
-  }
-  const command=$('commandResults').querySelector('.themeCommand');
-  if(command)command.textContent='Tema · '+action;
-  follow.setAttribute('aria-pressed',String(viewTheme.automatic));
-  $('themeMode').textContent=viewTheme.automatic?'Automático':viewTheme.dark?'Nocturno':'Claro'
- }
- let timer;
- const notice=document.createElement('div');
- notice.className='themeNotice';
- notice.setAttribute('role','status');
- function choose(value,button){
-  const saved=viewTheme.choose(value);
-  update();
-  clearTimeout(timer);
-  notice.remove();
-  if(!saved){
-   (button.closest('dialog[open]')||document.body).append(notice);
-   notice.textContent='No se pudo guardar el tema. Se mantiene hasta cerrar o recargar esta pestaña.';
-   timer=setTimeout(()=>notice.remove(),6500)
-  }
- }
- for(const button of buttons){
-  // Un clic no debe confirmar el número en edición por pérdida del foco.
-  button.addEventListener('mousedown',event=>{
-   if(event.button===0&&document.activeElement?.matches('input,textarea,select,[contenteditable]'))event.preventDefault()
-  });
-  button.onclick=()=>choose(viewTheme.dark?'light':'dark',button)
- }
- follow.onclick=()=>choose(null,follow);
- viewTheme.listen(update);
- update()
-}
-if(document.documentElement)setupTheme();
+
 
 let viewUnit=readPreference('unit','cm')==='mm'?'mm':'cm';
-$('displayUnit').value=viewUnit;
+$('deskUnit').value=$('displayUnit').value=viewUnit;
+$('deskUnit').onchange=()=>{
+ $('displayUnit').value=$('deskUnit').value;
+ $('displayUnit').onchange()
+};
 $('displayUnit').onchange=()=>{
  viewUnit=$('displayUnit').value==='mm'?'mm':'cm';
+ $('deskUnit').value=viewUnit;
  writePreference('unit',viewUnit);
  if($('measurements').open){
   const scroll=$('measureScroll'),{scrollTop,scrollLeft}=scroll;

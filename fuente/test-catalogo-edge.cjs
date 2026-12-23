@@ -89,9 +89,9 @@ const {chromium}=require('playwright-core');
    themes.add(theme);
    assert.equal(await outline.getAttribute('stroke'),'var(--error)');
    assert.equal(await outline.evaluate(el=>getComputedStyle(el).stroke),colors[theme]);
-   await page.locator('#themeToggle').tap()
+   await page.emulateMedia({colorScheme:'light'})
   }
-  assert.equal(themes.size,2);
+  assert.deepEqual([...themes],['dark']);
   assert.deepStrictEqual(await page.evaluate(()=>saveState()),warning);
   await page.evaluate(()=>openReview());
   await page.locator('#accessoryReview summary').tap();

@@ -6,8 +6,10 @@ let seamIndex=0,legacy=false,materialRevision=0;
 let saveNotice='',exportBusy=false,cleanState=null,pendingProject=null;
 // Estado de la ventana. No forma parte del JSON ni del historial de geometría.
 let fileSession={};
-function recordOpening(file,format){
+function recordOpening(file,project){
+ const {format}=project;
  fileSession.opened=format;
+ if(!workshop.restore(project))fileSession.protectOriginal=file.name||true;
  const target=saveState().format;
  fileSession.conversion=format!==target;
  confirmProject(false);
@@ -20,6 +22,7 @@ function editionKey(){
  return {photo,body:JSON.stringify(pattern?data:{...data,source})}
 }
 function confirmProject(saved=true){
+ if(saved&&fileSession.protectOriginal)fileSession.copySaved=true;
  cleanState={...editionKey(),notice:saved?'saved':''};
  fileSession.issue='';pendingProject=null;
  dirty=false;saveNotice=cleanState.notice
@@ -36,26 +39,33 @@ function showSaveState(){
  const session=fileSession,notice=session.issue;
  $('confirmDownload').hidden=!waiting;
  $('save').disabled=!!session.busy;
- const warn=!!(dirty||waiting||notice);
+ const protectedCopy=session.protectOriginal&&!session.copySaved;
+ const warn=!!(dirty||waiting||notice||protectedCopy);
  $('saveStatus').classList.toggle('pending',warn);
- const brief=waiting?'Verificá el JSON en Descargas.':dirty&&params?'Cambios sin guardar':
-  saveNotice==='saved'?'Edición guardada':saveNotice==='opened'?'Reabierta · '+session.opened:'';
- const scaleNote=saveNotice&&sharedAdsScale()?' El JSON no incluye la escala del lote.':'';
+ const brief=waiting?'Verificá la descarga del proyecto.':dirty&&params?'Cambios sin guardar':
+  saveNotice==='saved'?'Edición guardada':saveNotice==='opened'?'Proyecto abierto':'';
+ const scaleNote=saveNotice&&sharedAdsScale()?' El proyecto no incluye la escala del lote.':'';
  const previous=saveNotice==='saved'?'Sigue vigente el guardado anterior':brief;
- const info=session.busy?'Guardando edición…':notice?[notice,previous].filter(Boolean).join(' · '):brief;
+ const info=session.busy?'Guardando edición…':notice?[notice,previous].filter(Boolean).join(' · '):
+  protectedCopy&&!waiting?'Ficha incompatible · Guardá una copia':brief;
  $('saveStatus').textContent=info+scaleNote;
+ $('sampleSaveStatus').textContent=info||'Sin cambios';
+ $('sampleSaveStatus').classList.toggle('pending',warn);
+ $('sampleConfirmDownload').hidden=!waiting;
+ $('sampleSave').disabled=!!session.busy||($('sampleDialog').open&&sampleSheet.invalid());
+ $('sampleSave').textContent=protectedCopy?'Guardar copia':'Guardar';
  $('fileProgress').textContent=(info||'Sin cambios pendientes')+scaleNote;
  $('fileProgress').classList.toggle('pending',warn);
- $('save').title='Guardar edición JSON · Ctrl + S'+(currentPhoto?(pattern?.sleeve?' · Foto sólo en la sesión':' · Incluye la foto'):'')
+ $('save').title='Guardar proyecto · Ctrl + S'+(currentPhoto?(pattern?.sleeve?' · Foto sólo en la sesión':' · Incluye la foto'):'')
 }
 function refreshFileMenu(){
  if(!deskB||!params)return;
  const {format,photo}=saveState(),source=fileSession.opened;
- $('fileFormat').textContent=source&&source!==format?source+' → '+format:'Edición · '+format;
- $('fileContext').textContent='Guardar proyecto crea un JSON '+(photo?'con foto.':currentPhoto?'sin la foto de sesión.':'sin foto.')+
+ $('fileFormat').textContent='Proyecto editable';
+ $('fileContext').textContent='Guardá una copia editable '+(photo?'con foto.':currentPhoto?'sin la foto de sesión.':'sin foto.')+
   (pattern?' Mis moldes conserva sólo la base original.':'')+
   (source&&source!==format?' Guardá una copia aparte para conservar el archivo anterior.':'')+
-  (sharedAdsScale()?' La escala compartida queda fuera del JSON.':'')
+  (sharedAdsScale()?' La escala compartida queda fuera del proyecto.':'')
 }
 function markEdited(){
  fileSession.issue='';
@@ -69,6 +79,7 @@ $('confirmDownload').onclick=()=>{
  if(deskB)stage.focus({preventScroll:true})
 };
 const lastSnap=()=>({
+ workshopIds:workshop.snapshot(),
  catalog,legacy,photo:currentPhoto,observation,preferred,origin,comparison,example,
  description:$('desc').textContent,cloud:$('desc').dataset.cloud,params:copy(params),
  ops:copy(ops),mm,originalCalibration,piece,idx,handle,selected,base:$('base').value,mark:copy(mark),
@@ -142,6 +153,7 @@ function revert(redo){
  if(currentPhoto!==s.photo||observation!==s.observation){resetReading();displayPhoto(s.photo)}
  showExample(s.example);$('desc').dataset.cloud=s.cloud||'';$('desc').textContent=s.description;
  ({legacy,params,ops,mm,originalCalibration,piece,idx,handle,selected,mark,observation,preferred,origin,comparison}=s);useCatalog(s.catalog);$('base').value=s.base;
+ workshop.resume(s.workshopIds);
  tool=mark.length?'measure':'point';mode='new';pendingProject=null;lastChange=null;
  if(pattern){
   dxfFit=s.dxfFit;
@@ -227,7 +239,7 @@ function precisionPanel(){
  const outline=ns.reduce((sum,_,i)=>sum+lengthOf(ns,i),0);
  const metrics=document.createElement('div');
  metrics.className='boxSize';
- metrics.textContent=boxLabel+' · Perímetro ≈ '+length(outline);
+ metrics.textContent=(tool==='move'?ns.length+' puntos':boxLabel)+' · Perímetro ≈ '+length(outline);
  if(tool==='move'){
   panel.innerHTML='<details id="moveBy"><summary>Desplazar por distancia</summary><div class="deltaFields">'+
    ['X','Y'].map((axis,i)=>'<label>Δ'+axis+' <input type="number" step="any" value="0" id="moveBy'+i+'"></label>').join('')+
@@ -317,6 +329,10 @@ function inspector(){
   };return
  }
  if(tool==='add'||tool==='pan'||tool==='move'){
+  if(deskB&&tool==='move'){
+   boxEl.innerHTML='<strong>'+label+'</strong>';
+   return
+  }
   boxEl.innerHTML='<strong>'+label+'</strong><span>'+({add:'Elegí un tramo para agregar un punto sin deformar la curva.',pan:'Arrastrá el fondo para desplazarte. La rueda acerca y aleja.',move:'Arrastrá una pieza para moverla. Elegí Puntos para modificar el borde.'})[tool]+'</span>';return
  }
  const v=ns[idx][handle],isPoint=handle==='p';
@@ -446,7 +462,7 @@ function draftDimensions(bounds,base,others){
   const transform=vertical?'translate('+axis+' '+end+') rotate(-90)':'translate('+start+' '+axis+')';
   return '<g data-dimension="'+key+'" pointer-events="none" transform="'+transform+'">'+
    '<path d="M0 -7V7 M0 0H'+length+' M6 -3L0 0l6 3 M'+length+' -7v14 M'+(length-6)+' -3l6 3 -6 3" fill="none" stroke="var(--measure)" stroke-width="1.15"/>'+
-   '<text x="'+length/2+'" y="4" text-anchor="middle" font-size="12" font-weight="600" paint-order="stroke" stroke="var(--deep)" stroke-width="5" stroke-linejoin="round" fill="var(--measure)">'+label+'</text></g>'
+   '<text x="'+length/2+'" y="4" text-anchor="middle" font-size="13" font-weight="600" paint-order="stroke" stroke="var(--deep)" stroke-width="5" stroke-linejoin="round" fill="var(--measure)">'+label+'</text></g>'
  }
  return dimension('w',l,r,[t-21,b+21])+dimension('h',t,b,[l-21,r+21])
 }
@@ -494,8 +510,8 @@ function redesk(live=false){
    for(let sign of [-1,1])for(let f of [-1,1])out+=line([xg,y+sign*dh],[xg+f*3/u,y+sign*(dh-6/u)],color);
   }
   const label=pieceLabel(s);
-  if(b.w*u>Math.max(56,label.length*6)&&b.h*u>21){
-   const size=clamp(Math.min(b.w*u/Math.max(10,label.length*.7),b.h*u*.44),10,16);
+  if(b.w*u>Math.max(56,label.length*7)&&b.h*u>21){
+   const size=clamp(Math.min(b.w*u/Math.max(10,label.length*.7),b.h*u*.44),13,16);
    out+=text(x,pattern?y+size*.33/u:y,label,act?'var(--ink)':'var(--ink)',size)
   }
   if(!pattern&&b.h*u>98&&b.w*u>111)out+=text(x,y+19/u,'P'+String(n+1).padStart(2,'0')+'   /   '+p.length+' pts','var(--ink)',10);
@@ -574,7 +590,7 @@ function redesk(live=false){
  stage.innerHTML=out+'</svg>';
  const help={seam:'Comparación de recorridos sin tolerancias ni embebido. '+(mm?'Escala de referencia.':'u = unidades de dibujo. Medí para calibrar.'),point:'Arrastrá un cuadrado o un tirador naranja. Rueda para acercar.',add:'Tocá el borde para dividir el tramo.',pan:'Arrastrá para desplazar la mesa.',move:'Arrastrá el interior de la pieza.',measure:'Elegí dos puntos para medir en línea recta.'};
  $('status').textContent=mode==='base'?'Original · Solo lectura':(mode==='both'?'Naranja punteado = original. ':'')+help[tool];
- if(pattern&&mode==='new'&&tool==='move')$('status').textContent='Usá Ver pieza para acercar o Todas para volver al conjunto.';
+ if(pattern&&mode==='new'&&tool==='move')$('status').textContent=deskB?'':'Usá Ver pieza para acercar o Todas para volver al conjunto.';
  if(walking){
   $('status').textContent=(walkSlot<0?'Bordes sin ajuste por embebido.':walkStart?'Tocá el final del mismo borde.':'Tocá dos cuadrados o ingresá los números de punto.')+(dxfScale()?'':estimatedAds()?' Recorridos estimados en '+unit()+'.':' Sin escala. Usá Medir para calibrar.');
   if(!live)showWalks(all)
@@ -727,10 +743,10 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{if(params)redesk(true)});
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(params&&!drag)redesk(true)}).observe(stage);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-function safeSwitch(){return !dirty||confirm(saveNotice==='download'?'Verificá que el JSON esté en Descargas antes de dejar esta edición. ¿Continuar?':'Hay cambios sin guardar. ¿Descartarlos y continuar?')}
+function safeSwitch(){return !dirty||confirm(saveNotice==='download'?'Verificá que el proyecto esté en Descargas antes de salir. ¿Continuar?':'Hay cambios sin guardar. ¿Descartarlos y continuar?')}
 function exportControls(){
  $('reviewOpen').disabled=!params||!!drag;
- $('openExports').disabled=$('export').disabled=exportBusy||!params||!!drag;
+ $('fileExport').disabled=$('openExports').disabled=$('export').disabled=exportBusy||!params||!!drag;
  $('dxfCm').disabled=$('dxf').disabled=!dxfScale()||$('export').disabled
 }
 async function saveExport(unit){
@@ -760,12 +776,12 @@ $('dxfCm').onclick=()=>saveExport('cm');
 $('dxf').onclick=()=>saveExport('mm');
 $('export').onclick=()=>saveExport('svg');
 function saveState(){
- if(pattern)return patternState();
+ if(pattern)return workshop.attach(patternState());
  const b=catalog[selected];
  const data={format:'Hilvan3',legacy,observation,selected,params,ops,mm,comparison,photo:currentPhoto};
  if(!observation)data.manual=true;
- if(b.ops)return {...data,format:'Hilvan4',selected:0,source:baseFile(b.name,b,b.ops,b.mm)};
- return data
+ if(b.ops)return workshop.attach({...data,format:'Hilvan4',selected:0,source:baseFile(b.name,b,b.ops,b.mm)});
+ return workshop.attach(data)
 }
 function readState(d){
  if(!d||!['Hilvan1','Hilvan2','Hilvan3','Hilvan4'].includes(d.format)||![0,1,2].includes(d.selected))throw Error();

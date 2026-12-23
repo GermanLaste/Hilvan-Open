@@ -92,6 +92,12 @@ const {pathToFileURL}=require('node:url');
    assert(await page.isVisible('#controls input[data-adjustment=w0]'))
   };
   await interpret(answer);await capture('medidas-foto');
+  await page.click('#tools [data-tool=move]');
+  await click('photoExpand');
+  assert(await page.isHidden('#sizeWidth'));
+  assert(await page.isVisible('#metricWidth')&&await page.isVisible('#metricHeight'));
+  await click('photoExpand');
+  assert(await page.isVisible('#sizeWidth')&&await page.isVisible('#sizeHeight'));
   await click('shapeScope');await click('simpleCheck');await click('chat');
   await interpret({...answer,ajustes:{legWidth:3,legLength:-2}});
   assert.deepEqual(JSON.parse(await state()).tuning,{legWidth:3,legLength:-2});

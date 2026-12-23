@@ -107,7 +107,10 @@ const {pathToFileURL}=require('node:url');
    assert(await loc('scanJacket').isHidden());
    // Reproducir el resultado del detector de pose independientemente del color.
    await page.evaluate(()=>{photoScan={worn:true}});
-   await click('manualJacket');assert.match(await loc('jacketStatus').innerText(),/puesta/);
+   await click('manualJacket');
+   const status=await loc('jacketStatus').innerText();
+   assert.match(status,/Rodeá solo la campera/);
+   assert.doesNotMatch(status,/campera puesta/i);
    await loc('jacketMap').press('Enter');await loc('jacketMap').press('Escape');
    assert(await loc('localJacketResult').isHidden());
    await click('manualJacket');

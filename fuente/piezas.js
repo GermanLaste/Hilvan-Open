@@ -307,6 +307,7 @@ const pieceKit=(()=>{
    if(!part.kitId&&!part.localPocket)next.removed.push(name);
    const target=scene.find(p=>p.name!==name).name;
    remember(lastSnap());
+   workshop.retire(name);
    delete ops[name];
    if(marks)params.placements=params.placements.filter(m=>!uses(m));
    if(links)resetWalkBook(walkBook.filter(p=>!p.edges.some(uses)));

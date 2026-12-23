@@ -284,7 +284,12 @@ function openPattern(source,layer='',saved=null,referencePhoto='',fromHistory=fa
  if(drag||(!fromHistory&&(params||!referencePhoto)&&!safeSwitch()))return false;
  requestId++;
  // Al abrir una copia o deshacer un recorte el vaciado es transitorio.
+ const previousSession=fileSession;
  clear(true);
+ if(fromHistory){
+  workshop.carry(previousSession);
+  fileSession.protectOriginal=previousSession.protectOriginal
+ }
  pattern=nextPattern;
  pattern.pieceMode=saved?.format==='HilvanDXF3'&&!!pattern.shape.garment;
  dxfFit=fit;
@@ -547,7 +552,8 @@ async function writeDesign(body,type,file,folder,report=message,onSaved=null,isC
   }
   const handle=await window.showSaveFilePicker({suggestedName:file,id:folder});
   if(!isCurrent())return false;
-  if(original&&handle.name.toLowerCase()===original){
+  if((original&&handle.name.toLowerCase()===original)||
+   (fileSession.protectOriginal&&handle.name.toLowerCase()===String(fileSession.protectOriginal).toLowerCase())){
    report('Elegí un nombre diferente al del original para guardar la copia.');
    return false
   }
@@ -570,15 +576,22 @@ function designName(){
 }
 async function saveDesign(){
  const session=fileSession;
- if(drag||!params||session.busy)return;
+ if(drag||!params||session.busy||sampleSheet.invalid())return;
  const state=saveState(),body=JSON.stringify(state);
- if(new Blob([body]).size>32*1024*1024)return message('La edición supera el límite. Quitá la foto o elegí una más chica.');
+ const validSheet=workshop.valid(state);
+ if(!validSheet||new Blob([body]).size>32*1024*1024){
+  session.issue='No se pudo guardar';
+  session.error=!validSheet?'Revisá los datos de la ficha. La copia no se pudo validar.':'La edición supera el límite. Quitá la foto o elegí una más chica.';
+  showSaveState();return message(session.error)
+ }
  const change=session.conversion&&session.opened!==state.format;
- if(change&&!confirm('Abriste '+session.opened+'. La copia se guardará como '+state.format+'. Elegí otro nombre para conservar el archivo anterior. ¿Continuar?')){
+ const warning=session.protectOriginal&&!session.copySaved?'No se pudo leer la ficha anterior. Guardá el proyecto con otro nombre para conservar el original.':
+  change?'La copia se guardará con una versión distinta del proyecto. Elegí otro nombre para conservar el archivo anterior.':'';
+ if(warning&&!confirm(warning+' ¿Continuar?')){
   session.issue='Guardado cancelado';showSaveState();return
  }
  const current=()=>fileSession===session&&!!params;
- let file={name:designName()+(change?'-copia':'')+'-edicion.json',size:body.length,body,text:async()=>body};
+ let file={name:designName()+(change||session.protectOriginal?'-copia':'')+'-edicion.json',size:body.length,body,text:async()=>body};
  if(session.error&&$('alert').textContent===session.error)message('');
  session.busy=true;session.issue='';showSaveState();
  try{
@@ -1518,6 +1531,29 @@ $('backOriginal').onclick=()=>{
  restoreWalks([null,null]);
  draw();fitAll()
 };
+function checkWorkshopExport(){
+ const view=workshop.summary(),all=pattern&&!pattern.ads?workshop.summary(true):view;
+ const otherLayers=all.total!==view.total;
+ const pending=!!(all.missing||all.invalid&&!fileSession.copySaved);
+ $('exportPending').hidden=!pending;
+ $('exportOptions').hidden=pending;
+ if(!pending)return;
+ $('exportWarningTitle').textContent=all.invalid&&!fileSession.copySaved?'No se pudo leer la ficha del taller':'Faltan datos del taller';
+ $('exportMissing').textContent=all.missing+' de '+all.total+' piezas pendientes · '+all.edges+' bordes sin margen informado';
+ $('exportScope').hidden=!otherLayers;
+ $('exportScope').textContent='El DXF incluye todas las capas. El SVG incluye la capa actual, con '+view.missing+' pendientes.'+
+  (!view.missing?' Cambiá de capa para revisarlos.':'');
+ $('reviewPending').hidden=!view.missing
+}
+$('reviewPending').onclick=()=>{
+ $('exports').close();
+ openReview('samplePending')
+};
+$('continueDraft').onclick=()=>{
+ $('exportPending').hidden=true;
+ $('exportOptions').hidden=false;
+ ($('dxfCm').disabled?$('export'):$('dxfCm')).focus()
+};
 $('openExports').onclick=()=>{
  const shapes=currentShapes();
  const part=shapes.find(p=>p.name===piece)||shapes[0];
@@ -1553,6 +1589,7 @@ $('openExports').onclick=()=>{
   if(sizes.some(n=>n>maxEditPart)||sizes.reduce((s,n)=>s+n,0)>maxEditPoints)
    $('exportHelp').textContent+=' Por la cantidad de puntos, este DXF se abre solo en el visor de Hilván. Guardá la edición JSON para retocarlo.'
  }
+ checkWorkshopExport();
  $('exports').showModal()
 };
 $('closeExports').onclick=()=>$('exports').close();

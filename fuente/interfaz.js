@@ -52,22 +52,31 @@ function setDeskB(enabled,opening=false){
   move($('patternDetails'),grid,grid.firstChild);
   move($('reference'),grid,side);
   move($('inspector'),side,$('simpleDesk'));
-  move($('tools'),$('deskToolbar'));
-  move(editor.querySelector('.hud'),$('deskToolbar'))
+  move($('tools'),$('deskToolbar'),$('railPhoto'));
+  const header=$('actions').parentNode;
+  for(const id of ['patternTools','undo','redo'])move($(id),header,$('deskMore'));
+  move($('saveStatus'),$('actions'),$('save'));
+  const footer=editor.querySelector('.foot');
+  move(editor.querySelector('.deskLinks'),footer,footer.firstChild);
+  move($('deskPanels'),footer);
+  move($('viewSettings'),$('deskToolbar'));
+  const menu=$('deskMore').querySelector('div');
+  for(const id of ['pinPattern','catalogOpen','myPatterns'])move($(id),menu,$('fileChoices'));
+  if(!currentPhoto)foldReference(true)
  }else{
   while(deskSlots.length){
    const [node,parent,next]=deskSlots.pop();
    parent.insertBefore(node,next)
   }
-  if($('openExports').parentNode===$('fileChoices'))$('actions').insertBefore($('openExports'),$('save'));
+
   $('fileChoices').hidden=true
  }
  editor.classList.toggle('deskB',enabled);
  $('patternDetails').hidden=!enabled&&!pattern;
  $('deskPanels').hidden=$('deskToolbar').hidden=!enabled;
  $('deskB').setAttribute('aria-pressed',String(enabled));
- $('deskB').textContent=enabled?'Mesa anterior':'Mesa B';
- $('deskB').title=enabled?'Volver a la disposición anterior':'Volver a Mesa B con piezas a la izquierda';
+ $('deskB').textContent=enabled?'Paneles juntos':'Paneles separados';
+ $('deskB').title=enabled?'Agrupar las piezas y los ajustes':'Mostrar las piezas a la izquierda y los ajustes a la derecha';
  $('patternName').tabIndex=enabled?0:-1;
  deskPane('treeToggle',true);deskPane('sideToggle',true);
  if(!params||opening)return;
@@ -82,10 +91,16 @@ function setDeskB(enabled,opening=false){
  redesk(true);
  if(enabled)revealSelectedPart()
 }
+$('fileExport').onclick=()=>{
+ const menu=$('deskMore');
+ menu.open=false;
+ menu.querySelector('summary').focus();
+ $('openExports').click()
+};
 $('viewSettings').onclick=()=>{
  const open=$('editor').classList.toggle('viewOptions');
  $('viewSettings').setAttribute('aria-expanded',String(open));
- $('viewSettings').textContent=open?'Ver menos':'Más herramientas';
+ $('viewLabel').textContent=open?'Menos':'Más';
  redesk(true)
 };
 $('deskB').onclick=()=>{
@@ -107,14 +122,9 @@ function organizeDesk(){
  if(deskPattern!==pattern){deskPattern=pattern;deskPage='shape';$('workSide').scrollTop=0}
  $('deskB').hidden=!ready;
  const simple=ready&&!!pattern&&!completeDesk;
- // En la vista simple la cabecera oculta Exportar. Usar el mismo botón en Archivo.
- const output=$('openExports'),files=$('fileChoices');
- files.hidden=!deskB||!ready;
- if(deskB&&simple){
-  if(output.parentNode!==files)files.insertBefore(output,$('fileHelp'))
- }else if(output.parentNode===files)$('actions').insertBefore(output,$('save'));
+ $('fileChoices').hidden=!deskB||!ready;
  $('deskLayout').hidden=!ready||!pattern;
- $('deskLayout').textContent=completeDesk?'Vista simple':'Vista completa';
+ $('deskLayout').textContent=completeDesk?'Normal':'Avanzado';
  $('deskLayout').title=completeDesk?'Volver a la mesa por tareas':'Mostrar todas las herramientas de edición';
  $('deskLayout').setAttribute('aria-pressed',String(completeDesk));
  editor.classList.toggle('simple',simple);
@@ -342,6 +352,7 @@ function startTee(photo,index=1){
 $('teeStart').onclick=()=>startTee('');
 $('deskTee').onclick=()=>{if(!drag&&(!params||safeSwitch()))startTee(currentPhoto)};
 $('deskPhoto').onclick=()=>{if(photoAvailable())$('file').click()};
+$('railPhoto').onclick=()=>$('deskPhoto').click();
 $('deskCad').onclick=()=>{if(!drag)$('cadOpen').onclick()};
 $('deskRead').onclick=()=>{
  if(!currentPhoto||drag)return;
@@ -853,6 +864,16 @@ function download(body,type,file){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('save').onclick=()=>saveDesign();
+$('sampleSave').onclick=()=>saveDesign();
+$('sampleConfirmDownload').onclick=()=>{
+ $('confirmDownload').click();
+ if($('sampleConfirmDownload').hidden)$('sampleSave').focus()
+};
+$('sampleDialog').addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey||e.key.toLowerCase()!=='s')return;
+ e.preventDefault();
+ $('sampleSave').click()
+});
 $('fileOpen').onclick=()=>$('load').click();
 $('load').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(f)await loadProjectFile(f)
@@ -870,13 +891,13 @@ async function loadProjectFile(f){
  if(d?.format==='HilvanFicha1'||d?.format==='HilvanCambios1')throw Error('Para retomar el trabajo abrí la edición. Las propuestas se pegan en Modificar con IA → Respuesta.');
  if(['HilvanDXF1','HilvanDXF2','HilvanDXF3','HilvanDXF4','HilvanDXF5','HilvanDXF6','HilvanDXF7','HilvanDXF8','HilvanDXF9','HilvanADS1'].includes(d.format)){
   if(d.photo)await verifyPhoto(d.photo);
-  if(id===requestId&&openPattern(d.source,d.layer,d))recordOpening(f,d.format);
+  if(id===requestId&&openPattern(d.source,d.layer,d))recordOpening(f,d);
   return
  }
  const {obs,p,edits,factor,classic,source}=readState(d);
  if(d.photo!==''||obs&&d.comparison!==true)await verifyPhoto(d.photo);
  if(id!==requestId||drag||!safeSwitch())return;clear();useCatalog(source?[source]:demos);displayPhoto(d.photo);observation=obs;
- $('base').value=String(d.selected);ops=edits;mm=factor;legacy=classic;comparison=d.comparison===true;origin='Edición recuperada';$('desc').textContent=d.photo?'Se restauró el borrador guardado con su foto.':'Se restauró el borrador sin foto.';choose(p);fitAll();recordOpening(f,d.format);
+ $('base').value=String(d.selected);ops=edits;mm=factor;legacy=classic;comparison=d.comparison===true;origin='Edición recuperada';$('desc').textContent=d.photo?'Se restauró el borrador guardado con su foto.':'Se restauró el borrador sin foto.';choose(p);fitAll();recordOpening(f,d);
  if($('patterns').open)$('patterns').close();
  }catch(e){if(id===requestId)message('No se pudo abrir. '+(e instanceof SyntaxError||e instanceof TypeError||!e.message?'Elegí un DXF de texto o una edición de Hilván.':e.message))}
 };
@@ -970,7 +991,7 @@ $('importBases').onchange=async e=>{
 // En B las herramientas se activan. Guardar, restaurar, fijar y modificar
 // siempre requieren una segunda acción desde el buscador.
 const toolKeys={u:'seam',v:'point',i:'add',m:'move',h:'pan',d:'measure'};
-function toggleThemeCommand(){$('themeToggle').click()}
+
 function commandMatches(query){
  const list=[],home=$('editor').hidden;
  const needModel=!params&&'Primero abrí un molde o creá una remera.';
@@ -1007,8 +1028,8 @@ function commandMatches(query){
   list.push({name,route,aliases,run,reason,shortcut,action:action||run?.action||'Abrir'})
  };
  const photo=home?'photoStart':'deskPhoto';
- add('Catálogo','Barra superior','buscar bases prendas moldes',panel('catalogOpen'));
- add('Mis moldes','Barra superior','biblioteca guardados carpeta limpiar',panel('myPatterns'));
+ add('Catálogo',deskB?'Archivo':'Barra superior','buscar bases prendas moldes',panel('catalogOpen'));
+ add('Mis moldes',deskB?'Archivo':'Barra superior','biblioteca guardados carpeta limpiar',panel('myPatterns'));
  add('Calcar prenda','Referencia · Marcar','calco trazar contorno de foto curva',()=>{
   referenceControl('markPhoto')();
   if($('markTools').hidden)$('markPhoto').click();
@@ -1026,7 +1047,7 @@ function commandMatches(query){
  add('Mis bases','Archivo','importar guardar cargar base propia',panel('library'),needTee);
  add('Cambiar base de remera','Documento','automática entallada recta amplia',locate('base'),needTee);
  if(!home)add('Volver al inicio','Hilván','cerrar mesa',locate('homeButton'));
- add('Tema · '+$('themeToggle').title,'Barra superior','claro nocturno oscuro luz día noche preferencias',toggleThemeCommand,false,'Cambiar tema');
+
  add('Buscar herramienta','Barra superior','buscador comandos',panel('commandOpen'));
  add('Ayuda','Barra superior','guía visual instrucciones',panel('guide'));
  add('Guardar proyecto','Barra superior','descargar JSON copia',locate('save'),needModel);
@@ -1070,7 +1091,7 @@ function commandMatches(query){
  add('Rehacer','Documento','repetir',locate('redo'),needModel||!after.length&&'No hay cambios para rehacer.');
  for(const [id,name,alias] of [
   ['less','Alejar','zoom'],['more','Acercar','zoom'],
-  ['deskB',deskB?'Mesa anterior':'Mesa B','disposición'],['textSize','Agrandar el texto','tamaño de letra']
+  ['deskB',deskB?'Paneles juntos':'Paneles separados','disposición'],['textSize','Agrandar el texto','tamaño de letra']
  ])add(name,'Mesa',alias,locate(id),id!=='textSize'&&needModel);
  if(deskB){
   for(const [id,name] of [['treeToggle','Piezas'],['sideToggle','Inspector']])
@@ -1142,7 +1163,7 @@ function renderCommands(){
   for(const [tag,text] of [['strong',name],['small',route],['span',reason],['em',reason?'':action]]){
    if(!text)continue;
    const label=document.createElement(tag);label.textContent=text;button.append(label);
-   if(run===toggleThemeCommand&&tag==='strong')label.className='themeCommand'
+
   }
   if(shortcut){
    const key=document.createElement('kbd');key.textContent=shortcut;button.append(key)
@@ -1150,7 +1171,7 @@ function renderCommands(){
   if(reason)button.setAttribute('aria-disabled','true');
   else button.onclick=()=>{
    $('commandDialog').close();
-   if(photoFocus&&run!==toggleThemeCommand)setPhotoFocus(false);
+   if(photoFocus)setPhotoFocus(false);
    run()
   };
   results.append(button)

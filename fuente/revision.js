@@ -796,14 +796,28 @@ function openReview(task,added){
    (first||$('reviewFilters').querySelector('button'))?.focus()
   }
  };
+ function openSheet(result,fromExport){
+  const session=fileSession,review=$('reviewDialog');
+  if(review.open)review.close();
+  $('sampleDialog').addEventListener('close',()=>{
+   if(session!==fileSession||!params)return;
+   if(fromExport)$('openExports').click();
+   else{openReview(task);$('sampleOpen').focus()}
+  },{once:true});
+  sampleSheet.open(result);
+  showSaveState();
+  if(fromExport)sampleSheet.next()
+ }
  $('sampleOpen').onclick=()=>{
   const result=run();
-  if(result)sampleSheet.open(result);
+  if(result)openSheet(result,false);
   else $('reviewError').scrollIntoView({block:'nearest'})
  };
  openAccessories();tramos.open();
  settings.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('reviewRun').onclick()}};
- run();colorReview.review();seamFit.open();openCollarReview();jacketPilot.open();panelRepair.open();sleeveDesk.open();$('reviewDialog').showModal();
+ const result=run();
+ if(task==='samplePending'&&result)return openSheet(result,true);
+ colorReview.review();seamFit.open();openCollarReview();jacketPilot.open();panelRepair.open();sleeveDesk.open();$('reviewDialog').showModal();
  $('reviewDialog').scrollTop=0;
  if(!$('reviewAdded').hidden)$('reviewAdded').querySelector('button').focus()
 }

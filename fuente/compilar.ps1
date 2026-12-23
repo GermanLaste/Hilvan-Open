@@ -44,8 +44,10 @@ foreach($file in $extension){Copy-Item -LiteralPath "$dir/borrador/$file" -Desti
 Compress-Archive -LiteralPath "$t/borrador" -DestinationPath "$t/extension.zip"
 $zip=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$t/extension.zip"))
 $html=$html -replace '<li id="productFolder">.*?</li>',('<li><a download="Hilvan-extension.zip" href="data:application/zip;base64,'+$zip+'">Descargá la extensión (ZIP)</a> y extraé la carpeta <b>borrador</b> en un lugar permanente.</li>')
-$estilos=Get-Content -LiteralPath "$src\mesa.css" -Encoding utf8 -Raw
-$html=$html.Replace('<link rel="stylesheet" href="mesa.css">',"<style>$estilos</style>")
+foreach($hoja in 'tipografia.css','mesa.css'){
+ $estilos=Get-Content -LiteralPath (Join-Path $src $hoja) -Encoding utf8 -Raw
+ $html=$html.Replace(('<link rel="stylesheet" href="'+$hoja+'">'),"<style>$estilos</style>")
+}
 $html=$html.Replace("style-src 'self' 'unsafe-inline'","style-src 'unsafe-inline'")
 $inicio=$html.IndexOf('<!-- Fuentes locales -->')
 if($inicio -lt 0){throw 'Falta la entrada local de Hilván'}

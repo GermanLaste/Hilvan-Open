@@ -775,7 +775,7 @@ const photoDesign=(()=>{
    if(action==='cut')return 'La pieza se divide en dos sin agregar tela.';
    if(action==='gather')return 'La pieza se divide en dos. La parte '+zone+' lleva un '+gain+' % más de tela para recoger al coser.';
    return action==='volume'?'El '+dimension+' de toda la pieza aumenta un '+gain+' %.':
-    'El '+dimension+' aumenta poco a poco hasta un '+gain+' % más en el borde '+zone+'.'
+    'El '+dimension+' aumenta poco a poco hasta un '+gain+' % más en el borde '+(vertical?(first?'izquierdo':'derecho'):zone)+'.'
   }
   const changes=[];
   if(spec.front)changes.push('El frente se divide en 4 piezas, con una franja para fruncir.');

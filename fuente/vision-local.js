@@ -201,7 +201,7 @@ const localVision=(()=>{
   $('jacketSelection').hidden=!on;$('zoneReview').hidden=on;
   if(on){
    cursor=[.5,.5];map.tabIndex=0;map.style.cursor='crosshair';
-   $('jacketStatus').textContent=(found.view==='puesta'?'Campera puesta. ':'Vista parcial. ')+
+   $('jacketStatus').textContent=(found.view==='puesta'?'Campera detectada. ':'Vista parcial. ')+
     'Rodeá solo la campera. Dejá afuera manos, cara y pantalón. No marques franjas ni escudos como costuras.';
    map.focus()
   }else{
@@ -219,7 +219,7 @@ const localVision=(()=>{
   found={manual:true,view:photoScan?.worn?'puesta':'parcial',outline:[],tags:[],lines:[],regions:[],bands:0};
   if(path){found.outline=path;found.source='SAM 2'}
   showResult();selection(true);
-  if(path)$('jacketStatus').textContent='SAM 2 · '+(found.view==='puesta'?'Campera puesta. ':'Vista parcial. ')+'Revisá el contorno propuesto. No se ajustan proporciones.'
+  if(path)$('jacketStatus').textContent='SAM 2 · '+(found.view==='puesta'?'Campera detectada. ':'Vista parcial. ')+'Revisá el contorno propuesto. No se ajustan proporciones.'
  }
  function validateOutline(path){
   const pair=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1);

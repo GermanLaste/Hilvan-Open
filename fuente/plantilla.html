@@ -1,39 +1,9 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hilván · Mesa de moldería</title>
 <!-- Antes de cargar los estilos, también en la entrada autónoma. -->
 <script id="themeInit">
-const viewTheme=(()=>{
- const key='hilvan.view.theme',root=document.documentElement;
- const system=window.matchMedia?.('(prefers-color-scheme: dark)');
- let manual=null;
- try{
-  const value=JSON.parse(localStorage.getItem(key));
-  if(value==='light'||value==='dark')manual=value
- }catch{}
- function paint(){
-  root.dataset.theme=manual??(system?.matches?'dark':'light')
- }
- paint();
- return {
-  get automatic(){return manual===null},
-  get dark(){return root.dataset.theme==='dark'},
-  listen(update){
-   const changed=()=>{if(manual===null){paint();update()}};
-   if(system?.addEventListener)system.addEventListener('change',changed);
-   else system?.addListener?.(changed)
-  },
-  choose(value){
-   manual=value;
-   paint();
-   try{
-    if(manual===null)localStorage.removeItem(key);
-    else localStorage.setItem(key,JSON.stringify(value));
-    return true
-   }catch{return false}
-  }
- }
-})();
+document.documentElement.dataset.theme='dark';
 </script>
 <style>
 /* El atributo data-theme es la única elección visual. Ningún color se serializa. */
@@ -353,20 +323,48 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 @media(max-width:1140px){header{height:auto;flex-wrap:wrap;padding-block:7px}#homeButton:after{display:none}#actions{flex-wrap:wrap}}
 @media(max-width:650px){.catalogHead{position:static;padding:15px}#presetSearch{order:3;width:100%}#presetGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}#presetGrid button{min-width:0}#presetGrid svg{padding:6px;height:94px}#presetGrid strong{font-size:13px}#presetGrid span{font-size:11px}}
 </style>
+<link rel="stylesheet" href="tipografia.css">
 <link rel="stylesheet" href="mesa.css">
+<svg hidden aria-hidden="true" width="0" height="0">
+  <symbol id="hv-save" viewBox="0 0 24 24"><path d="M4 3 L16 3 L21 8 L21 20 L3 20 L3 3 Z M7 3 L7 9 L16 9 L16 3 M7 20 L7 14 L17 14 L17 20"/></symbol>
+  <symbol id="hv-check" viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6"/></symbol>
+  <symbol id="hv-review" viewBox="0 0 24 24"><path d="M9 4 L5 4 Q4 4 4 6 L4 20 Q4 21 6 21 L18 21 Q20 21 20 19 L20 6 Q20 4 18 4 L15 4 M9 2 L15 2 L15 6 L9 6 Z M8 13 L11 16 L16 10"/></symbol>
+  <symbol id="hv-export" viewBox="0 0 24 24"><path d="M12 3 L12 15 M7 8 L12 3 L17 8 M4 13 L4 20 L20 20 L20 13"/></symbol>
+  <symbol id="hv-down" viewBox="0 0 24 24"><path d="M6 9 L12 15 L18 9"/></symbol>
+  <symbol id="hv-right" viewBox="0 0 24 24"><path d="M9 6 L15 12 L9 18"/></symbol>
+  <symbol id="hv-left" viewBox="0 0 24 24"><path d="M15 6 L9 12 L15 18"/></symbol>
+  <symbol id="hv-undo" viewBox="0 0 24 24"><path d="M9 5 L3 11 L9 17 M3 11 L14 11 Q21 11 21 18"/></symbol>
+  <symbol id="hv-redo" viewBox="0 0 24 24"><path d="M15 5 L21 11 L15 17 M21 11 L10 11 Q3 11 3 18"/></symbol>
+  <symbol id="hv-move" viewBox="0 0 24 24"><path d="M12 2 L12 22 M2 12 L22 12 M8 6 L12 2 L16 6 M8 18 L12 22 L16 18 M6 8 L2 12 L6 16 M18 8 L22 12 L18 16"/></symbol>
+  <symbol id="hv-points" viewBox="0 0 24 24"><path d="M2 16 L7 16 L7 21 L2 21 Z M17 3 L22 3 L22 8 L17 8 Z M5 16 C6 9 10 6 17 5 M5 15 L5 4 L12 4"/></symbol>
+  <symbol id="hv-measure" viewBox="0 0 24 24"><path d="M2 15 L15 2 L22 9 L9 22 Z M6 11 L9 14 M10 7 L12 9 M14 3 L17 6"/></symbol>
+  <symbol id="hv-seams" viewBox="0 0 24 24"><path d="M3 3 C10 8 10 16 3 21 M21 3 C14 8 14 16 21 21 M12 3 L12 6 M12 10 L12 14 M12 18 L12 21"/></symbol>
+  <symbol id="hv-hand" viewBox="0 0 24 24"><path d="M7 13 L7 6 Q9 3 11 6 L11 12 M11 6 L11 4 Q13 1 15 4 L15 12 M15 6 Q17 3 18 6 L18 13 M18 9 Q21 6 21 10 L21 15 Q20 22 14 22 Q9 22 6 18 L2 12 Q3 9 7 13"/></symbol>
+  <symbol id="hv-plus" viewBox="0 0 24 24"><path d="M4 12 L20 12 M12 4 L12 20"/></symbol>
+  <symbol id="hv-minus" viewBox="0 0 24 24"><path d="M4 12 L20 12"/></symbol>
+  <symbol id="hv-fit" viewBox="0 0 24 24"><path d="M3 9 L3 3 L9 3 M15 3 L21 3 L21 9 M21 15 L21 21 L15 21 M9 21 L3 21 L3 15"/></symbol>
+  <symbol id="hv-alert" viewBox="0 0 24 24"><path d="M11 4 Q12 2 13 4 L22 20 L2 20 Z M12 9 L12 13 M12 16 L12 17"/></symbol>
+  <symbol id="hv-shirt" viewBox="0 0 24 24"><path d="M8 3 Q12 10 16 3 L22 6 L20 12 L17 11 L17 21 L7 21 L7 11 L4 12 L2 6 Z"/></symbol>
+  <symbol id="hv-layers" viewBox="0 0 24 24"><path d="M2 7 L12 2 L22 7 L12 12 Z M2 12 L12 17 L22 12 M2 17 L12 22 L22 17"/></symbol>
+  <symbol id="hv-tune" viewBox="0 0 24 24"><path d="M3 7 L8 7 M12 7 L21 7 M3 17 L13 17 M17 17 L21 17 M8 4 L12 4 L12 10 L8 10 Z M13 14 L17 14 L17 20 L13 20 Z"/></symbol>
+  <symbol id="hv-reset" viewBox="0 0 24 24"><path d="M3 10 C5 -1 21 1 21 12 C21 21 9 25 4 17 M3 4 L3 10 L9 10"/></symbol>
+  <symbol id="hv-search" viewBox="0 0 24 24"><path d="M17 10 C17 20 3 20 3 10 C3 1 17 1 17 10 Z M15 15 L21 21"/></symbol>
+  <symbol id="hv-menu" viewBox="0 0 24 24"><path d="M3 6 L21 6 M3 12 L21 12 M3 18 L21 18"/></symbol>
+  <symbol id="hv-copy" viewBox="0 0 24 24"><path d="M8 8 L21 8 L21 21 L8 21 Z M4 16 L3 16 L3 3 L16 3 L16 4"/></symbol>
+  <symbol id="hv-trash" viewBox="0 0 24 24"><path d="M3 6 L21 6 M9 6 L9 3 L15 3 L15 6 M6 6 L7 21 L17 21 L18 6 M10 10 L10 17 M14 10 L14 17"/></symbol>
+  <symbol id="hv-photo" viewBox="0 0 24 24"><path d="M3 4 L21 4 L21 20 L3 20 Z M3 17 L10 10 L15 15 L18 12 L21 15 M16 8 L17 8"/></symbol>
+  <symbol id="hv-grid" viewBox="0 0 24 24"><path d="M3 3 L21 3 L21 21 L3 21 Z M3 9 L21 9 M3 15 L21 15 M9 3 L9 21 M15 3 L15 21"/></symbol>
+</svg>
 <div id="startupWarning" role="alert">Si este aviso sigue visible, Hilván no terminó de cargar. Verificá que hayas extraído todos los archivos y volvé a abrir la aplicación.</div>
 <header>
 <button class="brand" id="homeButton" title="Volver al inicio"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#147970"/><path d="M13 7L8 29M28 7l-5 22M7 21Q14 12 22 17T30 14" stroke="white" stroke-width="2.7" stroke-linecap="round"/><circle cx="26" cy="18" r="2.6" fill="#ffbf78" stroke="#147970"/></svg>Hilván</button>
-<button type="button" id="themeToggle" class="themeAction" title="Activar modo nocturno" aria-label="Tema · Activar modo nocturno">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path class="moon" d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/>
-<g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
-</svg><span>Tema</span></button>
+
 <details id="deskMore"><summary>Archivo</summary><div>
 <section id="fileChoices" hidden aria-label="Edición y copias">
 <strong id="fileFormat"></strong>
 <p id="fileContext"></p>
 <p id="fileProgress"></p>
+<button id="fileExport">Exportar</button>
 <button type="button" id="fileHelp" aria-haspopup="dialog">Ayuda para guardar y reabrir</button>
 </section>
 <button id="fileOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Abrir molde o edición</button>
@@ -377,8 +375,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="deskTee" title="Empezar otra remera con la foto actual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>Crear remera ajustable</button>
 <button id="deskExamples" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="examplesLabel">Ejemplos con foto</span></button>
 <button id="deskCad" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>Visor ADS / DXF</button>
-<details id="themePreferences"><summary>Preferencias <span id="themeMode"></span></summary>
-<button type="button" id="followSystem">Seguir al sistema</button></details>
+
 </div></details>
 <button id="catalogOpen">Catálogo</button><button id="myPatterns">Mis moldes</button>
 
@@ -387,11 +384,12 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <input class="hidden" type="file" id="load" accept=".json,.dxf,.ads" aria-label="Abrir molde o edición">
 <button id="commandOpen" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Buscar herramienta<kbd>Ctrl K</kbd></button>
 <div class="flex" id="actions" hidden>
+<select id="deskUnit" aria-label="Unidad de la mesa"><option>cm</option><option>mm</option></select>
 <button id="deskLayout" aria-pressed="false" title="Mostrar todas las herramientas de edición">Vista completa</button>
-<button id="reviewOpen" aria-haspopup="dialog" title="Revisar la edición y comparar con la base"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>Revisar molde</button>
+<button id="reviewOpen" aria-haspopup="dialog" title="Revisar la edición y comparar con la base"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>Revisar</button>
 <button id="showProduct" aria-haspopup="dialog" title="Ver prenda confeccionada y preparar una foto de venta"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg><span>Ver prenda</span></button>
 <button id="productOptions" aria-haspopup="dialog" title="Personalizar el boceto o elegir Gemini" aria-label="Opciones de Ver prenda" hidden>▾</button>
-<button id="openExports">Exportar</button><button id="save" title="Guardar una edición JSON con los retoques y la foto si la hay · Ctrl + S" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3Z M8 3v6h8V3M7 21v-8h10v8"/></svg>Guardar proyecto</button>
+<button id="openExports">Exportar</button><button id="save" title="Guardar un proyecto editable con los retoques y la foto si la hay · Ctrl + S" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3Z M8 3v6h8V3M7 21v-8h10v8"/></svg>Guardar</button>
 </div></header>
 <dialog id="reviewDialog" aria-labelledby="reviewTitle">
 <div class="between aiHead"><h1 id="reviewTitle">Revisar molde</h1><button id="reviewLayout" hidden>Informe</button><button id="reviewClose" autofocus>Cerrar</button></div>
@@ -620,7 +618,13 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="reviewFoot">Las curvas son aproximadas. El modelista verifica medidas, márgenes, costuras y calce. No usar para corte.</div>
 </dialog>
 <dialog id="sampleDialog" aria-labelledby="sampleTitle">
-<div class="between aiHead"><h1 id="sampleTitle">Ficha técnica</h1><button id="samplePrint" class="main">Imprimir / guardar PDF</button><button id="sampleClose" autofocus>Cerrar</button></div>
+<div class="between aiHead">
+<h1 id="sampleTitle">Ficha técnica</h1>
+<span id="sampleSaveStatus" role="status" aria-atomic="true"></span>
+<button id="sampleConfirmDownload" hidden>Ya lo verifiqué</button>
+<button id="sampleSave" type="button" title="Guardar el proyecto con la ficha · Ctrl + S">Guardar</button>
+<button id="samplePrint">Imprimir / guardar PDF</button><button id="sampleClose" autofocus>Cerrar</button>
+</div>
 <div class="sampleBody">
 <p>Elegí <strong>Guardar como PDF</strong> en la impresión. Revisá los rótulos y desactivá los encabezados del navegador para ocultar la ruta del archivo. La foto queda afuera.</p>
 <div class="sampleProgress">
@@ -629,7 +633,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <details id="sampleDetails">
 <summary>Completar datos del taller</summary>
-<p>Al editar un campo se actualiza la vista previa. Estos datos duran en esta copia abierta mientras se conserve el contorno y su escala. No cambian el trazado ni se guardan en el proyecto o el DXF.</p>
+<p>Guardá el proyecto para conservar la ficha. Los datos de taller no cambian los contornos del DXF ni del SVG.</p>
 <label>Pieza<select id="samplePiece"></select></label>
 <div class="reviewFields">
 <label>Cantidad de corte<input id="sampleCutCount" inputmode="numeric" maxlength="5" placeholder="Pendiente"></label>
@@ -941,7 +945,17 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </dialog>
 <dialog id="exports" aria-labelledby="exportTitle">
 <div class="between"><h1 id="exportTitle">Exportar copia</h1><button id="closeExports">Cerrar</button></div>
-<p id="exportPurpose">DXF y SVG conservan los contornos. Para volver a editar en Hilván usá Guardar proyecto (JSON).</p>
+<section id="exportPending" hidden aria-labelledby="exportWarning">
+<strong id="exportWarning"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#hv-alert"/></svg><span id="exportWarningTitle"></span></strong>
+<p id="exportMissing"></p>
+<p id="exportScope" hidden></p>
+<div class="flex">
+<button id="reviewPending" class="main">Revisar pendientes</button>
+<button id="continueDraft" aria-controls="exportOptions">Continuar con el borrador</button>
+</div>
+</section>
+<div id="exportOptions">
+<p id="exportPurpose">DXF y SVG conservan los contornos. Para volver a editar el proyecto en Hilván, usá Guardar.</p>
 <div class="exportCheck">
 <strong id="exportSize"></strong>
 <p id="exportHint"></p>
@@ -950,6 +964,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="flex"><button id="dxfCm" class="main">DXF para Audaces (cm)</button><button id="dxf">DXF (mm)</button><button id="export">SVG</button></div>
 <p id="exportResult" role="status"></p>
 <p class="sub" id="exportHelp"></p>
+</div>
 </dialog>
 <dialog id="aiTools" aria-labelledby="aiTitle">
 <div class="between aiHead"><h1 id="aiTitle">Modificar con IA</h1><button id="closeAI" aria-label="Cerrar asistente">Cerrar</button></div>
@@ -971,7 +986,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <p id="pieceChatStatus" class="sub" role="status"></p>
 </div>
 <div id="aiRequest">
-<div class="flex"><button class="main" id="aiCopy">Copiar JSON</button><button id="aiSave">Descargar ficha</button></div>
+<div class="flex"><button class="main" id="aiCopy">Copiar ficha</button><button id="aiSave">Descargar ficha</button></div>
 <p class="sub" id="aiCopied" role="status"></p>
 <textarea hidden id="aiManual" rows="3" readonly aria-label="Ficha JSON para copiar manualmente"></textarea>
 <p class="aiDirections">A mano, pegá la ficha en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a> y traé el JSON a Respuesta.</p>
@@ -980,7 +995,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <div id="aiForm" hidden>
 <label for="aiText">Pegá la respuesta de la IA</label>
-<textarea id="aiText" rows="4" maxlength="12000" spellcheck="false" placeholder="JSON de cambios · HilvanCambios1"></textarea>
+<textarea id="aiText" rows="4" maxlength="12000" spellcheck="false" placeholder="Pegá la propuesta de cambios"></textarea>
 <button id="aiReview" class="main">Vista previa</button>
 <div id="aiCheck" hidden>
 <div id="aiList"></div>
@@ -1148,9 +1163,11 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </dialog>
 <main id="editor" hidden>
 
-<div class="grid" id="deskGrid"><div id="deskToolbar" role="group" aria-label="Herramientas y encuadre" hidden></div><section class="panel work">
+<div class="grid" id="deskGrid"><div id="deskToolbar" role="group" aria-label="Herramientas de la mesa" hidden>
+<button id="railPhoto" type="button" title="Elegir una foto de referencia"><svg class="hv-icono" aria-hidden="true"><use href="#hv-photo"/></svg>Foto</button>
+</div><section class="panel work">
 <div class="top between"><div class="flex">
-<button type="button" id="viewSettings" aria-controls="deskB deskPanels modes tools" aria-expanded="false">Más herramientas</button>
+<button type="button" id="viewSettings" aria-controls="deskB deskPanels modes tools" aria-expanded="false" title="Más herramientas"><svg class="hv-icono" aria-hidden="true"><use href="#hv-tune"/></svg><span id="viewLabel">Más</span></button>
 <button type="button" id="deskB" aria-pressed="false" title="Volver a Mesa B con piezas a la izquierda">Mesa B</button>
 <div id="deskPanels" hidden>
 <button type="button" id="treeToggle" aria-controls="patternDetails" aria-expanded="true"><svg viewBox="0 0 20 18" aria-hidden="true"><rect x="1" y="2" width="18" height="14" rx="1"/><path d="M7 2v14M3 6h2m-2 3h2m-2 3h2"/></svg>Piezas</button>
@@ -1318,7 +1335,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <form id="pieceSizeForm" novalidate>
 <label><span id="sizeWidthLabel">Ancho</span><input id="sizeWidth" type="text" inputmode="decimal" autocomplete="off"></label>
 <label><span id="sizeHeightLabel">Alto</span><input id="sizeHeight" type="text" inputmode="decimal" autocomplete="off"></label>
-<button class="main" id="sizeApply" type="submit">Aplicar</button>
+<button class="main" id="sizeApply" type="submit">Aplicar medidas</button>
 </form>
 <div id="sizePlaceRow" hidden>
 <select id="sizeTarget" aria-label="Ubicar sobre la pieza"></select>
@@ -1330,7 +1347,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="simpleTabs" role="group" aria-label="Organizar la mesa">
 <button id="simpleShape" aria-pressed="true">Ajustar</button>
 <button id="simplePieces" aria-pressed="false">Piezas</button>
-<button id="simpleCheck" aria-pressed="false">Revisar</button>
+<button id="simpleCheck" aria-pressed="false">Revisión por tarea</button>
 </div>
 <section id="lessonPanel" aria-labelledby="lessonTitle" hidden>
 <div class="between"><b id="lessonProgress"></b><button id="lessonEnd">Salir del tutorial</button></div>
@@ -1640,6 +1657,7 @@ const photos=[];
 <script src="motor.js"></script>
 <script src="interfaz.js"></script>
 <script src="referencia.js"></script>
+<script src="taller.js"></script>
 <script src="mesa.js"></script>
 <script src="ads.js"></script>
 <script src="cad.js"></script>

@@ -43,7 +43,7 @@ async function check(browser,blocked){
   await page.emulateMedia({colorScheme:value});
   // Edge puede entregar el evento de cambio después de los dos primeros cuadros.
   await page.waitForFunction(v=>matchMedia('(prefers-color-scheme: dark)').matches===(v==='dark')&&
-   (!viewTheme.automatic||document.documentElement.dataset.theme===v),value);
+   document.documentElement.dataset.theme==='dark',value);
   await ready()
  };
  const shot=async name=>{if(out&&!blocked)await page.screenshot({path:path.join(out,name+'.png')})};
@@ -51,7 +51,7 @@ async function check(browser,blocked){
   await page.goto(url);
   // La entrada portátil redirige. El marcado se ve antes de que termine inicio.js.
   await page.waitForFunction(()=>document.getElementById('startupWarning')?.hidden&&
-   typeof document.getElementById('themeToggle')?.onclick==='function');
+   !document.getElementById('themeToggle'));
   await ready()
  };
  async function state(){
@@ -69,18 +69,13 @@ async function check(browser,blocked){
     campos:[$('xy0')?.value,$('xy1')?.value,$('seamAmount').value,$('seamChoice').value,$('guideSearch').value]}
   })
  }
- async function pair(name,button='#themeToggle',keyboard=false){
-  const el=page.locator(button);
-  if(keyboard)await el.focus();
+ async function pair(name){
   await ready();
   const a=await state(),initial=await theme(),focus=await E(()=>document.activeElement.id);
-  const action=initial==='light'?'Activar modo nocturno':'Activar modo claro';
-  assert.equal(await el.getAttribute('title'),action);assert.match(await el.getAttribute('aria-label'),new RegExp(action));
-  await shot(name+'-'+initial);
-  if(keyboard)await key('Space');else await el.click();
-  await ready();
+  assert.equal(initial,'dark');
+  await system(await E(()=>matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
   const b=await state(),now=await theme();
-  assert.notEqual(now,initial);
+  assert.equal(now,'dark');
   for(const k of Object.keys(a))assert.equal(hash(JSON.stringify([a[k]])),hash(JSON.stringify([b[k]])),name+' · '+k);
   if(a.modal)assert(await E(()=>document.activeElement.closest('dialog[open]')!==null));
   if(focus==='xy0')assert.equal(await E(()=>document.activeElement.id),focus);
@@ -89,19 +84,13 @@ async function check(browser,blocked){
   for(const k of ['proyecto','geometria','svg','dxf','historial'])entry[k]=hash(a[k]);
   report.casos.push(entry);flush();await shot(name+'-'+now)
  }
- const modal='dialog[open] .themeAction';
- await load();assert.equal(await theme(),'light');await system('dark');assert.equal(await theme(),'dark');
- await page.focus('#themeToggle');await key('Enter');assert.equal(await theme(),'light');
- if(blocked)assert.match(await page.innerText('.themeNotice'),/pestaña/);
- await system('light');await system('dark');assert.equal(await theme(),'light');
- await page.reload();await ready();assert.equal(await theme(),blocked?'dark':'light');
- if(blocked)await click('#themeToggle');
- await click('#deskMore>summary');await click('#themePreferences>summary');await click('#followSystem');
- assert.equal(await theme(),'dark');await system('light');assert.equal(await theme(),'light');
+
+ await load();assert.equal(await theme(),'dark');
+ await system('dark');await system('light');
  if(!blocked){
   await pair('inicio');await page.reload();await ready();assert.equal(await theme(),'dark');
-  await click('#guide');await page.fill('#guideSearch','puño');await pair('guia',modal,true);await click('#guideClose');
-  await click('#catalogOpen');await pair('catalogo',modal);await click('#closeCatalog');
+  await click('#guide');await page.fill('#guideSearch','puño');await pair('guia');await click('#guideClose');
+  await click('#catalogOpen');await pair('catalogo');await click('#closeCatalog');
  }
  await click('#homeJacket');
  const photo=process.argv[4]||{name:'ficticia.png',mimeType:'image/png',buffer:Buffer.from(await E(()=>{
@@ -112,8 +101,8 @@ async function check(browser,blocked){
  await page.setInputFiles('#file',photo);await page.waitForFunction(()=>currentPhoto&&$('picture').naturalWidth);
  if(await page.isVisible('#simplePieces'))await click('#simplePieces');await page.locator('#partsList button').filter({hasText:'Puño'}).first().click();await click('#fit');
  await click('#deskLayout');await click('#photoExpand');await click('#photoMore');
- await key('Control+k');await page.fill('#commandQuery','tema');await key('Enter');
- assert(await E(()=>photoFocus&&photoZoom>1));assert.equal(await theme(),blocked?'dark':'light');
+ await system('light');
+ assert(await E(()=>photoFocus&&photoZoom>1));assert.equal(await theme(),'dark');
  await ready();
  const clip=await E(()=>{const {x,y,width,height}=$('photoBox').getBoundingClientRect();
   return {x:Math.ceil(x)+10,y:Math.ceil(y)+10,width:Math.floor(width)-20,height:Math.floor(height)-55}});
@@ -133,7 +122,7 @@ async function check(browser,blocked){
  await page.selectOption('#seamChoice',String(await E(()=>seamFit.options().findIndex(x=>x.title==='Boca de manga y puño'))));
  await click('#seamGrow');await page.waitForSelector('#seamApply');
  const prev=await E(()=>[JSON.stringify(saveState()),before.length]);
- await E(()=>$('reviewDialog').scrollTop=38);await pair('propuesta',modal,true);
+ await E(()=>$('reviewDialog').scrollTop=38);await pair('propuesta');
  await click('#seamApply');assert.equal(await E(()=>before.length),prev[1]+1);
  await key('Control+z');assert.equal(await E(()=>JSON.stringify(saveState())),prev[0]);await key('Control+y');
  const download=page.waitForEvent('download');await key('Control+s');
@@ -155,16 +144,16 @@ async function check(browser,blocked){
   $('seamChoice').value=i;$('seamGrow').click();const {part,start}=seamFit.options()[i].B[0];
   opFor(part.name,['cut',start,.37,0]);draw();piece=part.name;idx=start+1});
  await page.press('#seamApply','Enter');assert.match(await page.innerText('#seamResult'),/cambió/);
- await pair('vencida',modal);await page.press('#seamAmount','Enter');
+ await pair('vencida');await page.press('#seamAmount','Enter');
  assert.match(await page.innerText('#seamResult'),/262,50.*250,17/);assert(!await page.isVisible('#seamApply'));
- await pair('bloqueo',modal);await key('Escape');
+ await pair('bloqueo');await key('Escape');
  if(!blocked){
   await E(()=>confirmProject());await page.reload();
   const dialogs=await E(()=>[...document.querySelectorAll('dialog')].map(d=>d.id));
   for(const id of dialogs){
    await E(id=>$(id).showModal(),id);
-   const el=page.locator('#'+id+' .themeAction');assert.equal(await el.count(),1);
-   await el.focus();const was=await theme();await key('Enter');assert.notEqual(await theme(),was,id);
+   assert.equal(await page.locator('#'+id+' .themeAction').count(),0);
+   await system('light');
    assert(await E(id=>$(id).open&&$(id).contains(document.activeElement),id),id);
    await E(id=>$(id).close(),id)
   }

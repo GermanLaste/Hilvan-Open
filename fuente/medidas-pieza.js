@@ -16,9 +16,10 @@ const pieceMeasures=(()=>{
  function update(part,b){
   const details=part.kitId||part.localPocket;
   const canPlace=pattern&&(part.kitId||pattern.shape.preset)&&accessory(part)&&scene.length>1;
-  form.hidden=mode==='base'||tool==='measure'||tool==='seam'||!(details||canPlace||currentPhoto);
+  form.hidden=mode==='base'||tool==='measure'||tool==='seam'||!(details||canPlace||currentPhoto||(deskB&&pattern&&tool==='move'));
   if(form.hidden)return;
   form.dataset.photo=String(!!currentPhoto&&!details&&!canPlace);
+  form.dataset.pieceOnly=String(!!pattern?.shape.garment&&!currentPhoto&&!details&&!canPlace);
   $('sizePieceName').textContent=pieceLabel(part);
   const unitName=dxfScale()?unit():'u';
   const factor=dxfScale()?displayFactor():1;

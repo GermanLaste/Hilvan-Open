@@ -18,6 +18,7 @@ const rules = [
   ['diseno-foto', 'foto detalles', 'diseno-foto recorte-color'],
   ['ficha-ia', 'ficha-ia escala'],
   ['ficha-tecnica', 'escala', 'ficha-tecnica'],
+  ['taller', 'mesa escala', 'ficha-tecnica archivos'],
   ['revision avisos-trazo', 'referencia escala', 'avisos-trazo ficha-tecnica'],
   ['ads cad', 'escala', 'archivos'],
   ['motor moldes mesa', 'escala referencia ajustes ficha-ia', 'archivos medidas-pieza'],
@@ -51,8 +52,9 @@ function selection(file, edgeTests) {
   if (modules.has(file)) return modules.get(file)
   const test = /^fuente\/test-([a-z0-9-]+)-edge\.cjs$/.exec(file)
   if (test && edgeTests.has(test[1])) return { edge: test[1] }
-  if (file === 'fuente/mesa.css') return { cases: 'mesa', edge: 'tema interfaz' }
-  if (file === 'fuente/plantilla.html' || file === 'Abrir Hilván.html') return { cases: 'mesa', edge: 'interfaz' }
+  if (file === 'fuente/mesa.css') return { cases: 'mesa', edge: 'tema interfaz componentes' }
+  if (file === 'fuente/tipografia.css') return { edge: 'componentes' }
+  if (file === 'fuente/plantilla.html' || file === 'Abrir Hilván.html') return { cases: 'mesa', edge: 'interfaz componentes' }
   if (/^fuente\/(recorte-plano|test-recorte)\.js$/.test(file)) return { cases: 'campera', job: 'recorte' }
   if (/^fuente\/(test-)?validar-fotos\.cjs$/.test(file)) return { job: 'validar-fotos' }
   if (file.startsWith('borrador/') || file === 'fuente/test-borrador.js' || file === 'PROMPTS.md')

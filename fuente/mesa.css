@@ -1,6 +1,14 @@
 /* Inicio y mesa de trabajo */
 #exports .exportCheck{margin:18px 0;padding:14px 16px;border-radius:10px;background:var(--wash);overflow-wrap:anywhere}
 #exports .exportCheck p{margin:5px 0 0}
+#exports #exportPending{background:var(--warning-bg);border:1px solid #876C38;padding:16px;border-radius:8px;margin-top:16px}
+#exportWarning{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--warning)}
+#exportWarning svg{flex:none}
+#exports #exportPending p{font-size:15px;line-height:1.45;margin:8px 0 0}
+#exports #exportPending .flex{margin-top:16px;flex-wrap:wrap}
+#exports #exportPending button{white-space:normal;justify-content:center;font-size:14px}
+#exports #exportPending button:not(.main){background:transparent;color:var(--ink);border-color:var(--track)}
+#exports #exportPending button:not(.main):hover{background:var(--panel)}
 #exports p{font-size:13px;line-height:1.5}
 #exports .sub{margin:15px 0 0}
 #exports .flex button{flex:auto;min-height:38px}
@@ -97,8 +105,6 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
 .collarViews div+div{background:var(--wash);color:var(--accent)}
 .collarViews img{display:block;margin:10px auto 0;max-width:100%;height:min(32dvh,250px)}
 #collarDraft .flex{justify-content:flex-end}
-#collarDraft .themeAction{margin-right:auto}
-#collarDraft .themeAction span{display:none}
 #product{padding:0;width:min(910px,95vw);max-height:93dvh;border-radius:14px;overflow:auto}
 #product .aiHead{position:sticky;top:0;background:var(--panel);z-index:1}
 .productLayout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
@@ -909,7 +915,6 @@ header:has(#actions){flex-wrap:wrap}
 #editor.simple:is(.reading,.walking) #simpleDesk,
 #editor.simple .rail :is([data-tool="add"],#snap,hr):not(.active),
 body:has(#editor.simple:not([hidden])) header #commandOpen kbd,
-body:has(#editor.simple:not([hidden])) header #actions #openExports,
 body:has(#editor:not([hidden]) #preview.pending) header #actions{display:none}
 #editor.simple #partsList{max-height:44dvh}
 #editor.simple .rail button{height:16%;max-height:74px}
@@ -1233,8 +1238,8 @@ dialog::backdrop{background:#020a16bf}
 #editor.deskB #patternName{display:block;min-width:3em;max-width:none;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 #editor.deskB #patternName:focus{white-space:normal;overflow-wrap:anywhere;max-height:2.9em;overflow:auto}
 #editor.deskB .board{grid-area:board;background:var(--deep);min-height:0}
-#editor.deskB .foot{grid-area:foot;flex-wrap:nowrap;min-width:0;padding:3px 10px}
-#editor.deskB .foot #status{white-space:nowrap;overflow:auto;min-width:0}
+#editor.deskB .foot{grid-area:foot;flex-wrap:wrap;min-width:0;padding:3px 10px}
+#editor.deskB .foot #status{white-space:normal;flex:1 1 220px;min-width:0}
 #editor.deskB .foot .source{line-height:1.3;max-width:62%;flex:none}
 #editor.deskB :is(.top,#tools,.hud,.deskLinks,#pieceMetrics,#status,.refBar,#refActions,.foot,#deskToolbar){scrollbar-width:thin}
 #deskToolbar{grid-area:bar;display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--rule);background:var(--panel)}
@@ -1372,21 +1377,6 @@ body>header #deskMore:has(#fileChoices:not([hidden]))>div{width:min(340px,86vw);
  #editor.deskB .hud{max-width:100%}
 }
 
-/* Misma acción en la barra y en la cabecera de cada diálogo. */
-:root:not([data-theme=dark]) .themeAction .sun,
-:root[data-theme=dark] .themeAction .moon{display:none}
-.themeAction{flex:none;gap:6px;min-width:34px;min-height:33px}
-.themeAction svg{width:18px;height:18px;flex:none}
-#themePreferences{border-top:1px solid var(--bar-edge);padding-top:4px;margin-top:4px}
-#themePreferences summary{display:flex;gap:8px;justify-content:space-between}
-#themePreferences summary::before{content:'▸'}
-#themePreferences[open] summary::before{content:'▾'}
-#themeMode{margin-left:auto;color:var(--bar-accent);font-weight:400}
-#followSystem[aria-pressed=true]::after{content:'✓';margin-left:auto}
-.themeNotice{position:fixed;z-index:20;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:90vw;pointer-events:none;padding:10px 14px;border-radius:6px;background:var(--warning-bg);color:var(--warning);border:1px solid currentColor}
-dialog .between:has(>.themeAction){flex-wrap:wrap;gap:8px}
-dialog .between:has(>.themeAction)>h1{min-width:0;overflow-wrap:anywhere}
-dialog .between>.themeAction{margin-left:auto}
 #largeReference .between{justify-content:flex-end;margin-bottom:6px}
 #largeReference #closeReference{margin:0}
 body>header:has(#actions),body:has(#editor:not([hidden]))>header{
@@ -1398,9 +1388,6 @@ body>header:has(#actions),body:has(#editor:not([hidden]))>header{
 body>header:has(#actions){flex-wrap:wrap}
 body>header #actions{flex-wrap:wrap;min-width:0}
 body>header #deskMore>div{z-index:8}
-body>header #themeToggle{border:1px solid var(--bar-edge);color:var(--bar-text)}
-body>header #themeToggle:hover{background:var(--hover)}
-body>header #deskMore #themePreferences button{white-space:normal}
 #reviewDialog #seamFit:has(#seamApply[hidden]) #seamResult:not(:empty){color:var(--warning)}
 #editor #reference .photo{background:var(--reference)}
 input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
@@ -1419,15 +1406,11 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 @media(max-width:1160px){
  body>header:has(#actions) #homeButton.brand{padding-right:3px}
  body>header :is(#guide,#reviewOpen,#commandOpen,#save) svg{display:none}
- #themeToggle span{display:none}
 }
 @media(min-height:600px){
  body>header:has(#actions){position:sticky;top:0;z-index:9}
 }
 @media(max-width:650px){
- dialog .themeAction span{display:none}
- dialog .themeAction{padding-inline:7px}
- #themeToggle{order:-1}
  #deskMore>div{left:clamp(-130px,calc(100vw - 410px),0px)}
 }
 
@@ -1448,7 +1431,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #reviewDialog.inSide .aiHead h1{font-size:14px;line-height:1.15;flex:1}
 #reviewDialog.inSide :is(button,select,input){min-height:31px;padding:4px 7px;max-width:100%;min-width:0}
 #reviewDialog.inSide button{white-space:normal;overflow-wrap:anywhere}
-#reviewDialog.inSide .themeAction span,#reviewDialog.inSide #reviewAll{display:none}
+#reviewDialog.inSide #reviewAll{display:none}
 #reviewDialog.inSide .reviewContent{padding:7px;overflow:auto;scrollbar-width:thin;min-height:64px}
 #reviewDialog.inSide .reviewContent>details{padding:6px 8px}
 #reviewDialog.inSide #seamFit{padding:0;border:0;background:none}
@@ -1772,3 +1755,399 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #draftIntro svg{color:var(--accent)}
 #markTools #traceShortcuts button{white-space:normal;overflow-wrap:anywhere}
 @container (min-width:600px){#markTools #traceShortcuts{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* Componentes de la mesa aprobada. Activación explícita por superficie.
+   .hv-barra es la cabecera cálida del mismo tema. */
+.hv {
+  --hv-paso: 8px;
+  --hv-panel: #19242c;
+  --hv-lienzo: #202c34;
+  --hv-fondo: #131d24;
+  --hv-campo: #101c24;
+  --hv-texto: #f6f6f2;
+  --hv-secundario: #bac8cf;
+  --hv-linea: #384852;
+  --hv-borde: #718996;
+  --hv-acento: #ffa67d;
+  --hv-sobre-acento: #131d24;
+  --hv-activo: #44332f;
+  --hv-hover: #32454f;
+  --hv-aviso: #ffda7d;
+  --hv-aviso-fondo: #342f23;
+  --hv-error: #ffb8b8;
+  --hv-error-fondo: #43282d;
+  --hv-mono: "IBM Plex Mono", Consolas, monospace;
+  --hv-titulo: Lora, Georgia, serif;
+  color-scheme: dark;
+  background: var(--hv-panel);
+  color: var(--hv-texto);
+  font: 400 max(14px, .875rem)/1.45 "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+.hv.hv-barra {
+  color-scheme: light;
+  --hv-panel: #faf9f4;
+  --hv-campo: #fff;
+  --hv-texto: #252723;
+  --hv-secundario: #545953;
+  --hv-linea: #d8d8cf;
+  --hv-borde: #757972;
+  --hv-acento: #a63d19;
+  --hv-sobre-acento: #fff;
+  --hv-activo: #ffe4d6;
+  --hv-hover: #ecebe3;
+}
+.hv .hv-titulo {font: 600 1.4em/1.25 var(--hv-titulo)}
+.hv .hv-nota {color: var(--hv-secundario); font-size: max(13px, .8125rem)}
+.hv .hv-cifra {font-family: var(--hv-mono); font-variant-numeric: tabular-nums}
+.hv .hv-grupo {display: flex; align-items: center; flex-wrap: wrap; gap: var(--hv-paso)}
+.hv .hv-icono {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hv :is(.hv-boton, .hv-campo) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hv-paso);
+  min-height: 40px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--hv-borde);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--hv-texto);
+  background: var(--hv-campo);
+}
+.hv .hv-boton {
+  justify-content: center;
+  background: transparent;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hv .hv-boton.hv-plano {border-color: transparent}
+.hv .hv-boton:hover:enabled, .hv select.hv-campo:hover:enabled {
+  color: var(--hv-texto);
+  background: var(--hv-hover);
+}
+.hv .hv-boton:is([aria-pressed=true], [aria-selected=true], :active:enabled) {
+  background: var(--hv-activo);
+  border-color: var(--hv-acento);
+  color: var(--hv-acento);
+}
+.hv .hv-boton.hv-principal {
+  background: var(--hv-acento);
+  border-color: var(--hv-acento);
+  color: var(--hv-sobre-acento);
+}
+.hv .hv-boton.hv-principal:hover:enabled {box-shadow: inset 0 0 0 2px var(--hv-sobre-acento)}
+.hv :is(.hv-boton, .hv-campo):disabled {
+  opacity: 1;
+  background: var(--hv-panel);
+  color: var(--hv-secundario);
+  border-color: var(--hv-linea);
+  cursor: not-allowed;
+}
+.hv .hv-boton[aria-busy=true] {cursor: progress}
+.hv .hv-campo:is(input, textarea) {font-family: var(--hv-mono)}
+.hv .hv-campo[aria-invalid=true] {border-color: var(--hv-error)}
+.hv .hv-ajuste {
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr) 40px;
+  gap: var(--hv-paso);
+  align-items: center;
+}
+.hv .hv-ajuste > label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--hv-paso);
+  grid-column: 1 / -1;
+  color: var(--hv-secundario);
+}
+.hv .hv-ajuste b {
+  color: var(--hv-texto);
+  font: 500 1em var(--hv-mono);
+  white-space: nowrap;
+}
+.hv .hv-ajuste > button {
+  grid-row: 2;
+  background: transparent;
+  border-color: transparent;
+  font: 500 20px/1 var(--hv-mono);
+  padding: 0;
+  min-height: 40px;
+}
+.hv .hv-ajuste > button:hover:enabled {background: var(--hv-hover); color: var(--hv-acento)}
+.hv .hv-ajuste > .stepDown {grid-column: 1}
+.hv .hv-ajuste > .stepUp {grid-column: 3}
+.hv .hv-ajuste input[type=range] {
+  grid-area: 2 / 2;
+  accent-color: var(--hv-acento);
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+}
+.hv :is(.hv-boton, .hv-campo, .hv-ajuste button, .hv-ajuste input, a):focus-visible {
+  outline: 3px solid var(--hv-acento);
+  outline-offset: 3px;
+}
+.hv .hv-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hv-paso);
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--hv-aviso-fondo);
+  color: var(--hv-aviso);
+  overflow-wrap: anywhere;
+}
+.hv .hv-aviso.hv-error {background: var(--hv-error-fondo); color: var(--hv-error)}
+.hv .hv-aviso a {color: inherit; text-decoration: underline}
+
+/* Mesa de edición de escritorio */
+:root[data-theme=dark]{
+ --paper:#131d24;--panel:#19242c;--ink:#f6f6f3;--dim:#b9c7cd;--line:#374953;
+ --accent:#ffa578;--hover:#293942;--wash:#48332c;--primary:#ffa578;--primary-hover:#ffbe9d;
+ --on-primary:#211710;--warning:#ffda77;--warning-bg:#342f23;--deep:#202c34;
+ --grid:#2a3a44;--grid-major:#425965;--ruler:#16222b;--piece:#33454f;--edge:#b5c7cc;
+ --selection:#ffa578;--selected-piece:#553c34
+}
+body:has(#editor:not([hidden]))>header:has(#actions){
+ background:#faf8f3;color:#262925;color-scheme:light;--bar-text:#262925;--bar-accent:#783c20;
+ --bar-panel:#eeeae2;--bar-edge:#858781;--bar:#faf8f3;--bar-focus:#97411c;
+ gap:8px;padding:8px 16px;min-height:64px
+}
+body:has(#editor:not([hidden]))>header :is(button,#deskMore summary,#actions #save,#deskUnit){
+ color:#262925!important;background:transparent!important;border:1px solid transparent;
+ font:600 14px "IBM Plex Sans",sans-serif;padding:6px 8px;border-radius:8px;white-space:nowrap
+}
+body:has(#editor:not([hidden]))>header :is(#deskUnit,#actions #save){border-color:#858781}
+body:has(#editor:not([hidden]))>header :is(button,summary):hover{background:#eeeae2!important}
+body:has(#editor:not([hidden]))>header #deskMore>div{
+ background:#faf8f3;color:#262925;--dim:#49514e;--ink:#262925;--warning:#813608;
+ --accent:#733c1d;--panel:#faf8f3;--wash:#eeeae2;--steel:#404845;--rule:#acaea7;--warning-bg:#ffe9c5
+}
+body:has(#editor:not([hidden]))>header #deskMore #fileChoices{background:#eeeae2;color:#262925}
+body:has(#editor:not([hidden]))>header #deskMore #fileChoices button:hover{background:#fff!important}
+body:has(#editor:not([hidden]))>header #homeButton.brand{font:700 24px Lora,serif}
+body:has(#editor:not([hidden]))>header #homeButton svg,header #jumpControls{display:none}
+header #saveStatus{max-width:14em;color:#315847;white-space:normal;font-size:13px}
+header #saveStatus.pending{color:#883910}
+header #saveStatus:empty:after{content:"Sin cambios"}
+header #patternName{white-space:normal;overflow-wrap:anywhere;max-width:none;font-size:15px;line-height:1.25;color:#262925}
+#editor,body:has(#editor:not([hidden]))>header,#editor :is(button,input,select,label){font-family:"IBM Plex Sans",sans-serif}
+@media(min-width:961px){
+ #editor.deskB #deskGrid{
+  grid-template-columns:88px var(--tree) minmax(0,1fr) var(--side);
+  grid-template-areas:"top top top top" "bar tree board ref" "bar tree board ref" "bar tree board side" "foot foot foot foot";
+  grid-template-rows:auto 0 var(--ref) minmax(0,1fr) auto
+ }
+ #editor.deskB.simple:not(.viewOptions) .work>.top{display:none}
+ #editor.deskB #deskToolbar,#editor.deskB #deskToolbar #tools{
+  flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;
+  min-height:0;max-height:none;gap:8px;padding:8px;overflow:auto;width:auto;border-right:1px solid var(--line)
+ }
+ #editor.deskB #deskToolbar #tools{padding:0;overflow:visible;flex:none;border:0}
+ #editor.deskB #deskToolbar #tools button,#editor.deskB.simple #viewSettings,#editor.deskB #railPhoto{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;
+  font-size:13px;gap:6px;border-radius:8px;padding:4px;max-width:none
+ }
+ #editor.deskB #tools button.active,#editor.deskB #partsList button.active{background:var(--wash);color:var(--accent);border-color:var(--accent)}
+ #editor.deskB #deskToolbar #tools button.active{background:var(--accent);color:#211710}
+ #editor.deskB #tools button svg{width:22px;height:22px}
+ #editor.deskB .board .hud{position:absolute;bottom:16px;left:8px;right:8px;max-width:none;justify-content:center;flex-wrap:wrap;pointer-events:none}
+ #editor.deskB .board .hud>div{background:var(--paper);border:1px solid var(--track);border-radius:12px;padding:4px}
+ #editor.deskB .hud :is(button,#zoom,#scale){font:600 14px "IBM Plex Sans",sans-serif}
+ #editor.deskB #partsList button{min-height:60px;font-size:15px;border-radius:8px}
+ #editor.deskB #partsList button :is(small,span){font-size:13px}
+ #editor.deskB .foot{min-height:44px;font-size:13px}
+ #editor.deskB .foot #deskPanels{display:flex}
+ #editor.deskB .foot .source{color:var(--warning);max-width:45%;font-size:13px}
+ #editor.deskB #controls>div:has(input[type=range]){grid-template-columns:32px 1fr 32px;grid-template-rows:auto 32px;gap:4px;padding:8px 0}
+ #editor.deskB #controls label:has(+input[type=range]){grid-column:1/-1;grid-row:1;font-size:14px;display:flex;justify-content:space-between}
+ #editor.deskB #controls label b{position:static;font:600 14px "IBM Plex Mono",monospace;width:auto}
+ #editor.deskB #controls input[type=range]{grid-column:2;grid-row:2;accent-color:var(--accent)}
+ #editor.deskB #controls :is(.stepDown,.stepUp){grid-row:2;min-height:32px;font-size:20px}
+ #editor.deskB #controls .stepDown{grid-column:1}
+ #editor.deskB #controls .stepUp{grid-column:3}
+}
+
+header:has(#patternTools[hidden]) #deskMore #pinPattern{display:none}
+body:has(#editor.deskB:not([hidden]))>header #commandOpen{font-size:0!important;gap:0;margin:0}
+body:has(#editor.deskB:not([hidden]))>header #commandOpen svg{display:block;width:20px}
+body:has(#editor.deskB:not([hidden]))>header:has(#actions) #homeButton.brand{font:700 23px Lora,serif}
+body:has(#editor.deskB:not([hidden]))>header #patternTools{flex:1 1 120px;min-width:90px}
+body:has(#editor.deskB:not([hidden]))>header #actions{gap:4px;border:0;padding:0}
+body:has(#editor.deskB:not([hidden]))>header #actions #save{order:2}
+body:has(#editor.deskB:not([hidden]))>header #actions #openExports{order:3}
+body:has(#editor.deskB:not([hidden]))>header #deskMore button{white-space:normal}
+#editor.deskB #deskToolbar #tools [data-tool=pan]{display:flex}
+#editor.deskB.simple:not(.viewOptions) #deskToolbar #tools #snap:not(.active){display:none}
+#editor.deskB.simple:not(.viewOptions) #deskToolbar #tools:not(:has([data-tool=point].active)) [data-tool=add]:not(.active){display:none}
+#editor.deskB.simple:not(.viewOptions) .foot #deskPanels{display:flex}
+#editor :is(#railPhoto,#viewSettings) .hv-icono{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#editor.deskB #railPhoto{flex:none;color:var(--ink);background:transparent;border-color:transparent}
+#editor.deskB #railPhoto:hover{background:var(--hover)}
+#editor.deskB.simple[data-page=review] #pieceSizing{display:none}
+#editor.deskB #pieceSizing{order:-1}
+#editor #pieceSizeForm{grid-template-columns:1fr 1fr}
+#editor #pieceSizeForm button{grid-column:1/-1;justify-content:center}
+#editor.deskB #pieceSizeForm label{font-size:14px}
+#editor.deskB #simpleInfo:not(:has(button:not([hidden]):not(#jumpDrawing))){display:none}
+#editor.deskB #partsList button :is(b,small,span),#editor.deskB :is(#inspector,#pieceSizing,#controls,.foot) :is(button,small,.sub){font-size:13px}
+#editor.deskB #controls button:is(.stepDown,.stepUp){font-size:20px}
+#editor.deskB #patternDetails h2{font:700 20px Lora,serif}
+#editor.deskB #patternDetails :is(#pieceActions button,.listHead,#fileTitle,#backOriginal,#importInfo),
+#editor.deskB :is(#reference #foldRef,#precisionPanel .boxSize,#inspector .boxSize,#shapeHint,#shapeScope,#reset,#metricView,#scaleAction,#compareMeasures),
+#editor.deskB #preview .rtext{font-size:13px}
+#editor.deskB #pieceActions button{padding-inline:2px}
+#editor.deskB #partsList button .partSize{font-family:"IBM Plex Mono",monospace}
+#editor.deskB #workSide:has(#controls:not(.pieceSize)) #pieceSizing[data-piece-only=true]{display:none}
+@media(min-width:1201px) and (max-width:1350px){
+ body:has(#editor.deskB:not([hidden]))>header:has(#actions){gap:4px;padding-inline:8px}
+ body:has(#editor.deskB:not([hidden]))>header #actions button{padding-inline:5px}
+}
+#editor.deskB .foot .source:before{content:"⚠ ";font-size:16px}
+@media(min-width:961px) and (max-width:1200px){
+ #editor.deskB #deskGrid{grid-template-columns:76px var(--tree) minmax(0,1fr) var(--side)}
+ #editor.deskB #deskToolbar{padding:4px}
+}
+
+/* Una barra de estado. Los mensajes y los cambios de medida pueden ocupar otra línea. */
+#editor.deskB .foot .deskLinks:not(:has(#pieceMetrics[hidden])),
+#editor.deskB .foot #pieceMetrics:not([hidden]){display:contents}
+#editor.deskB .foot #status:empty{display:none}
+#editor.deskB .foot #scaleAction{margin-left:auto}
+#editor.deskB .foot .source{max-width:100%;flex:1 1 320px;white-space:normal}
+#editor.deskB .foot :is(#scaleAction,#scaleGroup,#compareMeasures,#confirmDownload){order:1}
+#editor.deskB .foot #deskPanels{order:2}
+#editor.deskB .foot #pieceMetrics .metricName{min-width:0}
+#editor.deskB .foot #pieceMetrics #metricPiece{max-width:min(26vw,22em)}
+#editor.deskB.simple[data-page=shape]:not(.sideClosed,.photoFocus,.reading,.walking):has(#moveBy):has(#controls.pieceSize):has(#pieceSizing:not([hidden]))
+ .foot .dimension:not(:has(:is(#widthChange,#heightChange):not(:empty))){display:none}
+#editor.deskB:has(#pieceMetrics:not([hidden]) #scaleAction:not(.uncertain)) .hud .scaleBox{display:none}
+#editor.deskB.simple[data-page=shape] #workSide:has(#controls.pieceSize):has(#pieceSizing:not([hidden])) #inspector:has(#moveBy)>strong{display:none}
+#editor.deskB .tweak:has(#controls.pieceSize) .between>div:first-child>h2{display:none}
+#editor.deskB #simpleTabs button{font-size:13px}
+
+/* Ficha de la edición. El papel se imprime por separado, sin el inspector. */
+@media screen{
+ #sampleDialog[open]{
+  display:flex;flex-direction:column;width:100%;height:100dvh;max-width:none;max-height:none;
+  margin:0;border:0;border-radius:0;background:var(--panel);color:var(--ink);
+  font:400 15px/1.4 "IBM Plex Sans",sans-serif;overflow:hidden
+ }
+ #sampleDialog :is(button,select,input){font:500 15px "IBM Plex Sans",sans-serif;min-height:40px;max-width:100%;border-radius:8px}
+ #sampleDialog :is(button,summary){font-weight:600}
+ #sampleDialog :is(button,select,input):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+ #sampleDialog .aiHead{
+  background:#faf8f3;color:#242824;color-scheme:light;gap:8px;justify-content:flex-start;
+  min-height:72px;padding:12px 24px;border:0;flex-shrink:0;--focus:#873915
+ }
+ #sampleDialog .aiHead :is(button,select){
+  background:transparent;color:inherit;border:1px solid transparent;padding:8px 16px;white-space:normal
+ }
+ #sampleDialog .aiHead :is(select,#sampleSave,#sampleConfirmDownload){border-color:#889189}
+ #sampleDialog .aiHead :is(button,select):hover{background:#e8e7df}
+ #sampleDialog .sampleGarment{font-size:17px;max-width:26ch;overflow-wrap:anywhere;margin-right:16px}
+ #sampleSaveStatus{margin-left:auto;font-size:14px;max-width:38ch;overflow-wrap:anywhere}
+ #sampleSaveStatus.pending{color:#883915}
+ #sampleDialog .sampleBody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0}
+ #sampleDialog .sampleProgress{margin:0;border-bottom:1px solid var(--line);gap:16px;padding:12px 24px;min-height:72px;flex-shrink:0}
+ #sampleDialog h1,#sampleDialog h2,#sampleDetails>summary{font:600 21px Lora,serif;color:var(--ink);margin:0}
+ #sampleDialog #sampleTitle{width:216px;font-size:24px}
+ .sheetTabs{display:flex;gap:8px;flex-wrap:wrap}
+ #sampleDialog .sheetTabs button{background:none;border:0;border-radius:0;color:var(--dim);padding:8px 12px}
+ #sampleDialog .sheetTabs [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -3px currentColor}
+ #sampleDialog #sampleStatus{text-align:right;flex:1 1 auto;font-size:14px;color:var(--dim)}
+ #sampleDialog #sampleNext{color:var(--ink)}
+ #sampleWorkspace{flex:1;min-height:0;display:grid;grid-template-columns:clamp(224px,18.3vw,288px) 1fr clamp(336px,29vw,408px)}
+ #sampleWorkspace>*{min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}
+ .sheetSidebar{padding:24px 12px;border-right:1px solid var(--line)}
+ #sampleDialog .sheetSidebar h2{margin:0 12px 16px;display:flex;align-items:center;justify-content:space-between}
+ .sheetSidebar label{display:none;font-size:13px;color:var(--dim)}
+ #samplePiece{display:block;width:100%;margin-top:4px}
+ #sampleList{display:grid;gap:8px}
+ #sampleDialog #sampleList button{
+  display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 12px;
+  text-align:left;padding:8px 12px;min-height:64px;white-space:normal;background:none;border:1px solid transparent
+ }
+ #sampleDialog #sampleList button:hover{background:var(--hover)}
+ #sampleDialog #sampleList [aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+ #sampleList button>span{grid-row:1/3}
+ #sampleList svg{width:100%;height:44px;display:block}
+ #sampleList svg path{fill:var(--piece)}
+ #sampleList strong{align-self:end}
+ #sampleList small{align-self:start;font-size:14px;font-weight:400;color:var(--dim)}
+ .sheetCanvas{display:flex;flex-direction:column;gap:20px;background:var(--deep);padding:24px}
+ #sampleNotice,#samplePrintWarning{background:var(--warning-bg);color:var(--warning);padding:16px;border-radius:8px;font-weight:600}
+ #sampleNotice.complete{color:var(--ink);background:var(--panel)}
+ .sheetCaption{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .sheetCaption>span,#sampleEdgeCount,#sampleTotal{font:500 14px "IBM Plex Mono",monospace;color:var(--dim)}
+ .sheetCaption:last-child{border-top:1px solid var(--line);padding-top:16px}
+ #sampleEdgeDrawing{flex:1;min-height:176px;background:radial-gradient(var(--grid-major) 1px,transparent 1px) center / 24px 24px}
+ #sampleEdgeDrawing svg{height:100%;width:100%;color:var(--edge)}
+ #sampleEdgeDrawing svg path:first-child{fill:var(--piece)}
+ #sampleEdgeDrawing svg path+path{stroke-linecap:round}
+ #sampleDetails{background:var(--panel);border:0;border-left:1px solid var(--line);border-radius:0;padding:24px}
+ #sampleDetails>summary{margin-bottom:20px}
+ #sampleDetails .reviewFields{display:flex;flex-direction:column;gap:16px;margin:0 0 16px}
+ #sampleDetails label{font-size:15px;font-weight:600}
+ #sampleDetails :is(input,select){border:1px solid #607783;padding:8px 12px;background:#111c24;color:var(--ink);margin-top:8px}
+ #sampleDetails input::placeholder{color:var(--dim)}
+ #sampleDetails input[aria-invalid=true]{border-color:var(--error)}
+ #sampleDetails p,.sheetPrint aside p{font-size:14px;line-height:1.5;color:var(--dim)}
+ #sampleDetails .flex label{width:100%}
+ #sampleDetails h3{font-size:18px;margin:8px 0 0;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;align-items:center}
+ .sheetSuggestion{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim);margin-top:-12px}
+ #sampleDialog #sampleUseCount{color:var(--accent);background:none;border:0}
+ #sampleDetails :is(#sampleFill,#sampleUndoFill){width:100%;margin-top:16px;justify-content:center}
+ #sampleDetails #sampleFill,#sampleDialog #sampleReviewNext{background:var(--accent);color:var(--on-primary)}
+ #sampleDetails #sampleError{color:var(--error)}
+ #samplePrior{margin:12px 0}
+ #samplePrintBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,336px);gap:24px;overflow:auto;background:var(--paper);padding:24px}
+ #sampleDialog #samplePreview{
+  background:#faf8f3;--ink:#242824;--dim:#3d4845;--accent:#284c58;--warning:#7d421c;--line:#b7c2c0;
+  color:var(--ink);width:min(100%,852px);min-width:0;padding:32px;margin:0 auto
+ }
+ #samplePreview h2{margin:8px 0}
+ #samplePrintBox aside{display:grid;gap:16px;align-self:start;position:sticky;top:0}
+ #samplePrintBox aside button{justify-content:center;white-space:normal}
+ .sheetFooter{border-top:1px solid var(--line);background:var(--paper);color:var(--warning);padding:12px 24px;font-size:14px}
+}
+@media screen and (max-height:790px){
+ #sampleDialog .aiHead,#sampleDialog .sampleProgress{min-height:56px;padding-block:8px}
+ #sampleDetails,.sheetCanvas,.sheetSidebar{padding-block:16px}
+ #sampleDetails .reviewFields{gap:12px;margin-bottom:12px}
+ #sampleDetails :is(input,select){margin-top:4px}
+ #sampleDetails>summary{margin-bottom:10px}
+ #sampleDetails h3{margin:0;padding-top:10px}
+}
+@media screen and (max-width:1000px),screen and (max-height:530px){
+ #sampleDialog[open]{overflow:auto}
+ #sampleDialog .aiHead{position:static;padding:12px;gap:4px}
+ #sampleDialog .sampleGarment{margin:0;flex:1 1 56%}
+ #sampleDialog .aiHead :is(button,select){padding:6px 8px}
+ #sampleDialog .sampleBody{display:block;flex:none}
+ #sampleDialog .sampleProgress{padding:12px;gap:8px}
+ #sampleDialog #sampleTitle{width:100%}
+ #sampleDialog #sampleStatus{text-align:left}
+ #sampleWorkspace,#samplePrintBox{display:flex;flex-direction:column}
+ #sampleWorkspace>*,#samplePrintBox aside{overflow:visible;position:static;padding:12px}
+ #sampleDialog .sheetSidebar h2,#sampleList{display:none}
+ #sampleDialog .sheetSidebar label{display:block;margin:0}
+ #sampleEdgeDrawing svg{height:180px}
+ .sheetCanvas{gap:8px}
+ #samplePrintBox{padding:8px}
+ #samplePrintBox aside{order:-1;min-width:0;width:100%}
+ #sampleDialog #samplePreview{padding:12px}
+ #sampleDialog #samplePreview .samplePart{grid-template-columns:18% minmax(0,1fr)}
+ .sheetFooter{padding:12px}
+}
