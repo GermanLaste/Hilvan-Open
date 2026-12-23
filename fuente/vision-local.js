@@ -147,18 +147,25 @@ const localVision=(()=>{
  function analyze(){
   if($('localVision').hidden)return;
   if(found){clear();return}
-  const pic=$('picture'),c=$('jacketMap'),f=Math.min(1,384/Math.max(pic.naturalWidth,pic.naturalHeight));
+  const pic=$('picture'),c=$('jacketMap'),size=Math.max(pic.naturalWidth,pic.naturalHeight);
   if(pic.complete&&pic.naturalWidth&&pic.naturalHeight&&!photoScan?.worn&&!photoScan?.uncertain){
-   c.width=Math.round(f*pic.naturalWidth);c.height=Math.round(f*pic.naturalHeight);
-   if(c.width>=96&&c.height>=96){
+   // Un borde diagonal puede tocar la manga en una sola grilla de píxeles.
+   // Reintentar una vez desde el original sin relajar los umbrales ni mezclar lecturas.
+   const first=Math.min(size,384),second=first<352||first===384?Math.round(first*.95):384;
+   for(const side of first>=320?[first,second]:[first]){
+    c.width=Math.round(side*pic.naturalWidth/size);c.height=Math.round(side*pic.naturalHeight/size);
+    if(c.width<96||c.height<96)break;
     const ctx=c.getContext('2d');
     ctx.drawImage(pic,0,0,c.width,c.height);
     original=ctx.getImageData(0,0,c.width,c.height).data;
-    found=jacketEvidence(original,c.width,c.height)
+    found=jacketEvidence(original,c.width,c.height);
+    if(found){
+     found.muestreo=[c.width,c.height];break
+    }
    }
   }
   if(!found){
-   clear();$('jacketStatus').textContent='No distinguí una campera con cierre y mangas separadas. Probá otra toma o elegí la base a mano.';return
+   clear();$('jacketStatus').textContent='No distinguí una campera con cierre y mangas separadas. '+(size<384?'Probá con el original de mayor resolución.':'Probá otra toma o elegí la base a mano.');return
   }
   $('jacketStatus').textContent='Posible campera de manga larga. Las zonas y líneas son aproximadas. Revisá el frente antes de comparar.';
   $('jacketZone').add(new Option('Todas las zonas y líneas','-1'));

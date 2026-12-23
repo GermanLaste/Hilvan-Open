@@ -604,3 +604,7 @@ La integración encontró que la sugerencia del puño no alcanzaba el nuevo cont
 ### Camperas 6 · Corrección de zonas y guía manual
 
 Cuando ambas diagonales son visibles, el mapa distingue hombros y torso siguiendo el raglán. La boca del bolsillo puede indicarse con dos puntos por teclado o puntero. Se rechazan extremos fuera del torso y las marcas manuales quedan separadas en el informe, sin alterar la bolsa de la base. Se verificaron cancelar, borrar, corregir y descargar sin foto en Edge. La posición y profundidad reales requieren control en la prenda.
+
+### Camperas 7 · Verificación a otra resolución
+
+Si el primer análisis falla con al menos 320 píxeles en el lado mayor, se vuelve a muestrear una sola vez desde el original. Se mantienen los umbrales y se informa la grilla utilizada. En el [ensayo de una campera](validacion.md#campera-extendida--ensayo-del-23-de-diciembre-de-2026) se recuperaron cinco tamaños de la misma imagen. Pasaron la prueba de reintento, el selector de lógica y Edge, las pruebas rápidas y la integración local de Windows. Se comprobó el HTML compilado con la foto original y las variantes, sin enviarlas a terceros. Quedan la evaluación independiente en prendas nuevas, las fotos de baja resolución y la validación de confección.

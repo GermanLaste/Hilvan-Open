@@ -57,6 +57,7 @@ const {pathToFileURL}=require('node:url');
   assert(!/data:image|base64|taller-privado/.test(raw));
   const result=JSON.parse(raw);
   assert.equal(result.version,'HilvanZonas1');
+  assert.deepEqual(result.deteccion.muestreo,[384,384]);
   assert.equal(result.bocaManual.length,2);
   assert(Math.abs(result.bocaManual[1][1]-.72)<.01);
   assert(result.fashionpedia.categorias.some(t=>t.id===32));
@@ -74,6 +75,21 @@ const {pathToFileURL}=require('node:url');
   await click('scanJacket');assert(await loc('compareJacket').isHidden());
   await upload(true);await click('scanJacket');
   assert.match(await loc('jacketStatus').textContent(),/No distinguí/);
+  assert(await loc('compareJacket').isHidden());
+  await upload(false);
+  // Simular una primera grilla sin contorno. La segunda recibe los píxeles originales.
+  const attempts=await page.evaluate(()=>{
+   const detect=jacketEvidence,sizes=[];
+   try{
+    jacketEvidence=(data,w,h)=>{
+     sizes.push([w,h]);
+     return sizes.length>1?detect(data,w,h):null
+    };
+    $('scanJacket').click();return sizes
+   }finally{jacketEvidence=detect}
+  });
+  assert.deepEqual(attempts,[[384,384],[365,365]]);
+  assert(await loc('compareJacket').isVisible());
   assert.equal(await loc('answer').inputValue(),'');
   assert.deepEqual(errors,[]);
   console.log('OK · Campera local, zonas, revisión, categorías, descarga sin foto, celular y rechazo de fondo vacío')

@@ -30,6 +30,11 @@ En [vision-local.js](../fuente/vision-local.js) se integró la prueba de pertene
 
 La descarga local HilvanZonas1 usa la selección traducida de la ontología indicada abajo. Expresa campera (4), capucha (27), cuello (28), manga (31), bolsillo (32), cierre (35) y el atributo raglán (206). «Bajo» es una distinción propia. El informe conserva el crédito, los cambios, el enlace de origen y la licencia. Las etiquetas proceden de los detalles revisados. La detección previa se conserva por separado. La aplicación no descarga bibliotecas, fotos ni modelos.
 
+### Otros antecedentes para la campera
+
+- [SewFormer](https://github.com/sail-sg/sewformer) estudia la reconstrucción de moldes desde una sola imagen. Su instalación incluye un entorno de ejecución y un modelo preentrenado. Queda como referencia para un ensayo independiente de reconstrucción. Antes de redistribuirlo haría falta verificar por separado las condiciones de los pesos, datos y dependencias.
+- [SAM 2](https://github.com/facebookresearch/sam2) permite investigar máscaras guiadas. Para medir su aporte habría que comparar sobre las mismas prendas el borde del torso, la separación de mangas y la tasa de zonas sin resolver. Una máscara no confirma la construcción interna de la prenda. La versión actual conserva el análisis local sin instalación de modelos.
+
 ### Fashionpedia
 
 El [consorcio Fashionpedia](https://fashionpedia.github.io/home/data_license.html) permite adaptar y redistribuir comercialmente ontología y anotaciones bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Las fotos requieren revisar derechos de cada titular y sitio de origen. Excluir fotos y pesos de detector sin evidencia específica.

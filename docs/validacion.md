@@ -63,6 +63,16 @@ Al registrar la versión, distinguí respuestas antiguas y `HilvanVisual1`. Anot
 node fuente/validar-fotos.cjs --plantillas "D:\Ensayo privado"
 ```
 
+### Campera extendida · Ensayo del 23 de diciembre de 2026
+
+Se abrió en Edge el frente público de la [Adicolor Classics SST IM4545](https://www.adidas.com.au/adicolor-classics-sst-track-jacket/IM4545.html), con la red bloqueada durante el análisis. El repositorio excluye la foto, los archivos del ensayo y los proyectos con la imagen. La [guía de uso](guia.md#analizar-una-campera-sin-conexión) explica cómo repetirlo.
+
+Se buscaron seis detalles. El detector señaló cierre, cuello bajo, raglán, puño y banda de cintura. El bolsillo quedó para revisión. Tras marcar la abertura a mano, la tarjeta pasó de cinco coincidencias a seis. Reconoció además manga larga y tres franjas por manga. Se eligió la base genérica raglán de cuello bajo. La relación aparente de ancho y largo fue 0,47 frente a 0,82 en la base. Las mangas no permitieron obtener los tres anchos. La copia quedó sin ajuste automático. Se reabrió con la misma escala y dibujo vectorial, y la lectura del DXF devolvió ocho piezas cerradas.
+
+Con la misma foto cuadrada reducida en un lienzo y reabierta como PNG se ensayaron 21 tamaños en píxeles. Hubo lectura en el primer intento a 384, 378, 372, 370, 368 y 366. Otra grilla recuperó 362, 358, 330, 328 y 324. No hubo lectura a 375, 364, 360, 352, 344, 340, 336, 320, 288 y 256. En los casos aceptados se reconocieron cuatro o cinco detalles. El muestreo puede variar entre navegadores. Es una única prenda, sin patrón original ni medidas de referencia. Estos resultados no permiten estimar la exactitud general, el talle ni el calce.
+
+Para la regresión automatizada se utilizan ilustraciones propias en `fuente/test-foto-molde-edge.cjs` y `fuente/test-vision-local-edge.cjs`. La prueba de ajuste reversible en `fuente/test-recorte-color-edge.cjs` usa una lectura ficticia con anchos completos.
+
 ## Anotar por separado
 
 El modelista completa `modelista.json` antes de ver las sugerencias. Registrá sólo lo visible. Una prenda sin identificar queda en `null`. Enumerá en `bases` todas las opciones aceptables por construcción, piezas, talle de referencia y viabilidad del ajuste. Si ninguna sirve usá `[]`. Usá `autorizada: true` únicamente después de comprobar el permiso.
