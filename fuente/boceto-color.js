@@ -160,6 +160,28 @@ function garmentColors(data,w,h,kind){
 // El enlace opcional de HilvanDXF9 se verifica contra todos los vértices.
 // Se admite mover los paños en la mesa, pero no fingir una unión después
 // de borrar una pieza o cambiar su contorno.
+// Reproducir cada paso sobre el paño anterior en coordenadas del original.
+// Sólo se comparan en la mesa los paños finales, después de la separación.
+function replayColorPanel(source,record){
+ const spec=record.photoPanel;
+ const live=new Map(),joins=[];
+ function expand(part,settings,first,inherited){
+  const plan=photoDesign.colorPlan([part],{...settings,target:part.name},mm);
+  joins.push(...plan.joins);
+  plan.pieces.forEach((piece,i)=>{
+   const paint=piece.extra&&settings.key!=='seam'?settings.color:inherited;
+   live.set(first+i,{piece:{...piece,paint},item:plan.items[i]})
+  })
+ }
+ expand(source,spec,spec.root||record.id,null);
+ for(const step of spec.steps||[]){
+  const {piece,item}=live.get(step.parent);
+  live.delete(step.parent);
+  expand({name:String(step.parent),label:item.label,closed:true,nodes:piece.ps.map(p=>({p}))},step,step.first,piece.paint)
+ }
+ const leaves=[...live.values()];
+ return {ids:[...live.keys()],pieces:leaves.map(l=>l.piece),items:leaves.map(l=>l.item),joins}
+}
 function verifiedColorPanels(parts){
  const records=params.pieceSet?.added.filter(a=>a.photoPanel);
  if(!records?.length||!pattern?.removedParts)return [];
@@ -171,15 +193,15 @@ function verifiedColorPanels(parts){
   const source=all.find(p=>!p.kitId&&p.name===spec.target);
   if(!source)continue;
   let plan;
-  try{plan=photoDesign.colorPlan([source],spec,mm)}catch{continue}
-  const members=plan.items.map((_,i)=>parts.find(p=>p.kitId===record.id+i));
+  try{plan=replayColorPanel(source,record)}catch{continue}
+  const members=plan.ids.map(id=>parts.find(p=>p.kitId===id));
   if(!members.every((part,i)=>{
    const item=plan.items[i];
    if(!part||part.label!==item.label||part.nodes.length!==item.nodes.length)return false;
    const offset=minus(part.nodes[0].p,item.nodes[0].p);
    return part.nodes.every((n,k)=>!n.l&&!n.r&&dist(n.p,plus(item.nodes[k].p,offset))<1e-6)
   }))continue;
-  verified.push({members,source,spec,plan})
+  verified.push({members,source,spec,plan,record})
  }
  return verified.filter(group=>!verified.some(other=>other!==group&&other.members.some(p=>group.members.includes(p))))
 }
@@ -208,7 +230,7 @@ function colorPanels(zones,pair){
   };
   let applied='';
   if(cut&&frame.map){
-   const patch=cut.key==='seam'?'':cut.pieces.filter(p=>p.extra).map(p=>'<path class="colors" d="'+line(p.ps.map(frame.map))+'Z" fill="'+cut.color+'"/>').join('');
+   const patch=cut.pieces.filter(p=>p.paint).map(p=>'<path class="colors" d="'+line(p.ps.map(frame.map))+'Z" fill="'+p.paint+'"/>').join('');
    const edges=cut.joins.map(j=>'<path class="detail" data-panel-seam="1" d="'+line(j.seam.map(frame.map))+'"/>').join('');
    applied=clip(frame.mirror?pair(patch+edges):patch+edges)
   }
@@ -217,7 +239,7 @@ function colorPanels(zones,pair){
   const {arm,shoulder,neck,under,sideAt,leg,top=0,bottom=494}=frame;
   for(const zone of zones){
    const {key,color,from,to,width}=zone;
-   if(key===cut?.key||!Object.hasOwn(colorZoneNames,key)||!/^#[0-9a-f]{6}$/i.test(color)||![from,to,width].every(Number.isFinite))continue;
+   if(key===cut?.key||cut?.steps?.some(step=>step.key===key)||!Object.hasOwn(colorZoneNames,key)||!/^#[0-9a-f]{6}$/i.test(color)||![from,to,width].every(Number.isFinite))continue;
    const add=(shape,both=false)=>{
     const patch='<path data-color-zone="'+key+'" d="'+shape+'" fill="'+color+'"/>';
     layers+=both?pair(patch):patch

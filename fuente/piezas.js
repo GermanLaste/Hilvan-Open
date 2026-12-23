@@ -66,6 +66,39 @@ const pieceKit=(()=>{
     nodes:item.nodes.map((n,edge)=>({...n,edge}))})
   }
  }
+ function panelSettings(c){
+  check(c&&['bottom','top','left','right','both','band'].includes(c.mode)&&
+   typeof c.key==='string'&&Object.hasOwn(colorZoneNames,c.key)&&
+   typeof c.color==='string'&&/^#[0-9a-f]{6}$/i.test(c.color)&&
+   [c.start,c.end,c.tilt,c.bend].every(Number.isFinite)&&c.start>0&&c.start<100&&
+   c.end>=0&&c.end<=100&&Math.abs(c.tilt)<=300&&Math.abs(c.bend)<=35);
+  const {mode,start,end,tilt,bend,key,color}=c;
+  return {mode,start,end,tilt,bend,key,color}
+ }
+ function readPanel(c,id,removed){
+  check(c&&typeof c.target==='string'&&removed.has(c.target));
+  const panel={target:c.target,...panelSettings(c)};
+  if(c.steps===undefined&&c.root===undefined)return panel;
+  check(Array.isArray(c.steps)&&c.steps.length>0&&c.steps.length<=62);
+  const live=new Set();
+  let last=0;
+  function expand(first,mode){
+   check(Number.isSafeInteger(first)&&first>last);
+   last=first+(['both','band'].includes(mode)?2:1);
+   check(last<=100000);
+   for(let k=first;k<=last;k++)live.add(k)
+  }
+  expand(c.root,c.mode);
+  panel.root=c.root;
+  panel.steps=c.steps.map(step=>{
+   check(step&&live.delete(step.parent));
+   const spec=panelSettings(step);
+   expand(step.first,spec.mode);
+   return {parent:step.parent,first:step.first,...spec}
+  });
+  check(live.size<=64&&panel.steps.at(-1).first===id);
+  return panel
+ }
  function validate(model,data){
   check(!reason(model)&&data&&Array.isArray(data.added)&&Array.isArray(data.removed));
   const base=model.parts.filter(p=>!p.kitId);
@@ -90,17 +123,7 @@ const pieceKit=(()=>{
    const b=box(nodes.map(n=>n.p));
    check(b.w>0&&b.h>0);
    const result={id:item.id,label:item.label,nodes};
-   if(item.photoPanel!==undefined){
-    const c=item.photoPanel;
-    check(c&&typeof c.target==='string'&&removed.has(c.target)&&
-     ['bottom','top','left','right','both','band'].includes(c.mode)&&
-     typeof c.key==='string'&&Object.hasOwn(colorZoneNames,c.key)&&
-     typeof c.color==='string'&&/^#[0-9a-f]{6}$/i.test(c.color)&&
-     [c.start,c.end,c.tilt,c.bend].every(Number.isFinite)&&c.start>0&&c.start<100&&
-     c.end>=0&&c.end<=100&&Math.abs(c.tilt)<=300&&Math.abs(c.bend)<=35);
-    const {target,mode,start,end,tilt,bend,key,color}=c;
-    result.photoPanel={target,mode,start,end,tilt,bend,key,color}
-   }
+   if(item.photoPanel!==undefined)result.photoPanel=readPanel(item.photoPanel,item.id,removed);
    return result
   });
   const result={added,removed:[...removed]};
@@ -177,10 +200,22 @@ const pieceKit=(()=>{
   check(sources.length===replace.length&&sources.every(p=>p.closed&&!p.localPocket),'Revisá la selección de piezas.');
   check(!pattern.parts.some(p=>!p.closed&&sources.some(s=>s.group===p.group)),
    'La pieza tiene guías interiores. Se conserva la copia para no dejar trazos sin pieza.');
-  const added=prior.added.filter(a=>!sources.some(p=>p.kitId===a.id));
+  let added=prior.added.filter(a=>!sources.some(p=>p.kitId===a.id));
   const removed=prior.removed.concat(sources.filter(p=>!p.kitId).map(p=>p.name));
   const id=1+Math.max(0,...prior.added.map(a=>a.id));
   check(added.length+items.length<=64&&id+items.length<=100001,'Se alcanzó el límite de detalles de la copia.');
+  if(photoPanel&&sources[0].kitId){
+   const parent=sources[0].kitId;
+   const group=verifiedColorPanels(pattern.parts).find(g=>g.members.some(m=>m.kitId===parent));
+   if(group){
+    const {spec,record}=group;
+    const step={parent,first:id,...panelSettings(photoPanel)};
+    photoPanel={...spec,root:spec.root||record.id,steps:[...(spec.steps||[]),step]};
+    // La cabecera viaja con el primer paño nuevo. Nunca modificar la copia
+    // guardada para Deshacer ni el estado usado por la vista previa.
+    added=added.map(a=>a===record?{id:a.id,label:a.label,nodes:a.nodes}:a)
+   }else photoPanel=null
+  }
   const data={...prior,added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes,...(!i&&photoPanel?{photoPanel}:{})}))),removed};
   let mapped=null,divided=0;
   if(linked){

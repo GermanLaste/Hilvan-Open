@@ -498,3 +498,9 @@ Pasaron el selector y la prueba de foto en Edge. En esta corrida con 300 DXF fic
 Al ocultar Marcar se mantiene la silueta pendiente del ejemplo. Descartar sí la elimina y permite volver a detectarla o trazar a mano. La indicación se adapta a la visibilidad del dibujo. La distancia de práctica se limpia al salir.
 
 Pasaron el selector y la prueba en Edge a 320 y 1366 px con cierre, reapertura, descarte, detección y aceptación. Falta comprobar el gesto en una pantalla táctil física.
+
+### Etapa 5 · Recortes sucesivos de una misma pieza
+
+HilvanDXF9 conserva el origen y los pasos del recorte en la copia. El boceto hereda el color de cada paño y Revisar molde vuelve a medir los tramos del catálogo sólo cuando coincide toda la geometría inicial. No se cambia la escritura de recortes simples.
+
+Pasaron el selector, el boceto, los detalles y el recorte por color en Edge. En Buzo de entrenamiento se subdividió tanto el primer paño como el último de una franja. Se comprobaron cuatro paños, tres uniones, vista previa sin efectos, historial, archivo reabierto, boceto y recorridos de catálogo con diferencia inferior a 0,001 mm. Se rechazaron referencias ajenas, identificadores repetidos, color inválido y posición no numérica sin cambiar la mesa. Siguiente prueba en el diálogo de recorte con más de una subdivisión.

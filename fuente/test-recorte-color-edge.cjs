@@ -241,6 +241,42 @@ const {pathToFileURL}=require('node:url');
    });
    assert(ok,name+' · reapertura');
    assert.deepEqual(await seamReport(),currentSeams)
+   if(name==='Buzo de entrenamiento'){
+    for(const pos of [0,2]){
+     const firstCut=await state();
+     const report=await page.evaluate(pos=>{
+      const item=params.pieceSet.added[pos],part=scene.find(p=>p.kitId===item.id);
+      const spec={target:part.name,mode:'bottom',start:55,end:0,tilt:0,bend:2,key:'end',color:'#336677'};
+      const plan=photoDesign.colorPlan(currentShapes(),spec,mm);
+      plan.photoPanel=spec;
+      const original=JSON.stringify(saveState());
+      pieceKit.checkTransform(plan);
+      if(original!==JSON.stringify(saveState()))throw Error('La propuesta cambió la edición');
+      pieceKit.transform(plan);
+      const saved=copy(saveState()),art=()=>{const m=productModel();return productArt(productProfile(m,m.kind),'#445566','cloth')};
+      const svg=art(),panel=verifiedColorPanels(pattern.parts)[0];
+      if(!panel||panel.members.length!==4||panel.plan.joins.length!==3||!svg.includes('#336677'))throw Error('Falta el recorte nuevo');
+      const current=pattern;
+      for(const patch of [{first:1},{parent:99999},{color:'url(#otro)'},{start:NaN}]){
+       const bad=copy(saved);
+       Object.assign(bad.pieceSet.added.find(a=>a.photoPanel).photoPanel.steps[0],patch);
+       let blocked=false;
+       try{openPattern(bad.source,bad.layer,bad)}catch{blocked=true}
+       if(!blocked||pattern!==current)throw Error('Se debe rechazar la cadena inválida')
+      }
+      revert(false);
+      if(JSON.stringify(saveState())!==original)throw Error('No se recuperó el primer recorte');
+      revert(true);confirmProject();
+      if(!openPattern(saved.source,saved.layer,saved)||art()!==svg||JSON.stringify(saveState())!==JSON.stringify(saved))throw Error('Reapertura de la cadena');
+      return panel.spec.steps[0].parent
+     },pos);
+     assert.equal(report,result.pieceSet.added[pos].id);
+     const rerun=await seamReport();
+     assert.equal(rerun.length,priorSeams.length);
+     assert(rerun.every((pair,i)=>pair.title===priorSeams[i].title&&Math.abs(pair.a-priorSeams[i].a)<.001&&Math.abs(pair.b-priorSeams[i].b)<.001));
+     await page.evaluate(text=>{const s=JSON.parse(text);confirmProject();openPattern(s.source,s.layer,s)},firstCut)
+    }
+   }
   }
   assert(restoredCount&&splitCount,'Faltan uniones completas y divididas');
   console.log('OK relaciones de catálogo trasladadas',restoredCount,'con más tramos',splitCount);

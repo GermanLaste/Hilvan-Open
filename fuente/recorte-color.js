@@ -249,9 +249,7 @@ const colorReview=(()=>{
     if(!target.value)throw Error('Elegí la pieza que corresponde a la zona de la foto.');
     if(invalid)throw Error('La línea atraviesa el centro. Elegí una pieza completa o ajustá la línea manualmente.');
     const plan=photoDesign.colorPlan(currentShapes(),spec,mm);
-    if(!parts.find(p=>p.name===spec.target)?.kitId){
-     plan.photoPanel={...spec,end:spec.mode==='band'?spec.end:0,key:zone.key,color:zone.color}
-    }
+    plan.photoPanel={...spec,end:spec.mode==='band'?spec.end:0,key:zone.key,color:zone.color};
     const {divided,continued}=pieceKit.checkTransform(plan);
     if(continued)plan.notes.push('Recorridos entre paños actualizados · '+continued);
     if(divided)plan.notes.push('Pares que pasan de Mis pares a Revisar molde → Recorridos entre paños en modo de consulta · '+divided);
