@@ -691,6 +691,8 @@ Para una toma plana seguí estos pasos.
 4. Pulsá **Comparar bases**. Revisá las diferencias de construcción y de proporción. Si faltan anchos fiables, elegí una tarjeta para abrir la base tal como está. Si hay una propuesta comprobable, revisala antes de aplicarla. En **Ver prenda** podés cambiar las franjas del boceto.
 5. En la [base raglán de cuello bajo](costuras.md#campera-raglán-de-cuello-bajo) ajustá puños, cuello, banda y bolsa, y verificá los recorridos. La foto no da centímetros. Antes del corte hacen falta medidas, revisión del modelista y una muestra.
 
+Si ya tenés una predicción externa, abrí **Ver paneles de SewFormer** en **Identificar la prenda**. El [visor de paneles](sewformer.md) muestra las piezas y permite comparar dos bordes propuestos sin modificar la base.
+
 ## De una foto a una copia editable
 
 Las tarjetas cuentan coincidencias directas entre rasgos de la lectura y datos de la base. Las aproximaciones por forma se muestran aparte. La dificultad estimada es alta ante una contradicción, queda por determinar si faltan datos, es media si hay que verificar inferencias o proporciones, y baja cuando concuerdan los rasgos comparables. No mide horas ni probabilidad de acierto. La lista prioriza tu elección y, si lo pedís, las alternativas compatibles del taller. El orden tiene en cuenta también la silueta y la tarea elegida.

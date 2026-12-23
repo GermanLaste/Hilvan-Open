@@ -240,6 +240,7 @@ function displayPhoto(src){
  foldReference(false);
  if(currentPhoto!==src){
   localVision.clear();
+  sewFormer.clear();
   referenceMarks.clear();
   photoScan=null;photoChatRevision++;colorReview.clear();
   if(reviewCriteria)reviewCriteria.panels=null

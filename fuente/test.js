@@ -51,6 +51,39 @@ function caso(name,body){
  assert(!cases.has(name),'Caso repetido · '+name);
  cases.set(name,body)
 }
+caso('sewformer',`{
+ const piece=()=>({
+  vertices:[[0,0],[12,0],[12,20],[0,20]],
+  edges:[{endpoints:[0,1],curvature:[.5,.25]},{endpoints:[1,2]},{endpoints:[2,3]},{endpoints:[3,0]}]
+ });
+ const data=()=>({
+  properties:{curvature_coords:'relative',units_in_meter:100},
+  pattern:{panel_order:['top_back','top_front'],panels:{top_front:piece(),top_back:piece()},
+   stitches:[[{panel:'top_front',edge:1},{panel:'top_back',edge:3}]]}
+ });
+ const before=JSON.stringify([params,ops,mm,pattern,dirty,currentPhoto]);
+ const {parts,seams}=sewFormer.read(data());
+ assert.equal(parts[0].name,'top_back');assert.equal(seams[0][0].part,parts[1]);
+ assert.deepEqual(curve(parts[0].nodes,0,.5),[6,-1.5]);
+ assert.equal(lengthOf(parts[0].nodes,3),20);
+ const empty=data();empty.pattern.stitches=[];
+ assert.equal(sewFormer.read(empty).seams.length,0);
+ for(const change of [
+  (p,d)=>d.properties.curvature_coords='absolute',
+  p=>p.panel_order.reverse().pop(),p=>p.panel_order[0]='top_front',
+  p=>p.stitches[0][1].edge=4,p=>p.stitches[0][1].panel='constructor',
+  p=>p.stitches.push(p.stitches[0]),p=>p.stitches=null,
+  (p,d,f)=>f.edges[3].endpoints[1]=1,(p,d,f)=>f.vertices[1][0]=Infinity,
+  (p,d,f)=>f.vertices[1]=[0,0],(p,d,f)=>f.vertices[1]=[12,30],
+  (p,d,f)=>f.edges[0].curvature=[.5,5],(p,d,f)=>f.edges[0].curvature=[-1,0],
+  (p,d,f)=>f.edges[0].curvature=[null,0],(p,d,f)=>f.vertices.push([1,4])
+ ]){
+  const d=data();change(d.pattern,d,d.pattern.panels.top_front);
+  assert.throws(()=>sewFormer.read(d))
+ }
+ assert.equal(before,JSON.stringify([params,ops,mm,pattern,dirty,currentPhoto]));
+ console.log('OK SewFormer · curvas, pares, rechazo de contornos y uniones inválidos, edición intacta')
+}`);
 caso('cuello',`{
  const entry=catalogEntries.find(e=>e.name===trackName),source=presetSource(entry);
  const tuning={bodyLength:-2,chest:2,flare:-1};

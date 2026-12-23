@@ -620,3 +620,9 @@ La lectura local permite delimitar la silueta, corregir, confirmar el borde y el
 ### Camperas 10 · Adaptador de SAM 2.1
 
 La mesa exporta un PNG privado y su pedido identificado con recuadro y marcas. El [adaptador local](sam2.md) verifica imagen y pesos antes de ejecutar el predictor externo. La mesa contrasta la respuesta con el pedido y muestra la silueta para confirmar o descartar. Pasaron las pruebas de Python con predictor simulado y las de intercambio en Edge con una máscara ficticia. Queda ejecutar con pesos reales y medir memoria, tiempo y acuerdo frente a referencias independientes.
+
+### Camperas 11 · Revisar paneles de SewFormer
+
+El [visor local](sewformer.md) valida contornos, curvas y pares de bordes del JSON de predicción. Permite comparar los recorridos sin asignar escala ni modificar la base. Se ensayaron paneles ficticios en la mesa simulada y en Edge. Antes de probar el modelo faltan permisos claros para código y pesos y un entorno aislado.
+
+En el cierre de las etapas 8 a 11 pasaron el selector, las cuatro variantes de Windows con conector simulado y los recorridos de Edge para escritorio, interfaz, foto a molde, visión local, ambos adaptadores, recortes por color y costuras en 124 bases. Las dos fotos de control se verificaron localmente en el HTML compilado y quedaron fuera del repositorio.

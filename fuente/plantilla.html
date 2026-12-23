@@ -1397,6 +1397,17 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <button id="editAnswer">Revisar respuesta</button>
 <textarea id="answer" aria-label="Respuesta de ChatGPT" placeholder="Pegá acá la respuesta de ChatGPT" rows="3"></textarea>
+<details id="sewReview">
+<summary>Ver paneles de SewFormer</summary>
+<p class="sub">Abrí la predicción JSON generada aparte. Verificá que corresponda a la foto. Es una vista sin escala, no apta para corte.</p>
+<div class="flex"><input id="sewFile" type="file" accept=".json,application/json" hidden><button id="sewOpen">Abrir predicción</button><button id="sewClear" hidden>Quitar vista</button></div>
+<p id="sewStatus" role="status" class="sub"></p>
+<div id="sewPreview" hidden>
+<label>Inspeccionar<select id="sewChoice" style="width:100%"></select></label>
+<canvas id="sewMap" width="720" height="400" style="display:block;width:100%;height:auto;margin:8px auto;border-radius:8px" aria-label="Contornos de la predicción" aria-describedby="sewDetail"></canvas>
+<p class="sub" id="sewDetail" role="status"></p>
+</div>
+</details>
 <div id="readingTypeBox" hidden>
 <label for="readingType">Prenda para comparar</label>
 <select id="readingType"><option value="">Elegí el tipo de prenda</option></select>
@@ -1580,6 +1591,7 @@ const photos=[];
 <script src="lectura-visual.js"></script>
 <script src="silueta.js"></script>
 <script src="sam2.js"></script>
+<script src="sewformer.js"></script>
 <script src="vision-local.js"></script>
 <script src="foto-lote.js"></script>
 <script src="boceto-bolsillos.js"></script>
