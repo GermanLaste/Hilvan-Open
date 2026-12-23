@@ -6,6 +6,8 @@ El ensayo con fotos autorizadas y revisión de un modelista sigue pendiente. La 
 
 ### Controles digitales previos
 
+El banco de siluetas de `test-foto-molde-edge.cjs` genera diez contornos originales de ensayo con diez variantes cada uno. En 80 casos mide el área de intersección entre la propuesta y el relleno de referencia dividida por el área de su unión. Una abstención en estos casos computa cero. En los otros 20 se espera que no proponga una silueta por contraste insuficiente o por dos figuras de tamaño parecido. El tiempo incluye dibujo, alteraciones, detección y medición. Este banco no evalúa categorías, talles ni aciertos de IA y es independiente de las 100 fotografías autorizadas previstas.
+
 En Edge, la prueba de foto a molde comprueba la comparación sobre una zona y sobre la imagen entera sin alterar el JSON. El mouse maneja marcas y la inserción de un punto. La prueba de precisión usa posiciones fraccionarias simuladas y compara 41 muestras de una curva. Se comprueba una referencia de 300 mm, un segundo control contradictorio y la detección de una variación simulada del 1 % en la escala del lector. Esos ensayos no miden la precisión de un operador.
 
 La misma prueba construye 1500 fichas ADS ficticias, mide la primera búsqueda y promedia diez repeticiones. Tras modificar tres fichas, la búsqueda pasa de 750 a 747 resultados. Para repetir la comparación con la rama inicial, usar las mismas fichas en ambas versiones, alternar talles M y L, identificar la carpeta como Adultos y buscar «Adultos buzo puño talle M». La consulta común omite la manga, que no era un filtro de la versión inicial.

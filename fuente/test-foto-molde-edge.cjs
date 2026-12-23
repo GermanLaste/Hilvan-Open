@@ -107,6 +107,60 @@ const {pathToFileURL}=require('node:url');
    assert.deepEqual(checked,[tags,toma==='plana',toma==='plana',false],prenda)
   }
   console.log('OK · ocho lecturas simuladas con estampa, oclusión o sombra y límites de vista');
+  // Banco geométrico independiente de las 100 fotos del protocolo de taller.
+  // El patrón de verdad es el relleno original anterior a la perturbación.
+  const outlines=await page.evaluate(()=>{
+   const profiles=[
+    [[35,10],[45,16],[55,16],[65,10],[85,26],[76,40],[68,34],[68,90],[32,90],[32,34],[24,40],[15,26]],
+    [[37,22],[41,9],[59,9],[63,22],[78,26],[89,79],[78,82],[70,45],[70,90],[30,90],[30,45],[22,82],[11,79],[22,26]],
+    [[40,9],[50,22],[60,9],[75,18],[92,74],[80,79],[68,40],[70,86],[30,86],[32,40],[20,79],[8,74],[25,18]],
+    [[23,15],[77,15],[89,88],[56,88],[50,45],[44,88],[11,88]],
+    [[27,25],[73,25],[80,76],[53,76],[50,54],[47,76],[20,76]],
+    [[34,12],[66,12],[88,88],[12,88]],
+    [[35,10],[46,18],[54,18],[65,10],[70,29],[64,44],[88,90],[12,90],[36,44],[30,29]],
+    [[32,12],[38,12],[42,31],[58,31],[62,12],[68,12],[72,41],[76,86],[24,86],[28,41]],
+    [[20,20],[80,20],[85,70],[70,82],[30,82],[15,70]],
+    [[29,9],[71,9],[69,33],[75,47],[69,92],[54,92],[50,51],[46,92],[31,92],[25,47],[31,33]]
+   ];
+   const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+   const size=c.width=c.height=160,read=()=>ctx.getImageData(0,0,size,size).data;
+   const scores=[];let rejected=0;
+   const fill=(vertices,color)=>{
+    ctx.fillStyle=color;ctx.beginPath();
+    for(const p of vertices)ctx.lineTo(...p);
+    ctx.closePath();ctx.fill()
+   };
+   const start=performance.now();
+   for(const profile of profiles)for(let test=0;test<10;test++){
+    const xy=profile.map(([x,y])=>[(test===1?100-x:x)*1.6*(test===2 ? .75 : 1)+(test===2?10:0),y*1.6]);
+    ctx.clearRect(0,0,size,size);fill(xy,'#000');
+    const truth=read();
+    ctx.clearRect(0,0,size,size);
+    if(test!==3){ctx.fillStyle=test===4?'#1c2731':'#fff';ctx.fillRect(0,0,size,size)}
+    const color=test===4?'#e2ad68':test===8?'#f7f7f7':'#275077';
+    fill(xy,color);
+    if(test===5){ctx.fillStyle='#fff';ctx.fillRect(69,49,23,12)}
+    if(test===6){ctx.fillStyle='#0002';ctx.fillRect(0,0,66,size)}
+    if(test===7){ctx.fillStyle='#ed931d';ctx.fillRect(66,53,25,4)}
+    if(test===9){ctx.clearRect(0,0,size,size);for(const x of [0,80])fill(xy.map(([u,v])=>[x+u*.47,v]),color)}
+    const detected=isolatedOutline(read(),size,size);
+    if(test>=8){if(!detected)rejected++;continue}
+    if(!detected){scores.push(0);continue}
+    ctx.clearRect(0,0,size,size);fill(detected.map(([x,y])=>[x*size,y*size]),'#000');
+    const actual=read();let union=0,common=0;
+    for(let i=3;i<actual.length;i+=4){
+     const expected=truth[i]>=128,found=actual[i]>=128;
+     if(expected||found)union++;
+     if(expected&&found)common++
+    }
+    scores.push(common/union)
+   }
+   return {usable:scores.filter(n=>n>=.9).length,rejected,
+    average:scores.reduce((a,b)=>a+b,0)/scores.length,minimum:Math.min(...scores),ms:performance.now()-start}
+  });
+  console.log('Banco de 100 siluetas sintéticas',JSON.stringify(outlines));
+  assert.equal(outlines.rejected,20);
+  assert(outlines.usable>=76&&outlines.average>=.93);
   const layer=page.locator('#photoLayer');
   // La prueba de tamaño de recorte y de mm usa eventos fraccionarios.
   const precise=(x,y,u=x,v=y)=>layer.evaluate((c,[x,y,u,v])=>{

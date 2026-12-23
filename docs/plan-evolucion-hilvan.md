@@ -275,3 +275,9 @@ Pasó el selector en Edge con foto a molde, avisos de trazado y ficha técnica. 
 Se rechazan paneles repetidos con otro indicio y segmentos duplicados en orden inverso. HilvanVisual1 requiere una manga identificable por el vocabulario de la consigna o null. Las lecturas sin versión mantienen la compatibilidad anterior. Se admiten las mismas coordenadas en paneles sobre piezas diferentes.
 
 Pasó el selector de foto, detalles y contrato de IA en Edge. Se probaron respuestas preparadas válidas e inválidas, sin envío de datos. Sigue el banco geométrico independiente de los casos reales.
+
+### Banco de siluetas sintéticas
+
+Se generaron diez geometrías de prueba con diez variaciones cada una. El selector en Edge verificó los 80 casos de forma visible con intersección sobre unión superior a 0,90. El promedio medido fue 0,98388 y el mínimo 0,94170. Se rechazaron los 20 casos esperados por contraste insuficiente o dos figuras. La ejecución llevó 319,3 ms en esta corrida, incluido el dibujo del banco.
+
+Estos números corresponden únicamente a contornos sintéticos, no a precisión en fotografías ni a reconocimiento de prendas por IA. No se reutilizaron referencias externas. Sigue validar recorridos después de recortes sucesivos y la integración de Windows.
