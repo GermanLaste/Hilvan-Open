@@ -213,6 +213,25 @@ const {pathToFileURL}=require('node:url');
   await page.setInputFiles('#load',{name:'calco.json',buffer:Buffer.from(calco.json),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);
   assert.equal(await page.evaluate(()=>contour(patternShapes(ops)[0].nodes)),calco.path);
+  // Insertar en el borde de cierre y reflejar dos piezas no debe perder
+  // la separación entre ellas al cambiar de coordenadas o al reabrir.
+  await image();await click('markPhoto');await page.selectOption('#markMode','trace');
+  await precise(.12,.2);await precise(.37,.2);await precise(.37,.7);await precise(.12,.7);
+  await click('traceClose');await page.selectOption('#markMode','insert');await precise(.12,.45);
+  await click('traceMirror');await page.selectOption('#markMode','scale');
+  await precise(.1,.8,.9,.8);await page.fill('#traceLength','800');await click('traceOpen');
+  assert(await page.evaluate(()=>pattern?.parts.length===2),await page.innerText('#markHint'));
+  const dimensions=()=>page.evaluate(()=>{
+   const [a,b]=patternShapes(ops).map(part=>part.nodes);
+   return [a.length,b.length,dist(a[0].p,a[1].p)*mm,dist(a[1].p,b[1].p)*mm,dist(a[0].p,a.at(-1).p)*mm]
+  });
+  const pairSizes=await dimensions();
+  assert.deepEqual(pairSizes.map(n=>Math.round(n*100)/100),[5,5,250,260,250]);
+  const mirrored=await page.evaluate(()=>JSON.stringify(saveState()));
+  await page.reload();
+  await page.setInputFiles('#load',{name:'doble.json',buffer:Buffer.from(mirrored),mimeType:'application/json'});
+  await page.waitForFunction(()=>!!pattern);
+  assert.deepEqual(await dimensions(),pairSizes);
   await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},

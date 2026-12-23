@@ -203,3 +203,7 @@ Pasó el selector de teclado, foto e interfaz, incluido el foco al abrir la comp
 El lector común rechaza claves repetidas en cualquier objeto de una respuesta, también si están escritas con escapes Unicode. La ficha de cambios queda protegida frente a duplicados de unidad o desplazamiento. Los objetos separados pueden reutilizar las mismas claves y se conservan comillas y dos puntos dentro del texto. Se mantiene el contrato de nueve campos mediante checkedAnalysis.
 
 Pasó el selector, con el control del estado anterior a la propuesta, ejemplos válidos de listas, entradas ambiguas y el flujo de foto. No hubo llamadas de IA ni dependencias nuevas. Sigue la integración de Windows y Edge sobre el autónomo.
+
+### Regresión de calcos múltiples
+
+Se añadió un ensayo en Edge con dos piezas reflejadas y una inserción recta en el último borde de la primera. Al convertir con una referencia ficticia de 800 mm se conservaron las cinco anclas de cada pieza, los 250 mm de ancho y la separación de 260 mm. Las distancias fueron idénticas tras guardar y reabrir. Pasó el selector específico sobre las fuentes. Sin cambios del programa.
