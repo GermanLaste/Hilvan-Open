@@ -390,7 +390,10 @@ Hilván deja el envío a tu cargo y no usa una clave de API para esta función. 
 
 ### Transformar según foto
 
-Cargá la foto frontal de la prenda extendida sobre fondo liso y abrí una base calibrada. En **Ajustar pieza**, elegí **Transformar según foto**. Con una lectura de frente plano que mencione recortes, frunces o volumen, Hilván puede mostrar la propuesta al elegir la base. También podés abrirla sin una lectura externa.
+1. En **Inicio**, tocá **Empezar con una foto** y elegí la imagen frontal de la prenda extendida. Conviene un fondo liso.
+2. Para trabajar localmente, elegí **Elegir sin IA**. Tocá una tarjeta o abrí **Catálogo**, buscá una base como **Campera de entrenamiento** y elegila. También podés usar un DXF compatible. Si partís de una lectura externa, la propuesta puede aparecer al elegir la base.
+3. En **Edición**, buscá **Transformar según foto** junto a **Ajustar pieza**, en el panel de referencia. Si estás en **Original**, **Medir** o **Uniones**, volvé a **Edición** y elegí **Puntos**. Comprobá que la foto siga cargada, que la copia tenga escala y que admita cambios de piezas.
+4. Revisá los indicios junto al botón y abrí la propuesta. En un pantalón o short, Hilván busca una posible unión de cintura, pliegues más concentrados cerca de la pretina que en el resto de la tela y cambios de amplitud. Un recorte tentativo puede coincidir con el límite de la pretina. Si sólo hay textura, comprobá si es una estampa. No se deducen medidas físicas de la imagen.
 
 #### Por pieza
 
@@ -421,6 +424,16 @@ Usá una copia de catálogo o DXF de una sola capa, con piezas cerradas sin marc
 Las piezas reemplazadas pierden sus pares automáticos. Revisá uniones, sostén del frunce, hilo y terminaciones en una muestra. La propuesta no agrega márgenes ni habilita el corte.
 
 Para repetir las pruebas en Edge con fotos ficticias, usá `node fuente/test-diseno-foto-edge.cjs fuente/plantilla.html`. Agregá `--catalogo` al final para recorrer las bases incluidas y comprobar su reapertura.
+
+#### Agregar un puño u otra pieza faltante
+
+Entrá en **Revisar molde**. Si una pieza esperada no figura por nombre y hay una plantilla compatible, tocá **Agregar** en ese aviso. Si la lectura no la incluyó, abrí **Criterios de revisión**, completá **Detalle o pieza esperada** (por ejemplo, «puño, bolsillo canguro») y tocá **Actualizar revisión**. Con foto y una manga larga de boca recta también puede aparecer un puño como opción. Comprobá si la terminación ya está integrada o tiene otro nombre.
+
+Revisá el dibujo, elegí la variante si hay varias y ajustá las medidas. **Agregar a la copia** vuelve al informe actualizado. **Ver pieza** la selecciona en la mesa. Podés cancelar con **Cerrar** o revertir el agregado con **Deshacer**. La biblioteca completa sigue en **Piezas → + Agregar**. Para agregar piezas necesitás una copia editable de una sola capa con escala conocida.
+
+Cuando hay una sola manga reconocible con boca recta abajo, Hilván muestra el ancho de la boca en el molde actual. Desde la revisión, el puño empieza con ese ancho. Si vas a transformar la manga, hacelo primero. Elegí la proporción y tocá **Usar ancho propuesto** para copiar el resultado a **Ancho (mm)**. El 100 % equivale a la boca sin reducción. La proporción depende del tejido, del estiramiento y del calce. Si no hay una boca inequívoca, medí la unión y escribí el ancho a mano.
+
+Completá **Alto (mm)** considerando el doblez y tocá **Agregar a la copia**. Queda una pieza suelta, editable y sin márgenes. No hay una unión automática con la manga. Si después cambiás esa manga, revisá el puño. **Deshacer** retira la pieza y **Guardar proyecto** conserva el resultado.
 
 ### Organizar piezas
 

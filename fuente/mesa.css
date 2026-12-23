@@ -1539,6 +1539,19 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #designPanel input{width:4.2rem;padding:4px}
 #designPanel[hidden],#designSettings[hidden]{display:none}
 @media(max-width:540px){#designPanel{grid-template-columns:1fr}}
+#designOpen{max-width:100%;white-space:normal;margin-bottom:4px}
+#reviewAdded:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ok-bg);color:var(--ok);padding:10px 12px;border-radius:8px;margin-bottom:10px}
+#reviewAdded strong{overflow-wrap:anywhere}
+#partGallery.fromReview :is(#partSearch,#partFilters),#partGallery.single :is(.partLibrary,#partChoice){display:none}
+#partGallery.single{width:min(420px,96vw)}
+#partGallery.single #partSelector{display:block}
+#partGallery.single #partSettings{border:none;padding:0}
+#partGallery.single #partSample{height:clamp(80px,14dvh,135px)}
+#designFindings:not([hidden]){display:block;line-height:1.35;margin:3px 0 10px;color:var(--ink)}
+#cuffGuide,#partExisting{margin-top:10px;border-radius:8px;padding:10px;background:var(--wash);font-size:13px;line-height:1.4}
+#cuffGuide:not([hidden]){display:grid;gap:7px}
+#cuffGuide label{margin:0}
+#cuffUse{white-space:normal}
 #designDialog::backdrop{background:#11192880}
 #designDialog p,#designDialog label{line-height:1.4;font-size:.92rem}
 #designDialog label{display:flex;align-items:center;gap:6px}

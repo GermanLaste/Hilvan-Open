@@ -200,8 +200,58 @@ const pieceKit=(()=>{
   return '<svg viewBox="'+[b.x-pad,b.y-pad,b.w+2*pad,b.h+2*pad].join(' ')+'" aria-hidden="true">'+
    '<path d="'+contour(nodes)+'" fill="var(--piece)" stroke="var(--edge)" vector-effect="non-scaling-stroke" stroke-width="1.4"/>'+overlay+'</svg>'
  }
- function open(){
+ // Ofrecer una referencia sólo para una manga inequívoca y una boca
+ // recta. No estimar el estiramiento ni trasladar el ancho sin confirmación.
+ function cuffWidth(parts,scale){
+  const sleeves=parts.filter(p=>p.closed&&/^Manga\b/i.test(p.label));
+  if(sleeves.length!==1||!(scale>0))return null;
+  const s=sleeves[0],ns=s.nodes;
+  if(/ragl[aá]n|superior|inferior|derecha|izquierda/i.test(s.label))return null;
+  const b=box(points(ns)),bottom=b.y+b.h;
+  const ends=ns.filter(n=>Math.abs(n.p[1]-bottom)*scale<.01);
+  if(ends.length!==2||b.h<b.w*.8)return null;
+  const edge=ns.findIndex((n,i)=>ends.includes(n)&&ends.includes(ns[(i+1)%ns.length]));
+  if(edge<0||ns[edge].r||ns[(edge+1)%ns.length].l)return null;
+  const width=dist(ends[0].p,ends[1].p)*scale;
+  if(width<b.w*scale*.25||width>4000)return null;
+  return +width.toFixed(2)
+ }
+ // Sólo equivalencias explícitas. Un cierre o un recorte no definen una pieza de taller.
+ const aliases=new Map([
+  ['FONDO BOLSILLO','FONDO DE BOLSILLO'],['VISTA CIERRE','VISTA DE CIERRE'],
+  ['VISTA BOLSILLO','VISTA DE BOLSILLO'],['VIVO SISA','VIVO DE SISA'],['PIE CUELLO','PIE DE CUELLO'],
+  ['BANDA CINTURA','BANDA DE CINTURA'],['TIRA CUELLO','TIRA DE CUELLO'],
+  ['PUNO DE MANGA','PUNO'],['PUNO MANGA','PUNO'],['PUNO DE MANGAS','PUNO'],
+  ['PUNO TOBILLO','PUNO DE TOBILLO'],['BRETELES','BRETEL RECTO'],['BRETEL','BRETEL RECTO'],
+  ['LATERAL DE CAPUCHA','LATERAL CAPUCHA'],['GAJO CENTRAL DE CAPUCHA','GAJO CENTRAL CAPUCHA']
+ ]);
+ function key(label){
+  const text=lotPlain(label).trim().replace(/\s+/g,' ').replace(/ [X×]\s*\d+$/,'')
+   .replace(/^PUNOS\b/,'PUNO').replace(/^BOLSILLOS\b/,'BOLSILLO').replace(/^CAPUCHAS$/,'CAPUCHA');
+  return aliases.get(text)||text
+ }
+ function templates(item){
+  const wanted=key(item);
+  return shapes.filter(s=>{
+   const name=key(s.label);
+   if(wanted==='BOLSILLO')return name.startsWith('BOLSILLO ');
+   if(wanted==='BOLSILLO CANGURO')return name.includes('CANGURO');
+   if(wanted==='CUELLO')return name.startsWith('CUELLO ')||name==='TIRA DE CUELLO';
+   if(wanted==='CAPUCHA')return name.endsWith(' CAPUCHA');
+   return name===wanted
+  })
+ }
+ function suggestCuff(parts){
+  if(!cuffWidth(parts,mm))return false;
+  const sleeve=parts.find(p=>p.closed&&/^Manga\b/i.test(p.label));
+  const b=box(points(sleeve.nodes));
+  return b.h>=1.1*b.w&&!/corta|3\/4/i.test(sleeve.label)
+ }
+ function open(item,onAdded){
   if(!canChange()||!(mm>0))return;
+  const choices=item?templates(item):shapes;
+  if(!choices.length)return;
+  const single=choices.length===1;
   const source=pattern,version=materialRevision,parts=currentShapes(),scale=mm;
   const prior=kit(),id=Math.max(0,...prior.added.map(p=>p.id))+1;
   const all=box(parts.flatMap(p=>points(p.nodes)));
@@ -215,6 +265,23 @@ const pieceKit=(()=>{
    const opt=document.createElement('option');opt.value=part.name;opt.textContent=part.label;target.append(opt)
   }
   target.value=front.name;
+  dialog.classList.toggle('fromReview',!!item);
+  dialog.classList.toggle('single',single);
+  $('partHeading').textContent=single?'Agregar '+choices[0].label.toLowerCase():item?'Elegí una plantilla':'Agregar pieza';
+  const mouth=cuffWidth(parts,scale);
+  const ratio=$('cuffPercent'),guide=$('cuffGuide');
+  function updateCuff(){
+   const v=ratio.valueAsNumber;
+   const valid=mouth&&Number.isFinite(v)&&v>=40&&v<=150;
+   $('cuffUse').disabled=!valid;
+   $('cuffResult').textContent=valid?'Ancho propuesto · '+(mouth*v/100).toLocaleString('es-AR',{maximumFractionDigits:2})+' mm':'Indicá entre 40 y 150 %.'
+  }
+  ratio.oninput=updateCuff;
+  $('cuffUse').onclick=()=>{
+   if(!guide.hidden&&selected?.label==='Puño x2'&&!$('cuffUse').disabled){
+    w.value=+(mouth*ratio.valueAsNumber/100).toFixed(2);render()
+   }
+  };
   let selected,category='Todos';
   const clean=text=>lotPlain(text).trim();
   function render(){
@@ -248,7 +315,8 @@ const pieceKit=(()=>{
      remember(lastSnap());saveKit(data);
      if(location)params.placements=(params.placements||[]).concat(location);
      dialog.close();finish(patch.name,'Agregaste '+selected.label+'. Seleccioná Puntos para retocar el contorno.');
-     if(location&&fronts.some(p=>p.name===location.target)&&canSketch())pinProduct()
+     if(onAdded)onAdded(patch.name,selected.label);
+     else if(location&&fronts.some(p=>p.name===location.target)&&canSketch())pinProduct()
     };
     accept.onclick=apply
    }catch(e){hint.classList.add('warn');hint.textContent=e.message}
@@ -257,16 +325,23 @@ const pieceKit=(()=>{
    selected=shape;
    for(const btn of cards.children)btn.setAttribute('aria-pressed',String(btn.dataset.label===shape.label));
    $('partChoice').textContent=shape.label;
-   w.value=shape.w;h.value=shape.h;angle.value=0;
+   guide.hidden=shape.label!=='Puño x2'||!mouth;
+   if(!guide.hidden){
+    $('cuffMouth').textContent='Boca de manga en el molde · '+mouth.toLocaleString('es-AR')+' mm';
+    ratio.value=100;updateCuff()
+   }
+   $('partExisting').hidden=!parts.some(p=>key(p.label||p.name)===key(shape.label)||
+    shape.label==='Puño x2'&&/puño/i.test(p.label)&&!/tobillo/i.test(p.label));
+   w.value=item&&!guide.hidden?mouth:shape.w;h.value=shape.h;angle.value=0;
    const pouch=shape.label.startsWith('Bolsillo canguro');
    $('partPlacement').hidden=!/bolsillo|refuerzo|canguro/i.test(shape.label);
-   mark.checked=!$('partPlacement').hidden&&!!fronts.length&&!parts.some(p=>p.label===shape.label);
+   mark.checked=!item&&!$('partPlacement').hidden&&!!fronts.length&&!parts.some(p=>p.label===shape.label);
    x.value=pouch||/ x2$/.test(front.label)?50:65;y.value=pouch?71:45;
    render()
   }
   function list(){
    const words=clean(search.value).split(/\s+/);
-   const entries=shapes.filter(s=>(category==='Todos'||s.category===category)&&words.every(k=>clean(s.label+' '+s.category).includes(k)));
+   const entries=choices.filter(s=>(category==='Todos'||s.category===category)&&words.every(k=>clean(s.label+' '+s.category).includes(k)));
    cards.replaceChildren();cards.scrollTop=0;
    for(const s of entries){
     const btn=document.createElement('button');btn.dataset.label=s.label;
@@ -296,10 +371,12 @@ const pieceKit=(()=>{
   search.oninput=list;
   for(const field of [w,h,x,y,angle])field.oninput=render;
   target.onchange=mark.onchange=render;
-  list();dialog.showModal()
+  list();
+  dialog.showModal();dialog.scrollTop=0;
+  if(item)(single?w:cards.firstElementChild).focus({preventScroll:true})
  }
- $('partAdd').onclick=open;$('partClone').onclick=duplicate;$('partDelete').onclick=remove;
+ $('partAdd').onclick=()=>open();$('partClone').onclick=duplicate;$('partDelete').onclick=remove;
  $('partClose').onclick=()=>$('partGallery').close();
  $('partCancelDelete').onclick=()=>$('removePartDialog').close();
- return {sync,active,restore,update,open,duplicate,remove,shapes,replaceShape,available,checkTransform,transform}
+ return {sync,active,restore,update,open,duplicate,remove,shapes,replaceShape,available,key,templates,suggestCuff,checkTransform,transform}
 })();

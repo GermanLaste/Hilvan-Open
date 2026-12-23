@@ -3,7 +3,7 @@
 // consumo de tejido. El análisis de contraste sólo sirve para sugerir zonas.
 const photoDesign=(()=>{
  const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
- function inspect(data,w,h,panel=false){
+ function inspect(data,w,h,panel=false,lower=false){
   if(Math.min(w,h)<120||w*h>250000||data.length!==4*w*h)return null;
   const edge=[];
   for(let x=0;x<w;x++)edge.push(x,w*(h-1)+x);
@@ -21,7 +21,7 @@ const photoDesign=(()=>{
   // con muestras del marco en color y luminancia, sin incluir el centro.
   if(panel){
    if(!noisy){
-    const simple=panelSignals(mask,L,w,h);
+    const simple=panelSignals(mask,L,w,h,false,lower);
     if(simple)return simple
    }
    const patches=[];
@@ -36,7 +36,10 @@ const photoDesign=(()=>{
     mask[i]=data[4*i+3]>200&&!patches.some(p=>Math.abs(L[i]-p[0])<35&&Math.abs(r-p[1])<21&&Math.abs(b-p[2])<21)?1:0
    }
   }
-  if(panel)return panelSignals(mask,L,w,h,true);
+  if(panel){
+   const clean=isolate(mask,w,h);
+   return clean&&panelSignals(clean,L,w,h,true,lower)||panelSignals(mask,L,w,h,true,lower)
+  }
   // Ruedo del torso en las columnas centrales. El cuello y los puños no
   // forman parte de su alto. Exigir aire alrededor de la prenda.
   const at=(x,y)=>mask[y*w+x],cx=Math.floor(w/2),bounds=[];
@@ -142,12 +145,116 @@ const photoDesign=(()=>{
  }
  // Para una pieza arbitraria no suponer cuello, puños, cierre ni simetría.
  // Las guías se miden en la caja exterior de la referencia, no en el molde.
- function panelSignals(mask,L,w,h,complex=false){
+ // Aislar el componente principal para descartar sombras u objetos
+ // separados en el borde. Mantener el encuadre completo si es ambiguo.
+ function isolate(mask,w,h){
+  const pending=new Int32Array(mask.length),seen=new Uint8Array(mask.length);
+  let best=[],second=0;
+  for(let i=0;i<mask.length;i++){
+   if(!mask[i]||seen[i])continue;
+   let size=1;pending[0]=i;seen[i]=1;
+   for(let j=0;j<size;j++){
+    const p=pending[j];
+    for(const q of [p-w,p+w,p-1,p+1]){
+     if(!mask[q]||seen[q]||Math.abs(q%w-p%w)>1)continue;
+     seen[q]=1;pending[size++]=q
+    }
+   }
+   if(size>best.length){second=best.length;best=pending.slice(0,size)}
+   else second=Math.max(second,size)
+  }
+  if(best.length<w*h*.055||second>best.length*.75)return null;
+  const result=new Uint8Array(mask.length);
+  for(const i of best)result[i]=1;
+  return result
+ }
+ // Los dos laterales de una pretina suelen quedar a distinta altura.
+ // Medir continuidad por tramos, sin usar el cierre o la entrepierna.
+ function waist(mask,L,w,x,y,r,b){
+  const W=r-x,H=b-y;
+  const step=Math.max(2,Math.round(H*.009));
+  const row=t=>y+Math.round(t*H/100);
+  const col=t=>x+Math.round(t*W/100);
+  const spans=[],coverage=[],peaks=[];
+  for(let t=1;t<=92;t++){
+   let left=r,right=x,total=0;
+   const cy=row(t);
+   for(let u=x;u<=r;u++)if(mask[cy*w+u]){left=Math.min(left,u);right=u;total++}
+   spans.push(Math.max(0,right-left));coverage.push(total)
+  }
+  const band=(arr,a,n)=>median(arr.slice(a-1,a-1+n));
+  const start=band(spans,8,9),end=band(spans,70,12);
+  // Separar las piernas puede ensanchar la caja sin sumar tela. Exigir
+  // también más ancho ocupado o crecimiento sostenido en ambos extremos.
+  const middle=band(spans,45,10),fabric=band(coverage,70,12);
+  const flare=start>W*.32&&end>start*1.24&&middle>start*1.1&&
+   (fabric>start*1.08||end>middle*1.25&&fabric>band(coverage,45,10)*1.15);
+  // Una sucesión de surcos cortos bajo la cintura tiene más contraste
+  // que el resto del paño. Descartar patrones que se repiten en todo el alto.
+  const folds=[];
+  for(let t=2;t<=64;t++){
+   let left=0,right=0,last=-100;
+   const d=Math.max(2,Math.round(W*.018));
+   for(let u=col(18);u<col(82);u++){
+    const p=row(t)*w+u;
+    if(!mask[p-d]||!mask[p]||!mask[p+d]||u-last<d)continue;
+    const v=Math.min(L[p-d],L[p+d])-L[p];
+    if(v>Math.max(5,L[p]*.07)){
+     if(u<col(50))left++;else right++;
+     last=u
+    }
+   }
+   folds.push(Math.min(left,right)*2+Math.abs(left-right)*.35)
+  }
+  const mean=ns=>ns.reduce((a,b)=>a+b,0)/ns.length;
+  const density=folds.map((_,i)=>mean(folds.slice(i,i+5)));
+  const top=Math.max(...density.slice(0,18)),rest=median(density.slice(25,56));
+  const rough=[];
+  for(let t=2;t<=42;t++){
+   let changes=0,valid=0,sharp=0;
+   const q=Math.max(1,Math.round(W*.007));
+   for(let u=col(23);u<=col(77);u++){
+    const p=row(t)*w+u;
+    if(!mask[p-q]||!mask[p]||!mask[p+q])continue;
+    valid++;
+    const diff=Math.abs(L[p-q]+L[p+q]-2*L[p]);
+    if(diff>Math.max(5,L[p]*.075))changes++;
+    if(diff>Math.max(10,L[p]*.17))sharp++
+   }
+   rough.push(valid>W*.27?(changes+sharp)/valid:0)
+  }
+  const runs=rough.slice(0,15).map((v,i)=>mean(rough.slice(i,i+4)));
+  const peak=Math.max(...runs),back=median(rough.slice(20)),pos=runs.indexOf(peak)+2;
+  const gathered=top>=5&&top>rest*1.5&&peak>.4&&peak>back*1.65&&pos<=12&&(pos<=5||peak>.85);
+  for(let t=5;t<=24;t++){
+   const mid=row(t);
+   const halves=[-1,1].map(sign=>{
+    let hits=0,n=0;
+    for(let k=6;k<=33;k++){
+     const u=col(50+k*sign);
+     let strength=0;
+     for(let a=mid-step;a<=mid+step;a++){
+      const i=a*w+u;
+      if(!mask[i]||!mask[i-step*w]||!mask[i+step*w])continue;
+      strength=Math.max(strength,Math.abs(L[i-step*w]-L[i]),Math.abs(L[i+step*w]-L[i]))
+     }
+     if(strength>0)n++;
+     if(strength>9)hits++
+    }
+    return n>=15?hits/28:0
+   });
+   peaks.push(Math.min(...halves))
+  }
+  const value=Math.max(...peaks),base=median(peaks.slice());
+  const level=value>=.5&&value-base>.22?5+peaks.indexOf(value):null;
+  return {level,flare,gathered,position:pos}
+ }
+ function panelSignals(mask,L,w,h,complex=false,lower=false){
   const rows=new Uint16Array(h),cols=new Uint16Array(w);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){rows[y]++;cols[x]++}
   const range=(v,min)=>[v.findIndex(n=>n>=min),v.findLastIndex(n=>n>=min)];
   const [x,r]=range(cols,h*.05),[y,b]=range(rows,w*.05);
-  if(r-x<w*.2||b-y<h*.2||x<2||y<2||r>w-3||b>h-3)return null;
+  if(r-x<w*.2||b-y<h*.2||y<2||b>h-3||(!lower&&(x<2||r>w-3)))return null;
   function scan(vertical){
    const len=vertical?r-x:b-y,span=vertical?b-y:r-x;
    const index=(u,v)=>vertical?(y+v)*w+x+u:(y+u)*w+x+v;
@@ -187,15 +294,29 @@ const photoDesign=(()=>{
    const sparse=scores.filter(n=>n>=.5).length<scores.length*.28;
    const level=peak>=.5&&bands<=3&&sparse?Math.round(100*(startAt+scores.indexOf(peak))/len):null;
    const band=t=>median(widths.slice(Math.floor(len*t),Math.ceil(len*(t+.1))));
-   const start=band(.15),end=band(.76);
+   // Un cuello alto o una capucha angosta no implican vuelo del cuerpo.
+   const start=complex?band(.38):band(.15),end=band(.76);
    return {level,score:level?peak:0,folds:valleys.length>=(complex?6:5),
-    flare:start>span*.3&&end>start*1.3}
+    flare:start>span*.3&&end>start*(complex?1.22:1.3)&&(!complex||band(.58)>start*1.08)}
   }
   const across=scan(false),along=scan(true);
-  const vertical=along.score>across.score||(!across.score&&!along.score&&across.folds&&!along.folds);
-  return {x:x/w,y:y/h,w:(r-x)/w,h:(b-y)/h,vertical,across,along,complex}
+  const belt=lower?waist(mask,L,w,x,y,r,b):null;
+  if(belt){
+   if(belt.level){across.level=belt.level;across.score=1}
+   across.flare=belt.flare
+  }
+  // En fondos irregulares evitar tomar el escote y los cierres del
+  // centro como líneas para cortar. Se pueden indicar a mano.
+  if(complex&&!lower&&across.level&&across.level<20){across.level=null;across.score=0}
+  if((lower||complex)&&along.level&&Math.abs(along.level-50)<=6){along.level=null;along.score=0}
+  const vertical=!belt?.gathered&&!belt?.level&&(along.score>across.score||
+   (!across.score&&!along.score&&across.folds&&!along.folds&&!lower));
+  return {x:x/w,y:y/h,w:(r-x)/w,h:(b-y)/h,vertical,across,along,complex,belt}
  }
- function photo(panel=false){
+ function photo(panel=false,family=null){
+  const name=pattern?.source?.name||'';
+  const label=garmentGroups.find(([,match])=>match.test(name))?.[0];
+  const lower=lotLower(family||garmentLotFamily(label||''))||/^Falda|^Pollera|^Minifalda/i.test(name);
   const img=$('picture');
   if(!currentPhoto||img.src!==currentPhoto||!img.complete||!img.naturalWidth)return null;
   try{
@@ -203,10 +324,9 @@ const photoDesign=(()=>{
    const w=canvas.width=Math.round(img.naturalWidth*k),h=canvas.height=Math.round(img.naturalHeight*k);
    const ctx=canvas.getContext('2d');
    ctx.drawImage(img,0,0,w,h);
-   return inspect(ctx.getImageData(0,0,w,h).data,w,h,panel)
+   return inspect(ctx.getImageData(0,0,w,h).data,w,h,panel,lower)
   }catch{return null}
  }
-
  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
  const fmt=x=>Number(x.toFixed(2)).toLocaleString('es-AR');
  const mmText=n=>fmt(n)+' mm';
@@ -382,7 +502,11 @@ const photoDesign=(()=>{
  }
 
  function read(data){
-  const clauses=lotPlain(String(data.rasgos||'')).replace(/\bSIN MANGAS?\b/g,'').split(/[.;\n]/)
+  const clauses=lotPlain(String(data.rasgos||''))
+   .replace(/\b(?:RECOGID[AO]S?|FRUNCIMIENTOS?|FRUNCIT[OA]S?)\b/g,'FRUNCE')
+   .replace(/\b(?:CORTES?|COSTURAS?) (HORIZONTAL|VERTICAL)/g,'RECORTE $1')
+   .replace(/\b(?:MANGAS? (?:GLOBO|BISHOP|JAMON)|MANGAS? CON VUELO)\b/g,'MANGA ABULLONADA')
+   .replace(/\bSIN MANGAS?\b/g,'').split(/[.;\n]|,\s*(?=SIN |NO |POSIBLE |DUDOS)/)
    .filter(s=>!/\b(SIN|NO|POSIBLE\w*|DUD\w*|PARECE\w*|QUIZA\w*|INCIERT\w*|SOMBRA\w*|ESTAMPA\w*|PLIEGUE\w*)\b|\?/.test(s));
   const gathered=clauses.filter(s=>/\bFRUNC(?:ES?|ID[OA]S?)\b/.test(s)&&!/\b(HORIZONTAL\w*|CUELLO|PU[NÑ]OS?|CINTURA|RUEDO|ESPALDA)\b/.test(s));
   const front=gathered.some(s=>/\bDELANTEROS?\b/.test(s)&&/VERTICAL/.test(s));
@@ -392,7 +516,7 @@ const photoDesign=(()=>{
    Array.isArray(data.detalles)&&data.detalles.includes('Manga amplia');
   const words=clauses.join(' ');
   const pleat=/\bFRUNC(?:ES?|ID[OA]S?)\b/.test(words);
-  const flare=/\b(EVASE|ACAMPANAD[OA]S?|CON VUELO)\b/.test(words);
+  const flare=/\b(EVASE|ACAMPANAD[OA]S?|OXFORD|PALAZZO|CON VUELO)\b/.test(words);
   const roomy=volume||/\b(VOLUMEN|ABULLONAD[OA]S?|AMPLITUD)\b/.test(words);
   const divide=cut||/\b(RECORTES? (?:VERTICAL(?:ES)?|TRANSVERSAL(?:ES)?|HORIZONTAL(?:ES)?|EN|A LA)|CANESU)\b/.test(words);
   if(!pleat&&!roomy&&!divide&&!flare)return null;
@@ -412,9 +536,31 @@ const photoDesign=(()=>{
   return open(query.design,line?Math.round((line[1]+line[3])/20):null,query.family)
  }
  const supported=p=>p.closed&&!p.localPocket;
+ let overview=null;
+ function refresh(){
+  if($('designOpen').hidden||!currentPhoto||!pattern)return;
+  const img=$('picture');
+  if(!img.complete||!img.naturalWidth||img.src!==currentPhoto)return;
+  if(overview?.model===pattern&&overview.img===currentPhoto)return;
+  const signal=photo(true);
+  const jacket=/CAMPERA|CHAQUETA/i.test(pattern.source.name)?photo():null;
+  const tags=[];
+  if(signal?.belt?.gathered)tags.push('frunce en cintura');
+  if(jacket?.axis)tags.push('frunce delantero');
+  if(jacket?.sleeve)tags.push('frunce de manga');
+  if(jacket?.level||signal?.across.level||signal?.along.level)tags.push('recorte');
+  if(jacket?.volume||signal?.across.flare)tags.push('volumen');
+  if(!tags.length&&(signal?.across.folds||signal?.along.folds))tags.push('textura repetida');
+  $('designFindings').textContent=tags.length?'Revisá en la foto · '+tags.join(' · '):'Elegí el paño y el cambio en Transformar según foto.';
+  overview={model:pattern,img:currentPhoto}
+ }
  function update(){
   $('designOpen').hidden=!currentPhoto||!pattern||!pieceKit.available()||
-   !pattern.parts.some(p=>supported(p)&&pieceKit.active(pattern,p))
+   !pattern.parts.some(p=>supported(p)&&pieceKit.active(pattern,p));
+  $('designFindings').hidden=$('designOpen').hidden;
+  if($('designOpen').hidden||overview?.model!==pattern||overview.img!==currentPhoto){
+   overview=null;$('designFindings').textContent='';refresh()
+  }
  }
  function overlay(h,s){
   const svg=$('designLines');
@@ -473,8 +619,10 @@ const photoDesign=(()=>{
   const info=vertical?signal?.along:signal?.across;
   const folds=vertical?signal?.across.folds:signal?.along.folds;
   action.value=d?(d.pleat?'gather':d.divide?'cut':d.flare?'flare':'volume'):
-   folds&&!signal?.complex?'gather':info?.level?'cut':info?.flare?'flare':'volume';
-  $('designPosition').value=line??info?.level??50;
+   signal?.belt?.gathered||folds&&!signal?.complex?'gather':info?.level?'cut':signal?.across.flare?'flare':'volume';
+  const waist=signal?.belt;
+  $('designPosition').value=line??(action.value==='gather'&&waist?.gathered&&!vertical?
+   waist.level??Math.max(5,waist.position):info?.level??50);
   $('designExtra').value=action.value==='gather'?25:15;
   $('designSide').value='last';
   const clues=[];
@@ -482,8 +630,10 @@ const photoDesign=(()=>{
   for(const [s,name] of [[signal?.across,'horizontal'],[signal?.along,'vertical']]){
    if(s?.level)clues.push('línea '+name+' al '+s.level+' %')
   }
-  if(signal?.across.folds||signal?.along.folds)clues.push(signal.complex?'textura repetida, verificá si hay frunce':'sombras repetidas');
+  if(waist?.gathered)clues.push('posible frunce en cintura');
+  else if(signal?.across.folds||signal?.along.folds)clues.push(signal.complex?'textura repetida, verificá si hay frunce':'sombras repetidas');
   if(signal?.across.flare)clues.push('silueta más ancha abajo');
+  if(waist?.gathered&&!waist.level)clues.push('altura de prueba, sin unión de cintura confirmada');
   return (clues.length?clues.join(' · ')+'.':'Sin indicios claros. Elegí el cambio a mano.')+
    ' Verificá la pieza y la orientación. Las guías toman como referencia la prenda entera.'
  }
@@ -503,7 +653,7 @@ const photoDesign=(()=>{
   const dialog=$('designDialog');
   if(!currentPhoto||!pieceKit.available()||dialog.open)return false;
   const model=pattern,rev=materialRevision,img=currentPhoto,scale=mm,h=photo();
-  const parts=currentShapes().filter(supported),signal=photo(true);
+  const parts=currentShapes().filter(supported),signal=photo(true,family);
   if(!parts.length)return false;
   const jacket=parts.some(p=>/^Delantero\b/i.test(p.label)&&!p.kitId)&&
    parts.some(p=>/^Manga\b/i.test(p.label)&&!p.kitId)&&
@@ -564,6 +714,7 @@ const photoDesign=(()=>{
   };
   render();dialog.showModal();return true
  }
+ $('picture').addEventListener?.('load',refresh);
  $('designOpen').onclick=()=>open();
  return {inspect,photo,build,panelPlan,read,update,suggest}
 })();

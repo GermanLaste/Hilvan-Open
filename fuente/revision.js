@@ -172,7 +172,7 @@ function reviewPattern(criteria){
    push(!physical&&issue.kind==='mirror'?'change':'warn',title+' · '+issue.title,issue.body,
     {name,index:issue.index,grip:issue.handle})
   }
-  if(!base){push('change',title,'Pieza agregada respecto de la base.',action);continue}
+  if(!base){push('change',title,'Pieza agregada respecto de la base.',{...action,newPart:true});continue}
   for(const axis of [0,1]){
    if(!reviewMirror(base.nodes,axis))continue;
    symmetric++;
@@ -291,12 +291,33 @@ function reviewPattern(criteria){
   })
  }
  const parts=actual.map(p=>({p,label:lotPlain(p.label||p.name)}));
- for(const item of new Set(criteria.details.split(',').map(t=>t.trim()).filter(Boolean))){
-  const tag=Object.keys(pieceRules).find(k=>lotPlain(k)===lotPlain(item));
-  const hit=parts.find(x=>tag?pieceRules[tag].test(x.label):x.label.includes(lotPlain(item)));
-  if(hit)push('info',item,'Rótulo compatible · '+label(hit.p)+'. Verificá la forma y ubicación.',{name:hit.p.name});
+ const editable=pieceKit.available()&&mm>0;
+ const expected=new Map();
+ for(const raw of criteria.details.split(',')){
+  const item=raw.trim();
+  if(item)expected.set(pieceKit.key(item),item)
+ }
+ const sleeveCuff=label=>/\b(PUNOS?|CUFFS?)\b/.test(label)&&!/\b(TOBILLOS?|PIERNAS?|BOTAMANGAS?|CINTURA|RUEDO)\b/.test(label);
+ for(const [key,item] of expected){
+  const tag=Object.keys(pieceRules).find(k=>pieceKit.key(k)===key);
+  const hit=parts.find(x=>key==='PUNO'?sleeveCuff(x.label):
+   pieceKit.key(x.label)===key||(tag?pieceRules[tag].test(x.label):x.label.includes(lotPlain(item))));
+  if(hit){
+   push('info',item,'Rótulo compatible · '+label(hit.p)+'. Verificá la forma y ubicación.',{name:hit.p.name});
+   continue
+  }
+  const templates=editable?pieceKit.templates(item):[];
+  if(templates.length){
+   const hint=key==='CAPUCHA'?'Elegí el lateral o el gajo central según el diseño.':
+    templates.length>1?'Hay '+templates.length+' plantillas para elegir.':
+    'Revisá si forma parte de otra pieza o tiene otro nombre.';
+   push('pending',item,'No figura por separado. '+hint,{add:item});
+  }
   else push('pending',item,'Sin coincidencia en los nombres de esta capa. Puede estar integrado en otra pieza o tener otro nombre.')
  }
+ // Una manga larga permite ofrecer la terminación, sin dar por hecho que la prenda la necesita.
+ if(editable&&currentPhoto&&!expected.has('PUNO')&&!parts.some(x=>sleeveCuff(x.label))&&pieceKit.suggestCuff(actual))
+  push('info','Puño de manga','No figura por separado. Agregalo si el diseño lleva puño.',{add:'Puño'});
  return {rows,count:actual.length,physical,unitName}
 }
 function followReview(action){
@@ -314,7 +335,7 @@ function followReview(action){
  selectPart(action.name);
  if(action.index!==undefined){idx=action.index;redesk()}
 }
-function showReviewResult(result){
+function showReviewResult(result,added){
  const counts={warn:'Avisos',change:'Cambios',suggest:'Costuras',pending:'Pendientes',info:'Comprobaciones'};
  const labels={warn:'Revisar',change:'Cambio',suggest:'Sugerida',pending:'Pendiente',info:'Dato'};
  const matches=(r,k)=>k==='suggest'?!!r.action?.pair||r.action?.tool==='seam'&&r.action.index!==undefined:!k||r.level===k;
@@ -330,22 +351,32 @@ function showReviewResult(result){
  const filters=$('reviewFilters'),list=$('reviewRows');
  filters.replaceChildren();
  const order=Object.keys(counts);
- const rows=result.rows.slice().sort((a,b)=>order.indexOf(a.level)-order.indexOf(b.level));
- const render=filter=>{
+ const rows=result.rows.slice().sort((a,b)=>Number(!!b.action?.add)-Number(!!a.action?.add)||order.indexOf(a.level)-order.indexOf(b.level));
+ const notice=$('reviewAdded');
+ const render=(filter,confirmation)=>{
+  notice.hidden=!confirmation;
+  if(confirmation){
+   notice.querySelector('strong').textContent='Se agregó '+confirmation.label+' a la copia. Revisá la unión.';
+   notice.querySelector('button').onclick=()=>followReview({name:confirmation.name})
+  }
   for(const b of filters.children)b.setAttribute('aria-pressed',String(b.value===filter));
   list.replaceChildren();
   for(const {level,title,body,action} of rows){
    if(!matches({level,action},filter))continue;
+   if(confirmation&&action?.newPart&&action.name===confirmation.name)continue;
    const row=document.createElement('div'),tag=document.createElement('span'),content=document.createElement('div');
    row.className='reviewRow '+level;
-   tag.textContent=level==='suggest'&&action?.pair?.generated?'Recorte':level==='suggest'&&action?.pair?.catalog?'De la base':labels[level];
+   tag.textContent=action?.add&&level==='info'?'Opcional':level==='suggest'&&action?.pair?.generated?'Recorte':level==='suggest'&&action?.pair?.catalog?'De la base':labels[level];
    const heading=document.createElement('strong'),detail=document.createElement('p');
    heading.textContent=title;detail.textContent=body;
    content.append(heading,detail);row.append(tag,content);
    if(action){
     const btn=document.createElement('button');
     btn.textContent=action.tool==='measure'?'Medir':action.tool?'Uniones':action.index===undefined?'Ver pieza':action.grip?'Ver punto':'Ver tramo';
-    if(action.pair){
+    if(action.add){
+     btn.textContent='Agregar';btn.setAttribute('aria-haspopup','dialog');
+     btn.onclick=()=>pieceKit.open(action.add,(name,label)=>openReview(undefined,{name,label,filter}))
+    }else if(action.pair){
      btn.textContent='Ver bordes';btn.setAttribute('aria-expanded','false');
      btn.onclick=()=>showSeamPreview(row,btn,action.pair)
     }else btn.onclick=()=>followReview(action);
@@ -362,7 +393,7 @@ function showReviewResult(result){
   const b=document.createElement('button');
   b.value=key;b.textContent=text+' · '+total;b.onclick=()=>render(key);filters.append(b)
  }
- render('');
+ render(added?.filter&&rows.some(r=>matches(r,added.filter))?added.filter:'',added);
  const layer=pattern&&deskLayer()?' · Capa '+deskLayer():'';
  $('reviewScope').textContent='Edición frente a la base · '+result.count+' contorno'+(result.count===1?'':'s')+layer+' · '+
   (result.physical?'Medidas en mm':'Sin calibrar · unidades de dibujo');
@@ -569,7 +600,7 @@ $('reviewDialog').addEventListener('wheel',e=>{
 $('reviewDialog').addEventListener('close',()=>{
  if(!$('reviewDialog').open){seamFit.dismiss();cutGuide.clear()}
 });
-function openReview(task){
+function openReview(task,added){
  if(!params||drag)return;
  cutGuide.clear();
  $('reviewTitle').textContent='Revisar molde';
@@ -613,26 +644,32 @@ function openReview(task){
   for(const [key,id] of Object.entries(fields))nextCriteria[key]=$(id).value;
   try{
    const results=reviewPattern(nextCriteria);
-   showReviewResult(results);reviewCriteria=nextCriteria;
+   showReviewResult(results,added);added=null;reviewCriteria=nextCriteria;
    $('reviewError').textContent='';settings.open=false;
    settings.querySelector('summary').textContent='Criterios de revisión'+(nextCriteria.base&&dxfScale()?' · ±'+nextCriteria.base+' mm':'')+(nextCriteria.goal&&dxfScale()?' · Con ficha':'')+(nextCriteria.details.trim()?' · Con detalles':'');
    return results
   }catch(e){
-   $('reviewError').textContent=e.message;
+   $('reviewError').textContent=e.message;$('reviewAdded').hidden=true;
    settings.open=true;$('reviewRows').replaceChildren();$('reviewFilters').replaceChildren();
    $('seamSummary').hidden=true;$('reviewScope').textContent='Revisión pendiente'
   }
  }
- $('reviewRun').onclick=run;
+ $('reviewRun').onclick=()=>{
+  if(run()){
+   const first=$('reviewRows').querySelector('button[aria-haspopup=dialog]');
+   (first||$('reviewFilters').querySelector('button'))?.focus()
+  }
+ };
  $('sampleOpen').onclick=()=>{
   const result=run();
   if(result)sampleSheet.open(result);
   else $('reviewError').scrollIntoView({block:'nearest'})
  };
  openAccessories();tramos.open();
- settings.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();run()}};
+ settings.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('reviewRun').onclick()}};
  run();seamFit.open();openCollarReview();jacketPilot.open();panelRepair.open();sleeveDesk.open();$('reviewDialog').showModal();
- $('reviewDialog').scrollTop=0
+ $('reviewDialog').scrollTop=0;
+ if(!$('reviewAdded').hidden)$('reviewAdded').querySelector('button').focus()
 }
 $('reviewOpen').onclick=()=>openReview();
 $('reviewClose').onclick=()=>$('reviewDialog').close();

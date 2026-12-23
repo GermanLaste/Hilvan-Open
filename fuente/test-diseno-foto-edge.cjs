@@ -33,8 +33,31 @@ const {pathToFileURL}=require('node:url');
    c.fillStyle='#2b6697';c.fillRect(72,36,256,328);
    c.fillStyle='#122b4e';c.fillRect(72,165,256,4);
    const uneven=photoDesign.inspect(c.getImageData(0,0,400,400).data,400,400,true);
+   // Cuello angosto, cuerpo recto y cierre central sobre fondo variable.
+   c.fillStyle='#ad8c70';c.fillRect(0,0,200,400);
+   c.fillStyle='#71503b';c.fillRect(200,0,200,400);
+   c.fillStyle='#2b6697';c.fillRect(140,16,120,112);c.fillRect(65,128,270,235);
+   c.fillStyle='#061d2e';c.fillRect(198,16,4,347);
+   const hood=photoDesign.inspect(c.getImageData(0,0,400,400).data,400,400,true);
+   if(!hood||hood.across.flare||hood.along.level)throw Error('Cuello o cierre confundidos con vuelo o recorte');
    return {url,blank,hint,uneven,negative:photoDesign.read({rasgos:'Sin frunces verticales en el delantero. Posible recorte superior.'})}
   });
+  const extra=await page.evaluate(()=>{
+   const c=document.createElement('canvas');c.width=c.height=350;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#ddd';ctx.fillRect(0,0,350,350);
+   ctx.fillStyle='#668fb0';ctx.beginPath();ctx.moveTo(109,28);ctx.lineTo(241,28);ctx.lineTo(306,314);ctx.lineTo(44,314);ctx.fill();
+   ctx.fillStyle='#28252c';ctx.fillRect(108,57,134,3);
+   for(let x=110;x<240;x+=8)ctx.fillRect(x,38,2,18);
+   const scan=()=>photoDesign.inspect(ctx.getImageData(0,0,350,350).data,350,350,true,true);
+   const belt=scan().belt;
+   for(let x=110;x<240;x+=8)ctx.fillRect(x,56,2,250);
+   const print=scan().belt;
+   return {belt,print,loose:photoDesign.read({rasgos:'Blusa de mangas globo.'}),
+    cut:photoDesign.read({rasgos:'Corte horizontal, sin frunce.'}),negative:photoDesign.read({rasgos:'Sin fruncimiento.'})}
+  });
+  assert(extra.belt.gathered&&extra.belt.flare&&extra.belt.level>=7&&extra.belt.level<=13,JSON.stringify(extra));
+  assert(!extra.print.gathered&&extra.loose.volume&&extra.cut.divide&&!extra.cut.pleat&&!extra.negative);
   assert(uneven?.complex&&Math.abs(uneven.across.level-40)<3&&!uneven.along.level);
   assert(!blank.axis&&!blank.sleeve&&!blank.level&&!blank.volume&&!negative);
   assert(hint.axis>48&&hint.axis<75&&hint.volume&&hint.sleeve&&hint.level>19&&hint.level<30,JSON.stringify(hint));
@@ -85,6 +108,54 @@ const {pathToFileURL}=require('node:url');
   assert(await page.isDisabled('#designApply'));
   assert.equal(await page.locator('#designPreview path').count(),0);
   await click('designClose');assert.equal(await state(),initial);
+  assert.equal(await page.locator('#designCuff,#designAdd').count(),0);
+  await click('reviewOpen');
+  const add=title=>page.getByRole('button',{name:'Agregar · '+title,exact:true});
+  assert(await add('Puño de manga').isVisible());
+  await add('Puño de manga').click();await click('partConfirm');
+  assert.equal(await page.locator('#reviewRows .change').filter({hasText:'Puño x2'}).count(),0);
+  await click('reviewClose');await click('undo');assert.equal(await state(),initial);
+  await click('reviewOpen');
+  await page.locator('#reviewSettings summary').click();
+  await page.fill('#reviewDetails','Puños, Bolsillo canguro, Cierre, Recorte, Manga amplia, Puño de tobillo, Fondo de bolsillo, Vista de cierre');
+  await click('reviewRun');
+  assert(await page.evaluate(()=>document.activeElement.getAttribute('aria-haspopup')==='dialog'));
+  for(const title of ['Fondo de bolsillo','Vista de cierre']){
+   assert(await page.getByRole('button',{name:'Ver pieza · '+title,exact:true}).isVisible());
+   assert.equal(await add(title).count(),0)
+  }
+  await page.locator('#reviewFilters button[value=pending]').click();
+  assert.equal(await page.locator('#reviewRows button[aria-haspopup=dialog]').count(),3);
+  await add('Bolsillo canguro').click();
+  assert.equal(await page.locator('#partCards button').count(),3);
+  assert(!await page.isVisible('#partSearch'));
+  await page.keyboard.press('Escape');assert.equal(await state(),initial);
+  assert(await add('Bolsillo canguro').evaluate(b=>document.activeElement===b));
+  await add('Puños').click();
+  assert(!await page.isVisible('#partCards'));
+  await page.setViewportSize({width:360,height:760});
+  assert(await page.evaluate(()=>['reviewDialog','partGallery'].every(id=>$(id).scrollWidth<=$(id).clientWidth+2)));
+  await page.setViewportSize({width:1366,height:850});
+  assert.equal(await page.innerText('#partChoice'),'Puño x2');
+  assert.match(await page.innerText('#cuffMouth'),/212 mm/);
+  assert.equal(await page.inputValue('#partWidth'),'212');
+  await page.fill('#cuffPercent','0');assert(await page.isDisabled('#cuffUse'));
+  await page.fill('#cuffPercent','90');await click('cuffUse');
+  assert.equal(await page.inputValue('#partWidth'),'190.8');
+  await click('partConfirm');
+  const cuff=await state();assert.equal(JSON.parse(cuff).pieceSet.added[0].label,'Puño x2');
+  assert.equal(await add('Puños').count(),0);
+  assert(await add('Puño de tobillo').isVisible());
+  await add('Puño de tobillo').click();
+  assert(!await page.isVisible('#cuffGuide'));await click('partClose');
+  assert.match(await page.innerText('#reviewAdded'),/Puño x2/);
+  assert.equal(await page.locator('#reviewFilters button[aria-pressed=true]').getAttribute('value'),'pending');
+  await page.locator('#reviewAdded button').click();
+  assert(!await page.isVisible('#reviewDialog'));
+  await click('undo');assert.equal(await state(),initial);
+  await click('redo');assert.equal(await state(),cuff);await click('undo');
+  console.log('OK revisión de piezas, cancelación y puño con proporción elegida sobre la boca de manga');
+
   await click('designOpen');
   await page.setViewportSize({width:360,height:760});
   assert(await page.evaluate(()=>$('designDialog').scrollWidth<=$('designDialog').clientWidth+2));
