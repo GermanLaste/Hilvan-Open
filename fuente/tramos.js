@@ -107,7 +107,8 @@ const tramos=(()=>{
    const el=document.createElement(tag);
    el.textContent=value;body.append(el);return el
   };
-  add('p','Medidas actuales por paño, en orden de recorrido. Para editar el par entero, volvé al original.');
+  add('p','Medidas actuales en orden de recorrido. Desplegá una unión para editar un punto del paño. Para cambiar el par entero, volvé al original.');
+  const revision=materialRevision;
   const format=n=>collarNumber(n*mm)+' mm';
   for(const {name,edges} of reports){
    add('h4',name);
@@ -124,7 +125,7 @@ const tramos=(()=>{
      const order=item.backward?[b,a]:[a,b];
      const caption=p.label+' ('+order.map(k=>k+1).join(' → ')+') · '+format(length)+(item.via?' · vía':'');
      steps.push(caption);
-     drawings.push({part:p,start:a,end:b,i,label:label+(steps.length)+' · '+caption});
+     drawings.push({part:p,start:a,end:b,order,i,label:label+steps.length+' · '+caption});
      total+=length
     }
     add('strong',label+' · '+format(total));
@@ -144,7 +145,24 @@ const tramos=(()=>{
     for(const edge of drawings){
      const panel=document.createElement('div'),caption=document.createElement('div');
      panel.innerHTML=seamDiagram(edge,walkColors[edge.i]);
-     caption.textContent=edge.label;panel.append(caption);grid.append(panel)
+     caption.textContent=edge.label;panel.append(caption);
+     const controls=document.createElement('div');controls.className='flex';
+     controls.style.cssText='justify-content:center;flex-wrap:wrap;margin-top:6px';
+     for(const [k,index] of edge.order.entries()){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=(k?'Fin ':'Inicio ')+(index+1);
+      button.setAttribute('aria-label','Editar '+button.textContent+' · '+edge.label);
+      button.onclick=()=>{
+       if(drag||!$('reviewDialog').open)return;
+       if(materialRevision!==revision){
+        caption.textContent='Cambió la edición. Volvé a abrir Revisar molde.';return
+       }
+       followReview({name:edge.part.name,index});
+       stage.focus({preventScroll:true})
+      };
+      controls.append(button)
+     }
+     panel.append(controls);grid.append(panel)
     }
    }
   }

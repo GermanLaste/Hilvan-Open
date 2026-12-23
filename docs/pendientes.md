@@ -6,7 +6,7 @@
 
 Ya se probaron digitalmente la detección de siluetas aisladas, el calco de práctica, las líneas interiores, los encuadres y el traslado de pares completos y divididos tras dos recortes sucesivos. En **Recorridos entre paños** se pueden comprobar los tramos dibujados en orden. La revisión comprueba guías de un solo paño después de editarlo. Mis moldes reconoce giros y puntos intermedios en rectas.
 
-Se revisan los recorridos declarados del catálogo después de un recorte por color reconocido y se comprueban las guías de varios tramos. Queda cubrir las uniones de recortes encadenados que ya no se puedan reconstruir, las variantes con otra aproximación de una curva y las guías sin propietario único. Para contrastar la detección y comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
+Se revisan los recorridos declarados del catálogo después de un recorte por color reconocido y se comprueban las guías de varios tramos. La biblioteca distingue coincidencias estrictas de posibles variantes con otra cantidad de vértices. Queda contrastar curvas de taller, las uniones de recortes encadenados que ya no se puedan reconstruir y las guías sin propietario único. Para contrastar la detección y comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
 
 El [registro de evolución](plan-evolucion-hilvan.md#registro-de-trabajo) distingue las funciones incorporadas en la rama local y los ensayos que siguen abiertos. Priorizar fotos autorizadas con más de una prenda, mangas parcialmente tapadas, pinzas y líneas de contraste sin costura. Comparar una segunda distancia real en calcos y revisar las uniones con un modelista.
 
@@ -54,7 +54,7 @@ En Windows, repetir el [guardado de la campera](guia.md#comprobar-el-guardado-en
 ## Próximas mejoras
 
 1. Admitir más tipos de retoques entre el primer recorte y el segundo. Hoy se conservan los movimientos de piezas completas y los pares compatibles. Si se modificó un vértice, se detiene la segunda división.
-2. Editar por paño los recorridos divididos. Hoy el informe permite medirlos. La edición del par entero queda en la copia de origen.
+2. El informe permite medir los tramos y enfocar cualquiera de sus extremos para retocar cada paño. Redefinir el par entero todavía requiere volver a la copia de origen.
 3. Incorporar líneas de costura y márgenes cuando haya referencias verificadas. La distancia mínima al borde es un control visual elegido por quien edita.
 
 Solo el modelista valida costuras, muestra y calce. No usar para corte.

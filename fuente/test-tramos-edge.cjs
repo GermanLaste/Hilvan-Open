@@ -43,7 +43,7 @@ const {pathToFileURL}=require('node:url');
    const [report]=snapshot.multiWalks;
    assert.deepEqual(report.edges.map(side=>side.length),sleeve?[3,1]:[2,2]);
    assert(report.edges.flat().every(e=>e.backward));
-   const inspect=async()=>{
+   const inspect=async(end=0)=>{
     await page.evaluate(()=>openReview());
     await page.click('#multiReview summary');
     const body=await page.innerText('#multiList');
@@ -59,7 +59,16 @@ const {pathToFileURL}=require('node:url');
     await toggle.press('Space');await page.waitForSelector('#multiList svg',{state:'detached'});
     assert.equal(await page.evaluate(()=>JSON.stringify(saveState())),before);
     assert.equal(await page.locator('#multiList b').count(),0);
-    await click('reviewClose');
+    await toggle.press('Enter');
+    const endpoint=page.locator('#multiList .seamPreview button').nth(end);
+    await endpoint.press('Enter');
+    assert(await page.evaluate(end=>{
+     const item=pattern.multiWalks[0].edges[0][0];
+     const expected=item.backward!==!!end?item.end:item.start;
+     return !document.getElementById('reviewDialog').open&&piece===item.name&&tool==='point'&&
+      selectedShape().nodes[idx].edge===expected&&document.activeElement===stage
+    },end),'selección del extremo según el sentido');
+    assert.equal(await page.evaluate(()=>JSON.stringify(saveState())),before);
     return page.evaluate(()=>pattern.multiWalks[0].edges.map(list=>list.reduce((sum,e)=>{
      const ns=scene.find(p=>p.name===e.name).nodes;
      const at=k=>ns.findIndex(n=>n.edge===k);
@@ -75,7 +84,7 @@ const {pathToFileURL}=require('node:url');
     const item=pattern.multiWalks[0].edges[0][0];
     remember(lastSnap());opFor(item.name,['cut',item.start,.5,0]);draw()
    });
-   (await inspect()).forEach((v,i)=>assert(Math.abs(v-lengths[i])<.001));
+   (await inspect(1)).forEach((v,i)=>assert(Math.abs(v-lengths[i])<.001));
    await click('undo');
    assert.deepEqual(await page.evaluate(()=>saveState()),snapshot);
    assert(await page.evaluate(()=>{

@@ -456,3 +456,9 @@ Se documentaron la práctica, los límites de las guías y las referencias de Hi
 En Mis moldes las coincidencias estrictas aparecen primero. Para los contornos de distinta cantidad de puntos que quedan sin emparejar, se revisan el perímetro y 64 posiciones del recorrido con escala declarada. Las sugerencias se señalan como Parecidos. Los 0,5 mm de esta búsqueda no son tolerancia de costura. No intervienen en la limpieza de duplicados ni en la edición.
 
 El selector en Edge confirmó que un arco representado con 16 segmentos y otro con 32 aparecen como parecidos incluso al girar y cambiar el sentido. El reflejo y una desviación local de 4 mm quedaron fuera en este ejemplo. Los 300 dibujos del banco anterior conservan sus resultados. Faltan ensayos con geometrías de taller, que podrían diferir entre las muestras.
+
+### Edición de cada paño desde el informe
+
+Inicio y Fin en cada dibujo de tramo enfocan el vértice correspondiente con la herramienta Puntos. Se conserva el sentido aunque se inserten anclas. El acceso comprueba la revisión vigente antes de cambiar la selección. El lector de proyectos y los archivos no cambian.
+
+Pasó el selector con tramos, pares y las referencias de camisa y buzo. Edge comprobó ambos extremos con teclado, recorridos inversos, inserción de un punto, reapertura de copias simples y dobles, y que la selección no alterara el JSON ni consumiera un paso de Deshacer. Sigue actualizar el HTML autónomo con este último acceso.
