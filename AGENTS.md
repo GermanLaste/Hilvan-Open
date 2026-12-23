@@ -21,7 +21,7 @@ Consultá los [pendientes y próximos ensayos](docs/pendientes.md) antes de eleg
 - [plantilla.html](fuente/plantilla.html) define el orden de carga después de la marca `Fuentes locales`. [compilar.ps1](fuente/compilar.ps1) reutiliza esa lista. Si agregás un módulo, registralo una vez, verificá que Git lo incluya y conservá `inicio.js` al final.
 - [moldes.js](fuente/moldes.js) define `garmentControls`. La mesa, `commandMatches` y `garmentOption` deben coincidir en nombre, clave y posición. Una clave de proyecto guardado puede seguir siendo válida aunque se oculte en una consulta nueva.
 - [interfaz.js](fuente/interfaz.js) controla la navegación por tarea y [revision.js](fuente/revision.js) abre el informe. En [ajuste-costuras.js](fuente/ajuste-costuras.js), `propose` opera sobre copias. Invalidá la propuesta si cambian el porcentaje, la selección o la edición. Conservá Deshacer en un solo paso.
-- Verificá en Edge con [la prueba de interfaz](fuente/test-interfaz-edge.cjs) y [la prueba de costuras](fuente/test-costuras-edge.cjs). Probá también foco, zoom de texto y anchos de celular. El comando desde la raíz compilada es `node fuente/test-interfaz-edge.cjs` con playwright-core y Edge disponibles.
+- Verificá en Edge con [la prueba de interfaz](fuente/test-interfaz-edge.cjs) y [la prueba de costuras](fuente/test-costuras-edge.cjs). Priorizá el recorrido en PC con teclado, foco y zoom de texto. El comando desde la raíz compilada es `node fuente/test-interfaz-edge.cjs` con playwright-core y Edge disponibles.
 
 ## Objetivo y alcance de 0.24
 
