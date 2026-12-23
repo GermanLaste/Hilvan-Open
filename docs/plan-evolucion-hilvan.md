@@ -640,3 +640,17 @@ Se probó el pegado simulado con el modelo real en WebView2 y con el canal simul
 ### Camperas 14 · Boceto del delantero con frunce
 
 La vista reconstruye el frente después de transformar una campera. Repite el cálculo sobre el delantero de origen y coteja los vértices de todos los paños antes de dibujar las uniones. Se probó en Edge con banda y puños, recorte simple y franja fruncida de una campera de doce piezas, deshacer, rehacer, reapertura y rechazo de paños incompletos o modificados. El boceto conserva la forma terminada y la mesa mantiene el desarrollo para fruncir. Queda comprobar la caída de la tela con una muestra.
+
+### Camperas 15 · Primer uso y herramientas por tarea
+
+La revisión encontró decisiones de dibujo, elección de molde y consulta externa mezcladas al agregar una foto. Ahora se elige una tarea primero. Las consultas y archivos quedan en **Más opciones**. El calco empieza con una guía y permite volver a la foto. En la mesa simple se pliegan los controles secundarios y en la transformación se ocultan los valores que no corresponden al cambio elegido.
+
+En Edge de escritorio a 1366 × 825 se comparó la etapa 13 con la 15. Se contaron botones, campos, enlaces y desplegables visibles de cada grupo, incluidos los deshabilitados. Se usó el HTML común, con una imagen ficticia para las dos primeras filas.
+
+| Grupo | Antes | Ahora |
+| --- | ---: | ---: |
+| Panel al pegar la foto | 14 | 5 |
+| Herramientas al entrar al calco | 19 | 12 |
+| Barras de vista y herramientas al abrir Campera de entrenamiento | 15 | 7 |
+
+La ventana con el complemento agrega el botón de análisis al pegar. Las pruebas de escritorio, calco y teclado verifican la navegación, el historial, el texto ampliado y el acceso a las herramientas plegadas. Falta observar a personas que usan Hilván por primera vez para comprobar si eligen un molde, ven el boceto y guardan sin ayuda.

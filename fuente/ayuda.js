@@ -12,7 +12,7 @@
    '<rect x="34" y="15" width="432" height="128" rx="8" stroke="var(--measure)"/><path d="M34 42H466M308 42V143" stroke="var(--measure)"/>'+
    label(170,35,'Molde')+label(386,35,'Foto o pieza')+shape(shirt,126,93,.85)+shape(shorts,233,93,.7)+
    '<rect x="344" y="57" width="86" height="70" rx="5" stroke="var(--proposal)"/><path d="m345 112 26-25 17 14 15-25 26 33"/><circle cx="366" cy="73" r="6" fill="var(--proposal)"/>',
-   ['Buscá una prenda en el inicio. En escritorio empezás en Mesa B. Con poco espacio empezás en la mesa anterior. Para cambiar sin cerrar el proyecto, elegí <b>Mesa anterior</b> o <b>Mesa B</b> junto a Deshacer. Con <b>Ctrl + K</b> buscá por nombre o atajo, por ejemplo D para Medir o U para Uniones. Elegí con las flechas y Enter. Cada resultado indica si activa una herramienta o te lleva al control.',
+   ['Buscá una prenda en el inicio. Para cambiar la distribución de la pantalla, abrí <b>Más herramientas</b> y elegí <b>Mesa anterior</b> o <b>Mesa B</b>. Con <b>Ctrl + K</b> buscá por nombre o atajo, por ejemplo D para Medir o U para Uniones. Elegí con las flechas y Enter. Cada resultado indica si activa una herramienta o te lleva al control.',
     'Agregá una foto en el panel de referencia. Para crear una remera, ver ejemplos o abrir el visor, usá <b>Archivo</b>.',
     'Tocá el nombre de una pieza para acercarla. Con una imagen cargada, alterná entre <b>Foto</b> y <b>Pieza</b> en el panel de referencia.'],
    'Usá la rueda para acercarte y la herramienta Vista para recorrer la mesa. En pantallas chicas, buscá el panel debajo del dibujo.'],
@@ -28,12 +28,12 @@
    '<rect x="66" y="18" width="118" height="120" rx="8" stroke-dasharray="6 6"/>'+shape(shirt,125,78,.8)+arrow+card(376,'Ctrl + V'),
    ['En Windows, presioná <kbd>Win + Mayús + S</kbd> y recortá la prenda en pantalla.',
     'Volvé a Hilván y pegá con <kbd>Ctrl + V</kbd> fuera de los campos de texto. También podés arrastrar una imagen o tocar <b>Agregar foto</b>. Se admite PNG, JPG o WebP de hasta 8 MB.',
-    'Tocá <b>Elegir sin IA</b> para comparar por silueta una prenda plana sobre fondo liso. Tocá una tarjeta para abrir una copia con los cambios indicados. Podés deshacerlos con <kbd>Ctrl + Z</kbd>.'],
+    'Tocá <b>Elegir un molde</b> y elegí la prenda. Tocá una tarjeta para abrir una copia con los cambios indicados. Podés deshacerlos con <kbd>Ctrl + Z</kbd>.'],
    'En Windows, pegá los ADS en <b>Agregar moldes</b> y abrí <b>Abrir Hilvan con moldes</b>. Buscalos por nombre o talle en <b>Mis moldes → Carpeta ADS</b>. En <b>Carpeta de moldes</b> podés revisar omisiones y elegir otra carpeta.'],
   ['Interpretar foto','Elegí qué prenda querés copiar','En una foto con dos prendas se selecciona la bermuda',
    shape(shirt,124,43,.69)+shape(shorts,124,108,.7)+'<rect x="76" y="76" width="96" height="65" rx="7" stroke="var(--proposal)" stroke-dasharray="6 4"/>'+arrow+shape(shorts,376,63)+label(376,128,'Bermuda'),
    ['En Inicio, <b>Probar el calco</b> propone la silueta de una remera de práctica. Elegí <b>Usar como calco</b> y <b>Abrir calco editable</b>. Los 480 mm sólo corresponden al dibujo de ejemplo. Con tu propia foto, en <b>Marcar</b> elegí una zona y probá <b>Detectar contorno</b> con fondo uniforme. Con Ctrl + K buscá <b>Superponer pieza</b> para comparar sin escala o <b>Calcar prenda</b> para dibujar. Para una curva arrastrá o usá Mayús + Enter, flechas y Enter. Podés insertar puntos o separar paños. Cerrá la pieza y marcá una distancia conocida antes de convertir.',
-    'Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
+    'Para consultar a ChatGPT, abrí <b>Más opciones</b>. Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
     'El catálogo se compara siempre en tu equipo. Para pedir al chat cambios sobre controles específicos, activá <b>Incluir también los controles del catálogo en la consulta a ChatGPT</b> antes de copiar la consigna.'],
    'Una foto sin escala sirve para comparar formas. Las medidas reales y las partes ocultas quedan por comprobar.'],
   ['Ajustes de forma','Ajustá la prenda o una sola pieza','La cintura queda fija mientras cambia el largo de la bermuda',

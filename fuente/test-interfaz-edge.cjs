@@ -26,6 +26,12 @@ async function alternateDesk(page){
  const [tree,board,ref,inspector]=regions;
  assert(tree.width>0&&tree.right<=board.x&&board.width>540&&board.height>300);
  assert(board.right<=ref.x&&ref.bottom<=inspector.y);
+ assert(await page.locator('#deskB').isHidden());
+ assert(await page.locator('#modes').isHidden());
+ assert(await page.locator('#snap').isHidden());
+ await page.locator('#viewSettings').press('Enter');
+ assert(await page.locator('#modes').isVisible());
+ assert(await page.locator('#snap').isVisible());
  for(const id of ['treeToggle','sideToggle']){
   const toggle=page.locator('#'+id);
   await toggle.press('Space');
@@ -51,6 +57,7 @@ async function initialDesk(page,width){
  await page.setViewportSize({width:initial?768:1366,height:844});
  await page.evaluate(()=>draw());
  assert.equal(await active(),String(initial));
+ await page.locator('#viewSettings').press('Enter');
  await page.locator('#deskB').press('Enter');
  assert.equal(await active(),String(!initial));
  assert.equal(await page.evaluate(()=>JSON.stringify(saveState())),original);
@@ -160,6 +167,7 @@ async function guidedKeys(page,choice,union,previous){
  assert.equal(await active(),'lessonNext');
  assert.equal(await item('deskB').getAttribute('aria-pressed'),'true');
  if(previous){
+  if(!await item('deskB').isVisible())await item('viewSettings').press('Enter');
   await item('deskB').press('Enter');
   assert.equal(await item('deskB').getAttribute('aria-pressed'),'false');
   await item('lessonNext').focus()

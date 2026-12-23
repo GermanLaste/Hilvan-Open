@@ -10,17 +10,34 @@ const referenceMarks=(()=>{
   $('markShow').checked=true;mode.value=button.dataset.mark;mode.onchange();
   if(mode.value!=='pan')layer.focus({preventScroll:true})
  };
+ function simpleTrace(on){
+  if(on){
+   $('markShow').checked=true;
+   if(![...shortcuts].some(b=>b.dataset.mark===mode.value))mode.value='trace'
+  }
+  tools.classList.toggle('quickTrace',on);
+  $('traceOptions').setAttribute('aria-expanded',String(!on));
+  $('traceOptions').textContent=on?'Más opciones':'Ver menos'
+ }
+ $('traceOptions').onclick=()=>{simpleTrace(!tools.classList.contains('quickTrace'));paint()};
  $('startTrace').onclick=()=>{
   if(!currentPhoto||drag)return;
   toggleReading(false);setPhotoFocus(true);
-  $('markShow').checked=true;mode.value='trace';toggle(true);
+  $('markShow').checked=true;mode.value='trace';simpleTrace(true);toggle(true);
   layer.focus();$('photoBox').scrollIntoView({block:'nearest'})
+ };
+ function backToPhoto(){
+  toggle(false);setPhotoFocus(false);
+  if(!$('garment').value)$('garment').value=autoTarget;
+  toggleReading(true);photoOptionsOpen(false)
+ }
+ $('traceBack').onclick=()=>{
+  if(drag||gesture||proposal||practice||params)return;
+  backToPhoto();$('startTrace').focus()
  };
  $('draftJacket').onclick=()=>{
   if(drag||gesture||practice||!samMask.direct||!localVision.available())return;
-  toggle(false);setPhotoFocus(false);
-  if(!$('garment').value)$('garment').value=autoTarget;
-  toggleReading(true);
+  backToPhoto();
   const scan=$('scanJacket');
   scan.focus();
   if(scan.getAttribute('aria-expanded')==='false'&&scan.getAttribute('aria-busy')!=='true')scan.click()
@@ -51,6 +68,7 @@ const referenceMarks=(()=>{
    'Usá las herramientas de Marcar para seguir con el dibujo de ejemplo.'
  }
  function clear(){
+  simpleTrace(false);
   practice=false;
   cursor=keyboardStart=null;
   $('markOverlay').checked=false;$('markLine').selectedIndex=0;
@@ -297,9 +315,17 @@ const referenceMarks=(()=>{
  function draft(list,w,h){
   const panel=$('traceDraft'),kind=proposal?.[0].kind;
   const candidate=kind==='divide'?proposal[0].result:kind==='trace'?list.concat(proposal):list;
-  panel.hidden=!!params||!candidate.some(m=>m.kind==='trace')||!$('markShow').checked;
+  const empty=!candidate.some(m=>m.kind==='trace');
+  panel.hidden=!!params||empty&&(practice||!tools.classList.contains('quickTrace'))||!$('markShow').checked;
   if(panel.hidden)return practiceHint();
   const canvas=$('draftCanvas');
+  $('draftIntro').hidden=!empty;
+  canvas.hidden=$('draftSummary').hidden=empty;
+  if(empty){
+   $('draftTitle').textContent='Dibujá el contorno';
+   $('draftNext').textContent='Si querés un molde para una prenda puesta, volvé a la foto y elegí un molde parecido.';
+   return
+  }
   canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d'),parts=contours(candidate,w,h);
   for(const [i,part] of parts.entries()){
@@ -397,6 +423,8 @@ const referenceMarks=(()=>{
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
   $('traceTools').hidden=!!proposal||!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
   $('traceJacket').hidden=practice||!samMask.direct||!localVision.available();
+  $('traceBack').hidden=!!proposal||practice||!!params||!tools.classList.contains('quickTrace');
+  $('traceOpen').hidden=!last&&tools.classList.contains('quickTrace');
   showDistances();
   draft(list,w,h);
   $('traceGuideRow').hidden=!marks.some(m=>Object.hasOwn(guideLayers,m.kind));
@@ -562,7 +590,7 @@ const referenceMarks=(()=>{
   const scale=marks.find(m=>m.kind==='scale'),check=marks.find(m=>m.kind==='checkScale');
   const pixels=m=>Math.hypot((m.a[0]-m.b[0])*w,(m.a[1]-m.b[1])*h);
   const length=Number($('traceLength').value);
-  if(!scale||!(length>=1&&length<=10000))return {error:'Trazá una referencia de escala e ingresá su distancia conocida en mm.'};
+  if(!scale||!(length>=1&&length<=10000))return {error:'Usá la herramienta de escala. Arrastrá entre dos puntos e ingresá la distancia conocida en mm.'};
   const factor=length/pixels(scale);
   if(!check)return {factor};
   const control=Number($('traceCheck').value),raw=$('traceTolerance').value,tolerance=Number(raw);
@@ -678,7 +706,7 @@ const referenceMarks=(()=>{
    }
   }catch(e){$('markHint').textContent=e.message}
  };
- $('markPhoto').onclick=()=>toggle(!open);
+ $('markPhoto').onclick=()=>{if(!open)simpleTrace(false);toggle(!open)};
  mode.onchange=()=>{keyboardStart=proposal=cutTrial=null;paint()};
  $('markShow').onchange=$('markEdges').onchange=$('markOverlay').onchange=paint;
  async function replace(src,restore){

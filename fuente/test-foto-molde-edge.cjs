@@ -55,7 +55,7 @@ const {pathToFileURL}=require('node:url');
     return canvas.toDataURL().split(',')[1]
    },[kind,scene]);
    await page.setInputFiles('#file',{name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-   await page.waitForSelector('#photoIntro #copy')
+   await click('morePhoto');await page.waitForSelector('#photoIntro #copy')
   };
   await image();
   // Ilustración geométrica local. Las mangas se despegan después del
@@ -815,9 +815,9 @@ const {pathToFileURL}=require('node:url');
    const source=await original();
    if(scenario==='ambigua'){
     await read({visible:false,prenda:null,rasgos:null});
-    assert.match(await page.innerText('#error'),/Elegir sin IA/);
+    assert.match(await page.innerText('#error'),/Elegir un molde/);
     assert(await page.isDisabled('#apply'));assert.equal(await cards.count(),0);
-    await click('manualPhoto');await page.selectOption('#pickGarment',{label:'Buzo'})
+    await click('morePhoto');await click('manualPhoto');await page.selectOption('#pickGarment',{label:'Buzo'})
    }else{
     await read({...hoodie,proporcion:scenario==='sin escala'?null:.83});
     assert.equal(await cards.count(),3);

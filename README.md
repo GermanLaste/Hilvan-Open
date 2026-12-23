@@ -35,7 +35,7 @@ Con una [campera puesta](docs/guia.md#comparar-bases-de-campera), delimitá el c
 ¿La franja del buzo es una estampa o está hecha con otra tela? Hilván busca cambios de color y textura y líneas continuas en la tela. Si hay una costura, podés dividir el delantero en tres piezas editables y comprobar cuánto mide cada unión.
 
 1. **Abrí la versión del repositorio.** En GitHub elegí **Code → Download ZIP**, extraé la carpeta completa y abrí `Abrir Hilván.html`. La beta publicada puede tener menos herramientas.
-2. **Cargá la referencia.** En **Inicio → Empezar con una foto**, elegí una vista frontal. Tocá **Elegir sin IA** y abrí una base parecida, por ejemplo **Buzo de entrenamiento**.
+2. **Cargá la referencia.** En **Inicio → Empezar con una foto**, elegí una vista frontal. Tocá **Elegir un molde** y abrí una base parecida, por ejemplo **Buzo de entrenamiento**.
 3. **Probá la división.** En **Revisar molde → Paneles de la foto**, tocá **Probar recorte** junto a una propuesta. Elegí la pieza y ajustá la posición, la inclinación o la curva.
 4. **Compará los paños.** Activá **Ver paños separados** y revisá las uniones sin márgenes. Al confirmar **Aplicar recorte**, la copia incorpora los nuevos contornos. Guardá el proyecto en JSON para seguir editándolo.
 

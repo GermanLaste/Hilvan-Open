@@ -35,6 +35,7 @@ const {pathToFileURL}=require('node:url');
    await page.setViewportSize({width,height:840});
    await page.goto(pathToFileURL(path.resolve(process.argv[2]||'fuente/plantilla.html')).href);
    await photo('#dfdfdf');
+   await loc('morePhoto').click();
    await page.locator('#sewReview summary').click();
    const before=await state();
    await read(data);

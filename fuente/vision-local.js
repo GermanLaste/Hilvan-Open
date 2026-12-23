@@ -31,13 +31,13 @@ const localVision=(()=>{
  const credit='Fashionpedia Consortium © 2020 · selección y traducción de categorías y atributos · https://creativecommons.org/licenses/by/4.0/ · https://github.com/KMnP/fashionpedia-api/blob/1ef732050e15d446c38d58ef945ccadc28c59328/data/demo/category_attributes_descriptions.json';
  const categories={'Campera':4,'Capucha':27,'Cuello bajo':28,'Manga':31,'Bolsillo':32,'Cierre':35};
  const options=['Cierre','Raglán','Cuello bajo','Bolsillo','Puño','Banda de cintura','Capucha'];
- const help=samMask.direct?'SAM 2 está disponible en esta PC. Revisá el borde antes de comparar.':
-  'Para comparar bases de campera, marcá el borde visible y elegí los detalles que ves.';
+ const help=samMask.direct?'Separa la campera en esta PC. Revisá el borde y elegí un molde parecido.':'';
  let editing=false,pending=null;
  const scanButton=$('scanJacket');
  if(samMask.direct){
+  $('photoRoutes').before($('localVision'));
   scanButton.hidden=false;
-  $('manualJacket').textContent='Delimitar o corregir a mano';
+  $('manualJacket').textContent='Marcar el borde a mano';
   $('samPanel').querySelector('summary').textContent='Corregir con SAM 2'
  }
  function scanning(ticket){

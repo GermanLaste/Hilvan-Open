@@ -62,7 +62,7 @@ const {pathToFileURL}=require('node:url');
   assert(!blank.axis&&!blank.sleeve&&!blank.level&&!blank.volume&&!negative);
   assert(hint.axis>48&&hint.axis<75&&hint.volume&&hint.sleeve&&hint.level>19&&hint.level<30,JSON.stringify(hint));
   await page.locator('#file').setInputFiles({name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(url.split(',')[1],'base64')});
-  await page.waitForSelector('#photoIntro #copy');
+  await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
   const posed={prenda:'Campera',visible:true,toma:'puesta',rasgos:'Cierre central, cuello alto, ruedo ajustado, manga amplia.',
    dudas:'Verificar bolsillo y espalda.',manga:'larga',espalda:null,detalles:['Cuello alto','Cierre'],
    proporcion:.61,silueta:[94,97,100],zona:[100,100,600,700],ajustes:{mangaCuerpo:.8,ruedoMedio:.9}};
@@ -259,7 +259,7 @@ const {pathToFileURL}=require('node:url');
    return canvas.toDataURL()
   });
   await page.locator('#file').setInputFiles({name:'falda.png',mimeType:'image/png',buffer:Buffer.from(skirt.split(',')[1],'base64')});
-  await page.waitForSelector('#photoIntro #copy');
+  await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
   await page.locator('#answer').fill(JSON.stringify({prenda:'Falda',visible:true,
    rasgos:'Falda con recorte horizontal y frunces en el delantero.',dudas:'Espalda oculta.',espalda:null,
    detalles:[],proporcion:.92,silueta:[62,80,100],ajustes:{ruedoMedio:null}}));

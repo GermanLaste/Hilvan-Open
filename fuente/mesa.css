@@ -424,7 +424,8 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #markTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;border-top:1px solid var(--line)}
 #markTools :is(button,select){min-height:34px;max-width:100%;padding:4px 8px;font-size:inherit}
 #markTools .markGroup{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#markTools #traceShortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr))}
+#markTools{container-type:inline-size}
+#markTools #traceShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #traceShortcuts button[aria-pressed=true]{background:#124a51;border-color:#124a51;color:white;box-shadow:inset 0 -3px #6be6c7}
 #markMode{flex:1 1 165px;min-width:0;font-weight:600}
 #markTools .markLayers{gap:4px 14px;padding:4px 0;border-block:1px solid var(--line)}
@@ -1256,7 +1257,7 @@ dialog::backdrop{background:#020a16bf}
 #precisionPanel .boxSize{color:var(--steel);font-size:12px}
 #precisionPanel #edgeReadout{font-weight:600;color:var(--accent)}
 #moveBy summary{cursor:pointer;line-height:2;color:var(--accent);font-weight:600}
-#editor.deskB #tools :is([data-tool="add"],#snap){display:flex}
+#editor.deskB #tools [data-tool="add"],#editor.deskB #tools #snap{display:flex}
 #editor.deskB #treeToggle:focus-visible,#editor.deskB #partsList button:focus-visible{outline-offset:-3px}
 #editor.deskB #workSide :is(button,label,select,strong,.flex,.between){max-width:100%;min-width:0}
 #editor.deskB #workSide :is(button,label){white-space:normal;overflow-wrap:anywhere}
@@ -1688,3 +1689,47 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #designApply{margin-top:10px}
 @media(max-width:760px){.designGrid{grid-template-columns:1fr}#designImage{max-height:28vh}}
 @media(max-width:490px){#designSettings{grid-template-columns:1fr}}
+
+/* Una tarea a la vez. El formulario de lectura sigue siendo el mismo. */
+#photoRoutes,#morePhoto,#viewSettings{display:none}
+#photoIntro #dialog.photoStart :is(#photoClue,#askChat,#answer,#sewReview,#photoPaths,#readingInfo,#photoInstall,#photoChoices,#reuseReading){display:none}
+#photoIntro #dialog:not(.photoStart) #localVision{display:none}
+#photoIntro #dialog.photoStart{background:var(--panel);box-shadow:0 6px 24px #102d3b0a}
+#photoIntro .photoStart #photoRoutes{display:grid;gap:10px;margin:18px 0 8px}
+#photoIntro #photoRoutes button{display:grid;grid-template-columns:1fr auto;justify-items:start;text-align:left;white-space:normal;padding:14px 16px;gap:4px 12px;background:var(--paper);border-radius:9px;line-height:1.4}
+#photoIntro #photoRoutes button:after{content:'→';grid-area:1/2/3/3;align-self:center;font-size:20px;color:var(--accent)}
+#photoIntro #photoRoutes span{grid-column:1}
+#photoIntro #photoRoutes button:hover{border-color:var(--accent);background:var(--wash)}
+#photoRoutes strong{color:var(--accent);font-size:16px}
+#photoRoutes span{font-size:13px;font-weight:400;color:var(--steel)}
+#photoIntro #morePhoto{display:flex;padding:8px 0;background:none;border:0;color:var(--accent);text-align:left;white-space:normal;margin-top:8px}
+#photoIntro #morePhoto:hover{text-decoration:underline}
+#photoIntro #dialog:has(#localJacketResult:not([hidden])) :is(#manualPhoto,#startTrace span),
+#photoIntro #dialog:has(#localJacketResult:not([hidden])) #morePhoto,
+#photoIntro #dialog:has(#scanJacket[aria-busy=true]) :is(#manualJacket,#morePhoto,#photoRoutes),
+#jacketStatus:empty{display:none}
+#photoIntro #localVision{margin:12px 0 0;padding-bottom:10px}
+#photoIntro #scanJacket{width:100%;min-height:44px;font-size:15px;border-radius:8px}
+#photoIntro #jacketStatus{margin:8px 0;line-height:1.5;font-size:14px}
+#photoIntro #manualJacket{background:none;color:var(--accent);border:0;padding:5px 0}
+#photoIntro #manualJacket:hover{text-decoration:underline}
+#editor.simple #viewSettings{display:inline-flex;white-space:nowrap}
+#editor.simple:not(.viewOptions) :is(#deskB,#deskPanels,#modes:has(button:first-child.active),#tools hr){display:none}
+#editor.simple:not(.viewOptions) #tools #snap:not(.active),
+#editor.simple:not(.viewOptions) #tools:not(:has([data-tool=point].active)) button[data-tool=add]:not(.active){display:none}
+#editor.simple:not(.viewOptions) #tools [data-tool=pan]:not(.active){display:none}
+#editor.simple #viewSettings[aria-expanded=true]{background:var(--wash);color:var(--accent)}
+#designSettings label:has(input:disabled[type=number]){display:none}
+#markTools.quickTrace :is(#markMode,#traceMirror,#traceSmooth,.markLayers),
+#markTools.quickTrace label:has(#traceLength:disabled),
+#markTools.quickTrace #markRedo:disabled{display:none}
+#markTools:not(:has([data-mark][aria-pressed=true])) #traceOptions{display:none}
+#markTools.quickTrace #traceClose:not(:disabled){background:var(--primary);color:var(--on-primary)}
+#markTools.quickTrace:has(#traceClose:enabled) #traceOpen{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+#traceJacket{width:100%;border-top:1px solid var(--rule);padding-top:8px}
+#traceJacket small{display:block;margin-bottom:6px}
+#traceDraft:has(#draftIntro:not([hidden])){grid-template-rows:auto auto auto;align-content:safe center}
+#draftIntro{max-width:40ch;line-height:1.5}
+#draftIntro svg{color:var(--accent)}
+#markTools #traceShortcuts button{white-space:normal;overflow-wrap:anywhere}
+@container (min-width:600px){#markTools #traceShortcuts{grid-template-columns:repeat(6,minmax(0,1fr))}}

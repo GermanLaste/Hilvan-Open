@@ -6,6 +6,15 @@ Para practicar con capturas de la mesa, abrí [De la foto al molde](recorrido.ht
 
 ## Al abrir Hilván
 
+Si es tu primera vez, **Empezar con una foto** te permite usar una imagen de referencia. También podés pegarla con **Ctrl + V**. Elegí según lo que quieras hacer.
+
+- **Elegir un molde** abre el catálogo para buscar una prenda parecida. Seleccioná el tipo de prenda y tocá una tarjeta. Probá **Boceto** para ver cómo quedaría armada.
+- **Calcar foto** te permite dibujar sobre la imagen. Una prenda puesta cambia de forma con la postura. Para ese caso, empezá con un molde del catálogo.
+- **Analizar campera con SAM 2** aparece en la ventana de Windows con el complemento. Revisá el borde y los detalles, tocá **Comparar bases** y elegí la más parecida.
+- **Más opciones** reúne la consulta a ChatGPT, las predicciones de SewFormer y la apertura de un archivo. Volvé a la pantalla anterior con **Volver a las opciones**.
+
+En la mesa, **Más herramientas** muestra los controles de vista y el imán. **Ver menos** los vuelve a plegar. **Guardar proyecto** conserva la edición para seguir otro día.
+
 La versión 0.24 comprueba los controles principales, los ajustes de forma, el catálogo, la conversión entre cm y mm en DXF y la lectura y edición de una curva ADS ficticia. Si todo funciona, la mesa se abre sin pedir confirmación. Si queda un aviso, cerrá la aplicación y volvé a abrirla desde la carpeta completa. Si persiste, anotá el mensaje y evitá editar o exportar hasta resolverlo. Este control trabaja en memoria y no verifica tus archivos ni su escala.
 
 ## Tema claro y nocturno
@@ -53,7 +62,7 @@ Para encontrar un control, abrí **Buscar herramienta** con **Ctrl + K**. Si nec
 
 ## Precisión y teclado en la mesa B
 
-Si estás en la mesa anterior, elegí **Mesa B** junto a Deshacer. En la lista de piezas, ↑ y ↓ eligen la anterior o la siguiente. Inicio y Fin van a los extremos. La fila seleccionada se acerca y se identifica también en el dibujo y el inspector. Con → pasás al dibujo. Allí las flechas mueven la pieza o el punto activo según la herramienta. El paso es 1 mm con escala conocida y 5 mm con Mayús. Sin escala se trabaja en unidades de dibujo. Una escala estimada sigue siendo orientativa.
+Si estás en la mesa anterior, abrí **Más herramientas** y elegí **Mesa B**. En la lista de piezas, ↑ y ↓ eligen la anterior o la siguiente. Inicio y Fin van a los extremos. La fila seleccionada se acerca y se identifica también en el dibujo y el inspector. Con → pasás al dibujo. Allí las flechas mueven la pieza o el punto activo según la herramienta. El paso es 1 mm con escala conocida y 5 mm con Mayús. Sin escala se trabaja en unidades de dibujo. Una escala estimada sigue siendo orientativa.
 
 En **Puntos**, elegí el borde sobre el dibujo o escribí el número de ancla y presioná Enter. El cuadrado es el ancla. Los círculos son los tiradores. Si se superponen, se elige el centro más cercano. También podés elegir **Entrada** para el tramo que llega al ancla o **Salida** para el que parte de ella. Un anillo identifica el destino activo. El botón para convertir a recta o curva indica los extremos del borde que va a cambiar.
 
@@ -65,7 +74,7 @@ Para evitar el arrastre, ingresá X e Y en la unidad de la mesa y elegí **Aplic
 
 ## Cambiar de mesa
 
-Cuando abrís la primera prenda o edición de la pestaña con una ventana de al menos 961 píxeles de ancho, empezás en **Mesa B**. Con menos espacio empezás en la mesa anterior. Para cambiar sin cerrar el proyecto, usá **Mesa anterior** o **Mesa B** junto a Deshacer. La elección se mantiene al volver al inicio en esa pestaña. Al recargar, el ancho vuelve a definir la mesa inicial. La elección de mesa no forma parte del archivo. **Vista completa** y **Vista simple** siguen cambiando las herramientas disponibles.
+Cuando abrís la primera prenda o edición de la pestaña con una ventana de al menos 961 píxeles de ancho, empezás en **Mesa B**. Con menos espacio empezás en la mesa anterior. Para cambiar sin cerrar el proyecto, abrí **Más herramientas** y usá **Mesa anterior** o **Mesa B**. La elección se mantiene al volver al inicio en esa pestaña. Al recargar, el ancho vuelve a definir la mesa inicial. La elección de mesa no forma parte del archivo. **Vista completa** y **Vista simple** siguen cambiando las herramientas disponibles.
 
 En escritorio, la lista de piezas queda a la izquierda. El molde está al centro y la referencia encima de las propiedades. Sin foto se muestra el contorno acotado. El nombre del archivo puede abreviarse en pantalla. Para leerlo completo, llevale el foco con Tab. La barra de herramientas indica la unidad y el estado de la escala. El pie muestra medidas, cambios pendientes y la advertencia de corte.
 
@@ -451,7 +460,7 @@ Elegí **Inicio** o **Fin** bajo el dibujo de un tramo para enfocar ese punto en
 Después de aplicar **Campera · delantero y manga**, tocá **Boceto** para ver el frente armado. La línea horizontal separa la parte superior. Si elegiste la franja fruncida, las dos líneas verticales de cada lado muestran dónde se une una vez recogida la tela. La mesa conserva el largo extra en las piezas. Podés moverlas sin perder la vista. Si falta un paño o cambiaste la forma de su borde, el boceto puede dejar de reconocer la unión.
 
 1. En **Inicio**, tocá **Empezar con una foto** y elegí la imagen frontal de la prenda extendida. Conviene un fondo liso.
-2. Para trabajar localmente, elegí **Elegir sin IA**. Tocá una tarjeta o abrí **Catálogo**, buscá una base como **Campera de entrenamiento** y elegila. También podés usar un DXF compatible. Si partís de una lectura externa, la propuesta puede aparecer al elegir la base.
+2. Para trabajar localmente, elegí **Elegir un molde**. Tocá una tarjeta o abrí **Catálogo**, buscá una base como **Campera de entrenamiento** y elegila. También podés usar un DXF compatible. Si partís de una lectura externa, la propuesta puede aparecer al elegir la base.
 3. En **Edición**, buscá **Transformar según foto** junto a **Ajustar pieza**, en el panel de referencia. Si estás en **Original**, **Medir** o **Uniones**, volvé a **Edición** y elegí **Puntos**. Comprobá que la foto siga cargada, que la copia tenga escala y que admita cambios de piezas.
 4. Revisá los indicios junto al botón y abrí la propuesta. En un pantalón o short, Hilván busca una posible unión de cintura, pliegues más concentrados cerca de la pretina que en el resto de la tela y cambios de amplitud. Un recorte tentativo puede coincidir con el límite de la pretina. Si sólo hay textura, comprobá si es una estampa. No se deducen medidas físicas de la imagen.
 
@@ -570,7 +579,7 @@ Para recordar dónde se ve una pieza, trazá su encuadre con **Elegir prenda** y
 
 ### Calcar prenda
 
-Pegá una captura con **Ctrl + V** y pulsá **Calcar foto**. En la barra podés alternar entre **Calcar**, **Mover**, **Insertar**, **Borrar**, **Desplazar** y **Escala**. Tocá el primer punto para cerrar una pieza con al menos tres puntos. **Deshacer marca** permite reabrirla. El selector conserva las demás herramientas.
+Pegá una captura con **Ctrl + V** y pulsá **Calcar foto**. En la barra podés alternar entre **Calcar**, **Mover**, **Insertar**, **Borrar**, **Desplazar** y **Escala**. Tocá el primer punto para cerrar una pieza con al menos tres puntos. **Deshacer marca** permite reabrirla. En **Más opciones** encontrás las otras herramientas de dibujo. **Volver a la foto** conserva los puntos hasta que cambies de imagen o cierres la mesa.
 
 En **Marcar**, el selector agrupa las herramientas de referencia, calco, construcción y edición. Debajo de la herramienta se muestran los controles que corresponden al paso actual. **Teclado y límites del calco** reúne las indicaciones de uso.
 
@@ -622,7 +631,7 @@ Con un largo a la cintura y un ruedo ajustado, la mesa puede proponer acortar el
 
 Si al pegar la respuesta aparece **Base de reemplazo**, el nombre devuelto no identifica un molde del catálogo de esa prenda. Revisá los rasgos y elegí una opción de la lista. Podés conservar la foto y abrir una copia sin trasladar ajustes de un molde desconocido. Para un buzo ancho, de cuerpo relativamente corto, hombro caído y cuello redondo, compará con **Buzo boxy**. Si el cuerpo se ve más recto, probá **Buzo de entrenamiento**. No deduzcas el largo de una manga arremangada.
 
-Pegá una foto al inicio y elegí **Elegir sin IA**. Con una sola prenda de frente, extendida sobre fondo liso, Hilván busca la silueta y compara el catálogo y la carpeta ADS vinculada. Si encuentra opciones cercanas, muestra hasta tres tarjetas en total. Cuando veas **Adaptar copia**, revisá los cambios indicados y tocá la tarjeta para aplicarlos. **Ctrl+Z** revierte los ajustes juntos. Las demás tarjetas abren una copia sin retoques. Todo este recorrido funciona sin conexión ni clave.
+Pegá una foto al inicio y elegí **Elegir un molde**. Con una sola prenda de frente, extendida sobre fondo liso, Hilván busca la silueta y compara el catálogo y la carpeta ADS vinculada. Si encuentra opciones cercanas, muestra hasta tres tarjetas en total. Cuando veas **Adaptar copia**, revisá los cambios indicados y tocá la tarjeta para aplicarlos. **Ctrl+Z** revierte los ajustes juntos. Las demás tarjetas abren una copia sin retoques. Todo este recorrido funciona sin conexión ni clave.
 
 Si la categoría es dudosa, elegí **Short**, **Bermuda**, **Calza** u otra prenda en el selector central. Para filtrar más opciones usá **Comparar con mi lote**. Si ya estabas editando, cambiar la foto conserva la copia y sus ajustes.
 

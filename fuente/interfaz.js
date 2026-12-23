@@ -82,6 +82,12 @@ function setDeskB(enabled,opening=false){
  redesk(true);
  if(enabled)revealSelectedPart()
 }
+$('viewSettings').onclick=()=>{
+ const open=$('editor').classList.toggle('viewOptions');
+ $('viewSettings').setAttribute('aria-expanded',String(open));
+ $('viewSettings').textContent=open?'Ver menos':'Más herramientas';
+ redesk(true)
+};
 $('deskB').onclick=()=>{
  if(!params||drag)return;
  setDeskB(!deskB);
@@ -96,8 +102,8 @@ for(const id of ['treeToggle','sideToggle'])$(id).onclick=()=>{
 };
 function organizeDesk(){
  const editor=$('editor'),ready=!!params;
- $('showPhoto').textContent=deskB&&currentPhoto?(pattern?.sleeve?'Foto · sesión':'Foto · JSON'):'Foto';
- $('showPhoto').title=pattern?.sleeve?'Esta foto sólo se ve en la sesión. No se guarda en esta copia.':'La edición actual incluye esta foto al guardar el JSON.';
+ $('showPhoto').textContent='Foto';
+ $('showPhoto').title=currentPhoto?(pattern?.sleeve?'La foto queda solo en esta sesión':'La foto se guarda con el proyecto'):'Foto de referencia';
  if(deskPattern!==pattern){deskPattern=pattern;deskPage='shape';$('workSide').scrollTop=0}
  $('deskB').hidden=!ready;
  const simple=ready&&!!pattern&&!completeDesk;
@@ -425,10 +431,23 @@ function placeReading(){
  const panel=$('dialog'),intro=$('photoIntro');
  const central=!params&&currentPhoto&&!panel.hidden&&!panel.classList.contains('ready');
  intro.hidden=!central;
+ $('photoHeading').textContent=central&&panel.classList.contains('photoStart')?'¿Qué querés hacer con la foto?':'Identificar la prenda';
  if(central){
   if(panel.parentElement!==intro)intro.append(panel)
  }else if(panel.parentElement===intro)$('patternDetails').before(panel)
 }
+function photoOptionsOpen(open){
+ $('dialog').classList.toggle('photoStart',!open);
+ $('morePhoto').setAttribute('aria-expanded',String(open));
+ $('morePhoto').textContent=open?'← Volver a las opciones':'Más opciones · ChatGPT, SewFormer y archivos';
+ placeReading()
+}
+$('morePhoto').onclick=()=>{
+ const open=$('dialog').classList.contains('photoStart');
+ photoOptionsOpen(open);
+ $('photoIntro').scrollTop=0;
+ $(open?'morePhoto':'manualPhoto').focus({preventScroll:true})
+};
 $('manualPhoto').onclick=()=>{
  const label=readingLabel||$('garment').value;
  $('garment').value=label===autoTarget?'':label;
@@ -805,7 +824,8 @@ async function loadPhoto(f,pasted=false){
  $('pasteNotice').hidden=!pasted;
  if(!params){
   $('garment').value=autoTarget;toggleReading(true);
-  $(pasted?'startTrace':'copy').focus({preventScroll:true})
+  photoOptionsOpen(false);$('photoIntro').scrollTop=0;
+  $(samMask.direct?'scanJacket':'manualPhoto').focus({preventScroll:true})
  }
  }catch(e){if(id===requestId)message(e.message)}
 };
@@ -940,6 +960,8 @@ function commandMatches(query){
  const needTee=(!params||pattern)&&'Creá una remera ajustable para usar tus bases.';
  const original=activeOriginal();
  const focus=control=>{
+  if(!$('simpleDesk').hidden&&!$('editor').classList.contains('viewOptions')&&
+     (['deskB','sideToggle','treeToggle','snap'].includes(control.id)||$('modes').contains?.(control)))$('viewSettings').click();
   const folded=deskB&&($('editor').classList.contains('treeClosed')||$('editor').classList.contains('sideClosed'));
   revealPane(control);
   if($('homeExtras').contains?.(control))$('homeExtras').open=true;
@@ -996,7 +1018,7 @@ function commandMatches(query){
  add('Exportar copia','Barra superior','audaces DXF SVG cm mm descargar',panel('openExports'),needModel||exportBusy&&'Esperá a que termine la exportación.');
  add('Ver prenda','Barra superior','visualizar confeccionada venta producto imagen IA Gemini Nano Banana ChatGPT prompt',panel('showProduct'),needModel&&needPhoto);
  add('Interpretar foto','Foto','chatgpt IA lectura consigna respuesta prenda',()=>{
-  $('deskRead').click();$('photoClue').open=true;focus($('garment'))
+  $('deskRead').click();photoOptionsOpen(true);$('photoClue').open=true;focus($('garment'))
  },needPhoto);
  add('Comparar con mi lote','Foto','buscar moldes similares carpeta ADS',()=>openLotPhoto(),needPhoto||!photoLot&&'Vinculá una carpeta de moldes.');
  add('Ampliar foto','Foto','zoom referencia imagen',referenceControl('photoExpand'),needReference,'Ir al control');

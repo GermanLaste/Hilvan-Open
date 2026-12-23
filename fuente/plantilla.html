@@ -653,8 +653,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="startCard">
 <div class="startBar">
 <div class="startIntro">
-<h1 id="homeTitle">Mesa de moldería</h1>
-<p>Detectá el contorno de una prenda, separá paños y revisá las costuras sobre una copia.</p>
+<h1 id="homeTitle">¿Cómo querés empezar?</h1>
+<p>Pegá una foto con <kbd>Ctrl + V</kbd> o elegí un molde del catálogo. Vas a trabajar sobre una copia.</p>
 <div class="startActions">
 <button id="photoStart" class="main" aria-keyshortcuts="Control+V Meta+V" title="Elegí una imagen PNG, JPG o WebP de hasta 8 MB"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 5-4 3 2 5-6 5 6"/></svg><span>Empezar con una foto</span></button>
 <button id="askFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg><span>Abrir molde o edición</span></button>
@@ -678,8 +678,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </g>
 <text x="150" y="207" fill="#ffdfab" font-size="12" text-anchor="middle">480 mm</text>
 </svg>
-<div><strong>Calco asistido</strong>
-<p>Pegá tu foto con <kbd>Ctrl + V</kbd> o practicá con esta remera.</p>
+<div><strong>¿Primera vez?</strong>
+<p>Practicá cómo dibujar el borde de esta remera.</p>
 <button id="traceExample" type="button">Probar el calco <span aria-hidden="true">→</span></button></div>
 </div>
 </div>
@@ -694,7 +694,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 </div>
 <div class="startDirect">
-<h2>Base destacada</h2>
+<h2>Molde de ejemplo</h2>
 <button id="homeJacket" type="button" title="Abrir una copia de la campera raglán con paneles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 5 1 15l3 2 3-5-1 9h12l-1-9 3 5 3-2-4-10-4-2-3 3-3-3Zm3 3v15M5 5l2 7m12-7-2 7"/></svg><span>Abrir campera raglán con paneles</span></button>
 </div>
 <div class="startResults">
@@ -1118,6 +1118,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 
 <div class="grid" id="deskGrid"><div id="deskToolbar" role="group" aria-label="Herramientas y encuadre" hidden></div><section class="panel work">
 <div class="top between"><div class="flex">
+<button type="button" id="viewSettings" aria-controls="deskB deskPanels modes tools" aria-expanded="false">Más herramientas</button>
 <button type="button" id="deskB" aria-pressed="false" title="Volver a Mesa B con piezas a la izquierda">Mesa B</button>
 <div id="deskPanels" hidden>
 <button type="button" id="treeToggle" aria-controls="patternDetails" aria-expanded="true"><svg viewBox="0 0 20 18" aria-hidden="true"><rect x="1" y="2" width="18" height="14" rx="1"/><path d="M7 2v14M3 6h2m-2 3h2m-2 3h2"/></svg>Piezas</button>
@@ -1130,6 +1131,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="board">
 <section id="traceDraft" hidden aria-labelledby="draftTitle">
 <h2 id="draftTitle">Vista previa del calco</h2>
+<div id="draftIntro" hidden>
+<svg viewBox="0 0 200 130" width="180" aria-hidden="true" fill="currentColor">
+<path d="M24 110V30L72 14Q95 52 118 14L166 30" stroke="currentColor" stroke-width="3" fill="none"/>
+<path d="M166 30L181 110H24" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<circle cx="24" cy="110" r="5"/><circle cx="24" cy="30" r="5"/><circle cx="72" cy="14" r="5"/><circle cx="118" cy="14" r="5"/><circle cx="166" cy="30" r="5"/>
+</svg>
+<p>Tocá el borde de la prenda en la foto. Cada toque agrega un punto. Arrastrá para dibujar una curva.</p>
+<p>Cuando completes la vuelta, tocá <b>Cerrar pieza</b>.</p>
+</div>
 <canvas id="draftCanvas" aria-label="Contornos del calco sin la foto"></canvas>
 <strong id="draftSummary"></strong>
 <p id="draftNext"></p>
@@ -1200,6 +1210,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button data-mark="pan">Desplazar</button><button data-mark="scale">Escala</button>
 </div>
 <div class="markGroup" role="group" aria-label="Herramienta e historial">
+<button id="traceOptions" aria-controls="markMode traceMirror traceSmooth" aria-expanded="false">Más opciones</button>
+<button id="traceBack" hidden>Volver a la foto</button>
 <select id="markMode" aria-label="Herramienta de referencia">
 <optgroup label="Referencia">
 <option value="region">Elegir prenda</option><option value="point">Punto de referencia</option>
@@ -1321,9 +1333,13 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </section>
 <div class="meta" id="meta"><strong id="origin"></strong><h1 id="title">Molde propuesto</h1><p id="desc"></p></div><p id="alert" role="status" hidden></p>
 <div id="dialog" hidden>
-<div class="between"><strong>Identificar la prenda</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
+<div class="between"><strong id="photoHeading">Identificar la prenda</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
+<div id="photoRoutes">
+<button id="manualPhoto"><strong>Elegir un molde</strong><span>Buscá una prenda parecida y ajustá la copia.</span></button>
+<button id="startTrace"><strong>Calcar foto</strong><span>Dibujá el borde. Para darle tamaño necesitás una medida real.</span></button>
+</div>
 <section id="localVision" hidden>
-<div class="flex"><button id="startTrace">Calcar foto</button><button id="scanJacket" class="main" hidden aria-expanded="false" aria-controls="localJacketResult">Analizar campera con SAM 2</button></div>
+<button id="scanJacket" class="main" hidden aria-expanded="false" aria-controls="localJacketResult">Analizar campera con SAM 2</button>
 <p id="jacketStatus" role="status" class="sub"></p>
 <button id="manualJacket">Delimitar campera a mano</button>
 <div id="localJacketResult" hidden>
@@ -1374,6 +1390,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 </div>
 </section>
+<button id="morePhoto" aria-expanded="false" aria-controls="photoClue askChat answer sewReview photoPaths">Más opciones</button>
 <button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>
 <details id="photoClue"><summary>Dar una pista o elegir prenda</summary><div id="targetFields">
 <label for="garment">¿Qué prenda querés analizar?</label>
@@ -1462,7 +1479,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <option value="sleeve">Recorte curvo de manga</option>
 </select>
 </div>
-<div id="photoPaths" class="flex"><button id="photoHelp">Ayuda</button><button id="manualPhoto">Elegir sin IA</button><button id="photoOpen">Abrir un molde</button></div>
+<div id="photoPaths" class="flex"><button id="photoHelp">Ayuda</button><button id="photoOpen">Abrir un molde</button></div>
 <p class="sub" id="readingInfo">ChatGPT puede recibir la foto al adjuntarla. Usá solo fotos autorizadas. La edición guardada incluye la imagen.</p><div id="photoInstall"></div></div>
 <section id="patternDetails" aria-label="Piezas de la copia" hidden>
 <div class="partsBar"><h2>Piezas <span id="partsTitle"></span></h2><label id="layerField"><select id="editLayer" aria-label="Capa para editar"></select></label></div>

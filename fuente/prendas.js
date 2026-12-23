@@ -1114,7 +1114,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  if(keys.some(k=>!fields.includes(k))||obj.base!=null||
     (s.replace(/"(?:[^"\\]|\\.)*"/g,'').match(/:/g)||[]).length!==keys.length+Object.keys(goals).length+Object.keys(shape).length+elements.reduce((n,_,i)=>n+Object.keys(obj.elementos[i]).length,0))
   throw Error('Pegá una única lectura de la foto, sin campos repetidos ni controles de un molde.');
- if(obj.visible!==true)throw Error('No se distingue una sola prenda. Indicá el color o la ubicación en la foto o usá «Elegir sin IA».');
+ if(obj.visible!==true)throw Error('No se distingue una sola prenda. Indicá el color o la ubicación en la foto o volvé a las opciones y tocá «Elegir un molde».');
  if(obj.espalda!=null&&obj.espalda!=='visible')throw Error('Indicá espalda como "visible" o null si hay dudas.');
  const valid=t=>typeof t==='string'&&t.trim()&&t.length<=350;
  if(!valid(obj.prenda)||!valid(obj.rasgos)||obj.dudas!=null&&!valid(obj.dudas))
