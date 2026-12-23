@@ -21,7 +21,8 @@ function reviewAssembly(criteria,parts){
  if(section.hidden)return;
  const pairs=seamFit.options().filter(p=>!p.A[0].manual);
  const decisions=(criteria.decisions??={});
- const draw=(id,text,origin,links)=>{
+ const source=pattern,photo=currentPhoto;
+ const draw=(id,text,origin,links,part=null)=>{
   const row=document.createElement('div'),label=document.createElement('label');
   const note=document.createElement('small'),input=document.createElement('input'),choice=document.createElement('select');
   const state=(decisions[id]??={name:text,status:'Pendiente'});
@@ -33,14 +34,28 @@ function reviewAssembly(criteria,parts){
   }
   choice.value=state.status;choice.onchange=()=>{state.status=choice.value};
   note.textContent=links.length?'Uniones de la base · '+links.join(', '):'';
-  row.append(label,choice,note);list.append(row)
+  row.append(label,choice);
+  if(part){
+   const compare=document.createElement('button');
+   compare.type='button';compare.textContent='Ver sobre foto';
+   compare.setAttribute('aria-label','Ver '+text+' sobre la foto');
+   compare.onclick=()=>{
+    if(drag||pattern!==source||currentPhoto!==photo||!currentShapes().some(p=>p.name===part.name)){
+     note.textContent='La referencia cambió. Volvé a abrir la revisión.';return
+    }
+    $('reviewDialog').close();seamFit.dismiss();
+    selectPart(part.name);referenceMarks.comparePiece()
+   };
+   row.append(compare)
+  }
+  row.append(note);list.append(row)
  };
  for(const {name,origin} of criteria.evidence||[]){
   draw('tag/'+name,name,origin==='descripción'?'Probable por descripción':origin==='corrección local'?'Corregido por vos':'Según la lectura',[])
  }
  for(const part of parts){
   const links=pairs.filter(p=>[...p.A,...p.B].some(e=>e.part.name===part.name)).map(p=>p.title);
-  draw('piece/'+part.name+'/'+part.label,part.label||part.name,'Hipótesis de la base',links)
+  draw('piece/'+part.name+'/'+part.label,part.label||part.name,'Hipótesis de la base',links,part)
  }
 }
 function reviewOutline(nodes){

@@ -405,7 +405,13 @@ const referenceMarks=(()=>{
   if(src.length>11000000)return message('La zona supera 8 MB. Elegí un recuadro más chico.');
   return replace(src,original||currentPhoto)
  };
- return {layout,clear,paint,sync}
+ function comparePiece(){
+  if(!params||!currentPhoto||!selectedShape())return;
+  switchReference(false);revealPane($('reference'));
+  $('markOverlay').checked=true;mode.value='pan';toggle(true);
+  $('markOverlay').focus()
+ }
+ return {layout,clear,paint,sync,comparePiece}
 })();
 // El primer aviso de tamaño puede llegar entre dos scripts de la plantilla.
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderPhoto).observe(photoBox);

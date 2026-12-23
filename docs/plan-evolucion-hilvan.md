@@ -179,3 +179,9 @@ Pasó el selector y la prueba de foto. Edge simuló un lector con 1 % de pérdid
 En la propuesta de costuras se informa el desvío en mm antes y después respecto de la proporción de cada unión relacionada. Se reutiliza la misma copia para comparar intervalos. No se fuerza la igualdad de largos ni se modifica el cálculo de desplazamientos.
 
 Pasó el selector con las 123 bases de Edge, control de relaciones, descarte, historial y reapertura. También pasaron las regresiones específicas de diseño por foto, recorte por color y detalles. Sigue enlazar las hipótesis con la pieza de la mesa y la foto.
+
+### Hipótesis sobre la referencia
+
+Desde Construcción probable se selecciona la pieza de la hipótesis por identidad, se abre su superposición sin escala y se deja el foco en el control de comparación. Las decisiones se conservan en la sesión de la copia. Se bloquea el acceso desde un informe desactualizado.
+
+Pasó el selector con revisión, ficha y foto a molde. Edge comprobó el contorno seleccionado, el foco, la conservación de la decisión al volver y el JSON sin cambios. Sigue medir búsqueda e invalidación en un lote amplio.
