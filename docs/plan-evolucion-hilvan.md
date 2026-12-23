@@ -426,3 +426,9 @@ Pasó el selector de piezas, recortes, pares y tramos. En Edge se conservó un r
 Se revisa toda la polilínea de dobleces, pinzas y costuras internas sin cerrar sus extremos. La advertencia señala el primer tramo fuera, en contacto o sin longitud. Con más de un contorno en el grupo o sin escala, la guía permanece pendiente.
 
 Pasó el selector con seis casos de guía, incluida una pinza sobre una concavidad, y la revisión de avisos, ficha y exportación en las 123 bases. Sigue conservar los informes al dividir por segunda vez.
+
+### Un recorrido entre tres paños
+
+Al separar por segunda vez un paño, la vista previa informa cuántos recorridos del informe anterior se actualizan. Los tramos siguen su orden y conservan el sentido inverso y la vía. Se bloquea una operación que deje huecos, pierda una referencia o exceda el límite del informe. No se permite quitar una pieza con tramos vinculados.
+
+Pasó el selector en Edge. El ejemplo de dos recortes, uno curvo, produjo cuatro tramos repartidos entre tres paños y mantuvo los totales de 400 y 200 mm tras deshacer, rehacer y reabrir. La verificación de las 25 relaciones de catálogo también pasó. Sigue verificar la integración y la presentación de los informes.

@@ -165,13 +165,15 @@ const pieceKit=(()=>{
  function checkTransform({items,replace,photoPanel,joins=[],pieces}){
   check(available()&&mm>0&&pattern.scale===mm,'Revisá la base y la escala antes de transformar.');
   const uses=m=>m&&(replace.includes(m.name)||replace.includes(m.target));
-  const linked=walks.some(uses)||walkBook.some(p=>p.edges.some(uses));
+  const previous=kit().multiWalks||[];
+  const affected=pair=>pair.edges.some(side=>side.some(uses));
+  const recut=previous.filter(affected);
+  const linked=walks.some(uses)||walkBook.some(p=>p.edges.some(uses))||recut.length;
   check((!linked||joins.length&&replace.length===1&&pieces?.length===items.length)&&!(params.placements||[]).some(uses),
    'Hay recorridos o marcas en estas piezas. Trabajá en una copia sin ellos.');
   check(!replace.some(name=>ops[name]?.length),'Usá una copia sin retoques de puntos en las piezas a transformar.');
   // Conservar las transformaciones anteriores y sus identificadores.
   const prior=kit(),sources=currentShapes().filter(p=>replace.includes(p.name));
-  check(!replace.some(carriesRun),'La pieza tiene recorridos entre paños. Volvé a la copia anterior para cambiar el recorte.');
   check(sources.length===replace.length&&sources.every(p=>p.closed&&!p.localPocket),'Revisá la selección de piezas.');
   check(!pattern.parts.some(p=>!p.closed&&sources.some(s=>s.group===p.group)),
    'La pieza tiene guías interiores. Se conserva la copia para no dejar trazos sin pieza.');
@@ -194,18 +196,20 @@ const pieceKit=(()=>{
     if(edges.every(Boolean))book.push({...pair,edges});
     else split.push(pair)
    }
-   if(split.length){
+   if(split.length||recut.length){
     // Los tramos se anclan antes de mover los paños. Las piezas que
     // acompañan al recorte mantienen sus referencias originales.
-    const others=currentShapes().filter(p=>!replace.includes(p.name)&&split.some(pair=>pair.edges.some(e=>e.name===p.name)));
+    const linkedNames=new Set([...split.flatMap(pair=>pair.edges),...recut.flatMap(pair=>pair.edges.flat())].map(e=>e.name));
+    const others=currentShapes().filter(p=>!replace.includes(p.name)&&linkedNames.has(p.name));
     check(others.every(p=>!p.localPocket&&p.nodes.every((n,i)=>n.edge===i)),
      'Faltan referencias originales en el otro lado del par. Revisá los puntos insertados.');
     const model={parts:targets.concat(others),scale:mm};
     const origins=items.map(()=>0).concat(others.map((_,i)=>i+1));
     const saved={format:'HilvanDXF9'};
-    tramos.transfer(saved,model,sources.concat(others),raw.concat(others),origins,split,mm,[]);
-    check(saved.multiWalks?.length===split.length,'No se pudo seguir el recorrido completo entre los paños.');
-    data.multiWalks=(prior.multiWalks||[]).concat(saved.multiWalks);
+    tramos.transfer(saved,model,sources.concat(others),raw.concat(others),origins,split,mm,recut);
+    check(saved.multiWalks?.length===recut.length+split.length,'No se pudo seguir el recorrido completo entre los paños.');
+    const updated=new Map(recut.map((pair,i)=>[pair,saved.multiWalks[i]]));
+    data.multiWalks=previous.map(pair=>updated.get(pair)||pair).concat(saved.multiWalks.slice(recut.length));
     divided=split.length
    }
    mapped={active,book}
@@ -223,7 +227,7 @@ const pieceKit=(()=>{
    while(used.has('panel de foto '+number))number++;
    pairs.push({name:'Panel de foto '+number++,edges})
   }
-  return {data:validate(pattern,data),id,pairs,mapped,divided}
+  return {data:validate(pattern,data),id,pairs,mapped,divided,continued:recut.length}
  }
  function transform(plan){
   const {data,id,pairs,mapped}=checkTransform(plan);

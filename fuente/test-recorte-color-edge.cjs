@@ -85,6 +85,21 @@ const {pathToFileURL}=require('node:url');
    let invalid=false;
    try{openPattern(source,stored.layer,stored)}catch{invalid=true}
    check(invalid&&JSON.stringify(saveState())===separated,'bloquear referencia al contorno quitado');
+   const linkedPanel=params.pieceSet.multiWalks[0].edges[0][0].name;
+   const recut=photoDesign.colorPlan(currentShapes(),{target:linkedPanel,mode:'top',start:50,tilt:0,bend:2},mm);
+   check(pieceKit.checkTransform(recut).continued===1&&JSON.stringify(saveState())===separated,'aviso del segundo recorte');
+   pieceKit.transform(recut);
+   const threeRuns=JSON.stringify(saveState());
+   const verifyThree=()=>{
+    const [a,b]=params.pieceSet.multiWalks[0].edges;
+    check(a.length===4&&a[2].via&&a.every(e=>e.backward)&&new Set(a.map(e=>e.name)).size===3,'vía tras dos recortes');
+    const sum=side=>side.reduce((s,e)=>s+walkLength(scene.find(p=>p.name===e.name).nodes,e.start,e.end)*mm,0);
+    check(Math.abs(sum(a)-400)<.001&&Math.abs(sum(b)-200)<.001,'largo tras dos recortes')
+   };
+   verifyThree();revert(false);check(JSON.stringify(saveState())===separated,'deshacer tres paños');
+   revert(true);verifyThree();confirmProject();
+   check(openPattern(source,stored.layer,JSON.parse(threeRuns))&&JSON.stringify(saveState())===threeRuns,'tres paños reabiertos');
+   verifyThree();
    confirmProject();openPattern(source);
    resetWalkBook(Array.from({length:pairLimit},(_,i)=>({name:'Par '+i,edges:[path,bottom]})));
    const full=JSON.stringify(saveState());
