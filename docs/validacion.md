@@ -12,6 +12,14 @@ En Edge, la prueba de foto a molde comprueba la comparación sobre una zona y so
 
 La misma prueba construye 1500 fichas ADS ficticias, mide la primera búsqueda y promedia diez repeticiones. Tras modificar tres fichas, la búsqueda pasa de 750 a 747 resultados. Para repetir la comparación con la rama inicial, usar las mismas fichas en ambas versiones, alternar talles M y L, identificar la carpeta como Adultos y buscar «Adultos buzo puño talle M». La consulta común omite la manga, que no era un filtro de la versión inicial.
 
+La prueba de variantes compara en memoria 300 DXF de un paño asimétrico de cinco vértices. Por cada giro se prepara el original, su reflejo y una copia con 2,5 % más de ancho. Se alternan mm y cm, sentido del recorrido y punto inicial. Las dos pasadas deben reconocer los cien equivalentes y excluir los doscientos controles. El reloj cubre lectura y comparación de contornos. Las miniaturas, el acceso a disco y el tiempo que tarda una persona en elegir quedan fuera. La rama inicial carece de esta búsqueda.
+
+### Recortes y guías
+
+1. Ejecutá `node fuente/test-recorte-color-edge.cjs Hilvan.html`. Se comprueban las dos aristas de cada separación y el traslado de pares. En el ejemplo de tres paños verificá dos pares de 200 mm y una unión curva de más de 200 mm, antes y después de reabrir. Con 40 pares guardados o un lado atravesado por el corte, el proyecto debe quedar intacto.
+2. Ejecutá `node fuente/test-foto-molde-edge.cjs Hilvan.html`. En el calco de dos paños se guardan tres guías. Al desplazar los vértices sin mover las guías, sólo debe aparecer el aviso en el paño afectado. Al quitarlo deben desaparecer del DXF únicamente sus líneas. Comprobá la recuperación con Deshacer.
+3. Si repetís los casos en una base del taller, verificá aparte las uniones automáticas de catálogo, la orientación del hilo, las marcas y la ubicación de las pinzas. La comparación de contornos por sí sola no comprueba esos datos.
+
 ### Fotos y lecturas
 
 Para el ensayo digital ejecutá `node fuente/test-foto-molde-edge.cjs fuente/plantilla.html`. El banco genera ilustraciones de remera, buzo, campera, camisa, pantalón, short, vestido y calza con franjas, sombra u oclusión. Verifica la categoría y los atributos de respuestas preparadas. En tomas puestas o parciales comprueba que se descarten proporciones y anchos, incluso cuando la respuesta aporta valores. Ningún caso autoriza aplicar una edición automáticamente. Los casos de prenda ambigua, superposición, calco, corrección, descarga y reapertura se prueban en el mismo archivo.

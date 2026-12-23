@@ -368,3 +368,9 @@ La regresión en Edge separó por segunda vez un paño ya vinculado. Conservó d
 La prueba de foto a molde genera 300 dibujos ficticios de un paño asimétrico, en mm y cm, con cien giros, traslados, puntos iniciales y sentidos. En cada pasada se reconocieron 100 de 100 contornos equivalentes. No coincidieron los 100 reflejos ni los 100 cambios de ancho del 2,5 %. Pasaron la plantilla y el autónomo. Se midieron 14,90 ms y 14,90 ms en dos recorridos del autónomo. Incluyen lectura y comparación en memoria, sin miniaturas, almacenamiento ni espera entre cuadros de interfaz.
 
 Estas cifras describen un caso de cinco vértices. No miden la precisión sobre prendas, talles reales o bibliotecas de un taller. Sigue cerrar la integración en Windows y registrar los casos pendientes.
+
+### Protocolo y continuidad
+
+Se actualizó el protocolo con los casos reproducibles y sus límites. La lista de pendientes distingue pares guardados y relaciones automáticas del catálogo. Pasaron la revisión del diff y la sintaxis de 95 archivos.
+
+La prueba rápida llevó 3,75 s con integración en paralelo frente a los 2,81 s iniciales. La carga simultánea impide atribuir la diferencia al programa. En una ejecución aparte de los casos referencia y escala, el máximo de memoria residente de Node fue de 98 820 KiB. Es una medición de la mesa simulada, sin incluir el proceso de Edge. El ensayo de Camisa de vestir y Buzo con capucha conservó las uniones de cuello tras los ajustes, historial, JSON y SVG. Sigue comprobar el HTML generado contra el ensayado.
