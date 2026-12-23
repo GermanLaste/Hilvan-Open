@@ -664,6 +664,31 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(()=>{$('zoomVariants').click();$('zoomVariants').click()});
   assert(await page.evaluate(()=>!variantJob&&!$('variantList').children.length));
   await click('zoomClose');await page.waitForFunction(()=>!zoomPinned&&!zoomItems.length);
+  const geometryBench=await page.evaluate(()=>{
+   const source=[[0,0],[251,0],[221,232],[146,371],[0,400]];
+   function sample(i,variant){
+    const a=i*Math.PI/50,c=Math.cos(a),s=Math.sin(a);
+    const points=source.map(([x,y])=>{
+     if(variant===1)x=-x;
+     if(variant===2)x*=1.025;
+     return [x*c-y*s+i,x*s+y*c-i]
+    });
+    if(i%2)points.reverse();
+    points.push(...points.splice(0,i%points.length));
+    const nodes=points.map(p=>({p})),key='Ensayo '+i+' '+variant;
+    return {key,name:key+'.dxf',text:drawDxf([{nodes,layer:'1',group:1,label:'Paño',closed:true}],1,i%3?'cm':'mm')}
+   }
+   const cases=Array.from({length:300},(_,i)=>sample(Math.floor(i/3),i%3));
+   const reference=shelfGeometry(cases[0],false);
+   function run(){
+    const matches=[0,0,0],start=performance.now();
+    for(const [i,item] of cases.entries())matches[i%3]+=sharedOutlines(reference,shelfGeometry(item,false));
+    return {matches,time:performance.now()-start}
+   }
+   return [run(),run()]
+  });
+  for(const result of geometryBench)assert.deepEqual(result.matches,[100,0,0]);
+  console.log('OK variantes · 300 DXF ficticios · dos búsquedas en ms · '+geometryBench.map(b=>b.time.toFixed(2)).join(' y '));
   assert(!await page.evaluate(()=>!!params));
   assert.deepEqual(await page.evaluate(name=>{
    const first={...presetSource(catalogEntries.find(e=>e.name===name)),name:'Buzo A.dxf',key:'A',main:true};

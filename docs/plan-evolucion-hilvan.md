@@ -362,3 +362,9 @@ Pasó el selector en plantilla con giro de un rectángulo, vértice adicional, o
 ### Recortes sucesivos y límite de pares
 
 La regresión en Edge separó por segunda vez un paño ya vinculado. Conservó dos pares de 200 mm, comprobó los largos de la nueva curva y verificó las tres relaciones después de deshacer, rehacer y volver a abrir. Al alcanzar los 40 pares, la propuesta se rechazó y no cambió el proyecto. Pasaron el selector y la prueba del HTML autónomo. Sigue cuantificar la búsqueda por forma con datos sintéticos y comprobar la integración.
+
+### Banco de variantes de Mis moldes
+
+La prueba de foto a molde genera 300 dibujos ficticios de un paño asimétrico, en mm y cm, con cien giros, traslados, puntos iniciales y sentidos. En cada pasada se reconocieron 100 de 100 contornos equivalentes. No coincidieron los 100 reflejos ni los 100 cambios de ancho del 2,5 %. Pasaron la plantilla y el autónomo. Se midieron 14,90 ms y 14,90 ms en dos recorridos del autónomo. Incluyen lectura y comparación en memoria, sin miniaturas, almacenamiento ni espera entre cuadros de interfaz.
+
+Estas cifras describen un caso de cinco vértices. No miden la precisión sobre prendas, talles reales o bibliotecas de un taller. Sigue cerrar la integración en Windows y registrar los casos pendientes.
