@@ -552,6 +552,8 @@ En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arra
 
 ### Calcar prenda
 
+Para recordar dónde se ve una pieza, trazá su encuadre con **Elegir prenda** y abrí **Revisar molde → Construcción probable**. En esa pieza, elegí **Vincular zona actual**. Al usar **Ver zona vinculada**, la silueta se centra en ese rectángulo. **Deshacer marca** recupera el encuadre anterior y **Desvincular zona** quita la asociación. La zona es temporal y no confirma la hipótesis.
+
 En **Marcar**, el selector agrupa las herramientas de referencia, calco, construcción y edición. Debajo de la herramienta se muestran los controles que corresponden al paso actual. **Teclado y límites del calco** reúne las indicaciones de uso.
 
 Para un recorte curvo, en **Separar paños del calco** mové **Curva** antes o después de elegir los extremos. El porcentaje indica el desvío en el centro respecto de la distancia recta. El signo cambia el lado y depende del sentido del trazo. Volvé a cero para una recta. Si la curva cruza el borde, reducí el desvío. Los dos paños comparten la misma curva en sentidos opuestos.

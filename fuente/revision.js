@@ -36,17 +36,29 @@ function reviewAssembly(criteria,parts){
   note.textContent=links.length?'Uniones de la base · '+links.join(', '):'';
   row.append(label,choice);
   if(part){
-   const compare=document.createElement('button');
-   compare.type='button';compare.textContent='Ver sobre foto';
+   const compare=document.createElement('button'),link=document.createElement('button');
+   compare.type=link.type='button';
+   const valid=()=>!drag&&pattern===source&&currentPhoto===photo&&currentShapes().some(p=>p.name===part.name);
+   const refresh=()=>{
+    compare.textContent=state.frame?'Ver zona vinculada':'Ver sobre foto';
+    link.hidden=!state.frame&&!referenceMarks.frameCopy();
+    link.textContent=state.frame?'Desvincular zona':'Vincular zona actual';
+    link.setAttribute('aria-label',link.textContent+' · '+text)
+   };
+   refresh();
+   link.onclick=()=>{
+    if(!valid()){note.textContent='La referencia cambió. Volvé a abrir la revisión.';return}
+    state.frame=state.frame?null:referenceMarks.frameCopy();refresh()
+   };
    compare.setAttribute('aria-label','Ver '+text+' sobre la foto');
    compare.onclick=()=>{
-    if(drag||pattern!==source||currentPhoto!==photo||!currentShapes().some(p=>p.name===part.name)){
+    if(!valid()){
      note.textContent='La referencia cambió. Volvé a abrir la revisión.';return
     }
     $('reviewDialog').close();seamFit.dismiss();
-    selectPart(part.name);referenceMarks.comparePiece()
+    selectPart(part.name);referenceMarks.restoreFrame(state.frame);referenceMarks.comparePiece()
    };
-   row.append(compare)
+   row.append(compare);row.append(link)
   }
   row.append(note);list.append(row)
  };

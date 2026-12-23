@@ -263,3 +263,9 @@ Pasó el selector de archivos, medidas, foto e interfaz. Edge comprobó coincide
 Se agruparon las herramientas por tarea y se separaron las capas de los controles de edición. Las acciones de detección dependen del modo y la propuesta desplaza controles inactivos. Se mantuvo visible la advertencia de escala y se añadió ayuda desplegable. En punteros táctiles los controles tienen una altura mínima de 44 px.
 
 Pasó el selector de interfaz, tema y foto, con calco, línea, separación de paños, escala y control en 390 px con texto grande. Sigue probar con un dispositivo físico. Próximo incremento digital, vincular encuadres específicos a las hipótesis de pieza.
+
+### Encuadre por hipótesis
+
+Construcción probable permite asociar una zona delimitada por el usuario a cada pieza, recuperarla en la superposición o desvincularla. Son copias de coordenadas relativas de sesión, separadas del proyecto y del estado de confirmación de la pieza. Al recuperar una zona, Deshacer marca vuelve al encuadre anterior.
+
+Pasó el selector en Edge con foto a molde, avisos de trazado y ficha técnica. Se confirmó el cambio de zona, la recuperación de la seleccionada, su reversión y el JSON intacto. Sigue revisar datos ambiguos en las lecturas.

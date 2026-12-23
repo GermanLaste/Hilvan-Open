@@ -560,13 +560,24 @@ const referenceMarks=(()=>{
   if(src.length>11000000)return message('La zona supera 8 MB. Elegí un recuadro más chico.');
   return replace(src,original||currentPhoto)
  };
+ function frameCopy(){
+  const selected=region();
+  return selected?{kind:'region',a:selected.a.slice(),b:selected.b.slice()}:null
+ }
+ function restoreFrame(frame){
+  if(!frame||gesture)return;
+  const old=region();
+  if(old&&!dist(old.a,frame.a)&&!dist(old.b,frame.b))return;
+  if(!old&&marks.length>=120)return;
+  save([...marks.filter(m=>m.kind!=='region'),{kind:'region',a:frame.a.slice(),b:frame.b.slice()}])
+ }
  function comparePiece(){
   if(!params||!currentPhoto||!selectedShape())return;
   switchReference(false);revealPane($('reference'));
   $('markOverlay').checked=true;mode.value='pan';toggle(true);
   $('markOverlay').focus()
  }
- return {layout,clear,paint,sync,comparePiece}
+ return {layout,clear,paint,sync,comparePiece,frameCopy,restoreFrame}
 })();
 // El primer aviso de tamaño puede llegar entre dos scripts de la plantilla.
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderPhoto).observe(photoBox);
