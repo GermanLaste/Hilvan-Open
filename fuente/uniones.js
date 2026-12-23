@@ -26,9 +26,8 @@ function transferJacketBook(saved,model,extended,parts,shapes){
 // se trasladan solo si cada borde completo queda en un mismo paño.
 // origins[i] identifica la pieza original de shapes[i] antes de moverla.
 // model.parts usa el mismo orden, con las posiciones y nombres definitivos.
-function transferWalkBook(saved,model,parts,shapes,origins,book=walkBook,scale=mm){
- if(!book.length&&!pattern?.multiWalks?.length)return '';
- function transfer(edge){
+function walkTransfer(model,parts,shapes,origins,scale){
+ return function transfer(edge){
   const source=parts.findIndex(p=>p.name===edge.name);
   if(source<0)return null;
   const original=parts[source].nodes;
@@ -61,6 +60,10 @@ function transferWalkBook(saved,model,parts,shapes,origins,book=walkBook,scale=m
   }
   return matches.length===1?matches[0]:null
  }
+}
+function transferWalkBook(saved,model,parts,shapes,origins,book=walkBook,scale=mm){
+ if(!book.length&&!pattern?.multiWalks?.length)return '';
+ const transfer=walkTransfer(model,parts,shapes,origins,scale);
  const kept=[],omitted=[];
  for(const {name,edges} of book){
   const mapped=edges.map(transfer);

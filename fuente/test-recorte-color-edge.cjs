@@ -20,6 +20,32 @@ const {pathToFileURL}=require('node:url');
    check(calc({mode:'both',tilt:5,bend:3}).joins.every(j=>j.mm>600),'dos uniones curvas');
    check(calc({mode:'right',tilt:130,bend:3}).items.length===2,'hombro');
    check(JSON.stringify(rectangle)===original,'original alterado');
+   // Los pares sólo pueden trasladarse si se conserva el borde completo.
+   const source={name:'Recorrido.dxf',text:drawDxf([{...rectangle,layer:'1',group:1,
+    nodes:[[0,0],[100,0],[200,0],[200,300],[0,300]].map(p=>({p}))}],1)};
+   check(openPattern(source),'abrir recorrido');
+   const target=scene[0].name;
+   const panel=()=>photoDesign.colorPlan(currentShapes(),{target,mode:'bottom',start:50,tilt:0,bend:0},mm);
+   const path={name:target,start:0,end:2,via:1,backward:true};
+   const bottom={name:target,start:3,end:4};
+   restoreWalks([path,bottom]);resetWalkBook([{name:'Panel de foto 1',edges:[path,bottom]}]);
+   const savedBefore=JSON.stringify(saveState());
+   const checked=pieceKit.checkTransform(panel());
+   check(JSON.stringify(saveState())===savedBefore&&checked.mapped,'simulación independiente');
+   pieceKit.transform(panel());
+   check(walks[0].name!==walks[1].name&&walks[0].backward&&walks[0].via!==undefined,'vía y sentido');
+   check(walkBook.length===2&&walkBook[1].name==='Panel de foto 2','evitar nombres repetidos');
+   check(walks.every(e=>Math.abs(walkLength(scene.find(p=>p.name===e.name).nodes,e.start,e.end)*mm-200)<.001),'largo después de separar');
+   const afterCut=JSON.stringify(saveState());
+   revert(false);check(JSON.stringify(saveState())===savedBefore,'deshacer traslado');
+   revert(true);check(JSON.stringify(saveState())===afterCut,'rehacer traslado');
+   const savedPanel=JSON.parse(afterCut);confirmProject();openPattern(source,savedPanel.layer,savedPanel);
+   check(JSON.stringify(saveState())===afterCut,'reapertura del recorrido');
+   confirmProject();openPattern(source);restoreWalks([{name:target,start:2,end:3},null]);
+   const kept=JSON.stringify(saveState());
+   let blocked=false;
+   try{pieceKit.transform(panel())}catch(error){blocked=/atraviesa el recorte/.test(error.message)}
+   check(blocked&&kept===JSON.stringify(saveState()),'bloquear un borde separado entre dos paños');
    const reject=fn=>{let blocked=false;try{fn()}catch{blocked=true}check(blocked,'se esperaba un bloqueo')};
    for(const spec of [{start:50,end:15},{start:0},{bend:NaN},{tilt:400},{mode:'both',start:60}])reject(()=>calc(spec));
    reject(()=>calc({mode:'top',start:50},{...rectangle,nodes:[[0,0],[100,0],[100,100],[70,100],[70,20],[30,20],[30,100],[0,100]].map(p=>({p}))}));

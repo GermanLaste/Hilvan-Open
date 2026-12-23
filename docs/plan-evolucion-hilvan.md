@@ -334,3 +334,9 @@ Rama local codex/evolucion-hilvan. Referencia inicial 99d77aff. La tercera pasad
 Cada línea nueva se sigue punto a punto en ambos sentidos antes de separar las piezas. Se validan los largos con la escala original y se guardan los pares en Uniones junto con los anteriores. Si faltan referencias o espacio para los pares, se conserva la copia. El formato sigue siendo HilvanDXF9.
 
 Pasó el selector por cambio en plantilla, con comprobaciones de cadenas rectas y curvas, historial y reapertura en Edge. Falta trasladar los recorridos existentes de la pieza reemplazada e integrar en las cuatro variantes.
+
+### Traslado de recorridos al separar por color
+
+El verificador de uniones compara cada punto y cada longitud con los paños antes de moverlos. A/B y Mis pares pasan a los nombres definitivos únicamente si se conserva cada lado en un solo paño. Un tramo dividido, una guía de la misma inserción o una ubicación vinculada impiden aplicar la operación. Las reglas de campera y manga siguen en su entrada original.
+
+Se comprobó en Edge la vista previa sin mutación, el sentido inverso con punto intermedio, el conflicto de nombres, el rechazo de un recorrido interrumpido, Deshacer, Rehacer y el JSON reabierto. La prueba usa el orden de campos del lector. Pasó el selector con pares manuales, tramos, piezas y 123 bases. Falta comprobar las guías interiores tras editar y quitar piezas.

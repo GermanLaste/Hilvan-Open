@@ -141,15 +141,18 @@ const pieceKit=(()=>{
   return !!params&&!drag&&mode!=='base'&&!dxfFit&&!reason(pattern)
  }
  function available(){return canChange()}
- function checkTransform({items,replace,photoPanel,joins=[]}){
+ function checkTransform({items,replace,photoPanel,joins=[],pieces}){
   check(available()&&mm>0&&pattern.scale===mm,'Revisá la base y la escala antes de transformar.');
   const uses=m=>m&&(replace.includes(m.name)||replace.includes(m.target));
-  check(!walks.some(uses)&&!walkBook.some(p=>p.edges.some(uses))&&!(params.placements||[]).some(uses),
+  const linked=walks.some(uses)||walkBook.some(p=>p.edges.some(uses));
+  check((!linked||joins.length&&replace.length===1&&pieces?.length===items.length)&&!(params.placements||[]).some(uses),
    'Hay recorridos o marcas en estas piezas. Trabajá en una copia sin ellos.');
   check(!replace.some(name=>ops[name]?.length),'Usá una copia sin retoques de puntos en las piezas a transformar.');
   // Conservar las transformaciones anteriores y sus identificadores.
   const prior=kit(),sources=currentShapes().filter(p=>replace.includes(p.name));
   check(sources.length===replace.length&&sources.every(p=>p.closed&&!p.localPocket),'Revisá la selección de piezas.');
+  check(!pattern.parts.some(p=>!p.closed&&sources.some(s=>s.group===p.group)),
+   'La pieza tiene guías interiores. Se conserva la copia para no dejar trazos sin pieza.');
   const added=prior.added.filter(a=>!sources.some(p=>p.kitId===a.id));
   const removed=prior.removed.concat(sources.filter(p=>!p.kitId).map(p=>p.name));
   const id=1+Math.max(0,...prior.added.map(a=>a.id));
@@ -168,12 +171,26 @@ const pieceKit=(()=>{
    while(used.has('panel de foto '+number))number++;
    pairs.push({name:'Panel de foto '+number++,edges})
   }
-  return {data,id,pairs}
+  let mapped=null;
+  if(linked){
+   const targets=items.map(({nodes},i)=>({name:nameOf(id+i),nodes}));
+   const raw=pieces.map(({ps})=>({nodes:ps.map(p=>({p}))}));
+   const transfer=walkTransfer({parts:targets,scale:mm},sources,raw,items.map(()=>0),mm);
+   const move=edge=>{
+    if(!uses(edge))return edge;
+    const next=transfer(edge);
+    check(next,'Un recorrido atraviesa el recorte o perdió referencias. Cambiá la posición o guardá otra copia.');
+    return next
+   };
+   mapped={active:walks.map(move),book:walkBook.map(p=>({...p,edges:p.edges.map(move)}))}
+  }
+  return {data,id,pairs,mapped}
  }
  function transform(plan){
-  const {data,id,pairs}=checkTransform(plan);
+  const {data,id,pairs,mapped}=checkTransform(plan);
   remember(lastSnap());saveKit(data);
-  if(pairs.length)resetWalkBook(walkBook.concat(pairs));
+  if(mapped)restoreWalks(mapped.active);
+  if(pairs.length)resetWalkBook((mapped?.book||walkBook).concat(pairs));
   finish(nameOf(id),'Diseño aplicado a la copia. Verificá el desarrollo y las uniones de las piezas nuevas.')
  }
  function remove(){
