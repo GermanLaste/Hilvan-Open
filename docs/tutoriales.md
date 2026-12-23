@@ -2,6 +2,17 @@
 
 [Inicio](../README.md) · [Guía vigente](guia.md) · [Desarrollo](#desarrollo) · [Licencias](../NOTICE.md)
 
+## Guía visual de la mesa actual
+
+Abrí [De la foto al molde](recorrido.html) desde la carpeta descargada. Mantené la carpeta `recorrido` junto a `recorrido.html`. Los ejemplos se pueden seguir sin conexión.
+
+- [Pasos 1 a 4](recorrido.html#paso-01) · Calcar una remera, controlar la escala y mover un punto.
+- [Pasos 5 a 10](recorrido.html#paso-05) · Descargar el dibujo de un buzo, copiar la lectura ficticia, corregir detalles y comparar una pieza con la referencia.
+- [Pasos 11 a 18](recorrido.html#paso-11) · Ajustar manga y puño, dividir la campera por el delantero y comparar tela y dibujo técnico.
+- [Pasos 19 a 22](recorrido.html#paso-19) · Guardar la edición, exportar guías y comparar bases en Mis moldes.
+
+## Otros recorridos
+
 Estos recorridos conservan los ejemplos de las versiones 0.23 y 0.24. En la mesa actual, la primera edición de escritorio abre en B. Consultá la [guía de la mesa](guia.md#cambiar-de-mesa) si un control cambió de lugar.
 
 [Primeros pasos](#primeros-pasos) · [Editar y medir](#editar-y-medir) · [Usar una foto](#de-la-foto-al-molde) · [Guardar y exportar](#qué-archivo-usar) · [Preguntas frecuentes](#preguntas-frecuentes)

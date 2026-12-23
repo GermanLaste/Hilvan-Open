@@ -2,6 +2,8 @@
 
 [Volver al README](../README.md) · [Ficha y propuestas de IA](../PROMPTS.md#retoques-de-una-pieza)
 
+Para practicar con capturas de la mesa, abrí [De la foto al molde](recorrido.html) en el navegador desde la carpeta descargada. Conservá la carpeta `recorrido` junto al HTML. Incluye una remera de práctica, un buzo con lectura preparada y una campera que pasa de ocho a diez piezas. Podés avanzar con las flechas, ampliar las imágenes e imprimir el recorrido.
+
 ## Al abrir Hilván
 
 La versión 0.24 comprueba los controles principales, los ajustes de forma, el catálogo, la conversión entre cm y mm en DXF y la lectura y edición de una curva ADS ficticia. Si todo funciona, la mesa se abre sin pedir confirmación. Si queda un aviso, cerrá la aplicación y volvé a abrirla desde la carpeta completa. Si persiste, anotá el mensaje y evitá editar o exportar hasta resolverlo. Este control trabaja en memoria y no verifica tus archivos ni su escala.

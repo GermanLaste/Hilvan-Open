@@ -17,6 +17,7 @@
 <p align="center">
   <a href="https://hilvan-open.vercel.app/">Sitio web</a> ·
   <a href="https://github.com/GermanLaste/Hilvan-Open/releases/tag/v0.24.0-beta.1">v0.24.0-beta.1</a> ·
+  <a href="docs/recorrido.html">Guía visual en 22 pasos</a> ·
   <a href="docs/guia.md">Guía de uso</a> ·
   <a href="docs/tutoriales.md">Tutoriales</a>
 </p>

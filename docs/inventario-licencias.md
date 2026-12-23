@@ -65,6 +65,8 @@ Evaluación cualitativa de mantenimiento e integración. No se midieron tiempos 
 
 ## Registro de altas
 
+La [guía visual de taller](recorrido.html) incluye 22 capturas de la mesa local con datos de práctica y un dibujo de buzo generado con `sketchUri` de Hilván. Las referencias son una remera de ejemplo, un buzo y una campera sintética. No hay fotos del taller, lecturas de clientes ni recursos externos nuevos. Las capturas se guardan en `docs/recorrido/`. La guía usa las fuentes del sistema y funciona sin red.
+
 La remera de práctica de la pantalla inicial es una ilustración geométrica original definida en `fuente/plantilla.html`. La imagen de ensayo se construye en memoria desde ese polígono. La distancia de 480 mm es ficticia. No se incorporaron fotos, tipografías, pesos de modelos ni moldes de terceros para esta práctica. Las vistas de tramos reutilizan el dibujo de costuras del proyecto. Se mantienen los créditos existentes.
 
 Por cada nuevo archivo externo registrar fecha, nombre, titular, enlace oficial y revisión inmutable, ruta de destino, licencia y evidencia conservada, cambios, dependencias directas e indirectas, permisos de uso comercial, modificación y redistribución, restricciones, avisos y ubicación del crédito. Distinguir código, documentación, recursos gráficos, modelos, pesos, fotos, anotaciones, geometrías y servicios. Ante procedencia incierta dejar el recurso fuera y documentar la alternativa propia.

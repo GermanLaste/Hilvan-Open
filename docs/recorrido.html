@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilván · De la foto al molde</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f39;--teal:#006b63;--sun:#ffcc79;--paper:#f7f6f1;--accent:#b93e19;--rule:#cdd8d3}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.43 "Segoe UI",Arial,sans-serif}
+a{color:var(--teal);text-underline-offset:3px}
+button,a.action,select{font:inherit;color:inherit;cursor:pointer}
+button,a.action{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:8px;padding:.55em .95em;background:white;text-decoration:none;font-weight:600}
+button:hover,a.action:hover{background:#e3f3ed}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e68c26;outline-offset:3px}
+.top,nav,.foot,.row,.brand{display:flex;align-items:center;gap:14px}
+.top{background:var(--ink);color:white;justify-content:space-between;min-height:68px;padding:10px max(3vw,calc((100vw - 1510px)/2));flex-wrap:wrap}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:700;color:inherit;text-decoration:none;gap:10px}
+.brand svg{width:34px;height:34px}
+.top select,.top button{border:1px solid #627b81;background:#183f49;color:white;border-radius:7px;padding:8px 11px;max-width:42vw;font-size:15px}
+.top button:hover{background:var(--teal)}
+main{width:min(94%,1510px);margin:0 auto}
+section{padding:clamp(16px,2.1vh,32px) 0}
+section[hidden]{display:none}
+.eyebrow,.foot,small{font-weight:700;letter-spacing:.11em;font-size:12px;text-transform:uppercase;color:var(--teal)}
+.eyebrow{display:flex;align-items:center;gap:14px}
+.eyebrow::before{content:"";height:2px;width:32px;background:currentColor}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.038em;font-weight:400;line-height:1.04;margin:12px 0 23px}
+h2{font-size:clamp(32px,3.5vw,58px)}
+h1{font-size:clamp(62px,7.2vw,110px);line-height:.97;margin:24px 0}
+h1 em{color:var(--teal)}
+p{margin:0}
+.cover{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center;max-width:1280px;margin:auto;padding:4vh 0}
+.cover .intro{font-size:clamp(17px,1.42vw,22px);max-width:46ch;color:#39525a}
+.poster{position:relative;aspect-ratio:1/1;border-radius:22px;background:#113e46;overflow:hidden;box-shadow:0 10px 32px #143b421c}
+.poster .art{position:absolute;top:9%;left:11%;width:78%;aspect-ratio:443/507;overflow:hidden;clip-path:inset(0 0 0 0 round 46% 46% 7% 7% / 40% 40% 7% 7%)}
+.art img{position:absolute;width:307.01%;height:auto;left:-54.18%;top:-30.18%}
+.poster span{display:block;position:absolute;left:0;bottom:0;width:100%;text-align:center;background:#113e46;padding:14px;color:#f6f4ee;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.poster:before{position:absolute;content:"";inset:4%;border:1.5px dashed #92c7bc;border-radius:15px}
+.chapters{display:grid;gap:0;margin-top:24px}
+.chapters a{border-top:1px solid #c2d3d0;display:flex;gap:15px;align-items:center;color:var(--ink);padding:13px 0;font-weight:600;text-decoration:none;font-size:clamp(16px,1.35vw,22px)}
+.chapters a:hover{color:var(--teal)}
+.chapters b{font:italic 21px Georgia;color:var(--teal)}
+.chapters span{margin-left:auto;font-weight:400;color:#48656c;font-size:.84em}
+.spread{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(300px,1fr);gap:clamp(22px,2.8vw,46px);align-items:start}
+.capture{display:block;position:relative;aspect-ratio:1360/850;width:100%;border:0;background:white;padding:0;border-radius:8px;box-shadow:0 5px 20px #143b4218,0 0 0 1px #c8d6d3;cursor:zoom-in;container-type:inline-size}
+.capture img{width:100%;display:block;border-radius:inherit}
+.marker{position:absolute;border:clamp(1px,.31cqw,4px) solid #eb501d;border-radius:5px;box-shadow:0 0 0 1px #fff, inset 0 0 0 1px #fff;pointer-events:none}
+.marker i{position:absolute;background:var(--accent);color:white;border-radius:50%;width:3.45cqw;height:3.45cqw;display:grid;place-items:center;font:bold 2.24cqw/1 Arial,sans-serif;box-shadow:0 0 0 .24cqw white,0 1px 6px #102f393d}
+.l i,.r i{top:50%;transform:translateY(-50%)}.l i{right:calc(100% + .5cqw)}.r i{left:calc(100% + .5cqw)}
+.t i,.b i{left:50%;transform:translateX(-50%)}.t i{bottom:calc(100% + .5cqw)}.b i{top:calc(100% + .5cqw)}
+.zoomHint{font-size:14px;color:#3c6062;display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:15px}
+.zoomHint button{padding:3px 10px;font-size:13px}
+.clean .marker{display:none}
+ol{list-style:none;padding:0;margin:0;counter-reset:paso}
+li{display:grid;grid-template-columns:32px 1fr;gap:12px;counter-increment:paso;font-size:clamp(16px,1.26vw,21px);padding-bottom:18px}
+li:before{content:counter(paso);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:bold;font-size:16px;background:var(--accent);color:white}
+strong{font-weight:700}
+aside{background:#e2efea;color:#1b4949;padding:16px 18px;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;font-size:clamp(15px,1.1vw,18px)}
+aside b{font-size:12px;letter-spacing:.08em;display:block;margin-bottom:5px;text-transform:uppercase;color:#00615a}
+.tools{margin-top:15px;display:flex;flex-wrap:wrap;gap:9px}
+.tools>*{font-size:14px!important}
+.tools button{background:var(--teal);color:white}
+.foot{display:none}
+nav{padding:15px 0 20px;border-top:1px solid var(--rule);justify-content:space-between}
+nav .action{min-width:106px;justify-content:center;white-space:nowrap}
+nav #next{background:var(--teal);color:white;border-color:var(--teal)}
+nav #next:hover,.tools button:hover{background:#084c4a}
+.meter{flex:1;max-width:530px;text-align:center;color:#436162;font-size:14px}
+progress{display:block;height:5px;width:100%;margin-top:7px;accent-color:var(--teal);border:0;border-radius:3px;overflow:hidden}
+progress::-webkit-progress-bar{background:#d7e2dd}
+progress::-webkit-progress-value{background:var(--teal)}
+dialog{padding:16px;border:0;border-radius:14px;color:inherit;max-height:97vh;max-width:97vw}
+dialog::backdrop{background:#071f2aea}
+dialog .row{justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+dialog .panel{overflow:auto;max-height:78vh}
+dialog .capture{box-shadow:none;cursor:zoom-out;width:min(92vw,122vh);margin:2px}
+dialog .big .capture{width:1360px}
+dialog textarea{display:block;width:min(560px,82vw);height:180px;font:16px/1.5 Consolas,monospace}
+@media(max-width:950px){
+.spread{grid-template-columns:1fr}.cover{grid-template-columns:1fr 40%;gap:3%}.cover h1{font-size:58px}
+li{padding-bottom:14px}.poster span{font-size:10px}.top .row{gap:8px}.top select{max-width:40vw}
+}
+@media(max-width:650px){
+main{width:91%}.cover{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding-top:17px}.poster{width:70%;align-self:center}.cover h1{font-size:52px;margin:14px 0}.intro{font-size:16px!important}.top{padding:10px 4.5%;gap:10px}.top .row{width:100%}.top select{flex:1;max-width:calc(100% - 105px)}.brand{font-size:21px}.brand svg{width:28px;height:28px}.top button{font-size:14px}.eyebrow{font-size:11px;gap:8px}.eyebrow:before{width:16px}.chapters a{padding:10px 0;gap:10px}.chapters span{font-size:12px}.chapters b{font-size:17px}.zoomHint{font-size:12px;flex-wrap:wrap}.marker{border-radius:2px}nav{gap:8px}nav .action{min-width:0;padding:10px;font-size:14px}.meter{font-size:12px}h2{margin-bottom:16px}
+}
+@page{size:A4 landscape;margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white}.top,nav,.zoomHint,.tools,dialog{display:none!important}
+main{width:100%;margin:0}
+section,section[hidden],.cover{display:flex!important;flex-direction:column;justify-content:flex-start;width:297mm;max-width:none;height:209.7mm;padding:12mm 13mm 9mm;margin:0;break-after:page;break-inside:avoid}
+section:last-child{break-after:auto}
+section.cover,section.cover[hidden]{display:grid!important;grid-template-columns:1fr 1fr;gap:13mm;align-items:center}
+.cover h1{font-size:57pt;margin:6mm 0}.cover .intro{font-size:13pt}.chapters a{font-size:12pt;padding:3mm 0}.poster{box-shadow:none}.poster span{font-size:9pt}
+.eyebrow{font-size:10pt}h2{font-size:29pt;margin:3mm 0 8mm}
+.spread{display:grid;grid-template-columns:174mm 1fr;gap:9mm;align-items:start}
+.capture{box-shadow:0 0 0 1px #bfd0cc;border-radius:1mm}
+.marker,.clean .marker{display:block}
+li{font-size:11.6pt;line-height:1.4;grid-template-columns:7.4mm 1fr;gap:3mm;padding-bottom:4.5mm}li:before{width:7.2mm;height:7.2mm;font-size:11pt}
+aside{font-size:10.7pt;padding:3.6mm;line-height:1.4}aside b{font-size:9pt}
+.foot{display:flex;border-top:1px solid var(--rule);padding-top:3mm;margin-top:auto;justify-content:space-between;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#inicio" aria-label="Hilván · Volver al índice"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#107d73"/><path d="M12 7L8 33M30 7L26 33M7 20C16 12 23 28 33 19" stroke="white" stroke-width="3" fill="none"/><circle cx="19" cy="20" r="3" fill="#ffcc79"/></svg>Hilván</a>
+  <div class="row"><select id="picker" aria-label="Ir a un paso"></select><button id="print">Imprimir</button></div>
+</header>
+<main>
+<section class="cover" id="inicio">
+  <div>
+    <div class="eyebrow">Hilván 0.24 · Guía visual de taller</div>
+    <h1>De la foto<br><em>al molde</em></h1>
+    <p class="intro">Calcá una remera, elegí la base de un buzo y transformá una campera. Abrí Hilván al lado de esta guía y seguí los números sobre cada pantalla.</p>
+    <div class="chapters">
+      <a href="#paso-01"><b>01</b>Calcar una remera<span>Pasos 1–4 ›</span></a>
+      <a href="#paso-05"><b>02</b>Elegir una base<span>Pasos 5–10 ›</span></a>
+      <a href="#paso-11"><b>03</b>Transformar la campera<span>Pasos 11–18 ›</span></a>
+      <a href="#paso-19"><b>04</b>Guardar y comparar<span>Pasos 19–22 ›</span></a>
+    </div>
+  </div>
+  <div class="poster"><div class="art"><img src="recorrido/comparar.png" alt="Campera raglán con paneles en vista de tela y dibujo técnico"></div><span>Tela &nbsp; / &nbsp; Dibujo técnico</span></div>
+</section>
+<section id="paso-01" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Calcar una remera &nbsp; / &nbsp; 01</div>
+  <h2>Empezá con la remera</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Empezá con la remera" aria-haspopup="dialog">
+        <img src="recorrido/inicio.png" alt="Hilván · Empezá con la remera"><span aria-hidden="true" class="marker l" style="left:73.75%;top:25.06%;width:10.81%;height:5.29%"><i>1</i></span><span aria-hidden="true" class="marker b" style="left:12.21%;top:26.82%;width:14.49%;height:5.06%"><i>2</i></span><span aria-hidden="true" class="marker b" style="left:27.28%;top:26.82%;width:14.41%;height:5.06%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En el inicio, elegí <strong>Probar el calco</strong>. Hilván abre un dibujo con una regla de práctica.</p></li>
+        <li><p>Cuando trabajes con una imagen tuya, elegí <strong>Empezar con una foto</strong>. Usá una toma de frente, bien iluminada y con fondo simple.</p></li>
+        <li><p>Para retomar un proyecto, elegí <strong>Abrir molde o edición</strong> y buscá el archivo JSON.</p></li>
+      </ol>
+      <aside><b>Para practicar</b>Esta primera práctica se hace sin archivos propios y sin conexión.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>01 / 22</span></div>
+</section>
+<section id="paso-02" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Calcar una remera &nbsp; / &nbsp; 02</div>
+  <h2>Compará los dos contornos</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Compará los dos contornos" aria-haspopup="dialog">
+        <img src="recorrido/detectar.png" alt="Hilván · Compará los dos contornos"><span aria-hidden="true" class="marker t" style="left:72.72%;top:18.12%;width:11.84%;height:7.76%"><i>1</i></span><span aria-hidden="true" class="marker t" style="left:12.50%;top:19.76%;width:33.38%;height:10.35%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:58.90%;top:74.94%;width:8.60%;height:4.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Mirá el dibujo de la derecha. Seguí la línea punteada por el escote, las mangas y el ruedo.</p></li>
+        <li><p>Contrastá ese borde con la silueta azul de la izquierda. Buscá saltos o partes que hayan quedado afuera.</p></li>
+        <li><p>Si el contorno sirve, elegí <strong>Usar como calco</strong>. Si tomó el fondo, descartalo y probá otra vez.</p></li>
+      </ol>
+      <aside><b>Con tu foto</b>Con una foto propia, abrí <strong>Marcar</strong>, usá <strong>Elegir prenda</strong> para encuadrarla y elegí <strong>Detectar contorno</strong>.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>02 / 22</span></div>
+</section>
+<section id="paso-03" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Calcar una remera &nbsp; / &nbsp; 03</div>
+  <h2>Ajustá el borde y la escala</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Ajustá el borde y la escala" aria-haspopup="dialog">
+        <img src="recorrido/escala.png" alt="Hilván · Ajustá el borde y la escala"><span aria-hidden="true" class="marker l" style="left:58.90%;top:70.24%;width:26.47%;height:4.24%"><i>1</i></span><span aria-hidden="true" class="marker r" style="left:87.79%;top:82.82%;width:6.18%;height:4.24%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:58.90%;top:87.53%;width:9.93%;height:4.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Con <strong>Mover extremo</strong>, arrastrá un punto sobre la imagen. Mirá cómo cambia el calco a la izquierda.</p></li>
+        <li><p>Revisá <strong>Referencia real (mm)</strong>. Los <strong>480 mm</strong> corresponden al ancho del cuerpo entre los extremos de la línea amarilla.</p></li>
+        <li><p>Elegí <strong>Abrir calco editable</strong>. El dibujo pasa a la mesa como una pieza.</p></li>
+      </ol>
+      <aside><b>Con tu foto</b>Solo el ejemplo usa 480 mm. En una foto propia, marcá una <strong>Referencia de escala</strong> conocida en el mismo plano. Si tenés otra medida, usá <strong>Comprobar otra distancia</strong>.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>03 / 22</span></div>
+</section>
+<section id="paso-04" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Calcar una remera &nbsp; / &nbsp; 04</div>
+  <h2>Retocá tu primera pieza</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Retocá tu primera pieza" aria-haspopup="dialog">
+        <img src="recorrido/puntos.png" alt="Hilván · Retocá tu primera pieza"><span aria-hidden="true" class="marker r" style="left:0.22%;top:10.24%;width:6.10%;height:4.12%"><i>1</i></span><span aria-hidden="true" class="marker r" style="left:38.75%;top:19.18%;width:3.75%;height:5.06%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:21.54%;top:5.88%;width:2.50%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En la barra de herramientas elegí <strong>Puntos</strong>. Los cuadraditos que aparecen en el borde son los vértices.</p></li>
+        <li><p>Arrastrá apenas el punto del hombro y observá el cambio. <strong>Mover</strong> desplaza la pieza entera.</p></li>
+        <li><p>Probá <strong>Deshacer</strong> o <strong>Ctrl + Z</strong>. Si querés conservar la práctica, pulsá <strong>Guardar proyecto</strong> antes de volver al inicio.</p></li>
+      </ol>
+      <aside><b>Cómo leer el ancho</b>La medida total incluye las mangas. Por eso el ancho de la pieza ronda 84 cm, aunque la referencia del cuerpo mida 48 cm.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>04 / 22</span></div>
+</section>
+<section id="paso-05" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Elegir una base &nbsp; / &nbsp; 05</div>
+  <h2>Cargá el buzo de práctica</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Cargá el buzo de práctica" aria-haspopup="dialog">
+        <img src="recorrido/foto.png" alt="Hilván · Cargá el buzo de práctica"><span aria-hidden="true" class="marker t" style="left:76.03%;top:36.82%;width:22.06%;height:33.76%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:19.34%;top:45.53%;width:35.88%;height:8.59%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:24.19%;top:56.12%;width:6.62%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Descargá el dibujo del buzo desde esta guía y guardalo. En <strong>Hilván → Empezar con una foto</strong>, elegí esa imagen.</p></li>
+        <li><p>Tocá <strong>Lectura del buzo</strong> en la guía interactiva. Copiá el texto y pegalo en el cuadro de respuesta de Hilván.</p></li>
+        <li><p>Para trabajar manualmente con otra imagen, elegí <strong>Elegir sin IA</strong> y seleccioná la prenda.</p></li>
+      </ol>
+      <aside><b>Privacidad</b>El dibujo y la lectura ficticia están en el HTML interactivo. Para una foto real, verificá el permiso antes de compartirla con un servicio externo.</aside>
+      <div class="tools"><a class="action" href="recorrido/buzo.png" download="Buzo de práctica.png">Descargar dibujo</a><button id="showReading">Lectura del buzo</button></div>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>05 / 22</span></div>
+</section>
+<section id="paso-06" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Elegir una base &nbsp; / &nbsp; 06</div>
+  <h2>Leé las recomendaciones</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Leé las recomendaciones" aria-haspopup="dialog">
+        <img src="recorrido/lectura.png" alt="Hilván · Leé las recomendaciones"><span aria-hidden="true" class="marker l" style="left:75.66%;top:52.00%;width:23.24%;height:4.47%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:14.93%;top:43.65%;width:14.04%;height:16.59%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:75.66%;top:66.82%;width:23.24%;height:4.59%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Fijate en <strong>Prenda para comparar</strong>. El tipo elegido define qué bases se comparan.</p></li>
+        <li><p>En la primera tarjeta, revisá <strong>Coincidencias registradas</strong>. En este ejemplo coinciden cinco rasgos, incluidos capucha y bolsillo canguro.</p></li>
+        <li><p>Abrí <strong>Corregir lo visible</strong> para revisar qué rasgos se tomaron en cuenta antes de elegir.</p></li>
+      </ol>
+      <aside><b>Antes de elegir</b>Cinco coincidencias indican similitud en esos rasgos. Todavía falta comprobar proporciones, medidas, construcción y talle.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>06 / 22</span></div>
+</section>
+<section id="paso-07" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Elegir una base &nbsp; / &nbsp; 07</div>
+  <h2>Corregí lo que ves</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Corregí lo que ves" aria-haspopup="dialog">
+        <img src="recorrido/corregir.png" alt="Hilván · Corregí lo que ves"><span aria-hidden="true" class="marker l" style="left:76.25%;top:76.47%;width:21.91%;height:4.24%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:80.00%;top:80.82%;width:18.16%;height:4.24%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:14.71%;top:28.00%;width:14.63%;height:18.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En <strong>Manga</strong>, mantené <strong>Larga</strong>. Si un dato está equivocado, cambialo y volvé a mirar las propuestas.</p></li>
+        <li><p>Dejá la espalda como <strong>Desconocida</strong> si solo ves el frente. En la lista inferior, marcá únicamente los detalles visibles.</p></li>
+        <li><p>Para repetir el ejemplo, conservá los datos originales y tocá la tarjeta <strong>Buzo canguro de entrenamiento</strong>.</p></li>
+      </ol>
+      <aside><b>Para volver atrás</b>Si cambiaste datos para probar, desplazate hasta <strong>Restaurar lectura</strong>. Podés volver al resultado inicial sin consultar a la IA.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>07 / 22</span></div>
+</section>
+<section id="paso-08" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Elegir una base &nbsp; / &nbsp; 08</div>
+  <h2>Ubicate en la mesa</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Ubicate en la mesa" aria-haspopup="dialog">
+        <img src="recorrido/buzo-mesa.png" alt="Hilván · Ubicate en la mesa"><span aria-hidden="true" class="marker r" style="left:0.15%;top:26.94%;width:14.41%;height:6.71%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:77.50%;top:55.76%;width:21.69%;height:12.35%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:71.62%;top:0.71%;width:7.28%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Usá la lista de la izquierda para seleccionar una pieza. El delantero aparece resaltado en el dibujo.</p></li>
+        <li><p>En <strong>Ajustar pieza</strong>, comprobá el ancho y el alto de la base. Para esta práctica dejalos como están.</p></li>
+        <li><p>Abrí <strong>Revisar molde</strong> y buscá <strong>Construcción probable</strong> en el informe.</p></li>
+      </ol>
+      <aside><b>Detalle a revisar</b>La forma punteada del bolsillo sugiere una ubicación. Contrastala con la referencia antes de decidir dónde colocarlo.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>08 / 22</span></div>
+</section>
+<section id="paso-09" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Elegir una base &nbsp; / &nbsp; 09</div>
+  <h2>Comprobá las piezas dudosas</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Comprobá las piezas dudosas" aria-haspopup="dialog">
+        <img src="recorrido/hipotesis.png" alt="Hilván · Comprobá las piezas dudosas"><span aria-hidden="true" class="marker l" style="left:21.03%;top:21.53%;width:32.50%;height:5.18%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:61.84%;top:68.35%;width:7.50%;height:4.24%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:69.93%;top:68.35%;width:8.09%;height:4.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Desplegá <strong>Construcción probable</strong>. Bajá hasta la fila del <strong>Bolsillo canguro</strong>.</p></li>
+        <li><p>Usá <strong>Pendiente</strong>, <strong>Confirmar</strong> o <strong>Descartar</strong> según lo que puedas comprobar. Una pieza de la base puede no verse en la foto.</p></li>
+        <li><p>Elegí <strong>Ver sobre foto</strong>. Hilván enfoca la pieza y muestra su silueta sobre la referencia.</p></li>
+      </ol>
+      <aside><b>Registro temporal</b>Estas decisiones quedan en la sesión. No cambian la geometría. Guardá la edición antes de pasar al ejemplo de la campera.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>09 / 22</span></div>
+</section>
+<section id="paso-10" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Elegir una base &nbsp; / &nbsp; 10</div>
+  <h2>Compará la pieza con la foto</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Compará la pieza con la foto" aria-haspopup="dialog">
+        <img src="recorrido/superponer.png" alt="Hilván · Compará la pieza con la foto"><span aria-hidden="true" class="marker l" style="left:77.65%;top:47.88%;width:11.25%;height:3.41%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:77.87%;top:31.41%;width:12.65%;height:4.24%"><i>2</i></span><span aria-hidden="true" class="marker b" style="left:87.43%;top:0.71%;width:12.06%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Comprobá que esté activo <strong>Superponer pieza</strong>. El borde rosa permite comparar la forma con la imagen.</p></li>
+        <li><p>En el selector elegí <strong>Elegir prenda</strong> y arrastrá un rectángulo alrededor del bolsillo. Para ocultar el contorno, desmarcá la superposición.</p></li>
+        <li><p>Guardá el proyecto si querés retomar el molde. Después tocá <strong>Hilván</strong> para volver al inicio.</p></li>
+      </ol>
+      <aside><b>Escala visual</b>La superposición se adapta visualmente al encuadre. No la uses para medir. Las marcas de referencia son temporales.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>10 / 22</span></div>
+</section>
+<section id="paso-11" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 11</div>
+  <h2>Abrí la campera de ocho piezas</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Abrí la campera de ocho piezas" aria-haspopup="dialog">
+        <img src="recorrido/campera.png" alt="Hilván · Abrí la campera de ocho piezas"><span aria-hidden="true" class="marker r" style="left:-0.07%;top:14.82%;width:14.49%;height:5.06%"><i>1</i></span><span aria-hidden="true" class="marker t" style="left:52.13%;top:26.82%;width:19.63%;height:20.00%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:92.57%;top:71.29%;width:7.21%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En el inicio, elegí <strong>Abrir campera raglán con paneles</strong>. Contá las ocho piezas de la lista. El panel lateral ya viene incluido.</p></li>
+        <li><p>En el dibujo, identificá la manga raglán y el puño. Vas a cambiar el largo de sus bordes de unión.</p></li>
+        <li><p>En el panel derecho tocá <strong>Revisar</strong>. Si ves la mesa completa, volvé a <strong>Vista simple</strong>.</p></li>
+      </ol>
+      <aside><b>Punto de partida</b>Este ejercicio parte de la campera del catálogo. No hace falta cargar ninguna imagen.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>11 / 22</span></div>
+</section>
+<section id="paso-12" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 12</div>
+  <h2>Elegí qué querés revisar</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Elegí qué querés revisar" aria-haspopup="dialog">
+        <img src="recorrido/revisar.png" alt="Hilván · Elegí qué querés revisar"><span aria-hidden="true" class="marker l" style="left:77.72%;top:61.06%;width:21.62%;height:6.94%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:77.72%;top:68.71%;width:21.62%;height:6.94%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:77.72%;top:84.00%;width:21.62%;height:6.94%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En <strong>Revisar</strong>, tocá <strong>Ajustar costuras</strong>. Seguí con <strong>Boca de manga y puño</strong>.</p></li>
+        <li><p><strong>Corregir paneles</strong> sirve para revisar los bordes que se cosen juntos en el cuerpo de la campera.</p></li>
+        <li><p><strong>Revisar todo el molde</strong> reúne las medidas, los avisos y las demás relaciones. Podés consultarlo después.</p></li>
+      </ol>
+      <aside><b>Opciones de revisión</b>La revisión permite estudiar un cambio antes de aplicarlo. Las otras dos opciones de esta pantalla son alternativas.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>12 / 22</span></div>
+</section>
+<section id="paso-13" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 13</div>
+  <h2>Aumentá la unión un 5 %</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Aumentá la unión un 5 %" aria-haspopup="dialog">
+        <img src="recorrido/costura.png" alt="Hilván · Aumentá la unión un 5 %"><span aria-hidden="true" class="marker r" style="left:73.82%;top:35.06%;width:4.19%;height:4.47%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:21.99%;top:46.00%;width:56.03%;height:9.06%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:21.99%;top:90.59%;width:9.34%;height:4.47%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En <strong>Boca de manga y puño</strong>, pulsá <strong>+5 %</strong> una sola vez.</p></li>
+        <li><p>Leé las dos filas. La manga pasa de <strong>220 a 231 mm</strong> y el puño de <strong>196 a 205,80 mm</strong>. Se conserva la proporción entre ambos.</p></li>
+        <li><p>Revisá el dibujo y pulsá <strong>Aplicar a la copia</strong> para seguir. Si querés cancelar, elegí <strong>Descartar</strong>.</p></li>
+      </ol>
+      <aside><b>Por qué difieren</b>El puño queda más corto por diseño. No fuerces ambos largos a coincidir. Podés deshacer el ajuste completo con Ctrl + Z.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>13 / 22</span></div>
+</section>
+<section id="paso-14" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 14</div>
+  <h2>Prepará el recorte delantero</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Prepará el recorte delantero" aria-haspopup="dialog">
+        <img src="recorrido/aplicada.png" alt="Hilván · Prepará el recorte delantero"><span aria-hidden="true" class="marker l" style="left:77.28%;top:69.41%;width:7.13%;height:4.12%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:85.66%;top:5.88%;width:6.84%;height:4.12%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:77.72%;top:87.06%;width:21.62%;height:4.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Pulsá <strong>Ajustar</strong> para volver a los controles de la prenda.</p></li>
+        <li><p>En <strong>Superponer</strong>, contrastá el dibujo actual con las líneas de la base. Todavía hay ocho piezas.</p></li>
+        <li><p>Tocá <strong>Delantero · Definir alturas</strong>. Si hace falta, desplazate hacia abajo en el panel derecho.</p></li>
+      </ol>
+      <aside><b>Antes de dividir</b>Para conservar también la campera sin dividir, usá <strong>Guardar proyecto</strong> antes de abrir la nueva copia.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>14 / 22</span></div>
+</section>
+<section id="paso-15" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 15</div>
+  <h2>Trazá la línea del delantero</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Trazá la línea del delantero" aria-haspopup="dialog">
+        <img src="recorrido/recorte.png" alt="Hilván · Trazá la línea del delantero"><span aria-hidden="true" class="marker l" style="left:77.43%;top:64.59%;width:21.99%;height:13.18%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:77.50%;top:78.47%;width:21.69%;height:11.41%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:19.49%;top:31.65%;width:9.85%;height:15.18%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Ingresá <strong>45</strong> en el cierre y <strong>57</strong> en el panel. Son porcentajes de altura, no centímetros.</p></li>
+        <li><p>Marcá <strong>Intentar continuar la recta por el panel hasta el costado</strong> y pulsá <strong>Calcular propuesta</strong>.</p></li>
+        <li><p>Seguí el recorrido azul entre los puntos numerados. La línea pasa del delantero al panel lateral.</p></li>
+      </ol>
+      <aside><b>Antes de confirmar</b>En una foto real, una franja podría ser una estampa. Confirmá el recorte solo si corresponde a una unión entre paños.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>15 / 22</span></div>
+</section>
+<section id="paso-16" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 16</div>
+  <h2>Abrí la copia dividida</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Abrí la copia dividida" aria-haspopup="dialog">
+        <img src="recorrido/confirmar.png" alt="Hilván · Abrí la copia dividida"><span aria-hidden="true" class="marker r" style="left:0.81%;top:33.29%;width:13.31%;height:7.41%"><i>1</i></span><span aria-hidden="true" class="marker r" style="left:0.51%;top:59.76%;width:13.75%;height:11.88%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:0.51%;top:82.35%;width:13.90%;height:3.88%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En la columna izquierda confirmá que querés dos paños en el delantero y dividir el panel.</p></li>
+        <li><p>Desplazate dentro de esa columna y comprobá el resultado <strong>8 → 10 piezas</strong>. Si indica otro valor, revisá alturas y continuidad.</p></li>
+        <li><p>Elegí <strong>Abrir sin foto · 10 dibujos</strong>. Se abre la copia sobre la mesa.</p></li>
+      </ol>
+      <aside><b>Qué conserva la copia</b>El recorte se abre sin la foto original. En esta sesión podés usar Deshacer para recuperar la edición anterior.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>16 / 22</span></div>
+</section>
+<section id="paso-17" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 17</div>
+  <h2>Revisá los bordes nuevos</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Revisá los bordes nuevos" aria-haspopup="dialog">
+        <img src="recorrido/piezas.png" alt="Hilván · Revisá los bordes nuevos"><span aria-hidden="true" class="marker r" style="left:-0.07%;top:32.47%;width:14.93%;height:23.29%"><i>1</i></span><span aria-hidden="true" class="marker r" style="left:24.12%;top:26.47%;width:8.90%;height:13.88%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:79.04%;top:0.71%;width:7.72%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>En la lista buscá <strong>Frente superior</strong>, <strong>Frente inferior</strong> y los dos paneles. Ahora hay diez dibujos.</p></li>
+        <li><p>Seguí en el molde los trazos verde y naranja. Compará los recorridos A y B en el panel derecho.</p></li>
+        <li><p>Abrí <strong>Ver prenda</strong> para observar cómo queda la línea de unión en el frente.</p></li>
+      </ol>
+      <aside><b>Cantidad de corte</b>Un rótulo “x2” indica cantidad. El archivo muestra un solo dibujo de esa pieza. Antes de cortar, revisá cantidades, márgenes y piquetes.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>17 / 22</span></div>
+</section>
+<section id="paso-18" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Transformar la campera &nbsp; / &nbsp; 18</div>
+  <h2>Mirá el resultado en tela</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Mirá el resultado en tela" aria-haspopup="dialog">
+        <img src="recorrido/comparar.png" alt="Hilván · Mirá el resultado en tela"><span aria-hidden="true" class="marker r" style="left:35.22%;top:78.94%;width:6.32%;height:3.76%"><i>1</i></span><span aria-hidden="true" class="marker r" style="left:31.99%;top:43.88%;width:3.82%;height:6.59%"><i>2</i></span><span aria-hidden="true" class="marker l" style="left:30.15%;top:90.47%;width:7.65%;height:4.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Elegí <strong>Comparar</strong> para ver el boceto técnico y la vista en tela en una misma imagen.</p></li>
+        <li><p>Arrastrá el control central hacia los lados. Revisá si la línea del delantero sigue la intención del diseño.</p></li>
+        <li><p>Usá <strong>Guardar PNG</strong> para conservar la imagen. Después tocá <strong>Cerrar</strong> y volvé a la mesa.</p></li>
+      </ol>
+      <aside><b>Para retomar</b>El boceto es una aproximación de la prenda. Para continuar editando necesitás guardar el proyecto por separado.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>18 / 22</span></div>
+</section>
+<section id="paso-19" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Guardar y comparar &nbsp; / &nbsp; 19</div>
+  <h2>Guardá una copia editable</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Guardá una copia editable" aria-haspopup="dialog">
+        <img src="recorrido/guardar.png" alt="Hilván · Guardá una copia editable"><span aria-hidden="true" class="marker b" style="left:87.43%;top:0.71%;width:12.06%;height:4.12%"><i>1</i></span><span aria-hidden="true" class="marker b" style="left:60.07%;top:0.71%;width:6.40%;height:4.12%"><i>2</i></span><span aria-hidden="true" class="marker b" style="left:81.91%;top:0.71%;width:4.85%;height:4.12%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Pulsá <strong>Guardar proyecto</strong> o <strong>Ctrl + S</strong>. Elegí un nombre reconocible, por ejemplo <strong>Campera 45-57.json</strong>.</p></li>
+        <li><p>Para que aparezca <strong>Exportar</strong>, usá <strong>Vista completa</strong>. Una vez activada, el botón pasa a decir <strong>Vista simple</strong>, como en la captura.</p></li>
+        <li><p>Tocá <strong>Exportar</strong>. En el paso siguiente vas a elegir el formato y la unidad de la guía.</p></li>
+      </ol>
+      <aside><b>Al guardar</b>Si el navegador descarga el archivo, comprobá que exista. Para retomarlo, usá <strong>Abrir molde o edición</strong> y elegí el JSON. Puede incluir una foto privada.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>19 / 22</span></div>
+</section>
+<section id="paso-20" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Guardar y comparar &nbsp; / &nbsp; 20</div>
+  <h2>Comprobá la unidad del DXF</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Comprobá la unidad del DXF" aria-haspopup="dialog">
+        <img src="recorrido/exportar-lista.png" alt="Hilván · Comprobá la unidad del DXF"><span aria-hidden="true" class="marker l" style="left:32.94%;top:40.00%;width:33.97%;height:7.18%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:31.91%;top:70.82%;width:16.40%;height:4.71%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:48.75%;top:70.82%;width:10.74%;height:4.71%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Desplegá <strong>Ver 10 contornos</strong>. Anotá una medida de control. En este ejemplo el frente superior mide <strong>22,38 × 35,91 cm</strong>.</p></li>
+        <li><p>Elegí <strong>DXF para Audaces (cm)</strong> e importalo en centímetros. Verificá que coincidan la medida y la cantidad de piezas.</p></li>
+        <li><p>Si necesitás milímetros, elegí <strong>DXF (mm)</strong>. Para comparar en el próximo ejercicio, guardá ambas versiones con nombres distintos.</p></li>
+      </ol>
+      <aside><b>Control de escala</b>Si la escala cambia o falta un trazo, detené la prueba. El DXF aproxima curvas y omite textos. Falta validar la importación en Audaces.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>20 / 22</span></div>
+</section>
+<section id="paso-21" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Guardar y comparar &nbsp; / &nbsp; 21</div>
+  <h2>Organizá tus bases</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Organizá tus bases" aria-haspopup="dialog">
+        <img src="recorrido/biblioteca-mm.png" alt="Hilván · Organizá tus bases"><span aria-hidden="true" class="marker l" style="left:74.49%;top:89.88%;width:14.19%;height:4.24%"><i>1</i></span><span aria-hidden="true" class="marker t" style="left:11.32%;top:11.53%;width:77.35%;height:5.18%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:26.32%;top:25.53%;width:3.46%;height:5.18%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Abrí un DXF, entrá en <strong>Mis moldes</strong> y elegí <strong>Guardar base en Mis moldes</strong>. Repetilo con otro DXF de escala conocida.</p></li>
+        <li><p>Al guardar el segundo DXF, ya ves el primero en la biblioteca. Podés filtrar las bases por nombre.</p></li>
+        <li><p>Ampliá la primera miniatura. En la vista ampliada, tocá <strong>Comparar con otro</strong> para fijar la referencia A.</p></li>
+      </ol>
+      <aside><b>Base y proyecto</b>Mis moldes conserva el original local sin la foto ni los retoques. Guardar el proyecto JSON sigue siendo necesario para recuperar la edición.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>21 / 22</span></div>
+</section>
+<section id="paso-22" hidden>
+  <div class="eyebrow">Hilván &nbsp; / &nbsp; Guardar y comparar &nbsp; / &nbsp; 22</div>
+  <h2>Compará antes de reutilizar</h2>
+  <div class="spread">
+    <div>
+      <button class="capture" aria-label="Ampliar captura · Compará antes de reutilizar" aria-haspopup="dialog">
+        <img src="recorrido/variantes.png" alt="Hilván · Compará antes de reutilizar"><span aria-hidden="true" class="marker l" style="left:17.21%;top:64.59%;width:65.59%;height:4.47%"><i>1</i></span><span aria-hidden="true" class="marker l" style="left:17.21%;top:76.12%;width:65.59%;height:4.35%"><i>2</i></span><span aria-hidden="true" class="marker r" style="left:76.10%;top:80.94%;width:6.69%;height:4.24%"><i>3</i></span>
+      </button>
+      <div class="zoomHint"><span>Tocá la imagen para ampliarla</span><button>Ocultar números</button></div>
+    </div>
+    <div>
+      <ol>
+        <li><p>Tras pulsar <strong>Comparar con otro</strong>, recorré las opciones B con <strong>Siguiente</strong> o usá <strong>Buscar variantes</strong>. Leé el recuento bajo los dibujos.</p></li>
+        <li><p>En <strong>Coincidencias con A</strong>, elegí una variante. En el ensayo se emparejaron <strong>9 de 10</strong> contornos. Revisá el restante, el hilo y las marcas.</p></li>
+        <li><p>Si B sirve para el trabajo, elegí <strong>Abrir copia</strong>. Los dos originales se conservan.</p></li>
+      </ol>
+      <aside><b>Antes de usarla</b>Las vistas se encuadran por separado. El redondeo puede afectar la comparación. Revisá a mano el contorno sin pareja.</aside>
+    </div>
+  </div>
+  <div class="foot"><span>Hilván · Guía de taller</span><span>Ejercicio sin márgenes · No usar para corte</span><span>22 / 22</span></div>
+</section>
+</main>
+<nav style="width:min(94%,1510px);margin:auto" aria-label="Recorrido">
+  <a class="action" id="back" href="#inicio">← Anterior</a>
+  <div class="meter"><span id="counter" aria-live="polite"></span><progress aria-label="Avance" max="22" value="0"></progress></div>
+  <a class="action" id="next" href="#paso-01">Empezar →</a>
+</nav>
+<dialog id="zoom" aria-label="Captura ampliada"><div class="row"><strong></strong><button id="size">Tamaño real</button><button id="closeZoom">Cerrar</button></div><div class="panel"></div></dialog>
+<dialog id="reading" aria-labelledby="readingTitle">
+  <div class="row"><strong id="readingTitle">Lectura ficticia del buzo</strong><button id="closeReading">Cerrar</button></div>
+  <textarea aria-label="Lectura del buzo para copiar" readonly>{"version":"HilvanVisual1","prenda":"Buzo","visible":true,"manga":"larga","rasgos":"Capucha y bolsillo canguro","detalles":["Capucha","Bolsillo canguro","Raglán","Puño","Banda de cintura"],"proporcion":0.83,"espalda":null}</textarea>
+  <div class="tools"><button id="copyReading">Copiar lectura</button><p role="status">Usala solo con el dibujo del ejercicio.</p></div>
+</dialog>
+<script>
+const pages = [...document.querySelectorAll('main > section')];
+const picker = document.getElementById('picker');
+const zoom = document.getElementById('zoom');
+const reading = document.getElementById('reading');
+const panel = zoom.querySelector('.panel');
+const buttons = document.querySelectorAll('.zoomHint button');
+const max = pages.length - 1;
+const address = i => '#' + pages[i].id;
+let current = 0;
+pages.forEach((page, i) => {
+  const title = i ? i + ' · ' + page.querySelector('h2').textContent : 'Índice de la guía';
+  picker.add(new Option(title, address(i)));
+  const image = page.querySelector('.capture');
+  if (!image) return;
+  image.onclick = () => {
+    const copy = image.cloneNode(true);
+    copy.title = 'Cerrar imagen';
+    copy.setAttribute('aria-label','Cerrar imagen ampliada');
+    copy.onclick = () => zoom.close();
+    panel.replaceChildren(copy);
+    zoom.querySelector('strong').textContent = title;
+    sizeImage(window.innerWidth < 900);
+    zoom.showModal();
+    panel.scrollLeft = panel.scrollTop = 0;
+  };
+});
+function sizeImage(big) {
+  panel.classList.toggle('big',big);
+  document.getElementById('size').textContent = big ? 'Ajustar' : 'Tamaño real';
+}
+document.getElementById('size').onclick = () => sizeImage(!panel.classList.contains('big'));
+document.getElementById('closeZoom').onclick = () => zoom.close();
+buttons.forEach(button => button.onclick = () => {
+  const clean = document.body.classList.toggle('clean');
+  buttons.forEach(b => b.textContent = clean ? 'Mostrar números' : 'Ocultar números');
+});
+function showPage() {
+  current = Math.max(0,pages.findIndex(p => '#' + p.id === location.hash));
+  pages.forEach((page,i) => page.hidden = i !== current);
+  picker.value = address(current);
+  const back = document.getElementById('back'), next = document.getElementById('next');
+  back.style.visibility = current ? 'visible' : 'hidden';
+  back.href = address(Math.max(0,current - 1));
+  next.href = address(current === max ? 0 : current + 1);
+  next.textContent = current === 0 ? 'Empezar →' : current === max ? 'Volver al índice' : 'Siguiente →';
+  document.getElementById('counter').textContent = current ? 'Paso ' + current + ' de ' + max : max + ' pasos';
+  document.querySelector('progress').value = current;
+  document.title = picker.selectedOptions[0].textContent + ' · Hilván';
+  window.scrollTo(0,0);
+}
+picker.onchange = () => location.hash = picker.value;
+window.addEventListener('hashchange',showPage);
+document.addEventListener('keydown',event => {
+  if (zoom.open || reading.open || event.target.matches('select,textarea,input') || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key === 'ArrowRight' && current < max) location.hash = address(current+1);
+  if (event.key === 'ArrowLeft' && current) location.hash = address(current-1);
+});
+document.getElementById('print').onclick = () => window.print();
+const sample = document.querySelector('a[download]');
+if (sample.protocol === 'file:') {
+  sample.removeAttribute('download');
+  sample.target = '_blank';
+  sample.rel = 'noopener';
+  sample.textContent = 'Abrir dibujo para guardar';
+}
+const example = reading.querySelector('textarea');
+document.getElementById('showReading').onclick = () => {
+  reading.showModal();
+  example.focus();
+  example.select();
+};
+document.getElementById('copyReading').onclick = async () => {
+  example.focus();
+  example.select();
+  const status = reading.querySelector('[role=status]');
+  try {
+    await navigator.clipboard.writeText(example.value);
+    status.textContent = 'Listo. Pegá el texto en Hilván con Ctrl + V.';
+  } catch {
+    status.textContent = 'Copiá la selección con Ctrl + C o usá el menú del dispositivo.';
+  }
+};
+document.getElementById('closeReading').onclick = () => reading.close();
+showPage();
+</script>
+</body>
+</html>

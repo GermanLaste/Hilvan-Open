@@ -574,3 +574,9 @@ Pasaron el selector sobre la plantilla y la prueba sobre Hilvan.html en Edge. Se
 ### Continuidad · 96 % estimado
 
 Quedaron listas las planillas de ensayo y la campera de diez piezas. Abrí los DXF de a uno con la unidad del nombre y cotejá las medidas con Control.txt. No usar para corte. No se encontró Audaces en los registros de programas instalados de Windows. La importación sigue pendiente. También faltan las referencias autorizadas, el criterio independiente del modelista, el ensayo de IA con permiso de envío, la prueba en dispositivos físicos y con lector de pantalla, la tabla de talles revisada y la muestra confeccionada. Estos resultados requieren evidencia externa. La preparación de los ensayos no se cuenta como validación realizada.
+
+### Guía visual de la mesa actual
+
+[De la foto al molde](recorrido.html) reúne 22 pasos con capturas numeradas y ampliables. Incluye la remera de calco, una ilustración de buzo y su lectura ficticia para comparar bases, la campera de 8 a 10 piezas, el guardado de la edición, la exportación y Mis moldes. Se puede abrir desde la documentación descargada y usar sin red. Para actualizar las capturas, conservar la vista de escritorio de 1360 × 850 y revisar la posición de las marcas.
+
+Se recorrieron los ejercicios en Edge con ejemplos sintéticos. Se verificaron navegación y zoom, la apertura local y descarga del dibujo, la lectura preparada con portapapeles simulado, los anchos de 360, 768, 1280 y 1450 px y el PDF de 23 páginas A4 apaisadas. Pasó el selector de documentación. Se conservan los límites de las pruebas digitales. No cambió el programa ni se enviaron archivos.
