@@ -414,3 +414,9 @@ Pasó el selector en plantilla. Se verificó en Edge la separación de vistas, l
 El boceto y el informe comparten la comprobación de procedencia de los paños. El informe busca cada arista de catálogo en las piezas antes de sus traslados. Sólo admite particiones completas y mide sobre los bordes actuales. Respeta diferencias intencionales. Si falta parte del recorrido lo indica en Pendientes.
 
 Pasó el selector con boceto, recortes, ficha, avisos y costuras. En seis casos se trasladaron 25 relaciones y 14 necesitaron más tramos. Se verificaron los dos largos con menos de 0,001 mm de diferencia, las proporciones originales y la reapertura. La compilación de Windows terminó en 130,78 s. El HTML local coincide con el probado en Edge, ya incluye el nuevo inicio y la vista de calco. El avance estimado es del 91 %. Siguen los pares guardados que atraviesan la línea de separación.
+
+### Recorridos entre paños
+
+Al dividir por color, una unión guardada cuyo lado queda en más de un paño se traslada al informe de tramos. La propuesta indica cuántos pares pasan a consulta. El informe sigue las aristas, el punto intermedio y el sentido. Los lados activos que se cortarían requieren Agregar par y Limpiar. La copia guarda las referencias en el campo opcional pieceSet.multiWalks de HilvanDXF9. Las versiones anteriores no muestran este informe. Conservá el original.
+
+Pasó el selector de piezas, recortes, pares y tramos. En Edge se conservó un recorrido inverso de 400 mm y otro de 200 mm, con vista previa sin mutación, Deshacer, Rehacer y reapertura. Se rechazó una referencia al contorno retirado sin reemplazar la mesa. Sigue controlar las guías de varios segmentos y los recorridos divididos por segunda vez.

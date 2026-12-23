@@ -78,7 +78,7 @@ const tramos=(()=>{
      if(last&&runs.length-1!==viaAfter&&last.name===hit.name&&last.end===hit.start)last.end=hit.end;
      else runs.push({name:hit.name,start:hit.start,end:hit.end,backward:!!edge.backward})
     }
-    if(!prior&&saved.format==='HilvanDXF7'&&(k+1)%ns.length===edge.via)viaAfter=runs.length-1;
+    if(!prior&&['HilvanDXF7','HilvanDXF9'].includes(saved.format)&&(k+1)%ns.length===edge.via)viaAfter=runs.length-1;
    }
    const measured=runs.reduce((sum,r)=>sum+walkLength(model.parts.find(p=>p.name===r.name).nodes,r.start,r.end),0);
    if(Math.abs(measured*model.scale-walkLength(ns,start,end)*scale)>.001)return null;
@@ -99,7 +99,7 @@ const tramos=(()=>{
   if(reports.length)saved.multiWalks=read(reports,model.parts)
  }
  function open(){
-  const panel=$('multiReview'),body=$('multiList'),reports=pattern?.multiWalks;
+  const panel=$('multiReview'),body=$('multiList'),reports=params?.pieceSet?.multiWalks||pattern?.multiWalks;
   panel.hidden=!reports?.length;panel.open=false;body.replaceChildren();
   if(panel.hidden)return;
   const parts=currentShapes();

@@ -103,7 +103,15 @@ const pieceKit=(()=>{
    }
    return result
   });
-  return {added,removed:[...removed]}
+  const result={added,removed:[...removed]};
+  if(data.multiWalks!==undefined){
+   const available=base.filter(p=>!removed.has(p.name)&&!p.localPocket);
+   const members=added.map(({id,nodes})=>({name:nameOf(id),nodes,closed:true}));
+   const reports=tramos.read(data.multiWalks,available.concat(members));
+   check(reports.length&&reports.every(p=>p.edges.some(side=>new Set(side.filter(e=>members.some(m=>m.name===e.name)).map(e=>e.name)).size>1)));
+   result.multiWalks=reports
+  }
+  return result
  }
  function restore(model,saved){
   if(saved?.format!=='HilvanDXF9'){check(saved?.pieceSet===undefined);return}
@@ -129,12 +137,18 @@ const pieceKit=(()=>{
   sync(pattern,params.pieceSet)
  }
  const kit=()=>params.pieceSet||{added:[],removed:[]};
+ const carriesRun=name=>kit().multiWalks?.some(pair=>pair.edges.some(side=>side.some(e=>e.name===name)));
  // Consolidar el contorno de una pieza libre conserva sus índices actuales,
  // incluso los puntos que se insertaron antes de cambiar las medidas.
  function replaceShape(part,nodes){
   const item=kit().added.find(a=>a.id===part.kitId);
   check(item);
-  const data=validate(pattern,{...kit(),added:kit().added.map(a=>a===item?{...item,nodes}:a)});
+  const current=copy(kit());
+  for(const pair of current.multiWalks||[])for(const side of pair.edges)for(const edge of side){
+   if(edge.name!==part.name)continue;
+   for(const key of ['start','end'])edge[key]=part.nodes.findIndex(n=>n.edge===edge[key])
+  }
+  const data=validate(pattern,{...current,added:current.added.map(a=>a.id===item.id?{...a,nodes}:a)});
   remember(lastSnap());
   delete ops[part.name];saveKit(data)
  }
@@ -157,6 +171,7 @@ const pieceKit=(()=>{
   check(!replace.some(name=>ops[name]?.length),'Usá una copia sin retoques de puntos en las piezas a transformar.');
   // Conservar las transformaciones anteriores y sus identificadores.
   const prior=kit(),sources=currentShapes().filter(p=>replace.includes(p.name));
+  check(!replace.some(carriesRun),'La pieza tiene recorridos entre paños. Volvé a la copia anterior para cambiar el recorte.');
   check(sources.length===replace.length&&sources.every(p=>p.closed&&!p.localPocket),'Revisá la selección de piezas.');
   check(!pattern.parts.some(p=>!p.closed&&sources.some(s=>s.group===p.group)),
    'La pieza tiene guías interiores. Se conserva la copia para no dejar trazos sin pieza.');
@@ -164,10 +179,40 @@ const pieceKit=(()=>{
   const removed=prior.removed.concat(sources.filter(p=>!p.kitId).map(p=>p.name));
   const id=1+Math.max(0,...prior.added.map(a=>a.id));
   check(added.length+items.length<=64&&id+items.length<=100001,'Se alcanzó el límite de detalles de la copia.');
-  const data=validate(pattern,{added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes,...(!i&&photoPanel?{photoPanel}:{})}))),removed});
+  const data={...prior,added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes,...(!i&&photoPanel?{photoPanel}:{})}))),removed};
+  let mapped=null,divided=0;
+  if(linked){
+   const targets=items.map(({nodes},i)=>({name:nameOf(id+i),nodes,closed:true}));
+   const raw=pieces.map(({ps})=>({nodes:ps.map(p=>({p}))}));
+   const transfer=walkTransfer({parts:targets,scale:mm},sources,raw,items.map(()=>0),mm);
+   const move=edge=>uses(edge)?transfer(edge):edge;
+   const active=walks.map(move);
+   check(active.every((e,i)=>e||!walks[i]),'Un recorrido activo atraviesa el recorte. Usá Agregar par y después Limpiar en Uniones antes de separar.');
+   const book=[],split=[];
+   for(const pair of walkBook){
+    const edges=pair.edges.map(move);
+    if(edges.every(Boolean))book.push({...pair,edges});
+    else split.push(pair)
+   }
+   if(split.length){
+    // Los tramos se anclan antes de mover los paños. Las piezas que
+    // acompañan al recorte mantienen sus referencias originales.
+    const others=currentShapes().filter(p=>!replace.includes(p.name)&&split.some(pair=>pair.edges.some(e=>e.name===p.name)));
+    check(others.every(p=>!p.localPocket&&p.nodes.every((n,i)=>n.edge===i)),
+     'Faltan referencias originales en el otro lado del par. Revisá los puntos insertados.');
+    const model={parts:targets.concat(others),scale:mm};
+    const origins=items.map(()=>0).concat(others.map((_,i)=>i+1));
+    const saved={format:'HilvanDXF9'};
+    tramos.transfer(saved,model,sources.concat(others),raw.concat(others),origins,split,mm,[]);
+    check(saved.multiWalks?.length===split.length,'No se pudo seguir el recorrido completo entre los paños.');
+    data.multiWalks=(prior.multiWalks||[]).concat(saved.multiWalks);
+    divided=split.length
+   }
+   mapped={active,book}
+  }
   const pairs=[];
-  check(walkBook.length+joins.length<=pairLimit,'No hay espacio para guardar las uniones del recorte.');
-  const used=new Set(walkBook.map(pair=>pair.name.toLowerCase()));
+  check(walkBook.length-divided+joins.length<=pairLimit,'No hay espacio para guardar las uniones del recorte.');
+  const used=new Set(walkBook.concat(data.multiWalks||[]).map(pair=>pair.name.toLowerCase()));
   let number=1;
   for(const join of joins){
    const edges=join.edges.map(({item,start,end,backward})=>{
@@ -178,20 +223,7 @@ const pieceKit=(()=>{
    while(used.has('panel de foto '+number))number++;
    pairs.push({name:'Panel de foto '+number++,edges})
   }
-  let mapped=null;
-  if(linked){
-   const targets=items.map(({nodes},i)=>({name:nameOf(id+i),nodes}));
-   const raw=pieces.map(({ps})=>({nodes:ps.map(p=>({p}))}));
-   const transfer=walkTransfer({parts:targets,scale:mm},sources,raw,items.map(()=>0),mm);
-   const move=edge=>{
-    if(!uses(edge))return edge;
-    const next=transfer(edge);
-    check(next,'Un recorrido atraviesa el recorte o perdió referencias. Cambiá la posición o guardá otra copia.');
-    return next
-   };
-   mapped={active:walks.map(move),book:walkBook.map(p=>({...p,edges:p.edges.map(move)}))}
-  }
-  return {data,id,pairs,mapped}
+  return {data:validate(pattern,data),id,pairs,mapped,divided}
  }
  function transform(plan){
   const {data,id,pairs,mapped}=checkTransform(plan);
@@ -203,6 +235,10 @@ const pieceKit=(()=>{
  function remove(){
   if(!canChange()||scene.length<2)return;
   const part=selectedShape(),name=part.name,source=pattern,version=materialRevision;
+  if(carriesRun(name)){
+   $('status').textContent='La pieza conserva un recorrido entre paños. Volvé a la copia anterior para quitarla.';
+   return
+  }
   const dialog=$('removePartDialog');
   const uses=m=>m.name===name||m.target===name;
   const marks=(params.placements||[]).filter(uses).length;
@@ -218,7 +254,7 @@ const pieceKit=(()=>{
    (pairs?' Dejarán de figurar '+pairs+' uniones relacionadas.':'');
   $('confirmPartDelete').onclick=()=>{
    if(!dialog.open||source!==pattern||version!==materialRevision||!canChange()||piece!==name)return;
-   const prior=kit(),next={added:prior.added.filter(s=>s.id!==part.kitId),removed:prior.removed.slice()};
+   const prior=kit(),next={...prior,added:prior.added.filter(s=>s.id!==part.kitId),removed:prior.removed.slice()};
    if(!part.kitId&&!part.localPocket)next.removed.push(name);
    const target=scene.find(p=>p.name!==name).name;
    remember(lastSnap());

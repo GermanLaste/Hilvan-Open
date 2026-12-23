@@ -63,6 +63,29 @@ const {pathToFileURL}=require('node:url');
    try{pieceKit.transform(panel())}catch(error){blocked=/atraviesa el recorte/.test(error.message)}
    check(blocked&&kept===JSON.stringify(saveState()),'bloquear un borde separado entre dos paños');
    restoreWalks([null,null]);
+   const around={name:target,start:1,end:3,via:2,backward:true};
+   resetWalkBook([{name:'Vuelta',edges:[around,bottom]}]);
+   const initial=JSON.stringify(saveState());
+   check(pieceKit.checkTransform(panel()).divided===1&&JSON.stringify(saveState())===initial,'propuesta por tramos');
+   pieceKit.transform(panel());
+   const separated=JSON.stringify(saveState());
+   const verifyRuns=()=>{
+    const [pair]=params.pieceSet.multiWalks,[a,b]=pair.edges;
+    check(pair.name==='Vuelta'&&a.length===3&&a.every(e=>e.backward)&&a[1].via,'orden inverso y vía');
+    const length=side=>side.reduce((s,e)=>s+walkLength(scene.find(p=>p.name===e.name).nodes,e.start,e.end)*mm,0);
+    check(Math.abs(length(a)-400)<.001&&Math.abs(length(b)-200)<.001,'suma de los paños');
+    tramos.open();
+    check(!$('multiReview').hidden&&$('multiList').textContent.includes('Vuelta'),'informe visible')
+   };
+   verifyRuns();revert(false);check(JSON.stringify(saveState())===initial,'deshacer informe');revert(true);verifyRuns();
+   const stored=JSON.parse(separated);confirmProject();
+   check(openPattern(source,stored.layer,stored)&&JSON.stringify(saveState())===separated,'reabrir informe');
+   verifyRuns();
+   stored.pieceSet.multiWalks[0].edges[0][0].name=target;
+   let invalid=false;
+   try{openPattern(source,stored.layer,stored)}catch{invalid=true}
+   check(invalid&&JSON.stringify(saveState())===separated,'bloquear referencia al contorno quitado');
+   confirmProject();openPattern(source);
    resetWalkBook(Array.from({length:pairLimit},(_,i)=>({name:'Par '+i,edges:[path,bottom]})));
    const full=JSON.stringify(saveState());
    blocked=false;

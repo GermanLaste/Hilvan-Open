@@ -252,10 +252,11 @@ const colorReview=(()=>{
     if(!parts.find(p=>p.name===spec.target)?.kitId){
      plan.photoPanel={...spec,end:spec.mode==='band'?spec.end:0,key:zone.key,color:zone.color}
     }
-    pieceKit.checkTransform(plan);
+    const {divided}=pieceKit.checkTransform(plan);
+    if(divided)plan.notes.push('Pares que pasan de Mis pares a Revisar molde → Recorridos entre paños en modo de consulta · '+divided);
     draw(plan,zone.color,separate.checked);
     notes.textContent=plan.items.length+' paños · '+plan.notes.join(' · ')+(offset?' · Línea desplazada '+Math.abs(offset)+' puntos porcentuales para evitar un cruce.':'');
-    const fingerprint=JSON.stringify([spec,plan.items]);
+    const fingerprint=JSON.stringify([spec,plan.items,divided]);
     if(commit){
      if(!ok.checked||confirmed!==fingerprint)throw Error('Revisá nuevamente la posición antes de aplicar.');
      pieceKit.transform(plan);
