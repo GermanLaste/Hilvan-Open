@@ -1012,6 +1012,22 @@ function sharedOutlines(a,b){
  }
  return matches
 }
+// Guardar sólo los recuentos por original mientras siga fija la referencia A.
+// El texto se comparte con la ficha y permite detectar un reemplazo en el lugar.
+const variantLimit=2048;
+function pinGeometry(item){
+ return {item,text:item.text,geometry:shelfGeometry(item),matches:new Map()}
+}
+function variantCounts(reference,item){
+ const cache=reference.matches,previous=cache.get(item);
+ if(previous&&previous.text===item.text)return previous;
+ if(previous)cache.delete(item);
+ const candidate=shelfGeometry(item,false);
+ const result={text:item.text,count:candidate.count,comparable:!!candidate.keys.length,
+  common:sharedOutlines(reference.geometry,candidate),similar:similarOutlines(reference.geometry,candidate)};
+ if(cache.size<variantLimit)cache.set(item,result);
+ return result
+}
 let zoomPinned=null;
 let variantJob=null;
 function clearVariants(){
@@ -1025,6 +1041,10 @@ function clearVariants(){
 $('zoomVariants').onclick=()=>{
  if(!$('variantBox').hidden){clearVariants();return}
  if(!zoomPinned?.geometry.keys.length)return;
+ if(zoomPinned.item.text!==zoomPinned.text){
+  zoomPinned=null;zoomShelf(shelfIndex);
+  $('zoomError').textContent='Cambió el original. Volvé a elegir la referencia A.';return
+ }
  const job=variantJob={},reference=zoomPinned,items=zoomItems,results=[];
  const status=$('variantStatus'),list=$('variantList');
  let index=0,skipped=0;
@@ -1036,13 +1056,11 @@ $('zoomVariants').onclick=()=>{
    const i=index++,item=items[i];
    if(item===reference.item)continue;
    try{
-    if(item.path||item.text.startsWith('HilvanADS1\n')){skipped++;continue}
-    const candidate=shelfGeometry(item,false);
-    if(!candidate.keys.length)skipped++;
+    if(item.path||item.text.startsWith('HilvanADS1\n'))skipped++;
     else{
-     const common=sharedOutlines(reference.geometry,candidate);
-     const similar=similarOutlines(reference.geometry,candidate);
-     if(common||similar)results.push({i,common,similar,count:candidate.count})
+     const {common,similar,count,comparable}=variantCounts(reference,item);
+     if(!comparable)skipped++;
+     else if(common||similar)results.push({i,common,similar,count})
     }
    }catch{skipped++}
    if(performance.now()-start>=7)break
@@ -1101,7 +1119,7 @@ $('zoomPin').onclick=()=>{
  const item=zoomItems[shelfIndex];if(!item)return;
  try{
   if(zoomPinned){zoomPinned=null;zoomShelf(shelfIndex);return}
-  zoomPinned={item,geometry:shelfGeometry(item)};
+  zoomPinned=pinGeometry(item);
   zoomShelf(shelfIndex+1<zoomItems.length?shelfIndex+1:shelfIndex-1)
  }catch(error){$('zoomError').textContent=error.message}
 };

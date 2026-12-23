@@ -663,8 +663,16 @@ const {pathToFileURL}=require('node:url');
   assert(await page.evaluate(()=>$('shelfZoom').scrollWidth<=$('shelfZoom').clientWidth+1));
   await page.setViewportSize({width:1366,height:820});
   await click('zoomVariants');assert(!await page.isVisible('#variantBox'));
+  await page.evaluate(()=>{zoomItems[4].text=zoomItems[2].text});
+  await click('zoomVariants');await page.waitForSelector('#variantList');
+  assert.match(await page.innerText('#variantStatus'),/1 con contornos compartidos · 1 sin comparar/);
+  await click('zoomVariants');
   await page.evaluate(()=>{$('zoomVariants').click();$('zoomVariants').click()});
   assert(await page.evaluate(()=>!variantJob&&!$('variantList').children.length));
+  await page.evaluate(()=>{zoomItems[0].text=zoomItems[2].text});
+  await click('zoomVariants');
+  assert(await page.evaluate(()=>!zoomPinned&&$('variantBox').hidden));
+  assert.match(await page.innerText('#zoomError'),/Cambió el original/);
   await click('zoomClose');await page.waitForFunction(()=>!zoomPinned&&!zoomItems.length);
   await page.evaluate(()=>{
    const curve=(key,n,mirror=1,shift=0)=>{
@@ -702,15 +710,24 @@ const {pathToFileURL}=require('node:url');
     return {key,name:key+'.dxf',text:drawDxf([{nodes,layer:'1',group:1,label:'Paño',closed:true}],1,i%3?'cm':'mm')}
    }
    const cases=Array.from({length:300},(_,i)=>sample(Math.floor(i/3),i%3));
-   const reference=shelfGeometry(cases[0],false);
+   const reference=pinGeometry(cases[0]);
    function run(){
     const matches=[0,0,0],start=performance.now();
-    for(const [i,item] of cases.entries())matches[i%3]+=sharedOutlines(reference,shelfGeometry(item,false));
-    return {matches,time:performance.now()-start}
+    let reused=0;
+    for(const [i,item] of cases.entries()){
+     const previous=reference.matches.get(item),result=variantCounts(reference,item);
+     if(result===previous)reused++;
+     matches[i%3]+=result.common
+    }
+    return {matches,reused,time:performance.now()-start}
    }
-   return [run(),run()]
+   const runs=[run(),run()];
+   for(let i=cases.length;i<=variantLimit;i++)variantCounts(reference,{...cases[1]});
+   if(reference.matches.size!==variantLimit)throw Error('Límite de recuentos de variantes');
+   return runs
   });
   for(const result of geometryBench)assert.deepEqual(result.matches,[100,0,0]);
+  assert.deepEqual(geometryBench.map(b=>b.reused),[0,300]);
   console.log('OK variantes · 300 DXF ficticios · dos búsquedas en ms · '+geometryBench.map(b=>b.time.toFixed(2)).join(' y '));
   assert(!await page.evaluate(()=>!!params));
   assert.deepEqual(await page.evaluate(name=>{

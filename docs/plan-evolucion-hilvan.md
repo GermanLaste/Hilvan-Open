@@ -484,3 +484,11 @@ Rama local codex/evolucion-hilvan desde 99d77aff. Esta pasada empieza en 3d8e70a
 La estimación refleja la cobertura de las funciones, no un porcentaje de aciertos ni una previsión de horas. La auditoría está terminada y se probaron recorridos locales de las etapas 1 a 10. Para evaluar los resultados de reconocimiento, comparación y tiempo en condiciones reales hacen falta las 100 fotos autorizadas, anotaciones independientes, bases aceptables por caso y registros de las dos versiones. No usar material privado del taller sin autorización. Para los ensayos de IA real se necesita confirmación del envío. Quedan el contraste de giros y aproximaciones sobre archivos propios autorizados, la prueba de dispositivos físicos y lector de pantalla, importación en Audaces, evaluación de modelista y muestra de confección.
 
 En recortes que ya no conservan las referencias necesarias se omite la relación automática. Para ampliar esa cobertura, conservar un origen verificable de cada subdivisión y cotejar sus dos cadenas con los piquetes de la base. No reasignar costuras por parecido. La progresión requiere una tabla de talles revisada. Consultar el protocolo y los pendientes antes de elegir otro caso.
+
+## Sexta pasada · Biblioteca, calco y recortes
+
+### Etapa 8 · Búsqueda repetida
+
+Mis moldes conserva en memoria hasta 2048 recuentos por referencia. Si se reemplaza un candidato se vuelve a calcular. Si cambia la referencia se pide elegirla de nuevo. Al cerrar se libera la comparación.
+
+Pasaron el selector y la prueba de foto en Edge. En esta corrida con 300 DXF ficticios la primera búsqueda tardó 13,60 ms y la segunda 0,30 ms. Se reutilizaron los 300 recuentos y hubo 100 coincidencias estrictas en ambas. Se comprobó la invalidación, la cancelación y el límite. Queda medir con originales autorizados del taller.
