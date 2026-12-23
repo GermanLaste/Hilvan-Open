@@ -16,7 +16,7 @@ La prueba de variantes compara en memoria 300 DXF de un paño asimétrico de cin
 
 ### Recortes y guías
 
-1. Ejecutá `node fuente/test-recorte-color-edge.cjs Hilvan.html`. Se comprueban las dos aristas de cada separación y el traslado de pares. En el ejemplo de tres paños verificá dos pares de 200 mm y una unión curva de más de 200 mm, antes y después de reabrir. Con 40 pares guardados o un lado atravesado por el corte, el proyecto debe quedar intacto.
+1. Ejecutá `node fuente/test-recorte-color-edge.cjs Hilvan.html`. Se comprueban las dos aristas de cada separación y el traslado de pares. En el ejemplo de tres paños verificá dos pares de 200 mm y una unión curva de más de 200 mm, antes y después de reabrir. Si no hay espacio para guardar un par nuevo o se divide un lado activo, el proyecto debe quedar intacto. Los recorridos guardados divididos pasan a consulta. Comprobá el sentido, la vía y los totales de 400 y 200 mm tras el segundo recorte.
 2. Ejecutá `node fuente/test-foto-molde-edge.cjs Hilvan.html`. En el calco de dos paños se guardan tres guías. Al desplazar los vértices sin mover las guías, sólo debe aparecer el aviso en el paño afectado. Al quitarlo deben desaparecer del DXF únicamente sus líneas. Comprobá la recuperación con Deshacer.
 3. Si repetís los casos en una base del taller, verificá aparte las uniones automáticas de catálogo, la orientación del hilo, las marcas y la ubicación de las pinzas. La comparación de contornos por sí sola no comprueba esos datos.
 
@@ -67,6 +67,8 @@ node fuente/test-validar-fotos.cjs
 ```
 
 La primera orden devuelve totales y resultados por categoría del modelista. La segunda verifica las métricas con 100 registros simulados. Cada proporción informa aciertos, denominador y porcentaje. Sin casos evaluables el porcentaje queda en `null`.
+
+Con el archivo inicial, `cambio` también distingue aciertos de prenda, abstenciones en casos ambiguos y ausencia de propuestas si falta una base adecuada. Para los detalles cuenta por separado los visibles recuperados y perdidos, y los que no tienen respaldo agregados o retirados. Así se puede ver si se sustituyó un error por otro aunque el total no cambie. Las correcciones se comparan sólo si hay recuentos en ambas versiones. El ahorro es el total anterior menos el actual. Si falta toda comparación, vale `null`.
 
 | Indicador | Cálculo |
 | --- | --- |

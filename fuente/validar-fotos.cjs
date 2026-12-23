@@ -84,7 +84,23 @@ function compararVersiones(pares){
   return {casos:casos.length,mejoran,empeoran,iguales:casos.length-mejoran-empeoran}
  }
  const conBase=pares.filter(p=>p.ref.bases.length)
+ const referencias=pares.filter(p=>p.ref.prenda!==null)
+ const anotadas=pares.filter(p=>p.inicial.correcciones!=null&&p.mesa.correcciones!=null)
+ const ajustes=anotadas.map(p=>p.inicial.correcciones-p.mesa.correcciones)
+ const detalles={recuperados:0,perdidos:0,sinRespaldoNuevos:0,sinRespaldoRetirados:0}
+ for(const {ref,inicial,mesa} of pares){
+  const visibles=new Set(ref.detalles),previos=new Set(inicial.detalles),actuales=new Set(mesa.detalles)
+  for(const d of actuales)if(!previos.has(d))detalles[visibles.has(d)?'recuperados':'sinRespaldoNuevos']++
+  for(const d of previos)if(!actuales.has(d))detalles[visibles.has(d)?'perdidos':'sinRespaldoRetirados']++
+ }
  return {
+  prenda:cambio(referencias,(ref,fila)=>ref.prenda===fila.prenda),
+  ambiguasSinClasificar:cambio(pares.filter(p=>p.ref.prenda===null),(_,fila)=>fila.prenda===null),
+  sinBaseSinPropuesta:cambio(pares.filter(p=>!p.ref.bases.length),(_,fila)=>!fila.bases.length),
+  detalles,
+  correcciones:{casos:ajustes.length,excluidos:pares.length-ajustes.length,
+   menos:ajustes.filter(n=>n>0).length,mas:ajustes.filter(n=>n<0).length,
+   iguales:ajustes.filter(n=>n===0).length,ahorradas:ajustes.length?ajustes.reduce((a,b)=>a+b,0):null},
   primeraBase:cambio(conBase,(ref,fila)=>ref.bases.includes(fila.bases[0])),
   baseEntreTres:cambio(conBase,(ref,fila)=>fila.bases.some(b=>ref.bases.includes(b))),
   copiaEditable:cambio(pares,(_,fila)=>fila.editable),

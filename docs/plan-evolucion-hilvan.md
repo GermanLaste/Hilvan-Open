@@ -438,3 +438,9 @@ Pasó el selector en Edge. El ejemplo de dos recortes, uno curvo, produjo cuatro
 En Recorridos entre paños ahora se muestran la diferencia total A − B y los dibujos de los bordes numerados en orden. Se dibujan al desplegar el par para evitar generar todas las vistas de una biblioteca de recorridos. Las etiquetas se presentan como texto. Los dibujos se pueden abrir y cerrar con teclado sin modificar la edición ni los recorridos A y B.
 
 El selector verificó los recortes del delantero y manga, inserción, apertura de las vistas y reapertura de archivos. También se comprobó una diferencia intencional de 200 mm en HilvanDXF9. Alcance estimado del 93 %. Sigue cerrar la compilación y la regresión en el autónomo.
+
+### Comparación de reconocimiento entre versiones
+
+El informe local de las 100 referencias compara por código la identificación de prenda, la abstención ante ambigüedad y las sugerencias sin base adecuada. Separa los detalles recuperados y perdidos de las sugerencias sin respaldo que se agregan o se retiran. Cuenta las correcciones ahorradas únicamente en los casos medidos en ambas versiones.
+
+Pasó el selector con cien anotaciones ficticias, órdenes distintos, inversiones de comparación y valores ausentes. No se leyeron fotos reales. La herramienta de evaluación es externa al HTML y no cambia las consultas. Sigue documentar el resultado integrado y las condiciones para medir el trabajo real.
