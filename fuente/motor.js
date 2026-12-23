@@ -211,10 +211,10 @@ function vectorExport(pieces,publication,mmPerUnit=0){
 // El cálculo de la mesa sigue en mm. Convertir al escribir conserva la precisión
 // del DXF en mm incluso en lectores que ignoran la unidad de la cabecera.
 function dxfFormat(unit){
- if(unit!=='mm'&&unit!=='cm')throw Error('Unidad DXF desconocida.');
+ if(unit!=='mm'&&unit!=='cm'&&unit!=='unitless')throw Error('Unidad DXF desconocida.');
  const cm=unit==='cm';
  return {
-  header:[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,cm?5:4,0,'ENDSEC'],
+  header:[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,unit==='unitless'?0:cm?5:4,0,'ENDSEC'],
   coord:cm?v=>+(round(v)/10).toFixed(5):round
  }
 }

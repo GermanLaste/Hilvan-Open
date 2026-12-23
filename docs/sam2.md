@@ -4,8 +4,8 @@ La mesa sigue funcionando sin Python ni red. Esta opción sirve para obtener una
 
 ## Pegar y analizar en Windows
 
-1. Con el complemento instalado, abrí **Abrir Hilvan con SAM 2.cmd** en la carpeta del proyecto. Pegá la foto con **Ctrl+V**. El modelo se carga recién al tocar **Analizar campera con SAM 2**. El primer análisis puede tardar unos segundos más.
-2. Si ya estás calcando, el mismo botón permite analizar la foto con el dibujo abierto. Para volver a los puntos durante la revisión, tocá **Calcar foto**. Las marcas son temporales y se pierden al cambiar la foto o cerrar la ventana.
+1. Con el complemento instalado, abrí **Abrir Hilvan con SAM 2.cmd** en la carpeta del proyecto. Pegá la foto con **Ctrl+V** y desplegá **Otras herramientas**. El modelo se carga recién al tocar **Analizar campera con SAM 2**. El primer análisis puede tardar unos segundos más.
+2. Si ya estás calcando, en **Más opciones** el mismo botón permite analizar la foto con el dibujo abierto. Para volver a los puntos, cerrá el análisis y elegí **Dibujar una pieza sobre la foto**. Las marcas son temporales y se pierden al cambiar la foto o cerrar la ventana.
 3. En una campera puesta, revisá el cuello, las manos y el borde de la cintura. Si hace falta, usá **Corregir con SAM 2**, marcá prenda y fondo y revisá el nuevo borde antes de aceptarlo. Elegí **Confirmar contorno**, indicá la manga y los detalles visibles y tocá **Comparar bases**. Elegí una base para abrir la copia editable. En una toma plana con zonas reconocibles podés revisar directamente los detalles.
 
 La ventana usa WebView2 con un perfil propio. Las preferencias y la biblioteca del navegador pueden diferir. La foto pasa al proceso de Python en memoria, sin archivos intermedios ni servidor. El modelo se reutiliza hasta cerrar la ventana. Si falla la separación podés delimitar la prenda a mano. El HTML común conserva el calco y la delimitación manual. Solo la ventana con el complemento muestra el botón de análisis.

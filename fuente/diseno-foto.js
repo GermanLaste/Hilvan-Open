@@ -738,7 +738,7 @@ const photoDesign=(()=>{
   if(jacket?.level||signal?.across.level||signal?.along.level)tags.push('recorte');
   if(jacket?.volume||signal?.across.flare)tags.push('volumen');
   if(!tags.length&&(signal?.across.folds||signal?.along.folds))tags.push('textura repetida');
-  $('designFindings').textContent=tags.length?'Revisá en la foto · '+tags.join(' · '):'Elegí el paño y el cambio en Transformar según foto.';
+  $('designFindings').textContent=tags.length?'Revisá en la foto · '+tags.join(' · '):'Usá la foto como guía para dividir piezas o agregar tela.';
   overview={model:pattern,img:currentPhoto}
  }
  function update(){
@@ -767,11 +767,49 @@ const photoDesign=(()=>{
    if(s.arm)draw(arm,1000*h.top+360*(h.bottom-h.top),arm,end,'#00665e')
   }
  }
- function preview(plan){
-  const svg=$('designPreview'),b=box(plan.items.flatMap(i=>points(i.nodes)));
-  const margin=Math.max(b.w,b.h)*.025;
-  svg.setAttribute('viewBox',[b.x-margin,b.y-margin,b.w+2*margin,b.h+2*margin].join(' '));
-  svg.innerHTML=plan.items.map(i=>'<path class="'+(i.extra?'extra':'normal')+'" d="'+contour(i.nodes)+'"/>').join('');
+ function effect(spec){
+  const {action,vertical,first,gain}=spec;
+  if(action){
+   const zone=vertical?(first?'izquierda':'derecha'):(first?'superior':'inferior');
+   const dimension=vertical?'alto':'ancho';
+   if(action==='cut')return 'La pieza se divide en dos sin agregar tela.';
+   if(action==='gather')return 'La pieza se divide en dos. La parte '+zone+' lleva un '+gain+' % más de tela para recoger al coser.';
+   return action==='volume'?'El '+dimension+' de toda la pieza aumenta un '+gain+' %.':
+    'El '+dimension+' aumenta poco a poco hasta un '+gain+' % más en el borde '+zone+'.'
+  }
+  const changes=[];
+  if(spec.front)changes.push('El frente se divide en 4 piezas, con una franja para fruncir.');
+  else if(spec.cut)changes.push('El frente se divide en dos.');
+  if(spec.arm){
+   if(spec.sleeve)changes.push('Los lados de la manga se alargan un '+spec.sleeve+' %.');
+   if(spec.volume)changes.push('La manga se ensancha un '+spec.volume+' % en la muñeca.')
+  }
+  return changes.join(' ')
+ }
+ function preview(plan,parts,spec){
+  // Alinear las piezas en pantalla sin modificar su ubicación en la mesa.
+  function row(svg,items){
+   let x=0,height=0;
+   const gap=25/mm;
+   for(const item of items){
+    const b=box(points(item.nodes)),path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',contour(item.nodes));
+    path.setAttribute('transform','translate('+(x-b.x)+' '+(-b.y)+')');
+    if(item.extra)path.setAttribute('class','extra');
+    svg.append(path);
+    height=Math.max(height,b.h);x+=b.w+gap
+   }
+   return {svg,w:x-gap,h:height}
+  }
+  const sources=plan.replace.map(name=>parts.find(p=>p.name===name));
+  const before=row($('designBefore'),sources),after=row($('designPreview'),plan.items);
+  const w=Math.max(before.w,after.w),h=Math.max(before.h,after.h),margin=Math.max(w,h)*.035;
+  for(const r of [before,after])r.svg.setAttribute('viewBox',[(r.w-w)/2-margin,(r.h-h)/2-margin,w+2*margin,h+2*margin].join(' '));
+  $('designBeforeLabel').textContent='Antes · '+sources.map(p=>p.label||p.name).join(' y ');
+  $('designAfterLabel').textContent='Después · '+plan.items.length+(plan.items.length===1?' pieza':' piezas')+
+   (plan.items.some(i=>i.extra)?' · En verde, las que llevan tela extra':'');
+  $('designEffect').textContent=effect(spec);
+  $('designCompare').hidden=false;
   $('designNotes').textContent=plan.notes.join('\n')+'\n'+plan.items.map(i=>i.short||i.label.split(' · ')[0]).join('  /  ')
  }
  function panelOverlay(signal,spec){
@@ -826,8 +864,11 @@ const photoDesign=(()=>{
  }
  function panelSpec(){
   const action=$('designAction').value,vertical=$('designDirection').value==='vertical';
-  const side=$('designSide');
-  $('designPosition').disabled=action==='volume'||action==='flare';
+  const side=$('designSide'),direction=$('designDirection');
+  const divide=action==='cut'||action==='gather';
+  $('designPosition').disabled=!divide;
+  direction.options[0].textContent=divide?'Horizontal':'Ancho';
+  direction.options[1].textContent=divide?'Vertical':'Alto';
   $('designExtra').disabled=action==='cut';
   side.disabled=action==='cut'||action==='volume';
   side.options[0].textContent=vertical?'Derecha':'Abajo';
@@ -846,6 +887,8 @@ const photoDesign=(()=>{
    parts.some(p=>/^Manga\b/i.test(p.label)&&!p.kitId)&&
    (family==='CAMPERAS'||/CAMPERA|CHAQUETA/i.test(pattern.source.name));
   $('designMode').options[1].disabled=!jacket;
+  $('designMode').parentElement.hidden=!jacket;
+  $('designTune').open=$('designDetails').open=false;
   $('designMode').value=jacket&&(!d||d.front||d.sleeve||d.cut||d.volume)?'jacket':'panel';
   const panelMessage=panelControls(parts,d,line,signal);
   const fields=['level','axis','width','gain','sleeve','volume'];
@@ -870,28 +913,41 @@ const photoDesign=(()=>{
    $('designSignals').textContent=panel?panelMessage:jacketMessage;
    const front=el('front').checked,arm=el('arm').checked;
    if(front)el('cut').checked=true;
-   el('cut').disabled=front;
    const cut=el('cut').checked;
    const spec=panel?panelSpec():{cut,front,arm};
    if(!panel)for(const k of fields){
     el(k).disabled=!(k==='level'?cut:['sleeve','volume'].includes(k)?arm:front);
     spec[k]=el(k).valueAsNumber
    }
-   $('designPreview').replaceChildren();$('designLines').replaceChildren();
+   $('designBefore').replaceChildren();$('designPreview').replaceChildren();$('designLines').replaceChildren();
+   $('designCompare').hidden=$('designLegend').hidden=ok.disabled=true;
+   $('designTune').hidden=!cut&&!arm;
+   notes.textContent='';
    try{
     check(pattern===model&&rev===materialRevision&&img===currentPhoto&&mm===scale&&pieceKit.available(),'Cambió la base o la referencia. Cerrá y volvé a abrir.');
     check(mm>0&&mm===pattern.scale,'Calibrá primero la base y verificá la escala.');
-    const plan=panel?panelPlan(currentShapes(),spec,mm):build(currentShapes(),spec,mm);
+    check(panel||cut||arm,'Elegí un cambio para comparar las piezas antes y después.');
+    const shapes=currentShapes();
+    const plan=panel?panelPlan(shapes,spec,mm):build(shapes,spec,mm);
     pieceKit.checkTransform(plan);
-    preview(plan);
+    preview(plan,shapes,spec);
     if(panel)panelOverlay(signal,spec);else overlay(h,spec);
+    $('designLegend').hidden=!$('designLines').childElementCount;
     if(commit&&ok.checked){
      pieceKit.transform(plan);dialog.close();return
     }
-    apply.disabled=!ok.checked
-   }catch(e){notes.textContent=e.message;ok.checked=false}
+    ok.disabled=false;apply.disabled=!ok.checked
+   }catch(e){
+    $('designEffect').textContent=e.message;
+    $('designCompare').hidden=true;
+    if(!panel&&(cut||arm))$('designTune').open=true;
+    ok.checked=false
+   }
   }
-  $('designOptions').oninput=()=>render();
+  $('designOptions').oninput=e=>{
+   if(e.target===el('cut')&&!el('cut').checked)el('front').checked=false;
+   render()
+  };
   ok.onchange=()=>render(false,true);
   apply.onclick=()=>render(true);
   $('designClose').onclick=()=>dialog.close();

@@ -62,7 +62,7 @@ const {pathToFileURL}=require('node:url');
   assert(!blank.axis&&!blank.sleeve&&!blank.level&&!blank.volume&&!negative);
   assert(hint.axis>48&&hint.axis<75&&hint.volume&&hint.sleeve&&hint.level>19&&hint.level<30,JSON.stringify(hint));
   await page.locator('#file').setInputFiles({name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(url.split(',')[1],'base64')});
-  await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
+  await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy');
   const posed={prenda:'Campera',visible:true,toma:'puesta',rasgos:'Cierre central, cuello alto, ruedo ajustado, manga amplia.',
    dudas:'Verificar bolsillo y espalda.',manga:'larga',espalda:null,detalles:['Cuello alto','Cierre'],
    proporcion:.61,silueta:[94,97,100],zona:[100,100,600,700],ajustes:{mangaCuerpo:.8,ruedoMedio:.9}};
@@ -111,12 +111,30 @@ const {pathToFileURL}=require('node:url');
     originalCap.every((p,i)=>p.every((v,k)=>delta(v,newCap[i][k])))]
   });
   assert(stats.every(Boolean),JSON.stringify(stats));
-  assert.match(await page.innerText('#designSignals'),/Lectura.*frunce delantero/);
+  assert.equal(await page.isVisible('#designSignals'),false);
+  assert.equal(await page.isVisible('#design-axis'),false);
+  assert.match(await page.textContent('#designSignals'),/Lectura.*frunce delantero/);
+  assert.match(await page.innerText('#designEffect'),/frente se divide en 4 piezas.*manga/);
+  assert.match(await page.innerText('#designBeforeLabel'),/Delantero.*Manga/i);
+  assert.equal(await page.locator('#designBefore path').count(),2);
+  assert(await page.evaluate(()=>{
+   const before=$('designBefore').getScreenCTM(),after=$('designPreview').getScreenCTM();
+   return before.a===after.a&&before.d===after.d&&$('designApply').getBoundingClientRect().bottom<=innerHeight
+  }));
   assert.equal(await page.locator('#designPreview path').count(),5,await page.innerText('#designNotes'));
   assert(await page.isDisabled('#designApply'));
+  await click('design-cut');
+  assert(!await page.isChecked('#design-front'));
+  assert.equal(await page.locator('#designBefore path').count(),1);
+  await click('design-front');
+  assert(await page.isChecked('#design-cut'));
   await click('designConfirm');
+  await page.click('#designTune summary');
   await page.fill('#design-axis','96');
   assert(await page.isDisabled('#designApply'));
+  assert(await page.isDisabled('#designConfirm'));
+  assert.match(await page.innerText('#designEffect'),/frunce delantero/);
+  assert.equal(await page.locator('#designBefore path').count(),0);
   assert.equal(await page.locator('#designPreview path').count(),0);
   await click('designClose');assert.equal(await state(),initial);
   assert.equal(await page.locator('#designCuff,#designAdd').count(),0);
@@ -173,14 +191,20 @@ const {pathToFileURL}=require('node:url');
   await page.setViewportSize({width:1366,height:850});
   await click('design-front');await click('design-arm');
   assert.equal(await page.locator('#designPreview path').count(),2);
-  await click('design-cut');await click('design-arm');
+  await click('design-cut');
+  assert.match(await page.innerText('#designEffect'),/Elegí un cambio/);
+  assert(!await page.isVisible('#designCompare'));
+  await click('design-arm');
+  await page.click('#designTune summary');
   await page.fill('#design-sleeve','0');await page.fill('#design-volume','25');
   assert.equal(await page.locator('#designPreview path').count(),1);
+  assert.match(await page.innerText('#designEffect'),/ensancha un 25 %/);
+  await page.click('#designDetails summary');
   assert.match(await page.innerText('#designNotes'),/Boca 265 mm para 212 mm/);
   await click('designConfirm');
   await page.evaluate(()=>{materialRevision++});
   await click('designApply');
-  assert.match(await page.innerText('#designNotes'),/Cambió la base/);
+  assert.match(await page.innerText('#designEffect'),/Cambió la base/);
   assert.equal(await state(),initial);
   await click('designClose');await click('designOpen');
   await click('designConfirm');await click('designApply');
@@ -200,9 +224,12 @@ const {pathToFileURL}=require('node:url');
   // otro paño. Las demás piezas y la fuente se deben mantener.
   await click('designOpen');
   const select=(id,value)=>page.selectOption('#'+id,value);
-  await select('designMode','panel');await select('designTarget','Detalle 2');
+  assert(!await page.isVisible('#designMode'));
+  assert.equal(await page.inputValue('#designMode'),'panel');
+  await select('designTarget','Detalle 2');
   await select('designAction','gather');await select('designDirection','vertical');
   await page.fill('#designPosition','45');await page.fill('#designExtra','30');
+  assert.match(await page.innerText('#designEffect'),/derecha lleva un 30 %/);
   const values=await page.evaluate(()=>{
    const p=currentShapes().find(p=>p.name==='Detalle 2'),b=box(points(p.nodes));
    const visible=[...$('designPreview').children].map(path=>path.getBBox());
@@ -218,8 +245,10 @@ const {pathToFileURL}=require('node:url');
   assert.deepEqual(JSON.parse(second).pieceSet.added.map(p=>p.id),[1,3,4,5,6,7]);
   await click('undo');assert.equal(await state(),saved);
   await click('redo');assert.equal(await state(),second);
-  await click('designOpen');await select('designMode','panel');await select('designAction','flare');
+  await click('designOpen');await select('designAction','flare');
   await select('designTarget','Detalle 7');await select('designDirection','horizontal');
+  assert(!await page.isVisible('#designPosition'));
+  assert.match(await page.innerText('#designEffect'),/ancho aumenta poco a poco/);
   await click('designConfirm');await click('designApply');
   const third=await state(),drawing=await vector();
   assert.equal(JSON.parse(third).pieceSet.added.at(-1).id,8);
@@ -259,7 +288,7 @@ const {pathToFileURL}=require('node:url');
    return canvas.toDataURL()
   });
   await page.locator('#file').setInputFiles({name:'falda.png',mimeType:'image/png',buffer:Buffer.from(skirt.split(',')[1],'base64')});
-  await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
+  await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy');
   await page.locator('#answer').fill(JSON.stringify({prenda:'Falda',visible:true,
    rasgos:'Falda con recorte horizontal y frunces en el delantero.',dudas:'Espalda oculta.',espalda:null,
    detalles:[],proporcion:.92,silueta:[62,80,100],ajustes:{ruedoMedio:null}}));

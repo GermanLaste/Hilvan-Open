@@ -30,7 +30,7 @@ const {pathToFileURL}=require('node:url');
     return c.toDataURL().split(',')[1]
    },blank);
    await page.setInputFiles('#file',{name:'taller-privado.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')});
-   await page.waitForSelector('#photoIntro #manualJacket');
+   await click('morePhoto');await page.waitForSelector('#photoIntro #manualJacket');
    await page.evaluate(()=>$('picture').decode())
   };
   const direct=async()=>{

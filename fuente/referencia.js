@@ -13,7 +13,7 @@ const referenceMarks=(()=>{
  function simpleTrace(on){
   if(on){
    $('markShow').checked=true;
-   if(![...shortcuts].some(b=>b.dataset.mark===mode.value))mode.value='trace'
+   if(!['trace','move','erase'].includes(mode.value))mode.value='trace'
   }
   tools.classList.toggle('quickTrace',on);
   $('traceOptions').setAttribute('aria-expanded',String(!on));
@@ -33,7 +33,7 @@ const referenceMarks=(()=>{
  }
  $('traceBack').onclick=()=>{
   if(drag||gesture||proposal||practice||params)return;
-  backToPhoto();$('startTrace').focus()
+  backToPhoto();$('identifyPhoto').click()
  };
  $('draftJacket').onclick=()=>{
   if(drag||gesture||practice||!samMask.direct||!localVision.available())return;
@@ -158,7 +158,7 @@ const referenceMarks=(()=>{
   save(proposal[0].result||marks.concat(proposal));mode.focus()
  };
  // Una ancla por gesto. El tirador arrastrado define la tangente simétrica.
- function contours(list,w,h){
+ function contours(list,w,h,finish=false){
   const result=[];let nodes=[];
   for(const m of list)if(m.kind==='trace'){
    const p=[w*m.a[0],h*m.a[1]],handle=[w*m.b[0],h*m.b[1]];
@@ -166,7 +166,8 @@ const referenceMarks=(()=>{
    nodes.push({p,handle,incoming,mark:m});
    if(m.close){result.push({nodes,closed:true});nodes=[]}
   }
-  if(nodes.length)result.push({nodes,closed:false});
+  // Cerrar al abrir la copia conserva intactos los puntos si falla la validación.
+  if(nodes.length)result.push({nodes,closed:finish&&nodes.length>=3});
   for(const part of result)part.nodes.forEach((a,i,ns)=>{
    const b=next(ns,i);
    if(!part.closed&&b===ns[0])return;
@@ -317,13 +318,17 @@ const referenceMarks=(()=>{
   const candidate=kind==='divide'?proposal[0].result:kind==='trace'?list.concat(proposal):list;
   const empty=!candidate.some(m=>m.kind==='trace');
   panel.hidden=!!params||empty&&(practice||!tools.classList.contains('quickTrace'))||!$('markShow').checked;
+  const actions=$('draftActions'),button=$('traceOpen');
+  const target=panel.hidden?$('traceTools'):actions;
+  if(button.parentElement!==target)target.append(button);
+  $('traceWarning').hidden=!panel.hidden;
   if(panel.hidden)return practiceHint();
   const canvas=$('draftCanvas');
   $('draftIntro').hidden=!empty;
   canvas.hidden=$('draftSummary').hidden=empty;
   if(empty){
-   $('draftTitle').textContent='Dibujá el contorno';
-   $('draftNext').textContent='Si querés un molde para una prenda puesta, volvé a la foto y elegí un molde parecido.';
+   $('draftTitle').textContent='Dibujá una pieza';
+   $('draftNext').textContent='';
    return
   }
   canvas.width=w;canvas.height=h;
@@ -344,10 +349,12 @@ const referenceMarks=(()=>{
   const count=parts.reduce((s,p)=>s+p.nodes.length,0);
   $('draftTitle').textContent=kind==='trace'?'Silueta propuesta':kind==='divide'?'Propuesta de recorte':'Vista previa del calco';
   $('draftSummary').textContent=parts.length+(parts.length===1?' contorno':' contornos')+' · '+count+(count===1?' punto':' puntos');
+  const remaining=3-parts.at(-1).nodes.length;
   $('draftNext').textContent=kind==='trace'?'Revisá la línea sobre la imagen. Si coincide, elegí Usar como calco.':
    kind==='divide'?'Revisá los dos lados de la nueva unión antes de separar los paños.':
-   parts.some(part=>!part.closed)?'Para terminar el dibujo, tocá Cerrar pieza cuando tenga al menos tres puntos.':
-   calibration().error||'Podés mover los puntos sobre la imagen o elegir Abrir calco editable.'
+   remaining>0?'Agregá '+(remaining===1?'un punto más':'dos puntos más')+' para poder cerrar la pieza.':
+   !hasMeasure()?'Podés editar y guardar sin escala. Para exportar, marcá una distancia conocida con Medir.':
+   calibration().error||'Abrir calco editable conserva tu medida. Revisá la escala y los márgenes antes de cortar.'
  }
  function sync(){if(open&&$('markOverlay').checked)paint()}
  function paint(){
@@ -423,13 +430,16 @@ const referenceMarks=(()=>{
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
   $('traceTools').hidden=!!proposal||!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
   $('traceJacket').hidden=practice||!samMask.direct||!localVision.available();
-  $('traceBack').hidden=!!proposal||practice||!!params||!tools.classList.contains('quickTrace');
-  $('traceOpen').hidden=!last&&tools.classList.contains('quickTrace');
+  $('traceBack').hidden=!!proposal||practice||!!params;
+  $('traceOpen').hidden=!!proposal||!last||last.nodes.length<3;
+  $('traceOpen').textContent=last&&!last.closed?'Cerrar y editar':hasMeasure()?'Abrir calco editable':'Editar sin escala';
   showDistances();
   draft(list,w,h);
   $('traceGuideRow').hidden=!marks.some(m=>Object.hasOwn(guideLayers,m.kind));
   if($('traceGuideRow').hidden)$('traceGuides').checked=false;
+  const quick=tools.classList.contains('quickTrace');
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
+  $('traceClose').textContent=quick?'Dibujar otra pieza':'Cerrar pieza';
   $('traceSmooth').disabled=!last||last.nodes.length<3||last.nodes.some(n=>n.mark.join);
   $('traceMirror').disabled=!last?.closed;
   $('traceOpen').disabled=!!proposal;
@@ -441,6 +451,11 @@ const referenceMarks=(()=>{
    $('markHint').textContent=lines?'Líneas por revisar · '+proposal.length+'. Pueden ser sombras, pliegues o estampas. No se asumen costuras.':
     'Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. '+
      (calibration().factor?'Con referencia de escala. Sin márgenes.':'Sin escala ni márgenes.');
+   return
+  }
+  if(quick){
+   $('markHint').textContent=mode.value==='trace'?'Hacé clic para marcar un punto. Arrastrá para dibujar una curva.':
+    mode.value==='move'?'Arrastrá el punto que quieras mover.':'Hacé clic en el punto que quieras borrar.';
    return
   }
   $('markHint').textContent=(show?hints[mode.value]:'Activá Ver marcas para editar.')+' '+marks.length+(marks.length===1?' marca':' marcas')+' de sesión.'+
@@ -581,10 +596,14 @@ const referenceMarks=(()=>{
    return {...m,b:plus(m.a,d.map(v=>v/6)),incoming:undefined}
   }))
  }
- $('traceClose').onclick=()=>editLast('close');
+ $('traceClose').onclick=()=>{
+  if(tools.classList.contains('quickTrace'))mode.value='trace';
+  editLast('close')
+ };
  $('traceSmooth').onclick=()=>editLast('smooth');
  $('traceMirror').onclick=()=>editLast('mirror');
  const measureFields={scale:['traceLength'],checkScale:['traceCheck','traceTolerance']};
+ function hasMeasure(){return marks.some(m=>Object.hasOwn(measureFields,m.kind))}
  function calibration(){
   const w=image.naturalWidth,h=image.naturalHeight;
   const scale=marks.find(m=>m.kind==='scale'),check=marks.find(m=>m.kind==='checkScale');
@@ -648,7 +667,7 @@ const referenceMarks=(()=>{
    shapes.push({group:owners[0]+1,layer,closed:false,nodes:[{p:a},{p:b}]})
   }
  }
- // El lector normaliza las coordenadas del DXF. Comparar en mm, con un
+ // El lector normaliza las coordenadas del DXF. Comparar en mm o píxeles, con un
  // origen común para todas las piezas, antes de reemplazar la mesa.
  function verifyTrace(parts,factor,model,edits){
   const origin=parts[0].nodes[0].p,target=model.parts[0].nodes[0].p;
@@ -667,11 +686,10 @@ const referenceMarks=(()=>{
  $('traceOpen').onclick=()=>{
   try{
    const w=image.naturalWidth,h=image.naturalHeight;
-   const parts=contours(marks,w,h);
+   const parts=contours(marks,w,h,true);
    if(!parts.length||parts.some(p=>p.nodes.length<3))throw Error('Marcá al menos tres puntos en cada pieza antes de cerrarla.');
-   const openPiece=parts.findIndex(p=>!p.closed);
-   if(openPiece>=0)throw Error('La pieza '+(openPiece+1)+' sigue abierta. Tocá Cerrar pieza para unir el último punto con el primero.');
-   const {factor,error}=calibration();
+   const measured=hasMeasure(),unit=measured?'mm':'unitless';
+   const {factor,error}=measured?calibration():{factor:1};
    if(error)throw Error(error);
    parts.forEach(({nodes},i)=>{
     const {info,cross}=reviewGeometry(nodes,factor);
@@ -681,11 +699,11 @@ const referenceMarks=(()=>{
    // El DXF guarda anclas. Los tiradores se reconstruyen con operaciones nativas.
    const shapes=parts.map(({nodes},i)=>({label:'Calco '+(i+1),group:i+1,layer:'1',closed:true,nodes:nodes.map(({p})=>({p}))}));
    addGuides(shapes,parts,w,h,factor);
-   const source={name:'Calco de referencia.dxf',text:drawDxf(shapes,factor)};
-   checkGuide(source.text,shapes,factor,'mm');
+   const source={name:'Calco de referencia.dxf',text:drawDxf(shapes,factor,unit)};
+   checkGuide(source.text,shapes,factor,unit);
    const parsed=preparePattern(source),edits={};
    // El lector intercala las guías después del contorno de su grupo.
-   const model={scale:parsed.scale,parts:parsed.parts.filter(p=>p.closed)};
+   const model={scale:measured?parsed.scale:parsed.sourcePerUnit,parts:parsed.parts.filter(p=>p.closed)};
    if(model.parts.length!==parts.length||parsed.parts.length!==shapes.length)
     throw Error('Al leer el calco cambió la cantidad de piezas o guías.');
    parts.forEach(({nodes},i)=>{
@@ -700,11 +718,17 @@ const referenceMarks=(()=>{
    });
    verifyTrace(parts,factor,model,edits);
    const book=tracePairs(parts,model);
-   const saved={format:'HilvanDXF1',mm:model.scale,ops:edits,photo:currentPhoto,walkBook:book,walks:book.at(-1)?.edges};
+   const saved={format:'HilvanDXF1',mm:parsed.scale,ops:edits,photo:currentPhoto,walkBook:book,walks:book.at(-1)?.edges};
    if(openPattern(source,'',saved,currentPhoto)){
-    toggle(false);setPhotoFocus(false);markEdited();message('Calco editable. Verificá la escala y los contornos antes de adaptar.')
+    toggle(false);setPhotoFocus(false);markEdited();
+    if(!book.length)setTool('point');
+    message(measured?'Calco editable. Verificá la escala y los contornos antes de adaptar.':
+     'Arrastrá los puntos para cambiar la forma. Para exportar, indicá una medida real con Medir.')
    }
-  }catch(e){$('markHint').textContent=e.message}
+  }catch(e){
+   $('markHint').textContent=e.message;
+   if(!$('traceDraft').hidden)$('draftNext').textContent=e.message
+  }
  };
  $('markPhoto').onclick=()=>{if(!open)simpleTrace(false);toggle(!open)};
  mode.onchange=()=>{keyboardStart=proposal=cutTrial=null;paint()};

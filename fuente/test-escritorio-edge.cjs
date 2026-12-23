@@ -26,17 +26,43 @@ const {pathToFileURL}=require('node:url');
   const key=k=>page.keyboard.press(k);
   const focused=()=>page.evaluate(()=>document.activeElement.id);
   const state=()=>page.evaluate(()=>JSON.stringify(saveState()));
+  await page.setViewportSize({width:1366,height:768});
+  for(const auto of [true,false]){
+   await page.goto(url);await photo('paste');
+   assert(await page.isHidden('#backPhoto'));assert(await page.isHidden('#startTrace'));
+   await key('Enter');assert(await page.isHidden('#morePhoto'));
+   assert.equal(await page.locator('#dialog input[type=checkbox]:visible').count(),0);
+   if(!auto){
+    await page.click('#photoClue summary');await page.selectOption('#garment',{label:'Bermuda'})
+   }
+   const prompt=await page.inputValue('#prompt');
+   assert(prompt.includes('Bermuda amplia')&&prompt.includes('"legWidth"'));
+   const reading={prenda:'Bermuda',visible:true,toma:'plana',rasgos:'Pierna ancha',dudas:null};
+   const base='Bermuda amplia',cambios={legWidth:3};
+   if(auto){
+    await page.fill('#answer',JSON.stringify({...reading,catalogo:{base,cambios:{legWidth:11}}}));
+    assert(await page.isDisabled('#apply'));assert(await page.innerText('#error'))
+   }
+   await page.fill('#answer',JSON.stringify({...reading,...(auto?{catalogo:{base,cambios}}:{base,ajustes:cambios})}));
+   if(auto)await page.selectOption('#visualBase',{label:base});
+   const card=page.locator('#matches .recommended');
+   assert.match(await card.innerText(),/Ancho de pierna.*\+3/);
+   await card.click();
+   assert(await page.evaluate(()=>params.tuning.legWidth===3&&!!currentPhoto));
+   await click('undo');assert(await page.evaluate(()=>!params.tuning.legWidth));
+   await click('redo');assert(await page.evaluate(()=>params.tuning.legWidth===3))
+  }
   // 1093 y 911 simulan el espacio de 1366 × 768 al 125 % y 150 %.
   for(const [width,height,kind] of [[1280,720,'paste'],[1024,768,'drop'],[1366,768,'file'],[1093,614,'drop'],[911,512,'paste'],[390,844,'paste']]){
    await page.setViewportSize({width,height});await page.goto(url);
    await page.evaluate(large=>applyTextSize(large),width===1366);
    await photo(kind);
    await page.waitForSelector('#photoIntro #manualPhoto');
-   assert.equal(await focused(),'manualPhoto');
+   assert.equal(await focused(),'identifyPhoto');
    for(const id of ['copy','answer','sewReview','photoInstall','scanJacket'])assert(!await page.isVisible('#'+id));
    await capture('foto-'+width);
-   await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
-   assert(await page.evaluate(()=>$('prompt').value===garmentPrompt(autoTarget,'',false)));
+   await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy');
+   assert(await page.evaluate(()=>$('prompt').value===garmentPrompt(autoTarget,'',true)));
    for(const id of ['copy','answer']){
     assert(await page.evaluate(id=>{
      const r=$(id).getBoundingClientRect();
@@ -45,7 +71,7 @@ const {pathToFileURL}=require('node:url');
    }
    assert.equal(await page.isVisible('#pasteNotice'),kind==='paste');
    if(width===1093||width===911){
-    await click('morePhoto');assert.equal(await focused(),'manualPhoto');
+    await click('backPhoto');assert.equal(await focused(),'identifyPhoto');
     await page.locator('#manualPhoto').press('Enter');
     assert.equal(await focused(),'pickGarment');
     assert(!await page.isVisible('#dialog'));
@@ -76,7 +102,7 @@ const {pathToFileURL}=require('node:url');
   }
   for(const width of [390,1366]){
    await page.setViewportSize({width,height:820});await page.goto(url);
-   await photo('paste');await click('startTrace');
+   await photo('paste');await click('morePhoto');await click('startTrace');
    const layer=page.locator('#photoLayer'),tool=name=>page.locator('#traceShortcuts [data-mark="'+name+'"]');
    assert.equal(await tool('trace').getAttribute('aria-pressed'),'true');
    assert(await page.isVisible('#draftIntro'));assert(await page.isHidden('#traceOpen'));
@@ -87,11 +113,13 @@ const {pathToFileURL}=require('node:url');
    const {width:w,height:h}=await layer.boundingBox();
    for(const [x,y] of [[.2,.2],[.8,.2],[.5,.7],[.2,.2]])await layer.click({position:{x:x*w,y:y*h}});
    assert(await page.isEnabled('#traceMirror'));
-   await click('traceBack');assert(await page.isVisible('#manualPhoto'));
+   await click('traceBack');assert(await page.isVisible('#answer'));await click('backPhoto');
    await click('startTrace');assert(await page.isEnabled('#traceMirror'));
    assert(await page.isHidden('#draftIntro'));assert(await page.isVisible('#traceOpen'));
    await click('markUndo');assert(await page.isEnabled('#traceClose'));
    await click('markRedo');assert(await page.isEnabled('#traceMirror'));
+   assert(await tool('insert').isHidden());
+   await click('traceOptions');
    for(const name of ['move','erase','insert','scale','pan']){
     await tool(name).click();assert.equal(await page.inputValue('#markMode'),name)
    }
@@ -99,6 +127,7 @@ const {pathToFileURL}=require('node:url');
   }
   await page.setViewportSize({width:1366,height:820});await page.goto(url);
   await click('homeGuide');await click('guideClose');await click('homeJacket');
+  assert(await page.isHidden('#simplePieces'));assert(await page.isVisible('#partsList'));
   const initial=await state();
   await click('reviewOpen');await capture('informe');
   assert(await page.evaluate(()=>$('reviewDialog').dataset.view==='full'&&$('reviewRows').getBoundingClientRect().y<innerHeight));

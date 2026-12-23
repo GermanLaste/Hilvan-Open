@@ -26,7 +26,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
     c.getContext('2d').fillRect(80,64,240,192);return c.toDataURL().split(',')[1]
    });
    await loc('file').setInputFiles({name:'privada.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-   await loc('manualJacket').waitFor();await page.evaluate(()=>$('picture').decode());
+   await click('morePhoto');await loc('manualJacket').waitFor();await page.evaluate(()=>$('picture').decode());
    assert(await loc('scanJacket').isHidden());
    await page.evaluate(()=>$('scanJacket').click());assert(await loc('localJacketResult').isHidden());
    await click('manualJacket');await page.locator('#samPanel summary').click();
@@ -79,7 +79,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
     document.body.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true}))
    },width);
    await page.waitForFunction(w=>$('picture').naturalWidth===w&&!$('pasteNotice').hidden,width);
-   await page.evaluate(()=>{photoScan={worn:true,rect:[.3,.3,.4,.4]}})
+   await click('morePhoto');await page.evaluate(()=>{photoScan={worn:true,rect:[.3,.3,.4,.4]}})
   };
   const send=async n=>{await click('scanJacket');await page.waitForFunction(count=>sent.length===count,n)};
   await paste(320);assert.equal(await page.evaluate(()=>sent.length),0);
@@ -88,16 +88,17 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
   for(const [x,y] of [[.2,.2],[.5,.2],[.5,.5],[.2,.2],[.6,.6],[.8,.6],[.8,.8]]){
    await layer.click({position:{x:x*w,y:y*h}})
   }
-  await click('traceOpen');assert.match(await loc('markHint').innerText(),/pieza 2.*Cerrar pieza/);
+  assert.equal(await loc('traceOpen').innerText(),'Cerrar y editar');
   const summary=await loc('draftSummary').textContent();
   assert.match(summary,/2 contornos · 6 puntos/);
+  assert(await loc('draftJacket').isHidden());await click('traceOptions');
   await click('draftJacket');await page.waitForFunction(()=>sent.length===1);
   assert.equal(await loc('scanJacket').getAttribute('aria-busy'),'true');
   await click('scanJacket');await page.evaluate(()=>reply(0));
   assert(await loc('localJacketResult').isHidden());
   await click('startTrace');assert.equal(await loc('draftSummary').textContent(),summary);
   assert(await loc('traceClose').isEnabled());assert(await loc('markUndo').isEnabled());
-  await click('draftJacket');await page.waitForFunction(()=>sent.length===2);
+  await click('traceOptions');await click('draftJacket');await page.waitForFunction(()=>sent.length===2);
   await paste(330);await page.evaluate(()=>reply(1));
   assert(await loc('localJacketResult').isHidden());
   await send(3);

@@ -20,7 +20,7 @@
    status.textContent=original+' Requiere sesión en OpenAI.'
   }
   reset();
-  for(const field of photo?['garment','garmentDetail','lotPrompt']:['aiTask']){
+  for(const field of photo?['garment','garmentDetail']:['aiTask']){
    id(field).addEventListener('input',reset)
   }
   if(photo)new MutationObserver(reset).observe(picture,{attributes:true,attributeFilter:['src']});

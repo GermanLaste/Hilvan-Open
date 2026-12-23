@@ -9,7 +9,7 @@ Para practicar con capturas de la mesa, abrí [De la foto al molde](recorrido.ht
 Si es tu primera vez, **Empezar con una foto** te permite usar una imagen de referencia. También podés pegarla con **Ctrl + V**. Elegí según lo que quieras hacer.
 
 - **Elegir un molde** abre el catálogo para buscar una prenda parecida. Seleccioná el tipo de prenda y tocá una tarjeta. Probá **Boceto** para ver cómo quedaría armada.
-- **Calcar foto** te permite dibujar sobre la imagen. Una prenda puesta cambia de forma con la postura. Para ese caso, empezá con un molde del catálogo.
+- **Otras herramientas → Dibujar una pieza sobre la foto** te permite dibujar sobre la imagen. Una prenda puesta cambia de forma con la postura. Para ese caso, empezá con un molde del catálogo.
 - **Analizar campera con SAM 2** aparece en la ventana de Windows con el complemento. Revisá el borde y los detalles, tocá **Comparar bases** y elegí la más parecida.
 - **Más opciones** reúne la consulta a ChatGPT, las predicciones de SewFormer y la apertura de un archivo. Volvé a la pantalla anterior con **Volver a las opciones**.
 
@@ -43,7 +43,7 @@ Para una consulta de pieza, revisá la ficha antes de compartirla. Podés copiar
 
 Usá una carpeta de ensayo, un nombre nuevo y una imagen ficticia. Si Edge inicia una descarga, seguí el procedimiento de Descargas indicado arriba. Para esta comprobación tiene que aparecer el cuadro de Windows.
 
-1. Abrí **Campera raglán con paneles** y agregá la imagen. En **Revisar → Ajustar costuras**, elegí **Boca de manga y puño** y **+5 %**. En la base de ensayo los largos pasan de 220 a 231 mm y de 196 a 205,8 mm. Elegí **Aplicar a la copia** y cerrá la revisión.
+1. Abrí **Campera raglán con paneles** y agregá la imagen. En **Revisar → Ajustar bordes que se cosen juntos**, elegí **Boca de manga y puño** y **+5 %**. En la base de ensayo los largos pasan de 220 a 231 mm y de 196 a 205,8 mm. Elegí **Aplicar a la copia** y cerrá la revisión.
 2. Elegí **Guardar proyecto**. Guardá el JSON en la carpeta de ensayo y esperá el aviso **Edición guardada**.
 3. Usá **Deshacer** para volver a los largos iniciales. Presioná **Ctrl + S** y elegí **Cancelar** en el cuadro de Windows. Hilván debe mostrar **Guardado cancelado · Cambios sin guardar**. El cambio sigue en la mesa y el archivo conserva el ajuste del +5 %.
 4. En esta prueba, usá **Rehacer** para recuperar la edición guardada. Cerrá el navegador, volvé a abrir Hilván y buscá el JSON con **Abrir molde o edición**. Comprobá que aparezca **Reabierta · HilvanDXF1**, con los ocho dibujos, la referencia y el ajuste guardado.
@@ -151,16 +151,16 @@ El control aparece cuando Hilván reconoce los bordes de unión del trazado orig
 
 ### Revisión en la mesa B
 
-**Revisar molde** y **Revisar todo el molde** abren el informe centrado. El resumen y los resultados aparecen antes que las herramientas. **Revisar → Ajustar costuras** abre directamente la unión. Los recortes de delantero y manga conservan el inspector lateral para comparar con el dibujo.
+**Revisar molde** y **Revisar todo el molde** abren el informe centrado. El resumen y los resultados aparecen antes que las herramientas. **Revisar → Ajustar bordes que se cosen juntos** abre directamente la unión. Los recortes de delantero y manga conservan el inspector lateral para comparar con el dibujo.
 
-La comparación aparece debajo de la unión y el porcentaje. Desplazate en el mismo diálogo para leer los sentidos por número de punto, las marcas, las piezas que cambian y las que quedan fijas. El punteado corto identifica la base, los guiones la copia actual y la línea continua la propuesta. B/A es la relación de largos. En el par manual se toma de la copia. Con una vía en cada recorrido, revisá los tramos aunque la diferencia total sea cero. La revisión expresa A − B en milímetros. El panel **Uniones** indica B − A en la unidad elegida.
+Elegí los bordes y usá **Acortar** o **Alargar**. Compará los largos antes y después sin cambiar todavía el molde. Desplazate en el mismo diálogo para leer los sentidos por número de punto, las marcas, las piezas que cambian y las que quedan fijas. El punteado corto identifica la base, los guiones la copia actual y la línea continua la propuesta. B/A es la relación de largos. En el par manual se toma de la copia. Con una vía en cada recorrido, revisá los tramos aunque la diferencia total sea cero. La revisión expresa A − B en milímetros. El panel **Uniones** indica B − A en la unidad elegida.
 
 **Aplicar a la copia** confirma el conjunto. **Descartar** permite seguir revisando y habilita los demás ajustes. **Cerrar** o Esc sale sin aplicar. Si cambia la selección, el objetivo o la edición, revisá la causa y volvé a calcular. Sin escala, calibrá primero con **Medir**. Una coincidencia de largos no valida la forma ni el calce.
 
 ### Ejemplo de camisa
 
-1. Abrí **Camisa de vestir**. En **Forma**, probá **Escote, pie y cuello** con 7 %. Abrí **Revisar molde** y desplegá **Ajustar costuras en conjunto**.
-2. También podés entrar por **Revisar → Ajustar costuras**. Elegí **Boca de manga y puño** y tocá **+5 %**. Para otro porcentaje, ingresá un entero entre −10 y 10 y esperá la nueva comparación. También podés presionar **Enter**. La tabla compara el largo actual y el propuesto para cada recorrido. El primer recorrido aumenta un 5 % respecto del actual. El segundo sigue la proporción del molde de origen. Por ejemplo, una boca de 230 mm y un puño de 250 mm pasan a 241,5 y 262,5 mm. El puño conserva el alto. Si cambiaste el escote, se conserva su recorrido.
+1. Abrí **Camisa de vestir**. En **Forma**, probá **Escote, pie y cuello** con 7 %. Abrí **Revisar molde** y desplegá **Ajustar bordes que se cosen juntos**.
+2. También podés entrar por **Revisar → Ajustar bordes que se cosen juntos**. Elegí **Boca de manga y puño** y tocá **+5 %**. Para otro porcentaje, ingresá un entero entre −10 y 10 y esperá la nueva comparación. También podés presionar **Enter**. La tabla compara el largo actual y el propuesto para cada recorrido. El primer recorrido aumenta un 5 % respecto del actual. El segundo sigue la proporción del molde de origen. Por ejemplo, una boca de 230 mm y un puño de 250 mm pasan a 241,5 y 262,5 mm. El puño conserva el alto. Si cambiaste el escote, se conserva su recorrido.
 3. Compará el dibujo actual en rosa con la propuesta en verde. También pueden cambiar otras piezas conectadas. Revisá todas las que aparecen. **Aplicar a la copia** registra el conjunto como una sola edición. Usá **Ctrl + Z** para volver atrás.
 4. **Guardar proyecto** conserva los desplazamientos de puntos y las barras en el JSON. Después de reabrir, volvé a calcular si modificás la forma. Si elegís 0 %, se mantiene el primer recorrido seleccionado y se intenta recuperar la proporción original de las relaciones conocidas.
 5. Para una unión ausente, marcá los dos bordes con [Uniones](#comparar-bordes-en-un-dxf-o-en-el-catálogo). El selector incorpora **Recorridos A y B** con la proporción actual. Las marcas intermedias requieren revisión propia.
@@ -261,7 +261,7 @@ Este ensayo se ofrece en **Revisar molde** al abrir **Campera raglán con panele
 
    Si la diagonal cruza el propio delantero, puede aparecer **Diagonal cercana**. Hilván mantiene fijo el extremo del cierre. Si ningún punto interior del segmento pedido sirve, prueba el vértice más cercano por el borde del panel, hasta un punto porcentual de altura. Ese límite es experimental. El detalle ampliado muestra la marca pedida en rosa y la propuesta en verde. La distancia por el borde y el desplazamiento vertical se expresan en milímetros. Para descargar, elegí **Sí, usar la diagonal ajustada en la copia**. Si el vértice tampoco sirve, se conserva el bloqueo.
 
-4. **Corregir sin recortar** modifica la copia abierta y permite deshacer. Si cambiaste un punto interior del borde curvo en una sola de las piezas, Hilván puede trasladar ese desplazamiento a la otra. El límite de esta corrección manual es de 12 mm por punto. Si aplicaste una de las once uniones de **Ajustar costuras**, Hilván usa la posición actual del cierre y mide el recorrido desde la parte superior del delantero hasta la marca. Traslada esa distancia al panel y hace lo mismo en cada costado de la espalda. Las piezas pueden tener vértices distribuidos de forma diferente. Si los largos no coinciden o hay cruces, se bloquea la operación. El límite de 12 mm corresponde al cálculo y no determina la tolerancia del taller.
+4. **Corregir sin recortar** modifica la copia abierta y permite deshacer. Si cambiaste un punto interior del borde curvo en una sola de las piezas, Hilván puede trasladar ese desplazamiento a la otra. El límite de esta corrección manual es de 12 mm por punto. Si aplicaste una de las once uniones de **Ajustar bordes que se cosen juntos**, Hilván usa la posición actual del cierre y mide el recorrido desde la parte superior del delantero hasta la marca. Traslada esa distancia al panel y hace lo mismo en cada costado de la espalda. Las piezas pueden tener vértices distribuidos de forma diferente. Si los largos no coinciden o hay cruces, se bloquea la operación. El límite de 12 mm corresponde al cálculo y no determina la tolerancia del taller.
 5. **Abrir copia** muestra el resultado directamente en la mesa. **Descargar copia con recorte** genera directamente un JSON independiente con el ajuste propuesto y las piezas separadas. Podés abrirlo desde **Archivo → Abrir molde o edición**. Quedan marcados los dos bordes nuevos del delantero en **Uniones**. La nueva copia se edita por puntos y no lleva la foto, las barras de catálogo, los objetivos ni el historial del proyecto de origen. En **Mis pares** se mantienen los pares nombrados cuyos dos recorridos se pueden identificar íntegramente, con su sentido y punto intermedio. El aviso de la propuesta indica cuántos se trasladan y nombra los que quedan pendientes. Un par que atraviese la división queda editable en el proyecto de origen y puede figurar en el informe de tramos de la copia. Guardá ese proyecto por separado.
 
 6. En la copia, entrá a **Revisar molde → Costuras**. Hay nueve comparaciones si dividiste solo el delantero y doce si también dividiste el panel. En **Recorte nuevo · panel**, tocá **Ver bordes**. Cada color señala un borde que se vuelve a unir. El aviso por tramo te permite detectar una marca corrida aunque coincidan los largos totales. **Reemplazar par en Uniones** carga los dos recorridos con sus marcas y su sentido. Si no se puede confirmar la correspondencia de la copia, revisá los recorridos a mano.
@@ -284,7 +284,7 @@ Las tarjetas indican qué forma se pudo comprobar en el dibujo y qué falta revi
 
 ## Costuras sugeridas
 
-En la vista previa de **Ajustar costuras en conjunto** buscá **Otras uniones en las piezas que cambian**. Cada fila muestra A y B en mm antes y después. El desvío compara B con A multiplicado por la proporción de diseño. Por ejemplo, si la proporción es 1,1 y A mide 100 mm, un B de 110 mm da desvío cero. Se respetan los factores de repetición. Si la manga cambia por el puño, revisá las otras uniones de esa manga que la base tenga identificadas. Una unión ausente del listado puede requerir control manual.
+En la vista previa de **Ajustar bordes que se cosen juntos** buscá **Otras uniones en las piezas que cambian**. Cada fila muestra A y B en mm antes y después. El desvío compara B con A multiplicado por la proporción de diseño. Por ejemplo, si la proporción es 1,1 y A mide 100 mm, un B de 110 mm da desvío cero. Se respetan los factores de repetición. Si la manga cambia por el puño, revisá las otras uniones de esa manga que la base tenga identificadas. Una unión ausente del listado puede requerir control manual.
 
 En los moldes del catálogo, Hilván reconoce la base por su contenido y usa los extremos previstos para ese trazado cuando están disponibles. **De la base** identifica esos pares. **Sugerida** indica que se usaron los nombres y la geometría. En el delantal y el saco sastrero, revisá las uniones a mano. Las tres remeras ajustables tienen comparaciones propias.
 
@@ -350,7 +350,7 @@ La extensión opcional de Hilván ayuda a pasar de la foto a una base editable y
 
 **Si la prenda está puesta**, en movimiento o parcialmente tapada, usá la foto para reconocer la construcción. En la lectura general y la de catálogo, ChatGPT indica el tipo de toma. Si dice «puesta», «parcial» o expresa dudas con `null`, Hilván conserva la forma del molde y muestra qué comprobar. Para comparar proporciones, pedí una foto frontal de la prenda extendida, con el ruedo completo y las mangas estiradas. Usá **Revisar respuesta** si necesitás corregir la lectura. Los centímetros siguen viniendo del molde calibrado.
 
-**Para buscar una base** abrí **Identificar con IA** y elegí **Detectar por la foto** o una prenda. Si hay varias, indicá cuál. Para que el chat reciba los controles y las proporciones de las bases incluidas, marcá **Incluir también los controles del catálogo en la consulta a ChatGPT** cuando esté disponible. La comparación con los moldes del taller se hace en tu computadora.
+**Para buscar una base** abrí **Identificar con IA** y elegí **Detectar por la foto** o una prenda. Si hay varias, indicá cuál. La consigna ya incluye los controles del catálogo público disponibles para esa consulta. La comparación con los moldes del taller se hace en tu computadora.
 
 **Para modificar una pieza** elegí la pieza en Edición o Propuesta. Abrí **Modificar con IA** y especificá la distancia en mm y qué conservar. Por ejemplo, «Alargá 10 mm desde el ruedo sin cambiar el ancho». Si falta escala, usá **Medir** con una referencia conocida.
 
@@ -455,13 +455,13 @@ Elegí **Inicio** o **Fin** bajo el dibujo de un tramo para enfocar ese punto en
 
 **Al volver a ver la prenda**, Hilván intenta reunir los paños del delantero o de la manga para dibujar la costura. El boceto es orientativo. Puede perder esa unión si volvés a dividir un paño, cambiás su contorno o quitás una parte. Verificá siempre las piezas en la mesa.
 
-### Transformar según foto
+### Modificar piezas con la foto
 
 Después de aplicar **Campera · delantero y manga**, tocá **Boceto** para ver el frente armado. La línea horizontal separa la parte superior. Si elegiste la franja fruncida, las dos líneas verticales de cada lado muestran dónde se une una vez recogida la tela. La mesa conserva el largo extra en las piezas. Podés moverlas sin perder la vista. Si falta un paño o cambiaste la forma de su borde, el boceto puede dejar de reconocer la unión.
 
 1. En **Inicio**, tocá **Empezar con una foto** y elegí la imagen frontal de la prenda extendida. Conviene un fondo liso.
 2. Para trabajar localmente, elegí **Elegir un molde**. Tocá una tarjeta o abrí **Catálogo**, buscá una base como **Campera de entrenamiento** y elegila. También podés usar un DXF compatible. Si partís de una lectura externa, la propuesta puede aparecer al elegir la base.
-3. En **Edición**, buscá **Transformar según foto** junto a **Ajustar pieza**, en el panel de referencia. Si estás en **Original**, **Medir** o **Uniones**, volvé a **Edición** y elegí **Puntos**. Comprobá que la foto siga cargada, que la copia tenga escala y que admita cambios de piezas.
+3. En **Edición**, buscá **Modificar piezas con la foto** junto a **Ajustar pieza**, en el panel de referencia. Si estás en **Original**, **Medir** o **Uniones**, volvé a **Edición** y elegí **Puntos**. Comprobá que la foto siga cargada, que la copia tenga escala y que admita cambios de piezas.
 4. Revisá los indicios junto al botón y abrí la propuesta. En un pantalón o short, Hilván busca una posible unión de cintura, pliegues más concentrados cerca de la pretina que en el resto de la tela y cambios de amplitud. Un recorte tentativo puede coincidir con el límite de la pretina. Si sólo hay textura, comprobá si es una estampa. No se deducen medidas físicas de la imagen.
 
 #### Por pieza
@@ -579,7 +579,7 @@ Para recordar dónde se ve una pieza, trazá su encuadre con **Elegir prenda** y
 
 ### Calcar prenda
 
-Pegá una captura con **Ctrl + V** y pulsá **Calcar foto**. En la barra podés alternar entre **Calcar**, **Mover**, **Insertar**, **Borrar**, **Desplazar** y **Escala**. Tocá el primer punto para cerrar una pieza con al menos tres puntos. **Deshacer marca** permite reabrirla. En **Más opciones** encontrás las otras herramientas de dibujo. **Volver a la foto** conserva los puntos hasta que cambies de imagen o cierres la mesa.
+Pegá una captura con **Ctrl + V** y pulsá **Otras herramientas → Dibujar una pieza sobre la foto**. En la barra podés alternar entre **Calcar**, **Mover**, **Insertar**, **Borrar**, **Desplazar** y **Escala**. Tocá el primer punto para cerrar una pieza con al menos tres puntos. **Deshacer marca** permite reabrirla. En **Más opciones** encontrás las otras herramientas de dibujo. **Identificar con IA** conserva los puntos hasta que cambies de imagen o cierres la mesa.
 
 En **Marcar**, el selector agrupa las herramientas de referencia, calco, construcción y edición. Debajo de la herramienta se muestran los controles que corresponden al paso actual. **Teclado y límites del calco** reúne las indicaciones de uso.
 
@@ -601,7 +601,7 @@ En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos re
 8. Después de mover puntos, abrí **Revisar molde**. Con escala y una pieza por grupo, se comprueba cada guía de doblez, pinza o costura interna. Si la guía tiene varios tramos, el informe identifica el primero que sale del contorno, queda sin longitud o puede tocar una curva. Las guías conservan su posición al deformar la pieza. El control no certifica su ubicación de confección.
 
 Al calcar sin una base abierta, la mesa muestra el contorno sin la foto. Compará el dibujo con la referencia mientras movés los puntos. La línea punteada es una propuesta. El calco se convierte en una pieza cuando aceptás los puntos y abrís la copia con una referencia de escala. Cerrá **Marcar** para recuperar el selector de bases sin perder los puntos aceptados.
-7. **Abrir calco editable** crea una edición con los contornos cerrados y sus curvas. Guardá el JSON y verificá las medidas.
+7. **Cerrar y editar** completa el último contorno y abre la edición con sus curvas. Si ya lo cerraste, usá **Editar sin escala** o **Abrir calco editable** según tengas una medida real. Podés editar y guardar sin escala, pero para exportar necesitás calibrar. Guardá el JSON y verificá las medidas.
 
 #### Separar paños
 
@@ -635,7 +635,7 @@ Pegá una foto al inicio y elegí **Elegir un molde**. Con una sola prenda de fr
 
 Si la categoría es dudosa, elegí **Short**, **Bermuda**, **Calza** u otra prenda en el selector central. Para filtrar más opciones usá **Comparar con mi lote**. Si ya estabas editando, cambiar la foto conserva la copia y sus ajustes.
 
-Al pegar, arrastrar o abrir la primera imagen ya podés usar **Copiar consigna**. No se envía nada al cargar la foto. Si estás editando, abrí **Identificar con IA**. Si hay varias prendas parecidas, usá **Dar una pista** para indicar color y ubicación, por ejemplo «la azul del centro». La aclaración forma parte del texto copiado. No escribas datos personales. Usá **Copiar foto**, pegala en ChatGPT, volvé a Hilván y usá **Copiar consigna**. Pegá el texto en el mismo mensaje antes de enviarlo. Compartí únicamente imágenes autorizadas. Para preservar la privacidad podés recortar solo la prenda antes de pegarla.
+Al pegar, arrastrar o abrir la primera imagen, tocá **Identificar con IA** y usá **Copiar consigna**. No se envía nada al cargar la foto. Si estás editando, abrí **Identificar con IA**. Si hay varias prendas parecidas, usá **Dar una pista** para indicar color y ubicación, por ejemplo «la azul del centro». La aclaración forma parte del texto copiado. No escribas datos personales. Usá **Copiar foto**, pegala en ChatGPT, volvé a Hilván y usá **Copiar consigna**. Pegá el texto en el mismo mensaje antes de enviarlo. Compartí únicamente imágenes autorizadas. Para preservar la privacidad podés recortar solo la prenda antes de pegarla.
 
 Si falta el largo de manga de una remera, revisá **Prenda para comparar**. La mesa puede sugerir manga larga por la silueta. Si no alcanza la información, ofrece las dos variantes sin ajustes. Con capucha y cierre, verificá si hay puños y banda de cintura o señales de abrigo como el acolchado. La mesa puede mostrar también una alternativa de la otra categoría. Esa tarjeta abre una copia sin ajustes. Al elegir el tipo a mano, la búsqueda se limita a tu elección.
 
@@ -643,7 +643,7 @@ Si no sabés el nombre de la prenda, elegí **Detectar por la foto**. Al pegar l
 
 Usá **Vincular carpeta de moldes** antes o después de pegar la respuesta. En **Comparación local** revisá las cantidades de la prenda elegida. **Catálogo** incluye las bases de la app, **Carpeta ADS** corresponde al grupo activo y **Guardados** cuenta originales adicionales con un perfil legible. Si aparece **Sin carpeta vinculada en esta pestaña**, volvé a vincularla. En **Elegir de Mis moldes** podés abrir a mano un original sin aplicar la propuesta. La categoría específica de remera corta conserva su lectura para adaptar DXF.
 
-Si elegís una base en **Catálogo incluido**, Hilván vuelve a calcular los ajustes para esa base. Compara la proporción, el perfil del frente, el ruedo y la manga extendida cuando se distinguen. Revisá la propuesta y tocá **Aplicar ajustes de forma**. Si querés que el chat vea además los controles del catálogo, seleccioná primero la prenda y activá **Incluir también los controles del catálogo en la consulta a ChatGPT** antes de copiar la consigna. El modelista define los avíos, la elasticidad, los márgenes, las uniones y el calce.
+Si elegís una base en **Catálogo incluido**, Hilván vuelve a calcular los ajustes para esa base. Compara la proporción, el perfil del frente, el ruedo y la manga extendida cuando se distinguen. Revisá la propuesta y tocá **Aplicar ajustes de forma**. El modelista define los avíos, la elasticidad, los márgenes, las uniones y el calce.
 
 En una copia nueva, compará **Ancho/largo estimado** de la base, la copia y la foto. Son proporciones sin unidad. Hilván prueba las barras en memoria y vuelve a medir el frente. Si ves **Aproximación parcial**, la forma se acercó pero todavía hay una diferencia importante. Podés elegir otra base antes de aplicar. Una manga doblada o una zona oculta no aportan un largo fiable.
 
@@ -692,7 +692,7 @@ La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marc
 
 Si la campera está puesta, usá la foto para elegir una base. El calco reproduce la pose y los pliegues. Reservá **Abrir calco editable** para contornos cerrados con una distancia conocida en el mismo plano.
 
-Con el [complemento opcional](sam2.md), abrí **Abrir Hilvan con SAM 2.cmd**, pegá la foto con **Ctrl+V** y tocá **Analizar campera con SAM 2**. También podés hacerlo desde el calco y volver con **Calcar foto** sin perder los puntos. En el HTML común, elegí **Delimitar campera a mano** y tocá los puntos en orden alrededor de la prenda, sin repetir el primero.
+Con el [complemento opcional](sam2.md), abrí **Abrir Hilvan con SAM 2.cmd**, pegá la foto con **Ctrl+V** y tocá **Otras herramientas → Analizar campera con SAM 2**. También podés hacerlo desde el calco y volver con **Otras herramientas → Dibujar una pieza sobre la foto** sin perder los puntos. En el HTML común, elegí **Delimitar campera a mano** y tocá los puntos en orden alrededor de la prenda, sin repetir el primero.
 
 Revisá el borde visible. Tras **Confirmar contorno**, indicá la manga y marcá únicamente los detalles visibles. Tocá **Comparar bases** y elegí una tarjeta para abrir el molde con sus proporciones originales. Las franjas y los escudos no demuestran cómo se unen las piezas.
 
@@ -704,7 +704,7 @@ Para una toma plana seguí estos pasos.
 4. Pulsá **Comparar bases**. Revisá las diferencias de construcción y de proporción. Si faltan anchos fiables, elegí una tarjeta para abrir la base tal como está. Si hay una propuesta comprobable, revisala antes de aplicarla. En **Ver prenda** podés cambiar las franjas del boceto.
 5. En la [base raglán de cuello bajo](costuras.md#campera-raglán-de-cuello-bajo) ajustá puños, cuello, banda y bolsa, y verificá los recorridos. La foto no da centímetros. Antes del corte hacen falta medidas, revisión del modelista y una muestra.
 
-Si ya tenés una predicción externa, abrí **Ver paneles de SewFormer** en **Identificar la prenda**. El [visor de paneles](sewformer.md) muestra las piezas y permite comparar dos bordes propuestos sin modificar la base.
+Si ya tenés una predicción externa, abrí **Otras herramientas → Ver piezas de un archivo externo (JSON)** después de pegar la foto. El [visor de paneles](sewformer.md) muestra las piezas y permite comparar dos bordes propuestos sin modificar la base.
 
 ## De una foto a una copia editable
 

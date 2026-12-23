@@ -71,7 +71,7 @@ const {pathToFileURL}=require('node:url');
   await page.reload();
   const picture='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK9sAAAAASUVORK5CYII=';
   const init=()=>page.evaluate(src=>{reference(src);toggleReading(true);return $('prompt').value.length},picture);
-  const length=await init();assert(length<2350,'Consigna · '+length);
+  const length=await init();assert(length>2350&&length<60000,'Consigna · '+length);
   const item={tipo:'bolsillo_aplicado',vista:'frente',zona:'pecho',caja:[620,240,840,480],estado:'visible'};
   const reading={prenda:'Remera',visible:true,rasgos:'Remera de frente',manga:'corta',detalles:['Bolsillo'],silueta:[97,100,99],elementos:[item]};
   const answer=async obj=>page.fill('#answer',typeof obj==='string'?obj:JSON.stringify(obj));

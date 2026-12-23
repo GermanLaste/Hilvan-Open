@@ -18,6 +18,13 @@ Consultá los [pendientes y próximos ensayos](docs/pendientes.md) antes de eleg
 
 ## Interfaz y controles desde D102
 
+Antes de dar por terminada una función, recorré la tarea completa en PC como alguien que nunca usó un molde. Buscá también problemas fuera del botón modificado. Corregí los que afecten el recorrido y agregá una regresión para cada falla reproducible.
+
+- Verificá qué se entiende sin ayuda, cuál es el siguiente paso y qué cambia al pulsarlo. Usá una acción principal por paso y mostrale a la persona el resultado antes de pedirle otra decisión.
+- Probá desde un inicio limpio, con una edición abierta, al cancelar, volver, equivocarse, cambiar de foto y deshacer. Comprobá el resultado en el dibujo y al guardar y reabrir. Una vista previa debe ofrecer una salida útil o explicar qué falta.
+- Evitá acciones duplicadas y casillas que siempre conviene dejar activas. Poné los controles de cada pieza junto a ella. Distinguí los cambios del molde de los que afectan solo al dibujo.
+- Revisá en pantalla con teclado y mouse los estados vacíos, el foco, los textos cortados y los errores. Comprobá la experiencia con y sin las herramientas opcionales. Documentá qué probaste realmente y qué quedó simulado.
+
 - [plantilla.html](fuente/plantilla.html) define el orden de carga después de la marca `Fuentes locales`. [compilar.ps1](fuente/compilar.ps1) reutiliza esa lista. Si agregás un módulo, registralo una vez, verificá que Git lo incluya y conservá `inicio.js` al final.
 - [moldes.js](fuente/moldes.js) define `garmentControls`. La mesa, `commandMatches` y `garmentOption` deben coincidir en nombre, clave y posición. Una clave de proyecto guardado puede seguir siendo válida aunque se oculte en una consulta nueva.
 - [interfaz.js](fuente/interfaz.js) controla la navegación por tarea y [revision.js](fuente/revision.js) abre el informe. En [ajuste-costuras.js](fuente/ajuste-costuras.js), `propose` opera sobre copias. Invalidá la propuesta si cambian el porcentaje, la selección o la edición. Conservá Deshacer en un solo paso.

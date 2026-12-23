@@ -110,7 +110,7 @@ async function check(browser,blocked){
   return c.toDataURL().split(',')[1]
  }),'base64')};
  await page.setInputFiles('#file',photo);await page.waitForFunction(()=>currentPhoto&&$('picture').naturalWidth);
- await click('#simplePieces');await page.locator('#partsList button').filter({hasText:'Puño'}).first().click();await click('#fit');
+ if(await page.isVisible('#simplePieces'))await click('#simplePieces');await page.locator('#partsList button').filter({hasText:'Puño'}).first().click();await click('#fit');
  await click('#deskLayout');await click('#photoExpand');await click('#photoMore');
  await key('Control+k');await page.fill('#commandQuery','tema');await key('Enter');
  assert(await E(()=>photoFocus&&photoZoom>1));assert.equal(await theme(),blocked?'dark':'light');

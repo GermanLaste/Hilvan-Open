@@ -1974,7 +1974,7 @@ async function asyncChecks(){
  $('exports').open=false;
  assert.equal(currentPhoto,'');
  assert(await transfer('paste',[photoFile(0)]));
- assert.equal(currentPhoto,photos[0]);assert(!$('editor').hidden);assert(!$('dialog').hidden);assert.equal($('prompt').value,garmentPrompt(autoTarget,'',false));
+ assert.equal(currentPhoto,photos[0]);assert(!$('editor').hidden);assert(!$('dialog').hidden);assert.equal($('prompt').value,garmentPrompt(autoTarget,'',true));
  await chooseFile('load',file);
  assert.equal(saveState().photo,photos[0]);assert(dirty);
  const withPhoto=copy(saveState());
@@ -2072,8 +2072,7 @@ async function asyncChecks(){
   target('Buzo');
   const entries=garmentBases('Buzo'),boxy=entries.find(e=>e.name==='Buzo boxy');
   const prompt=$('prompt').value;
-  assert(!$('lotPrompt').checked&&!$('lotPromptOption').hidden);
-  assert(entries.every(e=>!prompt.includes(e.name))&&!prompt.includes('Grupos:'));
+  assert(entries.every(e=>prompt.includes(e.name))&&prompt.includes('Grupos:'));
   const catalog=garmentPrompt('Buzo','',true);
   assert(entries.every(e=>catalog.split(JSON.stringify(e.name)).length===2));
   const reading={prenda:'Buzo',visible:true,base:'Buzo oversize cuello redondo',
@@ -2081,7 +2080,8 @@ async function asyncChecks(){
   const menu=$('readingBase');
   {
    const observed={prenda:'Buzo',visible:true,rasgos:'Cuerpo amplio',dudas:'Espalda oculta',proporcion:null,detalles:['puño'],manga:null};
-   target(autoTarget);assert(!$('prompt').value.includes('Buzo boxy'));
+   target(autoTarget);assert($('prompt').value.includes('Buzo boxy'));
+   assert($('prompt').value.includes('"chest"')&&$('prompt').value.length<60000);
    assert.equal(chatRequest('photo'),$('prompt').value.split(String.fromCharCode(10)).join(' '));
    assert.throws(()=>reviewChatJSON('photo','{}'));
    reviewChatJSON('photo',JSON.stringify({...observed,prenda:'Sudadera ancha'}));
@@ -2351,7 +2351,7 @@ async function asyncChecks(){
  target('Bermuda');
  $('garmentDetail').value='negra de la izquierda';$('garmentDetail').oninput({target:$('garmentDetail')});
  const instruction=$('prompt').value;
- assert(instruction.includes('negra de la izquierda')&&!instruction.includes('Bermuda amplia'));
+ assert(instruction.includes('negra de la izquierda')&&instruction.includes('Bermuda amplia'));
  assert(!/remera|hombro|sleeve|shoulder|data:image/i.test(instruction));
  assert($('photoChoices').hidden&&$('reuseReading').hidden);
  const analysis={prenda:'Bermuda',visible:true,base:'Bermuda amplia',rasgos:'Pierna ancha',dudas:'Cintura oculta'};
@@ -2359,16 +2359,13 @@ async function asyncChecks(){
   answer(invalid);assert($('apply').disabled);assert(!pattern)
  }
  answer(analysis);assert(!$('apply').disabled);assert(!pattern);
- assert(!$('lotPromptOption').hidden&&instruction.includes('"proporcion"'));
- $('lotPrompt').checked=true;$('lotPrompt').onchange();
+ assert(instruction.includes('"proporcion"'));
  assert($('prompt').value.includes('Bermuda amplia')&&$('prompt').value.includes('"legWidth"'));
  assert.equal($('answer').value,JSON.stringify(analysis));assert(!$('apply').disabled);
- $('lotPrompt').checked=false;$('lotPrompt').onchange();
  assert.equal($('prompt').value,instruction);
  $('garmentDetail').value='azul';$('garmentDetail').oninput({target:$('garmentDetail')});
  assert($('apply').disabled);assert.equal($('answer').value,'');
  target(teeTarget);assert($('prompt').value.includes('shoulder'));answer(samples[1]);assert(!$('apply').disabled);
- assert($('lotPromptOption').hidden);
  target('Bermuda');assert($('apply').disabled);assert.equal($('answer').value,'');
  answer(analysis);$('apply').onclick();assert(pattern.source.name.startsWith('Bermuda amplia'));
  assert(pattern.pieceMode&&!$('pieceSizing').hidden);
@@ -2415,7 +2412,7 @@ async function asyncChecks(){
  }
  await transfer('paste',[photoFile(0)]);assert.equal($('garmentDetail').value,'');assert(!$('answer').value);
  target('Short');
- assert(!$('prompt').value.includes('Short doble con calza')&&!$('prompt').value.includes('Calza interna visible'));
+ assert($('prompt').value.includes('Short doble con calza')&&$('prompt').value.includes('Calza interna visible'));
  assert(!$('prompt').value.includes('Bermuda de básquet'));
  answer({prenda:'Short',visible:true,base:'Short doble con calza',rasgos:'Asoma otra capa.',dudas:'Bolsillo oculto'});
  assert($('summary').textContent.includes('En el molde')&&$('summary').textContent.includes('En la foto'));
@@ -2426,7 +2423,7 @@ async function asyncChecks(){
  let tested=0,sliders=0;
  for(const [prenda] of garmentGroups.slice(1)){
   target(prenda);
-  assert(!$('lotPromptOption').hidden&&$('prompt').value.includes('"ruedoMedio"')&&!$('prompt').value.includes('Grupos:'));
+  assert.equal($('prompt').value,garmentPrompt(prenda,'',true));
   const prompt=garmentPrompt(prenda,'',true);
   assert(prompt.includes('"ajustes"')&&!prompt.includes('data:image'));
   for(const entry of garmentBases(prenda)){

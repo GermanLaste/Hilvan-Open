@@ -120,6 +120,8 @@ function organizeDesk(){
  editor.classList.toggle('simple',simple);
  $('simpleDesk').hidden=!simple;
  if(!simple)return;
+ $('simplePieces').hidden=deskB;
+ if(deskB&&deskPage==='pieces')deskPage='shape';
  editor.dataset.page=deskPage;
  for(const [key,id] of [['shape','simpleShape'],['pieces','simplePieces'],['review','simpleCheck']])
   $(id).setAttribute('aria-pressed',String(key===deskPage));
@@ -135,8 +137,6 @@ function organizeDesk(){
  if(deskPage==='review'&&!$('simpleSeams').hidden){
   const pairs=seamFit.options();
   $('simpleSeams').hidden=!pairs.length;
-  if(pairs.length)$('simpleSeamsHint').textContent=pairs.length===1?pairs[0].title:
-   pairs[0].title+' y '+(pairs.length-1)+(pairs.length===2?' opción más.':' opciones más.')
  }
  $('simplePanel').hidden=!panelRepair.available();
  $('simpleCollar').hidden=!pattern.shape.garment?.collarParts;
@@ -221,7 +221,7 @@ $('simpleCheck').onclick=()=>chooseDeskPage('review');
 function focusReview(id){
  openReview(id);
  if(!id||$(id).hidden)return;
- if(id==='seamFit')$('reviewTitle').textContent='Ajustar costuras';
+ if(id==='seamFit')$('reviewTitle').textContent='Ajustar bordes que se cosen juntos';
  if(deskB&&id==='jacketReview')$('reviewTitle').textContent='Delantero';
  if(deskB&&id==='sleeveReview')$('reviewTitle').textContent='Manga';
  $('reviewDialog').dataset.task=id;$('reviewAll').hidden=false;
@@ -306,7 +306,6 @@ function draw(){
     readingLabel='';
     $('garment').value=$('pickGarment').value;
     $('answer').value='';$('prompt').value='';$('garmentDetail').value='';
-    $('lotPrompt').checked=false;
     if($('garment').value===autoTarget)return toggleReading(true);
     showMatches()
    };
@@ -349,7 +348,8 @@ $('deskRead').onclick=()=>{
  if(pattern&&tool==='seam')setTool('move');
  if(inspectingPiece||inspectingSketch)switchReference(false);
  if($('dialog').hidden)toggleReading(true);
- else $('dialog').scrollIntoView?.({block:'nearest'})
+ else $('dialog').scrollIntoView?.({block:'nearest'});
+ photoOptionsOpen(true)
 };
 function choose(set){
  const pick=Number($('base').value);
@@ -430,24 +430,41 @@ function placeReading(){
  localVision.refresh();
  const panel=$('dialog'),intro=$('photoIntro');
  const central=!params&&currentPhoto&&!panel.hidden&&!panel.classList.contains('ready');
+ const initial=central&&panel.classList.contains('photoStart');
+ $('backPhoto').hidden=!central||initial;
+ $('morePhoto').hidden=!initial;
+ $('readingDetails').hidden=!$('summary').textContent;
+ if(!$('readingDetails').hidden&&($('apply').disabled||params||!$('readingTypeBox').hidden&&$('matches').hidden))
+  $('readingDetails').open=true;
  intro.hidden=!central;
- $('photoHeading').textContent=central&&panel.classList.contains('photoStart')?'¿Qué querés hacer con la foto?':'Identificar la prenda';
+ $('photoHeading').textContent=panel.classList.contains('ready')?'Revisá la propuesta':
+  central&&panel.classList.contains('photoStart')?'De la foto al molde':'Identificar con IA';
  if(central){
   if(panel.parentElement!==intro)intro.append(panel)
  }else if(panel.parentElement===intro)$('patternDetails').before(panel)
 }
+function photoToolsOpen(open){
+ $('photoTools').hidden=!open;
+ $('morePhoto').setAttribute('aria-expanded',String(open));
+ $('morePhoto').textContent=open?'Ocultar herramientas':'Otras herramientas'
+}
 function photoOptionsOpen(open){
  $('dialog').classList.toggle('photoStart',!open);
- $('morePhoto').setAttribute('aria-expanded',String(open));
- $('morePhoto').textContent=open?'← Volver a las opciones':'Más opciones · ChatGPT, SewFormer y archivos';
  placeReading()
 }
-$('morePhoto').onclick=()=>{
- const open=$('dialog').classList.contains('photoStart');
+$('morePhoto').onclick=()=>photoToolsOpen($('photoTools').hidden);
+$('manualChatToggle').onclick=()=>{
+ const toggle=$('manualChatToggle'),open=toggle.getAttribute('aria-expanded')!=='true';
+ toggle.setAttribute('aria-expanded',String(open));
+ toggle.textContent=open?'Ocultar pasos manuales':'Copiar y pegar a mano'
+};
+function showPhotoStep(open){
  photoOptionsOpen(open);
  $('photoIntro').scrollTop=0;
- $(open?'morePhoto':'manualPhoto').focus({preventScroll:true})
-};
+ $(open?($('photoChat').hidden?'copy':'photoDraft'):'identifyPhoto').focus({preventScroll:true})
+}
+$('identifyPhoto').onclick=()=>showPhotoStep(true);
+$('backPhoto').onclick=()=>showPhotoStep(false);
 $('manualPhoto').onclick=()=>{
  const label=readingLabel||$('garment').value;
  $('garment').value=label===autoTarget?'':label;
@@ -479,7 +496,10 @@ function resetReading(){
  visualFacts.reset();
  $('photoClue').open=false;$('pasteNotice').hidden=true;
  $('readingType').value=$('visualBase').value=$('visualOperation').value='';
- $('lotPrompt').checked=false;
+ photoToolsOpen(false);
+ $('manualChatToggle').setAttribute('aria-expanded','false');
+ $('manualChatToggle').textContent='Copiar y pegar a mano';
+ $('taskComparison').open=$('readingDetails').open=false;
  $('garment').value='';$('garmentDetail').value='';$('prompt').value='';
  $('photoCopyStatus').textContent='';
  toggleReading(false);$('answer').value='';$('prompt').hidden=true;$('showPrompt').textContent='Ver texto';$('copy').textContent='Copiar consigna';resetPhoto()
@@ -578,7 +598,7 @@ function reviewBase(cards,plan){
    (catalog!==demos&&obs.yoke!==null&&obs.yoke!==catalog[i].yoke?'\nSe mantiene el canesú de la base. Revisá la espalda.':'')+
    (params?'\nRecupera los retoques y la escala de la base. Podés deshacer.':'');
   $('apply').disabled=false;return obs;
- }catch(e){$('error').textContent=e instanceof SyntaxError?'Se espera un único JSON completo.':e.message}
+ }catch(e){$('error').textContent=e instanceof SyntaxError?'Copiá la respuesta completa de ChatGPT, desde { hasta }, y volvé a pegarla acá.':e.message}
 }
 function clearLotSuggestion(){
  $('lotSuggestion').hidden=$('otherBase').hidden=true;
@@ -825,7 +845,7 @@ async function loadPhoto(f,pasted=false){
  if(!params){
   $('garment').value=autoTarget;toggleReading(true);
   photoOptionsOpen(false);$('photoIntro').scrollTop=0;
-  $(samMask.direct?'scanJacket':'manualPhoto').focus({preventScroll:true})
+  $('identifyPhoto').focus({preventScroll:true})
  }
  }catch(e){if(id===requestId)message(e.message)}
 };

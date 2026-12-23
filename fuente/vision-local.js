@@ -35,7 +35,6 @@ const localVision=(()=>{
  let editing=false,pending=null;
  const scanButton=$('scanJacket');
  if(samMask.direct){
-  $('photoRoutes').before($('localVision'));
   scanButton.hidden=false;
   $('manualJacket').textContent='Marcar el borde a mano';
   $('samPanel').querySelector('summary').textContent='Corregir con SAM 2'

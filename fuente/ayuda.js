@@ -20,7 +20,7 @@
    '<path d="M92 16h38q8 28 44 42l-34 65H82L48 58Q82 42 92 16Z" fill="var(--ok-bg)" stroke="var(--proposal)"/>'+
    '<path d="M80 123h62M300 55h146v41H300Z" stroke="var(--mark)" stroke-width="4"/>'+
    arrow+label(110,148,'220 → 231 mm')+label(373,125,'196 → 205,8 mm'),
-   ['En el inicio abrí <b>Prácticas, ejemplos y visor</b>. Elegí la práctica de campera y tocá <b>Iniciar tutorial</b>. También podés practicar con camisa o pantalón. Si ya tenés el molde abierto, elegí <b>Revisar → Ajustar costuras</b>.',
+   ['En el inicio abrí <b>Prácticas, ejemplos y visor</b>. Elegí la práctica de campera y tocá <b>Iniciar tutorial</b>. También podés practicar con camisa o pantalón. Si ya tenés el molde abierto, elegí <b>Revisar → Ajustar bordes que se cosen juntos</b>.',
     'En <b>Boca de manga y puño</b>, probá <b>+5 %</b>. Revisá en la tabla qué cambia. El puño mantiene la proporción de la base.',
     'Tocá <b>Aplicar a la copia</b>. Compará con <b>Original</b> y usá <b>Guardar proyecto</b> para conservar el JSON.'],
    'Para volver atrás, usá Ctrl + Z. Al cambiar el porcentaje, esperá la nueva comparación antes de aplicar.'],
@@ -32,9 +32,9 @@
    'En Windows, pegá los ADS en <b>Agregar moldes</b> y abrí <b>Abrir Hilvan con moldes</b>. Buscalos por nombre o talle en <b>Mis moldes → Carpeta ADS</b>. En <b>Carpeta de moldes</b> podés revisar omisiones y elegir otra carpeta.'],
   ['Interpretar foto','Elegí qué prenda querés copiar','En una foto con dos prendas se selecciona la bermuda',
    shape(shirt,124,43,.69)+shape(shorts,124,108,.7)+'<rect x="76" y="76" width="96" height="65" rx="7" stroke="var(--proposal)" stroke-dasharray="6 4"/>'+arrow+shape(shorts,376,63)+label(376,128,'Bermuda'),
-   ['En Inicio, <b>Probar el calco</b> propone la silueta de una remera de práctica. Elegí <b>Usar como calco</b> y <b>Abrir calco editable</b>. Los 480 mm sólo corresponden al dibujo de ejemplo. Con tu propia foto, en <b>Marcar</b> elegí una zona y probá <b>Detectar contorno</b> con fondo uniforme. Con Ctrl + K buscá <b>Superponer pieza</b> para comparar sin escala o <b>Calcar prenda</b> para dibujar. Para una curva arrastrá o usá Mayús + Enter, flechas y Enter. Podés insertar puntos o separar paños. Cerrá la pieza y marcá una distancia conocida antes de convertir.',
-    'Para consultar a ChatGPT, abrí <b>Más opciones</b>. Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
-    'El catálogo se compara siempre en tu equipo. Para pedir al chat cambios sobre controles específicos, activá <b>Incluir también los controles del catálogo en la consulta a ChatGPT</b> antes de copiar la consigna.'],
+   ['En Inicio, <b>Probar el calco</b> propone la silueta de una remera de práctica. Elegí <b>Usar como calco</b> y <b>Abrir calco editable</b>. Los 480 mm sólo corresponden al dibujo de ejemplo. Con tu propia foto, en <b>Marcar</b> elegí una zona y probá <b>Detectar contorno</b> con fondo uniforme. Con Ctrl + K buscá <b>Superponer pieza</b> para comparar sin escala o <b>Calcar prenda</b> para dibujar. Para una curva arrastrá o usá Mayús + Enter, flechas y Enter. Podés insertar puntos o separar paños. Después de tres puntos, elegí Cerrar y editar. Para exportar, marcá una distancia real.',
+    'Pegá la imagen con Ctrl + V y elegí <b>Identificar con IA</b>. Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
+    'La consigna incluye los controles públicos disponibles. Tus moldes se comparan en tu equipo. Elegí una tarjeta para abrir la copia editable.'],
    'Una foto sin escala sirve para comparar formas. Las medidas reales y las partes ocultas quedan por comprobar.'],
   ['Ajustes de forma','Ajustá la prenda o una sola pieza','La cintura queda fija mientras cambia el largo de la bermuda',
    shape(shorts,125,72,1.15)+arrow+shape('M-46 -39H46L58 60 8 62 0 5 -8 62 -58 60Z',375,72)+
@@ -201,7 +201,7 @@ const jacketLesson=(()=>{
   if(prior===pattern||pattern?.shape.preset?.name!==choice.name)return;
   if(completeDesk)switchDeskLayout(false);
   source=pattern;lesson=choice;
-  step(1,'Encontrá '+lesson.parts,lesson.hint+' Vamos a ajustar ambas partes a la vez. Después podés repetirlo en Revisar → Ajustar costuras.',lesson.action,review)
+  step(1,'Encontrá '+lesson.parts,lesson.hint+' Vamos a ajustar ambas partes a la vez. Después podés repetirlo en Revisar → Ajustar bordes que se cosen juntos.',lesson.action,review)
  };
  return {stop,applied}
 })();

@@ -28,7 +28,9 @@
 
 En la rama de desarrollo, elegí **Probar el calco** en la pantalla inicial. Compará la silueta de la remera con el dibujo de práctica, elegí **Usar como calco** y después **Abrir calco editable**. Si ocultás las herramientas, volvé a **Marcar** para retomar la propuesta. Si la descartaste, elegí **Detectar contorno**. La regla de 480 mm corresponde únicamente al ejemplo.
 
-Para probar con una foto propia, pegala con **Ctrl + V** desde el inicio y elegí **Calcar foto**. Tocá el borde en orden y volvé al primer punto para cerrar. En **Marcar** podés corregir puntos, recortar la referencia y revisar contrastes. Para [abrir el calco como pieza editable](docs/guia.md#calcar-prenda) necesitás una distancia real conocida en el mismo plano.
+Para probar con una foto propia, pegala con **Ctrl + V** desde el inicio y elegí **Identificar con IA**. Seguí los pasos de ChatGPT y elegí una tarjeta para abrir el molde editable.
+
+Para copiar un borde a mano, elegí **Otras herramientas → Dibujar una pieza sobre la foto**. Tocá el borde en orden y volvé al primer punto para cerrar. En **Marcar** podés corregir puntos, recortar la referencia y revisar contrastes. Podés [abrir el calco como pieza editable](docs/guia.md#calcar-prenda) sin escala. Para exportarlo necesitás una distancia real conocida en el mismo plano.
 
 Con una [campera puesta](docs/guia.md#comparar-bases-de-campera), delimitá el contorno visible y confirmá los detalles para comparar bases sin cambiar sus proporciones. En Windows, el [complemento opcional de SAM 2.1](docs/sam2.md) permite pegar con **Ctrl+V** y analizar la foto sin guardar archivos intermedios. También podés [revisar paneles de SewFormer](docs/sewformer.md). Los modelos y sus pesos se obtienen por separado y son opcionales.
 

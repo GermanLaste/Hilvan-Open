@@ -384,7 +384,7 @@ const {pathToFileURL}=require('node:url');
    await page.reload();
    await page.evaluate(async([src,catalog])=>{
     reference(src);await $('picture').decode();toggleReading(true);
-    $('garment').value=catalog?'Campera':autoTarget;$('lotPrompt').checked=catalog;updateGarment()
+    $('garment').value=catalog?'Campera':autoTarget;updateGarment()
    },[src,catalog]);
    const reading={prenda:'Campera',visible:true,toma:'puesta',rasgos:'Manga larga con recorte.',dudas:null,
     ajustes:null,proporcion:null,detalles:['Cierre','Cuello bajo'],manga:'larga',

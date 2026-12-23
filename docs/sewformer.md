@@ -1,6 +1,6 @@
 # SewFormer · Vista local de una predicción
 
-En **Identificar la prenda**, desplegá **Ver paneles de SewFormer** y elegí **Abrir predicción**. Seleccioná el archivo `_predicted_single_specification.json` de la salida externa. Comprobá que corresponda a la foto actual. El archivo carece de una vinculación verificable con la foto.
+Después de pegar la foto, abrí **Otras herramientas → Ver piezas de un archivo externo (JSON)** y elegí **Abrir predicción**. Seleccioná el archivo `_predicted_single_specification.json` de la salida externa. Comprobá que corresponda a la foto actual. El archivo carece de una vinculación verificable con la foto.
 
 - Elegí un panel para ver su forma. Las vistas individuales se ajustan al espacio disponible.
 - Elegí una unión para ver ambos contornos con el mismo aumento y los dos bordes resaltados. El porcentaje indica la diferencia de recorrido respecto del mayor. Un cero no comprueba que los bordes deban coserse. Si el archivo trae la lista de uniones vacía, sólo se muestran los paneles.

@@ -55,7 +55,7 @@ const {pathToFileURL}=require('node:url');
     return canvas.toDataURL().split(',')[1]
    },[kind,scene]);
    await page.setInputFiles('#file',{name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-   await click('morePhoto');await page.waitForSelector('#photoIntro #copy')
+   await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy')
   };
   await image();
   // Ilustración geométrica local. Las mangas se despegan después del
@@ -240,7 +240,7 @@ const {pathToFileURL}=require('node:url');
    await click('detectOutline');await click('acceptOutline');
    assert.match(await page.innerText('#draftNext'),/distancia conocida/);
    assert.equal(await page.inputValue('#markMode'),'move');
-   await click('traceOpen');assert.match(await page.innerText('#markHint'),/escala/);
+   assert.equal(await page.innerText('#traceOpen'),'Editar sin escala');
    await click('markUndo');assert.match(await page.innerText('#markHint'),/0 marcas/);
    await click('markRedo');assert(await page.isEnabled('#traceMirror'));
    assert(!await page.evaluate(()=>!!params));
@@ -317,7 +317,7 @@ const {pathToFileURL}=require('node:url');
   const tap=(x,y)=>stroke(x,y,x,y);
   await tap(.2,.2);await tap(.7,.2);await tap(.2,.7);await tap(.7,.7);
   await click('traceClose');await click('traceOpen');
-  assert.match(await page.innerText('#markHint'),/escala/);
+  assert.match(await page.innerText('#markHint'),/cruces/);
   await page.selectOption('#markMode','scale');
   await stroke(.2,.15,.7,.15);await page.fill('#traceLength','300');
   await click('traceOpen');assert.match(await page.innerText('#markHint'),/cruces/);
@@ -817,14 +817,14 @@ const {pathToFileURL}=require('node:url');
     await read({visible:false,prenda:null,rasgos:null});
     assert.match(await page.innerText('#error'),/Elegir un molde/);
     assert(await page.isDisabled('#apply'));assert.equal(await cards.count(),0);
-    await click('morePhoto');await click('manualPhoto');await page.selectOption('#pickGarment',{label:'Buzo'})
+    await click('backPhoto');await click('manualPhoto');await page.selectOption('#pickGarment',{label:'Buzo'})
    }else{
     await read({...hoodie,proporcion:scenario==='sin escala'?null:.83});
     assert.equal(await cards.count(),3);
     assert.match(await page.innerText('#observedFacts'),/Espalda desconocida/);
     assert.match(await cards.first().innerText(),/Bolsillo canguro/);
-    assert.match(await cards.first().innerText(),/Coincidencias registradas/);
-    assert.match(await cards.first().innerText(),/Adaptación estimada/);
+    assert.match(await cards.first().getAttribute('title'),/Coincidencias registradas/);
+    assert.match(await cards.first().getAttribute('title'),/Adaptación estimada/);
     if(scenario==='buzo'){
      assert.match(await cards.first().innerText(),new RegExp(name));
      await page.click('#correctFacts summary');

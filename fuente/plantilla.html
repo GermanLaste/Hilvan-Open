@@ -427,41 +427,48 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <p id="accessoryStatus" role="status"></p>
 </details>
 <details id="seamFit">
-<summary>Ajustar costuras en conjunto <span id="seamCount"></span></summary>
+<summary>Ajustar bordes que se cosen juntos <span id="seamCount"></span></summary>
 <p id="lessonReview" hidden></p>
+<p id="seamIntro">Alargá o acortá un borde. Hilván ajusta el que se cose con él para mantener la proporción entre los dos.</p>
 <div class="reviewFields">
-<label>Unión a modificar<select id="seamChoice"></select></label>
-<label>Cambio de largo (%)<input type="number" id="seamAmount" min="-10" max="10" step="1" value="0" aria-describedby="seamHelp"></label>
+<label>¿Qué partes se cosen juntas?<select id="seamChoice" aria-describedby="seamCurrent"></select></label>
+<label>Cambio de largo (−10 a +10 %)<input type="number" id="seamAmount" min="-10" max="10" step="1" value="0" aria-describedby="seamHelp"></label>
 </div>
-<p id="seamHelp">Elegí entre −10 y +10 %. Usá 0 para recuperar la proporción de la base sin cambiar el primer largo.</p>
-<details id="seamRules">
-<summary>Referencias de marcas y piezas fijas</summary>
-<div id="seamPolicies"></div>
-<label>Piezas que deben quedar fijas <select id="seamLocked" multiple size="4"></select></label>
-<label><input id="seamIntervals" type="checkbox"> Conservar la proporción de cada tramo A/B al elegir Recorridos A y B</label>
-</details>
+<p id="seamCurrent" aria-live="polite"></p>
+<p id="seamHelp">Probá una opción o escribí un porcentaje para comparar. El molde solo cambia al aplicar.</p>
 <div class="seamSteps">
-<button id="seamGuide">Ayuda</button><button id="seamReduce" type="button">−5 %</button><button id="seamBase" type="button">0 %</button><button id="seamGrow" type="button">+5 %</button>
+<button id="seamReduce" type="button">Acortar −5 %</button><button id="seamGrow" type="button">Alargar +5 %</button>
 </div>
 <div id="seamOutcome">
 <div id="seamReadout">
 <p id="seamResult" role="status"></p>
 <div id="seamChanges" hidden>
 <table aria-label="Comparación de recorridos en milímetros">
-<thead><tr><th>Recorrido</th><th>Actual</th><th>Propuesta</th></tr></thead>
+<thead><tr><th>Borde</th><th>Ahora</th><th>Con el cambio</th></tr></thead>
 <tbody id="seamMeasures"></tbody>
 </table>
-<p id="seamRelation"></p>
 <div class="seamLegend"><span>Actual</span><span>Propuesta</span><span>Base</span></div>
 <div id="seamDrawing"></div>
-<p id="seamDetails"></p>
-<p>Igualar largos no garantiza conservar la forma. Revisá los contornos antes de confirmar.</p>
+<p>Revisá la forma de las piezas antes de aplicar. Después podés deshacer con Ctrl + Z.</p>
 </div>
 </div>
 <div class="seamActions"><button id="seamApply" class="main" hidden>Aplicar a la copia</button>
 <button id="seamDiscard" type="button" hidden>Descartar</button></div>
+<details id="seamReport" hidden>
+<summary>Ver otras uniones afectadas y detalles del cálculo</summary>
+<p id="seamRelation"></p>
+<p id="seamDetails"></p>
+</details>
 </div>
-<p>Los lados en espejo se ajustan juntos. Para otra unión, marcá A y B antes de abrir la revisión. Se conserva su proporción actual.</p>
+<details id="seamRules">
+<summary>Opciones avanzadas y ayuda</summary>
+<p>Los lados en espejo se ajustan juntos. Con 0 % mantenés el largo del primer borde y recuperás la proporción de la base. Para otra unión, marcá A y B antes de abrir la revisión. En ese caso se conserva la proporción actual.</p>
+<button id="seamBase" type="button">Recuperar proporción · 0 %</button>
+<div id="seamPolicies"></div>
+<label>Piezas que deben quedar fijas <select id="seamLocked" multiple size="4"></select></label>
+<label><input id="seamIntervals" type="checkbox"> Conservar la proporción de cada tramo A/B al elegir Recorridos A y B</label>
+<button id="seamGuide" type="button">Ver ejemplo de manga y puño</button>
+</details>
 </details>
 <details id="assemblyReview" hidden>
 <summary>Construcción probable</summary>
@@ -1048,43 +1055,61 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="panelCutActions"><label><input type="checkbox" id="panelCutConfirm"> Revisé las uniones sin márgenes</label><button id="panelCutApply" class="main" disabled>Aplicar recorte</button></div>
 </dialog>
 <dialog id="designDialog" aria-labelledby="designTitle">
-<div class="between"><strong id="designTitle">Transformar según foto</strong><button id="designClose">Cancelar</button></div>
-<p id="designSignals"></p>
+<div class="between"><strong id="designTitle">Modificar piezas con la foto</strong><button id="designClose">Cancelar</button></div>
+<p>Probá cambios en el molde que abriste. La foto sirve de guía y las medidas salen del molde.</p>
 <div class="designGrid">
 <div>
+<strong>Foto de referencia</strong>
 <div class="designReference"><img id="designImage" alt="Frente de la prenda"><svg id="designLines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-<small>Guías aproximadas · naranja para el recorte y verde para las zonas de desarrollo. Verificá que no sean sombras o estampas.</small>
+<small id="designLegend">Las líneas son orientativas. El naranja marca divisiones y el verde indica dónde agregar tela.</small>
 </div>
-<div>
 <div id="designOptions">
-<label>Modo<select id="designMode"><option value="panel">Por pieza</option><option value="jacket">Campera · delantero y manga</option></select></label>
+<strong>¿Qué querés cambiar?</strong>
+<label>Modificar<select id="designMode"><option value="panel">Una pieza</option><option value="jacket">Frente y manga de campera</option></select></label>
 <div id="designPanel">
 <label>Pieza<select id="designTarget"></select></label>
-<label>Cambio<select id="designAction"><option value="cut">Recorte recto</option><option value="gather">Recorte con frunce</option><option value="volume">Volumen uniforme</option><option value="flare">Amplitud progresiva</option></select></label>
+<label>Cambio<select id="designAction"><option value="cut">Dividir en dos piezas</option><option value="gather">Dividir y agregar tela para fruncir</option><option value="volume">Aumentar el ancho o el alto</option><option value="flare">Dar más amplitud hacia un lado</option></select></label>
 <label>Dirección<select id="designDirection"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
 <label>Zona<select id="designSide"><option value="last">Abajo</option><option value="first">Arriba</option></select></label>
 <label><span id="designFrom">Desde arriba %</span><input type="number" id="designPosition" min="5" max="95"></label>
 <label>Tela extra % <input type="number" id="designExtra" min="1" max="100"></label>
 </div>
 <div id="designSettings">
-<label><input type="checkbox" id="design-cut"> Recorte horizontal</label>
-<label>Desde arriba % <input type="number" id="design-level" min="15" max="65"></label>
-<label><input type="checkbox" id="design-front"> Franja fruncida desde el recorte</label>
-<label>Eje desde el cierre % <input type="number" id="design-axis" min="10" max="90"></label>
-<label>Ancho de franja % <input type="number" id="design-width" min="5" max="45"></label>
-<label>Largo extra % <input type="number" id="design-gain" min="1" max="80"></label>
-<label><input type="checkbox" id="design-arm"> Volumen de manga</label>
-<label>Extra de costado % <input type="number" id="design-sleeve" min="0" max="80"></label>
-<label>Extra de boca % <input type="number" id="design-volume" min="0" max="50"></label>
+<label><input type="checkbox" id="design-cut"> Dividir el frente en horizontal</label>
+<label><input type="checkbox" id="design-front"> Agregar una franja para fruncir debajo de la división</label>
+<label><input type="checkbox" id="design-arm"> Agregar tela a la manga</label>
+<details id="designTune">
+<summary>Ajustar porcentajes</summary>
+<label>División desde arriba (%) <input type="number" id="design-level" min="15" max="65"></label>
+<label>Centro de la franja desde el cierre (%) <input type="number" id="design-axis" min="10" max="90"></label>
+<label>Ancho de la franja (%) <input type="number" id="design-width" min="5" max="45"></label>
+<label>Largo extra de la franja (%) <input type="number" id="design-gain" min="1" max="80"></label>
+<label>Largo extra de los lados de la manga (%) <input type="number" id="design-sleeve" min="0" max="80"></label>
+<label>Ancho extra en la muñeca (%) <input type="number" id="design-volume" min="0" max="50"></label>
+</details>
 </div>
 </div>
-<svg id="designPreview" role="img" aria-label="Piezas nuevas, con desarrollo en color"></svg>
+<div>
+<strong>Así cambia tu molde</strong>
+<p id="designEffect" role="status"></p>
+<div id="designCompare">
+<small id="designBeforeLabel"></small>
+<svg id="designBefore" role="img" aria-labelledby="designBeforeLabel"></svg>
+<small id="designAfterLabel"></small>
+<svg id="designPreview" role="img" aria-labelledby="designAfterLabel"></svg>
 </div>
 </div>
-<p id="designNotes" aria-live="polite"></p>
-<p>Los porcentajes son de prueba. Los mm salen del molde. Se reemplazan las piezas en esta copia y se pierden sus pares automáticos. Revisá las uniones antes de hacer la muestra.</p>
-<label><input id="designConfirm" type="checkbox"> Revisé las zonas y la tela extra. Es una propuesta sin márgenes.</label>
-<button id="designApply" class="main" disabled>Aplicar a la copia</button>
+</div>
+<details id="designDetails">
+<summary>Ver medidas y pistas de la foto</summary>
+<p id="designNotes"></p>
+<p id="designSignals"></p>
+</details>
+<p>Las demás piezas quedan iguales. Revisá a mano las costuras de las piezas nuevas, que pierden sus uniones automáticas. Podés deshacer con Ctrl+Z.</p>
+<div class="between">
+<label><input id="designConfirm" type="checkbox" disabled> Revisé los cambios sin márgenes de costura.</label>
+<button id="designApply" class="main" disabled>Aplicar a mi copia</button>
+</div>
 </dialog>
 <dialog id="detailDialog" aria-labelledby="detailTitle">
 <div class="between"><h1 id="detailTitle">Bolsillo aplicado</h1><button id="detailClose">Cerrar</button></div>
@@ -1137,12 +1162,13 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <path d="M166 30L181 110H24" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
 <circle cx="24" cy="110" r="5"/><circle cx="24" cy="30" r="5"/><circle cx="72" cy="14" r="5"/><circle cx="118" cy="14" r="5"/><circle cx="166" cy="30" r="5"/>
 </svg>
-<p>Tocá el borde de la prenda en la foto. Cada toque agrega un punto. Arrastrá para dibujar una curva.</p>
-<p>Cuando completes la vuelta, tocá <b>Cerrar pieza</b>.</p>
+<p>Hacé clic en la foto para marcar el borde de una pieza. Arrastrá para dibujar una curva.</p>
+<p>Con tres puntos o más, podés cerrar el dibujo y editarlo. Si querés todas las piezas de la prenda, elegí <b>Identificar con IA</b>.</p>
 </div>
 <canvas id="draftCanvas" aria-label="Contornos del calco sin la foto"></canvas>
 <strong id="draftSummary"></strong>
-<p id="draftNext"></p>
+<p id="draftNext" role="status"></p>
+<div id="draftActions"></div>
 </section>
 <div id="photoIntro" hidden></div><div id="preview" tabindex="0" aria-label="Mesa de edición vectorial"></div>
 <aside id="traceNotice" aria-label="Sugerencia de trazado" hidden>
@@ -1210,8 +1236,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button data-mark="pan">Desplazar</button><button data-mark="scale">Escala</button>
 </div>
 <div class="markGroup" role="group" aria-label="Herramienta e historial">
-<button id="traceOptions" aria-controls="markMode traceMirror traceSmooth" aria-expanded="false">Más opciones</button>
-<button id="traceBack" hidden>Volver a la foto</button>
+<button id="traceOptions" aria-controls="markMode traceShortcuts traceMirror traceSmooth traceJacket" aria-expanded="false">Más opciones</button>
+<button id="traceBack" hidden>Identificar con IA</button>
 <select id="markMode" aria-label="Herramienta de referencia">
 <optgroup label="Referencia">
 <option value="region">Elegir prenda</option><option value="point">Punto de referencia</option>
@@ -1258,9 +1284,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <small id="traceResult" hidden role="status"></small>
 <label id="traceGuideRow" hidden><input type="checkbox" id="traceGuides"> Conservar guías interiores en JSON y DXF</label>
 <button id="traceOpen" class="main">Abrir calco editable</button>
-<small>El contorno visible no equivale al molde de corte. Verificá escala, perspectiva y márgenes.</small>
+<small id="traceWarning">Verificá escala, perspectiva y márgenes antes de usar el dibujo.</small>
 <div id="traceJacket" hidden>
-<small>¿La campera está puesta? Usá la foto para comparar bases. Se conservan los puntos del calco.</small>
 <button id="draftJacket">Analizar campera con SAM 2</button>
 </div>
 </div>
@@ -1280,7 +1305,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <span id="view"></span>
 </div>
 <section id="pieceSizing" hidden aria-labelledby="pieceSizingTitle">
-<button type="button" id="designOpen" hidden>Transformar según foto</button>
+<button type="button" id="designOpen" aria-haspopup="dialog" aria-describedby="designFindings" hidden>Modificar piezas con la foto</button>
 <small id="designFindings" hidden></small>
 <div class="between"><strong id="pieceSizingTitle">Ajustar pieza</strong><span id="sizePieceName"></span></div>
 <form id="pieceSizeForm" novalidate>
@@ -1316,7 +1341,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="simpleSleevePhoto" hidden>Manga · Marcar sobre foto</button>
 </div>
 <div id="simpleReview" hidden>
-<button id="simpleSeams" hidden><strong>Ajustar costuras</strong><span id="simpleSeamsHint">Compará los largos antes de aplicar.</span></button>
+<button id="simpleSeams" hidden><strong>Ajustar bordes que se cosen juntos</strong><span id="simpleSeamsHint">Probá un cambio de largo y compará las medidas.</span></button>
 <button id="simplePanel" hidden><strong>Corregir paneles</strong><span>Emparejar los bordes que se cosen juntos.</span></button>
 <button id="simpleCollar" hidden><strong>Cuello y tapacierre</strong><span>Revisar sus medidas y cómo encajan.</span></button>
 <button id="simpleReport"><strong>Revisar todo el molde</strong><span>Ver avisos, medidas y costuras.</span></button>
@@ -1335,9 +1360,13 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="dialog" hidden>
 <div class="between"><strong id="photoHeading">Identificar la prenda</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
 <div id="photoRoutes">
+<button id="identifyPhoto" class="main"><strong>Identificar con IA</strong><span>Usá ChatGPT para reconocer la prenda y encontrar un molde editable.</span></button>
 <button id="manualPhoto"><strong>Elegir un molde</strong><span>Buscá una prenda parecida y ajustá la copia.</span></button>
-<button id="startTrace"><strong>Calcar foto</strong><span>Dibujá el borde. Para darle tamaño necesitás una medida real.</span></button>
 </div>
+<button id="morePhoto" aria-expanded="false" aria-controls="photoTools">Otras herramientas</button>
+<div id="photoTools" hidden>
+<button id="startTrace">Dibujar una pieza sobre la foto</button>
+<p class="sub">Calcá el borde para abrirlo como pieza editable. Podés darle tamaño después.</p>
 <section id="localVision" hidden>
 <button id="scanJacket" class="main" hidden aria-expanded="false" aria-controls="localJacketResult">Analizar campera con SAM 2</button>
 <p id="jacketStatus" role="status" class="sub"></p>
@@ -1390,7 +1419,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 </div>
 </section>
-<button id="morePhoto" aria-expanded="false" aria-controls="photoClue askChat answer sewReview photoPaths">Más opciones</button>
+</div>
+<button id="backPhoto">← Volver</button>
 <button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>
 <details id="photoClue"><summary>Dar una pista o elegir prenda</summary><div id="targetFields">
 <label for="garment">¿Qué prenda querés analizar?</label>
@@ -1407,23 +1437,28 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <button id="reuseReading" hidden>Usar la lectura de esta foto</button>
 <div id="askChat">
-<label id="lotPromptOption" hidden><input id="lotPrompt" type="checkbox" autocomplete="off"> Incluir también los controles del catálogo en la consulta a ChatGPT</label>
 <div id="photoChat" class="chatTools" hidden>
 <div class="flex"><button id="photoDraft" class="main">Preparar en ChatGPT ↗</button><button id="photoFetch" hidden>Traer respuesta de ChatGPT</button></div>
 <p id="photoChatStatus" class="sub" role="status"></p>
 </div>
-<p>Pegá la foto y la consigna en el mismo mensaje de <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
-<div class="flex"><button id="copy">Copiar consigna</button><button id="copyPhoto">Copiar foto</button><button id="showPrompt">Ver texto</button></div>
-<p id="pasteNotice" class="sub" hidden>Copiar la consigna reemplaza la imagen del portapapeles. Usá «Copiar foto» para recuperarla.</p>
+<!-- Las extensiones anteriores escuchan lotPrompt. Ya no hay una casilla que configurar. -->
+<div id="lotPrompt">
+<button id="manualChatToggle" aria-expanded="false" aria-controls="manualSteps">Copiar y pegar a mano</button>
+<div id="manualSteps">
+<p class="manualChat"><b>1.</b> Copiá la consigna y pegala en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
+<div class="flex manualChat"><button id="copy">Copiar consigna</button><button id="showPrompt">Ver texto</button></div>
+<p class="manualChat"><b>2.</b> Copiá la foto, pegala en ese mismo mensaje y envialo.</p>
+<div class="flex manualChat"><button id="copyPhoto">Copiar foto</button><span id="pasteNotice" class="sub" hidden>La podés volver a copiar acá.</span></div>
 <p id="photoCopyStatus" class="sub" role="status"></p>
 <textarea id="prompt" rows="4" hidden readonly aria-label="Consigna"></textarea>
-
+<p class="manualChat"><b>3.</b> Pegá la respuesta abajo para elegir un molde.</p>
+</div></div>
 </div>
 <button id="editAnswer">Revisar respuesta</button>
 <textarea id="answer" aria-label="Respuesta de ChatGPT" placeholder="Pegá acá la respuesta de ChatGPT" rows="3"></textarea>
 <details id="sewReview">
-<summary>Ver paneles de SewFormer</summary>
-<p class="sub">Abrí la predicción JSON generada aparte. Verificá que corresponda a la foto. Es una vista sin escala, no apta para corte.</p>
+<summary>Ver piezas de un archivo externo (JSON)</summary>
+<p class="sub">Solo para comparar con una predicción de SewFormer que ya tengas. Esta vista sin escala no crea un molde editable.</p>
 <div class="flex"><input id="sewFile" type="file" accept=".json,application/json" hidden><button id="sewOpen">Abrir predicción</button><button id="sewClear" hidden>Quitar vista</button></div>
 <p id="sewStatus" role="status" class="sub"></p>
 <div id="sewPreview" hidden>
@@ -1455,7 +1490,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label for="readingBase">Base de reemplazo</label>
 <select id="readingBase" aria-describedby="readingMismatch"></select>
 </div>
-<div id="summary" aria-live="polite"></div><p id="error" class="help" role="alert"></p>
+<details id="readingDetails" hidden><summary>Cómo se eligió el molde</summary>
+<div id="summary" aria-live="polite"></div></details><p id="error" class="help" role="alert"></p>
 <div id="lotSuggestion" aria-live="polite" hidden>
 <div id="lotSuggestedTitle"></div><strong id="lotSuggestedName"></strong>
 <div id="lotThumb" class="folderPattern"></div><div id="lotReason"></div><div id="lotAdjust"></div>
@@ -1472,15 +1508,16 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="visualCatalog" hidden>
 <label for="visualBase">Catálogo incluido</label>
 <select id="visualBase"></select>
-<label for="visualOperation">Comparar por tarea</label>
+<details id="taskComparison"><summary>Comparar para una tarea específica</summary>
+<label for="visualOperation">¿Qué querés hacer después?</label>
 <select id="visualOperation">
 <option value="">Forma de la base</option>
 <option value="seams">Ajustar costuras en conjunto</option>
 <option value="sleeve">Recorte curvo de manga</option>
-</select>
+</select></details>
 </div>
 <div id="photoPaths" class="flex"><button id="photoHelp">Ayuda</button><button id="photoOpen">Abrir un molde</button></div>
-<p class="sub" id="readingInfo">ChatGPT puede recibir la foto al adjuntarla. Usá solo fotos autorizadas. La edición guardada incluye la imagen.</p><div id="photoInstall"></div></div>
+<p class="sub" id="readingInfo">Al adjuntarla, ChatGPT puede recibir la foto. La edición guardada también la incluye.</p><div id="photoInstall"></div></div>
 <section id="patternDetails" aria-label="Piezas de la copia" hidden>
 <div class="partsBar"><h2>Piezas <span id="partsTitle"></span></h2><label id="layerField"><select id="editLayer" aria-label="Capa para editar"></select></label></div>
 <div id="pieceActions" hidden role="group" aria-label="Acciones de piezas">

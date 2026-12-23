@@ -292,7 +292,7 @@ let photoChatUsed='',pieceChatRevision=0,pieceChatUsed='';
 function pieceChatTicket(){
  return [pieceChatRevision,materialRevision,aiReference(aiPart())].join('.')
 }
-for(const id of ['garment','garmentDetail','lotPrompt','visualOperation','readingType','visualBase'])
+for(const id of ['garment','garmentDetail','visualOperation','readingType','visualBase'])
  $(id).addEventListener('input',()=>{photoChatRevision++});
 function photoChatTicket(){
  return [requestId,photoChatRevision,$('dialog').hidden?0:1].join('.')

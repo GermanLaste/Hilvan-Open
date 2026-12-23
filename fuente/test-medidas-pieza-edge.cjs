@@ -80,7 +80,7 @@ const {pathToFileURL}=require('node:url');
   await page.reload();
   const file={name:'prueba.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK9sAAAAASUVORK5CYII=','base64')};
   await page.setInputFiles('#file',file);
-  await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
+  await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy');
   await page.click('#photoClue summary');
   await page.selectOption('#garment',{label:'Bermuda'});
   const answer={prenda:'Bermuda',visible:true,base:'Bermuda amplia',rasgos:'Pierna ancha',dudas:'Cintura oculta'};
@@ -103,7 +103,7 @@ const {pathToFileURL}=require('node:url');
   assert(await page.evaluate(()=>['pieceSizing','pieceSizeForm','sizeApply'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)));
   // Elección automática por rasgos sin haber solicitado los controles del catálogo.
   await page.setViewportSize({width:1366,height:820});
-  await page.reload();await page.setInputFiles('#file',file);await click('morePhoto');await page.waitForSelector('#photoIntro #copy');
+  await page.reload();await page.setInputFiles('#file',file);await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy');
   await page.fill('#answer',JSON.stringify({prenda:'Remera',visible:true,rasgos:'Remera azul',detalles:['Bolsillo'],manga:'corta',proporcion:null}));
   await page.waitForSelector('#matches button');
   await page.selectOption('#visualBase',{label:'Remera boxy'});await page.click('#matches button.recommended');

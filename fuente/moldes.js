@@ -112,7 +112,7 @@ function preparePattern(source){
  }
  if(!layers.size)throw Error('El DXF solo tiene trazos abiertos. Podés consultarlo en el visor ADS / DXF.');
  const publication=publishedDesigns.find(item=>source.text.includes(item.source)&&source.text.includes(creditLines(item)[0]));
- return {source:{name:source.name,text:source.text},parts,layers:[...layers],scale,publication,
+ return {source:{name:source.name,text:source.text},parts,layers:[...layers],scale,publication,sourcePerUnit:1/factor,
   units:({1:'pulgadas',2:'pies',4:'mm',5:'cm',6:'m'})[model.units]||'sin declarar',
   omitted:model.omitted,marks:model.omittedPoints}
 }
@@ -493,7 +493,7 @@ function guideGroups(shapes){
 function checkGuide(raw,shapes,factor,unit,tee=false){
  const parsed=readDxf(raw),cm=unit==='cm',k=cm?10:1;
  const fail=()=>{throw Error('El DXF no conserva los contornos o la unidad elegida.')};
- if(parsed.units!==(cm?5:4)||parsed.paths.length!==shapes.length||parsed.omitted.length)fail();
+ if(parsed.units!==(unit==='unitless'?0:cm?5:4)||parsed.paths.length!==shapes.length||parsed.omitted.length)fail();
  const b=tee?box(shapes.flatMap(p=>points(p.nodes))):null;
  const groups=tee?[shapes]:guideGroups(shapes);
  let i=0,maxGap=0,closedCount=0;

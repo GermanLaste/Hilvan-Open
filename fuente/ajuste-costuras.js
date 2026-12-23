@@ -499,7 +499,7 @@ const seamFit=(()=>{
   dismiss();
   $('lessonReview').hidden=true;
   const section=$('seamFit'),select=$('seamChoice'),amount=$('seamAmount'),apply=$('seamApply');
-  const preview=$('seamChanges'),measures=$('seamMeasures');
+  const preview=$('seamChanges'),measures=$('seamMeasures'),report=$('seamReport');
   const text=$('seamResult'),drawing=$('seamDrawing'),pairs=options();
   const dialog=$('reviewDialog'),outcome=$('seamReadout');
   let recenter=null,pending;
@@ -517,15 +517,15 @@ const seamFit=(()=>{
    }
    protect(false);
    $('seamDiscard').hidden=true;
-   preview.hidden=true;measures.replaceChildren();
+   preview.hidden=true;measures.replaceChildren();report.hidden=true;report.open=false;
    apply.hidden=true;apply.disabled=true;apply.onclick=null;text.textContent='';drawing.replaceChildren()
   }
   release=clear;
   function invalidate(cause){
    if(preview.hidden)return;
-   clear();text.textContent='La edición cambió ('+cause+'). Recalculá la propuesta.';outcome.scrollTop=0
+   clear();text.textContent='La edición cambió ('+cause+'). Volvé a elegir un porcentaje para ver el cambio.';outcome.scrollTop=0
   }
-  $('seamDiscard').onclick=()=>{clear();amount.focus()};
+  $('seamDiscard').onclick=()=>{clear();amount.value='0';showCurrent();amount.focus()};
   clear();section.open=false;section.hidden=!pairs.length;
   if(section.hidden)return;
   const ruleBox=$('seamPolicies'),locked=$('seamLocked'),intervals=$('seamIntervals');
@@ -555,8 +555,19 @@ const seamFit=(()=>{
    const item=document.createElement('option');
    item.value=i;item.textContent=pair.title;select.append(item)
   }
+  const labels=edges=>[...new Set(edges.map(e=>e.part.label||e.part.name))].join(' + ');
+  function showCurrent(){
+   const pair=pairs[Number(select.value)],summary=$('seamCurrent');
+   summary.textContent='';
+   if(!section.open||!pair||!mm||pattern!==source)return;
+   try{
+    const measure=pathMeasure(patternShapes(ops,false,params.tuning));
+    summary.textContent='Ahora · '+[pair.A,pair.B].map(edges=>labels(edges)+' '+collarNumber(measure(edges))+' mm').join('  /  ')
+   }catch(e){summary.textContent=e.message}
+  }
   select.value='0';amount.value='0';
-  select.onchange=()=>{clearTimeout(pending);invalidate('unión')};
+  section.ontoggle=showCurrent;
+  select.onchange=()=>{clear();amount.value='0';showCurrent()};
   amount.oninput=()=>{
    clear();
    if(!amount.value.trim())return;
@@ -606,7 +617,7 @@ const seamFit=(()=>{
     describe(pair,plan,current,markInputs(active),settings,active);
     for(const [i,edges] of [pair.A,pair.B].entries()){
      const row=document.createElement('tr'),label=document.createElement('th');
-     label.textContent='AB'[i]+' · '+[...new Set(edges.map(e=>e.part.label||e.part.name))].join(' + ');
+     label.textContent='AB'[i]+' · '+labels(edges);
      label.scope='row';row.append(label);
      for(const n of [plan.initial[i],plan.lengths[i]]){
       const cell=document.createElement('td');
@@ -614,9 +625,8 @@ const seamFit=(()=>{
      }
      measures.append(row)
     }
-    text.textContent=plan.result.length+(plan.result.length===1?' pieza cambia':' piezas cambian')+
-     ' · '+pairs.length+(pairs.length===1?' relación comprobada':' relaciones comprobadas');
-    preview.hidden=false;$('seamDiscard').hidden=false;protect(true);
+    text.textContent='Vista previa · '+plan.result.length+(plan.result.length===1?' pieza cambiaría':' piezas cambiarían');
+    preview.hidden=false;report.hidden=false;$('seamDiscard').hidden=false;protect(true);
     if(deskB&&dialog.open&&dialog.dataset.view==='side'){
      draft=layers;
      const parts=layers.flatMap(layer=>Object.values(layer));
