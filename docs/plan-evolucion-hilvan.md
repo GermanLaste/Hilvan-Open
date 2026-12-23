@@ -269,3 +269,9 @@ Pasó el selector de interfaz, tema y foto, con calco, línea, separación de pa
 Construcción probable permite asociar una zona delimitada por el usuario a cada pieza, recuperarla en la superposición o desvincularla. Son copias de coordenadas relativas de sesión, separadas del proyecto y del estado de confirmación de la pieza. Al recuperar una zona, Deshacer marca vuelve al encuadre anterior.
 
 Pasó el selector en Edge con foto a molde, avisos de trazado y ficha técnica. Se confirmó el cambio de zona, la recuperación de la seleccionada, su reversión y el JSON intacto. Sigue revisar datos ambiguos en las lecturas.
+
+### Contrato de lectura
+
+Se rechazan paneles repetidos con otro indicio y segmentos duplicados en orden inverso. HilvanVisual1 requiere una manga identificable por el vocabulario de la consigna o null. Las lecturas sin versión mantienen la compatibilidad anterior. Se admiten las mismas coordenadas en paneles sobre piezas diferentes.
+
+Pasó el selector de foto, detalles y contrato de IA en Edge. Se probaron respuestas preparadas válidas e inválidas, sin envío de datos. Sigue el banco geométrico independiente de los casos reales.

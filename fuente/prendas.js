@@ -445,6 +445,7 @@ function photoTraits(label,family){
 function readPhotoPanels(rows){
  if(rows==null)return [];
  if(!Array.isArray(rows)||rows.length>6)throw Error('Usá paneles como lista de hasta seis uniones.');
+ const paths=new Set();
  return rows.map(row=>{
   if(!Array.isArray(row)||row.length!==6)throw Error('Cada panel necesita [pieza, eje, inicio, fin, curva, indicio].');
   const [part,axis,a,b,curve,hint]=row;
@@ -453,6 +454,9 @@ function readPhotoPanels(rows){
      Math.min(a,b)<0||Math.max(a,b)>100||Math.abs(curve)>35||
      (a+b)/2+curve<=0||(a+b)/2+curve>=100)
    throw Error('Revisá la pieza, el eje H/V, los extremos (0–100), la curva (±35) y el indicio del panel.');
+  const key=JSON.stringify([part,axis,a,b,curve]);
+  if(paths.has(key))throw Error('El mismo panel aparece dos veces. Conservá un solo indicio por recorrido.');
+  paths.add(key);
   return {part,axis,a,b,curve,hint}
  })
 }
@@ -1071,6 +1075,8 @@ function checkVisualFields(obj){
    throw Error('Revisá detalles. Usá una lista de textos sin repetir.')
  }
  if(obj.manga!=null&&typeof obj.manga!=='string')throw Error('Revisá la manga de la lectura.');
+ if(obj.version===visualVersion&&obj.manga!=null&&!Object.hasOwn(sleeveTypes,readSleeve(obj.manga)))
+  throw Error('Revisá manga. Usá corta, larga, sin o null si no se distingue.');
  if(obj.silueta!=null&&!relativeWidths(obj.silueta))throw Error('Revisá los tres anchos relativos de la silueta.');
  if(obj.zona!=null){
   const z=obj.zona;

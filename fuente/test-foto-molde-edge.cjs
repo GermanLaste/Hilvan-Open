@@ -60,7 +60,10 @@ const {pathToFileURL}=require('node:url');
   await image();
   assert.match(await page.inputValue('#prompt'),/HilvanVisual1/);
   const valid={version:'HilvanVisual1',prenda:'Vestido',visible:true,rasgos:'Frente visible'};
-  for(const invalid of [{version:'otra'},{detalles:['Puño','puno']},{manga:4},{zona:[5,4,1,2]},
+  const cut={tipo:'recorte',vista:'frente',zona:'delantero',estado:'visible'};
+  for(const invalid of [{version:'otra'},{detalles:['Puño','puno']},{manga:4},{manga:'incierta'},{zona:[5,4,1,2]},
+    {paneles:[['delantero','H',25,32,4,'costura'],['delantero','H',25,32,4,'textura']]},
+    {elementos:[{...cut,linea:[5,6,55,60]},{...cut,linea:[55,60,5,6]}]},
     {silueta:[2,3]},{proporcion:'dato'},{detalles:[{}]},{instruccion:'Aplicar'}]){
    await read({...valid,...invalid});
    assert(await page.innerText('#error'),JSON.stringify(invalid));
@@ -69,6 +72,10 @@ const {pathToFileURL}=require('node:url');
   }
   await read(valid);
   assert.equal(await page.innerText('#error'),'');
+  assert(await page.evaluate(()=>{
+   checkVisualFields({manga:'incierta'});
+   return readPhotoPanels([['espalda','H',25,32,4,'costura'],['delantero','H',25,32,4,'costura']]).length===2
+  }));
   assert(await page.evaluate(()=>{
    const good='{"cambios":[{"punto":1,"dx":2},{"punto":2,"dx":3}],"texto":"frente: \\"A:B\\""}';
    const invalid=['{"manga":null,"manga":"larga"}','{"cambios":[{"dx":50,"\\u0064x":1}]}',

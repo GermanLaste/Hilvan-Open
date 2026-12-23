@@ -162,7 +162,8 @@ function readElements(list=[]){
    const [x,y,r,b]=coords;
    if(line?x===r&&y===b:x>=r||y>=b)invalid()
    const position=tipo+':'+coords.join(',');
-   if(seen.has(position))invalid();
+   const reverse=tipo+':'+[r,b,x,y].join(',');
+   if(seen.has(position)||line&&seen.has(reverse))invalid();
    seen.add(position)
   }
   return {tipo,vista,zona,estado,[key]:coords??null}

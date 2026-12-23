@@ -6,6 +6,8 @@ Antes de comparar, `checkVisualFields` revisa tipos y límites. Si se envían de
 
 ## Elegir el contrato correcto
 
+Para HilvanVisual1, indicá la manga como corta, larga, sin o null. Las respuestas anteriores sin versión mantienen la compatibilidad con textos de manga incierta. En paneles, usá una entrada por recorrido y pieza, aunque haya indicios de textura y de costura. En elementos, no repitas un recorte intercambiando el orden de sus extremos.
+
 Cada objeto de la respuesta debe tener claves únicas, incluso dentro de una lista de cambios. Se admite que dos objetos distintos tengan los mismos campos. La mesa rechaza una clave repetida aunque el nombre use escapes Unicode. Los dos puntos y las comillas escapadas en las descripciones se conservan.
 
 En **Enterito** se conserva HilvanVisual1. Se piden rasgos visibles de la pieza entera y se dejan sin medidas la zona, la silueta, la proporción y los ajustes. Una respuesta automática que traiga esas medidas tampoco habilita adaptar por separado el torso o la pierna.
