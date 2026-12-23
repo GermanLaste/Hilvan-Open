@@ -153,6 +153,15 @@ const {pathToFileURL}=require('node:url');
   assert.match(await page.innerText('#traceResult'),/Dentro de tu tolerancia/);
   await stroke(.1,.2,.1,.4);assert.equal(await page.inputValue('#traceCheck'),'');
   await click('markUndo');assert.equal(await page.inputValue('#traceCheck'),'300');
+  // Simular la pérdida de escala entre la escritura DXF y el lector.
+  assert(await page.evaluate(()=>{
+   const prepare=preparePattern;
+   try{
+    preparePattern=source=>{const data=prepare(source);data.scale*=1.01;return data};
+    $('traceOpen').click();
+    return !pattern&&$('markHint').textContent.includes('pierde geometría')
+   }finally{preparePattern=prepare}
+  }));
   await click('traceOpen');
   assert(await page.evaluate(()=>!!pattern),await page.innerText('#markHint'));
   const calco=await page.evaluate(()=>{

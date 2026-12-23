@@ -330,6 +330,22 @@ const referenceMarks=(()=>{
    reportDistance()
   }
  }
+ // El lector normaliza las coordenadas del DXF. Comparar en mm, con un
+ // origen común para todas las piezas, antes de reemplazar la mesa.
+ function verifyTrace(parts,factor,model,edits){
+  const origin=parts[0].nodes[0].p,target=model.parts[0].nodes[0].p;
+  const delta=(a,b,scale)=>minus(a,b).map(v=>v*scale);
+  const same=(p,q)=>!p&&!q||p&&q&&dist(delta(p,origin,factor),delta(q,target,model.scale))<.0002;
+  for(const [i,{nodes}] of parts.entries()){
+   const base=model.parts[i],restored=copy(base.nodes);
+   for(const op of edits[base.name]||[])operate(restored,op);
+   const {info,cross}=reviewGeometry(restored,model.scale);
+   if(!base.closed||info.empty>=0||cross||info.area*model.scale**2<1||
+      info.direction!==reviewOutline(nodes).direction||restored.length!==nodes.length||
+      nodes.some((node,j)=>['p','l','r'].some(key=>!same(node[key],restored[j][key]))))
+    throw Error('La pieza '+(i+1)+' pierde geometría al convertir el calco. Revisá sus puntos y la escala.')
+  }
+ }
  $('traceOpen').onclick=()=>{
   try{
    const w=image.naturalWidth,h=image.naturalHeight;
@@ -357,6 +373,7 @@ const referenceMarks=(()=>{
     });
     if(ops.length)edits[model.parts[i].name]=ops
    });
+   verifyTrace(parts,factor,model,edits);
    if(openPattern(source,'',{format:'HilvanDXF1',mm:model.scale,ops:edits,photo:currentPhoto},currentPhoto)){
     toggle(false);markEdited();message('Calco editable. Verificá la escala y los contornos antes de adaptar.')
    }

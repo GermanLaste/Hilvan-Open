@@ -167,3 +167,9 @@ Pasó el selector de prendas y foto a molde. Edge comprobó manga confirmada, co
 Insertar punto usa la subdivisión Bézier del motor y conserva los tiradores independientes. El control opcional de distancia contrasta la escala con otra referencia y una tolerancia explícita sin corregir la geometría. Al mover una referencia se invalidan sus medidas y al deshacer se recuperan. Sin cambios de formato.
 
 Pasó el selector de interfaz, foto y temas. Edge comprobó el historial, 41 muestras del borde, la escala, el rechazo de una segunda distancia contradictoria y la reapertura. Un ensayo inicial de precisión varió con el redondeo del mouse. Se usan ahora coordenadas fraccionarias simuladas para la prueba de 300 mm y el mouse para gestos de interfaz. Sigue verificar el contorno reconstruido antes de sustituir la mesa.
+
+### Reconstrucción geométrica
+
+Antes de abrir el calco se reproducen las operaciones sobre los puntos leídos del DXF y se contrastan las anclas, tangentes, orientación, área, cruces y posiciones relativas de todas las piezas. El margen numérico de 0,0002 mm contempla el redondeo de cuatro decimales del DXF, sin fijar una tolerancia de confección.
+
+Pasó el selector y la prueba de foto. Edge simuló un lector con 1 % de pérdida de escala y comprobó que la mesa no se reemplazara. Con el lector normal se verificó la reapertura. Sigue explicitar el efecto de un ajuste sobre las proporciones de las uniones vecinas.
