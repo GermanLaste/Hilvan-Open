@@ -544,6 +544,10 @@ Tocá una fila para acercar la pieza. Cada fila muestra la forma actual y el anc
 
 Con una imagen cargada podés alternar **Foto** y **Pieza** sin cambiar el trabajo. El botón de las cuatro esquinas amplía la referencia junto al molde. **Esc** recupera la vista anterior.
 
+En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arrastrá. Para reclasificarlo, elegí otra opción y tocá uno de sus extremos. Son anotaciones tuyas y podés deshacerlas.
+
+**Superponer pieza** dibuja en rosa el contorno seleccionado en la mesa. Usá **Elegir prenda** para ajustar el encuadre sin recortar la foto. La pieza mantiene su proporción y se centra en esa zona o en la imagen completa. Podés ocultar las marcas y dejar visible la pieza. Esta comparación visual no calibra distancias.
+
 ### Calcar prenda
 
 También podés abrir **Calcar prenda** desde **Ctrl + K** con una foto cargada. Si la capa tiene el foco, las flechas mueven la cruz y Mayús aumenta el paso. Enter marca un punto. Para un rectángulo o una línea, usá Enter en cada extremo. Escape cancela y vuelve al selector. Ctrl + Z y Ctrl + Y en la capa actúan sobre las marcas.

@@ -424,7 +424,8 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #markTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;border-top:1px solid var(--line)}
 #markTools :is(button,select){min-height:30px;max-width:100%;padding:4px 7px;font-size:inherit}
 #markTools label{display:flex;align-items:center;gap:4px;margin:0}
-#markHint{width:100%;line-height:1.4;color:var(--steel);font-size:12px}
+#markHint,#markPiece{width:100%;line-height:1.4;color:var(--steel);font-size:12px;overflow-wrap:anywhere}
+#markNature{max-width:100%;flex-wrap:wrap}
 #traceTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #traceLength{width:82px}
 #assemblyReview{padding:10px 14px;background:var(--paper);border-radius:8px}

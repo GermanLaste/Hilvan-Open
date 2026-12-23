@@ -1151,9 +1151,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <option value="fold">Doblez</option><option value="dart">Pinza</option><option value="seam">Costura interna</option>
 <option value="move">Mover extremo</option><option value="erase">Quitar marca</option><option value="pan">Desplazar foto</option>
 </select>
+<label id="markNature" hidden>Indicio <select id="markLine">
+<option>Por revisar</option><option>Costura</option><option>Estampa</option><option>Sombra</option>
+<option>Arruga</option><option>Pliegue</option><option>Cambio de tela</option><option>Accesorio</option><option>Borde exterior</option>
+</select></label>
 <button id="markUndo">Deshacer marca</button><button id="markRedo">Rehacer</button>
 <label><input type="checkbox" id="markEdges"> Contraste</label>
 <label><input type="checkbox" id="markShow" checked> Ver marcas</label>
+<label><input type="checkbox" id="markOverlay"> Superponer pieza</label>
+<small id="markPiece" hidden role="status"></small>
 <button id="markCrop" hidden>Usar zona y reiniciar lectura</button>
 <button id="markRestore" hidden>Volver a foto completa</button>
 <div id="traceTools" hidden>

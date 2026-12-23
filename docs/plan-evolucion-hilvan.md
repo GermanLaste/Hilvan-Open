@@ -149,3 +149,9 @@ Pasó el selector para lectura visual, prendas y foto a molde. Se comprobó con 
 Se incorporó Enterito al selector y al índice de prendas propias con reconocimiento de sinónimos. No hay base incluida ni se trasladan relaciones de torso, pierna o ajustes automáticos. Se evita mantener la categoría raglán cuando se retira ese indicio de una remera de largo de manga conocido.
 
 Pasó el selector automático con lectura, clasificación, contrato y foto a molde en Edge. Se probó la falta de base y el cambio de región a vestido. Pendiente probar con una base real de taller autorizada. Sigue la superposición de una pieza sobre la referencia.
+
+### Foto y pieza activa
+
+Superponer pieza sigue el contorno de la mesa, con sus curvas, y lo centra en el encuadre con un factor uniforme solo visual. Se puede ocultar por separado. Las líneas manuales se pueden clasificar o reclasificar como costura, estampa, sombra, arruga, pliegue, cambio de tela, accesorio o borde. La detección de contraste sigue sin confirmar costuras.
+
+Pasó el selector de interfaz, foto, mesa y tema. En Edge se verificó la extensión de la silueta sobre la imagen completa y sobre una zona, la reversión de un cambio de indicio y la igualdad del proyecto antes y después. Sigue revisar bases propias con manga desconocida.

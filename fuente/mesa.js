@@ -456,11 +456,12 @@ function redesk(live=false){
  $('walkPanel').hidden=!walking;
  $('editor').classList.toggle('walking',walking);
  $('pieceMetrics').hidden=!params;
- if(!params){traceAdvice.hide();$('inspector').replaceChildren();toolsState();organizeDesk();return}
+ if(!params){referenceMarks.sync();traceAdvice.hide();$('inspector').replaceChildren();toolsState();organizeDesk();return}
  const all=pattern?patternShapes(mode==='base'?{}:ops,mode==='base'):null;
  scene=pattern?all.filter(editablePart):currentShapes(mode==='base');
  if(!live)organizeDesk();
  const sel=selectedShape();piece=sel.name;if(!sel.nodes[idx])idx=0;if(!sel.nodes[idx][handle])handle='p';
+ referenceMarks.sync();
  const rect=deskB&&stage.getBoundingClientRect();
  const w=rect.width||stage.clientWidth||900,h=rect.height||stage.clientHeight||500;
  const baseUnit=Math.max(.01,Math.min((w-44)/892,(h-100)/446));

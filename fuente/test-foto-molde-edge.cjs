@@ -100,6 +100,14 @@ const {pathToFileURL}=require('node:url');
   await page.selectOption('#markMode','hidden');await stroke(.3,.3,.5,.5);
   await click('markUndo');assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
   await click('markRedo');assert.match(await page.innerText('#markHint'),/2 marcas/);
+  await page.selectOption('#markMode','line');
+  await page.selectOption('#markLine',{label:'Estampa'});await stroke(.35,.4,.62,.5);
+  const pixels=()=>layer.evaluate(c=>c.toDataURL());
+  const printed=await pixels();
+  await page.selectOption('#markLine',{label:'Sombra'});await stroke(.35,.4,.35,.4);
+  assert.match(await page.innerText('#markHint'),/3 marcas/);
+  assert(printed!==await pixels());
+  await click('markUndo');assert(printed===await pixels());
   const oldWidth=(await layer.boundingBox()).width;
   await click('photoMore');assert((await layer.boundingBox()).width>oldWidth);
   await click('markCrop');
@@ -129,6 +137,21 @@ const {pathToFileURL}=require('node:url');
    return {json:JSON.stringify(saveState()),path:contour(ns),width:dist(ns[0].p,ns[1].p)*mm}
   });
   assert.match(calco.path,/C /);assert(Math.abs(calco.width-300)<.01);
+  await click('markPhoto');await page.uncheck('#markShow');await page.check('#markOverlay');
+  assert.match(await page.innerText('#markPiece'),/sin escala/);
+  const pink=()=>layer.evaluate(c=>{
+   const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+   let left=c.width,right=0;
+   for(let i=0;i<d.length;i+=4)if(d[i]===246&&d[i+1]===164&&d[i+2]===255){
+    const x=(i/4)%c.width;left=Math.min(left,x);right=Math.max(right,x)
+   }
+   return (right-left)/c.width
+  });
+  assert(await pink()>.98);
+  await page.check('#markShow');await page.selectOption('#markMode','region');await stroke(.2,.2,.7,.7);
+  await page.uncheck('#markShow');assert(Math.abs(await pink()-.5)<.02);
+  await page.uncheck('#markOverlay');assert(await pink()<0);
+  assert(calco.json===await page.evaluate(()=>JSON.stringify(saveState())));
   await page.reload();
   await page.setInputFiles('#load',{name:'calco.json',buffer:Buffer.from(calco.json),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);

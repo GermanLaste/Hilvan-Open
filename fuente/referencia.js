@@ -17,6 +17,7 @@ const referenceMarks=(()=>{
  }
  function clear(){
   cursor=keyboardStart=null;
+  $('markOverlay').checked=false;$('markLine').selectedIndex=0;
   marks=[];past=[];future=[];edges=original=null;
   mode.value='region';$('traceLength').value='';$('markEdges').checked=false;$('markShow').checked=true;
   toggle(false)
@@ -67,6 +68,30 @@ const referenceMarks=(()=>{
    ctx.strokeStyle=closed?'#4affb8':'#fff';ctx.lineWidth=5;ctx.stroke()
   }
  }
+ // Ajuste uniforme en coordenadas de la imagen. Nunca se usa para medir.
+ function overlay(ctx,w,h,list){
+  const note=$('markPiece'),sel=params&&selectedShape();
+  note.hidden=!$('markOverlay').checked;
+  if(note.hidden)return;
+  if(!sel){note.textContent='Abrí una pieza para comparar su silueta.';return}
+  const {a,b}=list.find(m=>m.kind==='region')||{a:[0,0],b:[1,1]};
+  const ns=sel.nodes,bounds=box(points(ns));
+  const ratio=Math.min(w*Math.abs(b[0]-a[0])/bounds.w,h*Math.abs(b[1]-a[1])/bounds.h);
+  if(!Number.isFinite(ratio)||ratio<=0){note.textContent='Ampliá la región de comparación.';return}
+  const xy=([x,y])=>[w*(a[0]+b[0])/2+(x-bounds.x-bounds.w/2)*ratio,
+   h*(a[1]+b[1])/2+(y-bounds.y-bounds.h/2)*ratio];
+  ctx.save();ctx.beginPath();ctx.moveTo(...xy(ns[0].p));
+  ns.forEach((node,i)=>{
+   const end=next(ns,i);
+   if(node.r)ctx.bezierCurveTo(...xy(node.r),...xy(end.l),...xy(end.p));
+   else ctx.lineTo(...xy(end.p))
+  });
+  ctx.setLineDash([18,10]);ctx.strokeStyle='#17212b';ctx.lineWidth=9;ctx.stroke();
+  ctx.strokeStyle='#f6a4ff';ctx.lineWidth=5;ctx.stroke();ctx.restore();
+  const label=sel.name+' · silueta rosa sin escala. Usá Elegir prenda para encuadrarla.';
+  if(note.textContent!==label)note.textContent=label
+ }
+ function sync(){if(open&&$('markOverlay').checked)paint()}
  function paint(){
   if(!open||!image.naturalWidth)return;
   const f=1200/Math.max(image.naturalWidth,image.naturalHeight);
@@ -75,8 +100,9 @@ const referenceMarks=(()=>{
   layer.style.pointerEvents=show&&mode.value!=='pan'?'auto':'none';
   if($('markEdges').checked)ctx.drawImage(edges??=contrast(),0,0,w,h);
   const list=gesture?.preview||marks;
+  overlay(ctx,w,h,list);
   if(show)traceDrawing(list,ctx,w,h);
-  if(show)for(const {kind,a,b} of list){
+  if(show)for(const {kind,a,b,nature} of list){
    const x=a[0]*w,y=a[1]*h,u=b[0]*w,v=b[1]*h;
    ctx.strokeStyle=({scale:'#ffdc58',hidden:'#ff8768',trace:'#f98cd8',fold:'#82adff',dart:'#ff9860',seam:'#ffffff'})[kind]||'#34edd1';
    ctx.lineWidth=5;ctx.beginPath();
@@ -85,6 +111,13 @@ const referenceMarks=(()=>{
     ctx.fillRect(x,y,u-x,v-y);ctx.rect(x,y,u-x,v-y)
    }else{ctx.moveTo(x,y);ctx.lineTo(u,v)}
    ctx.stroke();
+   if(kind==='line'&&nature){
+    ctx.font='bold 24px sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#132736';ctx.fillStyle='white';
+    const tx=clamp((x+u)/2-ctx.measureText(nature).width/2,4,Math.max(4,w-ctx.measureText(nature).width-4));
+    const ty=clamp((y+v)/2-10,26,h-5);
+    ctx.strokeText(nature,tx,ty);ctx.fillText(nature,tx,ty);
+    ctx.strokeStyle='#34edd1';ctx.lineWidth=5
+   }
    for(const [px,py] of [[x,y],[u,v]]){
     ctx.beginPath();ctx.arc(px,py,10,0,2*Math.PI);ctx.fillStyle='#122833';ctx.fill();ctx.stroke()
    }
@@ -99,6 +132,8 @@ const referenceMarks=(()=>{
   const hints={region:'Arrastrá un recuadro sobre una prenda.',point:'Tocá un detalle visible.',hidden:'Encuadrá lo que está oculto.',line:'Uní dos puntos arrastrando.',move:'Arrastrá un extremo.',erase:'Tocá un extremo para quitar la marca.',pan:'Arrastrá la foto ampliada.'};
   Object.assign(hints,{trace:'Tocá para una recta o arrastrá para una curva. Cerrá antes de iniciar otra pieza.',scale:'Arrastrá entre los extremos de una distancia conocida.',fold:'Trazá el doblez.',dart:'Marcá los lados de la pinza.',seam:'Marcá la costura interna.'});
   const last=contours(marks,w,h).at(-1);
+  $('markNature').hidden=mode.value!=='line';
+  hints.line='Elegí el indicio y arrastrá. Para corregir una línea, tocá un extremo con el nuevo indicio.';
   $('traceTools').hidden=!last&&!['trace','scale'].includes(mode.value);
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
   $('traceSmooth').disabled=!last||last.nodes.length<3;
@@ -178,7 +213,8 @@ const referenceMarks=(()=>{
     m.kind==='trace'&&hit.key==='a'?{...m,a:b,b:plus(b,minus(m.b,m.a))}:{...m,[hit.key]:b})
   }else{
    const rest=['region','scale'].includes(kind)?marks.filter(m=>m.kind!==kind):marks;
-   gesture.preview=[...rest,{kind,a,b:kind==='point'?a:b}]
+   const nature=kind==='line'?$('markLine').value:undefined;
+   gesture.preview=[...rest,{kind,a,b:kind==='point'?a:b,nature}]
   }
   paint()
  }
@@ -186,7 +222,11 @@ const referenceMarks=(()=>{
  layer.onpointerup=e=>{
   if(e.pointerId!==gesture?.id)return;
   update(e);
-  const next=gesture.preview;gesture=null;
+  const {preview:next,kind,hit}=gesture;gesture=null;
+  if(kind==='line'&&dist(next.at(-1).a,next.at(-1).b)<.005){
+   if(!hit||marks[hit.i].kind!=='line')return paint();
+   return save(marks.map((m,i)=>i===hit.i?{...m,nature:$('markLine').value}:m))
+  }
   if(next.some(m=>m.kind==='scale'&&dist(m.a,m.b)<.005))return paint();
   if(next.some(({kind,a,b})=>['region','hidden'].includes(kind)&&(Math.abs(a[0]-b[0])*image.naturalWidth<8||Math.abs(a[1]-b[1])*image.naturalHeight<8)))return paint();
   save(next)
@@ -246,7 +286,7 @@ const referenceMarks=(()=>{
   }catch(e){$('markHint').textContent=e.message}
  };
  $('markPhoto').onclick=()=>toggle(!open);
- mode.onchange=$('markShow').onchange=$('markEdges').onchange=paint;
+ mode.onchange=$('markShow').onchange=$('markEdges').onchange=$('markOverlay').onchange=paint;
  async function replace(src,restore){
   if(drag||!src)return;
   const id=++requestId;let scan;
@@ -271,7 +311,7 @@ const referenceMarks=(()=>{
   if(src.length>11000000)return message('La zona supera 8 MB. Elegí un recuadro más chico.');
   return replace(src,original||currentPhoto)
  };
- return {layout,clear,paint}
+ return {layout,clear,paint,sync}
 })();
 // El primer aviso de tamaño puede llegar entre dos scripts de la plantilla.
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderPhoto).observe(photoBox);
