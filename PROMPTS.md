@@ -52,6 +52,8 @@ La lectura visual sirve también para una carpeta vinculada después de pegar la
 
 Para detectar por foto, seguí ambas mangas hasta la boca. Si no se distingue hasta dónde llegan, dejá `manga` en null. Una manga larga reconocible con el codo flexionado admite `manga` larga y `mangaCuerpo` en null. El cierre solo no distingue un buzo de una campera. Registrá el acolchado o forro visible y los puños, la banda de cintura o el bolsillo canguro que se distingan. No deduzcas materiales ocultos.
 
+En la lectura visual sin catálogo, describí en `rasgos` la vista, la construcción y las pinzas, pliegues o asimetrías que se distingan. Reservá las dudas para `dudas`. La mesa distingue las menciones en texto de las entradas explícitas en `detalles`. Las correcciones permanecen en la sesión y no se agregan al mensaje. Los paneles en una vista puesta se revisan como hipótesis sin deducir dimensiones.
+
 Para el cuello, distinguí `Cuello bajo` (banda corta en la base del cuello) de `Cuello alto` (cubre parte del cuello). Mirá la altura de la banda y dónde termina el cierre. No copies el detalle de la base. Ante dudas omití el rasgo y anotá la duda. Una lectura con la prenda puesta no redimensiona la pieza.
 
 En `detalles` se enumeran solo rasgos visibles y sin repetir. La [lista de construcción](fuente/construccion.js) varía según la prenda. Puede incluir cuello, hombro, amplitud de manga, cartera, cintura, pierna, vuelo, recortes, manijas o visera. Una lista vacía indica falta de información. En una manga recogida se pide `manga` en null. Se conservan las respuestas anteriores y se reconocen algunas expresiones afirmativas de `rasgos`.

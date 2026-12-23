@@ -69,8 +69,12 @@ function shapeTraits(family,pieces,parts,front,split,ratio,tags){
 }
 // Las lecturas anteriores describían varios rasgos únicamente en texto libre.
 // Aceptar frases afirmativas breves. Nunca convertir una omisión en una ausencia.
-function visibleEvidence(family,obj){
- const allowed=traitNames(family);
+function reviewTraits(family){
+ if(['GORROS','BOLSOS'].includes(family))return [];
+ return ['Bolsillo lateral','Bolsillo aplicado','Botones','Pinza','Pliegue','Abertura','Dobladillo',
+  'Asimetría','Costura visible',...(lotUpper(family)?['Manga montada','Manga tres cuartos','Cuello polo']:[])]
+}
+function visibleEvidence(family,obj,allowed=traitNames(family)){
  const explicit=Array.isArray(obj.detalles)?obj.detalles.filter(t=>typeof t==='string').map(t=>lotPlain(t.trim())):[];
  const traits=allowed.filter(t=>explicit.includes(lotPlain(t))).map(name=>({name,origin:'lectura estructurada'}));
  const aliases={'Capucha':/\b(CAPUCHA|HOODIE)\b/,'Raglán':/\bRAGLAN\b/,'Puño':/\bPUNOS?\b/,
@@ -84,8 +88,12 @@ function visibleEvidence(family,obj){
   'Banda de cintura':/\b(BANDA|PUNO) (DE |EN LA )?CINTURA\b/,'Frente cerrado':/\b(FRENTE|DELANTERO) (LISO|CERRADO|ENTERO)\b/,
   'Pierna amplia':/\bPIERNAS? (ANCHAS?|AMPLIAS?)\b/,'Pierna angosta':/\bPIERNAS? (ANGOSTAS?|AJUSTADAS?)\b/,
   'Panel lateral':/\b(PANELES? LATERALES?|PANEL LATERAL|COSTADILLOS?)\b/,'Ruedo con vuelo':/\bRUEDO CON VUELO\b/};
+ for(const tag of reviewTraits(family)){
+  const words=lotPlain(tag).split(' ').map(word=>word==='LATERAL'?'LATERAL(?:ES)?':word+'S?');
+  aliases[tag]=new RegExp('\\b'+words.join(' ')+'\\b')
+ }
  for(const phrase of lotPlain([obj.prenda,obj.rasgos].join(',')).split(/[,.;\n]/)){
-  if(/\b(NO|SIN|OCULT[OA]S?|POSIBLES?|DUDOS[OA]S?|INCIERT[OA]S?|PARECE|QUIZAS|PODRIA|O|CONFIRMAR)\b|\?/.test(phrase))continue;
+  if(/\b(NO|SIN|OCULT[OA]S?|POSIBLES?|PROBABLES?|DUDOS[OA]S?|INCIERT[OA]S?|PARECE|QUIZAS|PODRIA|O|CONFIRMAR)\b|\?/.test(phrase))continue;
   for(const [tag,re] of Object.entries(aliases))
    if(allowed.includes(tag)&&!traits.some(t=>t.name===tag)&&re.test(phrase))traits.push({name:tag,origin:'descripción'})
  }

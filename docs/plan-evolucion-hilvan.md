@@ -42,3 +42,11 @@ Mantener los lectores Hilvan1–4, HilvanBase1, HilvanDXF1–9 y HilvanADS1, jun
 Se conservaron las herramientas y los formatos existentes. Se documentaron los formatos 8 y 9 que faltaban en la entrada de desarrollo, las limitaciones de los contornos y los derechos de cada fuente. Sin dependencias nuevas. Las condiciones internas de Zenodo y la reutilización de gráficos requieren revisión. La guía para probar en el taller sigue siendo la de camisa y buzo de AGENTS.md.
 
 Referencia en Windows con Node 20.19.6, una ejecución por comando, tiempo de pared incluyendo arranque. `node fuente/test-rapido.cjs` pasó en 2,81 s. El selector documental verificó 94 archivos. La mesa completa y las pruebas de Edge se registran al terminar la serie. No se usaron API reales ni se ensayaron Audaces, muestra o corte. Siguiente bloque, corregir la memoria por categoría y distinguir indicios de correcciones.
+
+La serie inicial dio OK en mesa completa con fuentes (68,51 s), interfaz (16,87 s) y costuras en 123 bases (117,11 s). La prueba de foto se amplió durante la serie y reprodujo el fallo de manga larga en vez de corta. No comparar ese tiempo.
+
+### 1 · Reconocimiento y corrección local
+
+La lectura distingue datos explícitos, menciones probables, dudas, correcciones y retiros. Hay hasta doce detalles adicionales de revisión. Se reemplazó el único borrador por una memoria de categorías limitada a la respuesta. En Edge, cambiar la manga de una camisa, ocultar espalda, explorar campera y volver conserva ambos cambios. Restaurar y pegar otra lectura reinician los datos. El selector de construcción, lectura, prendas, estilos, consigna y foto pasó con tema, interfaz de 320 a 1440 px y foto a molde. Sin recursos nuevos.
+
+La clasificación depende de lo visible y de la lectura aportada. Falta medir precisión con fotos autorizadas, ampliar familias sin base como enterito y contrastar postura, caída y confección con un modelista. Siguiente incremento, región de interés y marcas sobre la foto.

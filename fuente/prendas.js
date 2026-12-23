@@ -442,7 +442,7 @@ function visualPrompt(label){
  const schema={prenda:auto?null:label,visible:true,toma:null,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,forma:{},paneles:[],detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
  return JSON.stringify(schema)+'. '+(auto?'':'Conservá prenda. ')+
   'Ambigua: visible=false, rasgos=null. '+viewPrompt()+
-  'rasgos: construcción. dudas: qué verificar. 120 c/u. espalda: "visible" o null. '+
+  'rasgos: vista, construcción, pinzas, pliegues, asimetría. dudas: qué verificar. 120 c/u. espalda: "visible" o null. '+
   (auto?'Seguí mangas al puño. Cierre solo no define campera. ':'')+
   photoTraits(label,family)+photoShape.prompt(label)+
   'Solo sin proporcion en plana: zona del cuerpo [izq,arriba,der,abajo] 0–1000. '+
@@ -499,6 +499,7 @@ function updateGarment(refreshBases=true){
  review()
 }
 function changeTarget(e){
+ visualFacts.reset();
  if(e?.target!==$('garmentDetail'))$('lotPrompt').checked=false;
  $('readingType').value=$('visualBase').value=$('visualOperation').value='';
  $('answer').value='';$('dialog').classList.toggle('editing',false);
