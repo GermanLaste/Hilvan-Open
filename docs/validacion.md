@@ -14,11 +14,18 @@ La misma prueba construye 1500 fichas ADS ficticias, mide la primera búsqueda y
 
 La prueba de variantes compara en memoria 300 DXF de un paño asimétrico de cinco vértices. Por cada giro se prepara el original, su reflejo y una copia con 2,5 % más de ancho. Se alternan mm y cm, sentido del recorrido y punto inicial. Las dos pasadas deben reconocer los cien equivalentes y excluir los doscientos controles. El reloj cubre lectura y comparación de contornos. Las miniaturas, el acceso a disco y el tiempo que tarda una persona en elegir quedan fuera. La rama inicial carece de esta búsqueda.
 
+Como segundo control, **Buscar variantes** compara un arco con 32 segmentos y otro con 16, girado y recorrido en sentido inverso. Debe aparecer una sugerencia de forma parecida y cero coincidencias estrictas. El mismo ensayo incluye un reflejo asimétrico y un desvío puntual de 4 mm. Ambos deben quedar fuera. No generalices el resultado a cualquier cambio local que pueda quedar entre dos muestras.
+
+### Práctica sin archivos
+
+Abrí **Probar el calco** con el teclado. Compará la propuesta con el ejemplo y revisá que el foco quede en **Usar como calco**. Tras aceptarla, cerrá y volvé a abrir **Marcar**. El dibujo y la referencia de práctica deben seguir presentes. Al abrir la copia, el ancho entre los extremos de las mangas es de aproximadamente 840 mm. La regla de 480 mm cubre sólo el ancho del cuerpo. Volvé al inicio y elegí otra imagen. La regla del ejemplo no debe pasar a la foto.
+
 ### Recortes y guías
 
 1. Ejecutá `node fuente/test-recorte-color-edge.cjs Hilvan.html`. Se comprueban las dos aristas de cada separación y el traslado de pares. En el ejemplo de tres paños verificá dos pares de 200 mm y una unión curva de más de 200 mm, antes y después de reabrir. Si no hay espacio para guardar un par nuevo o se divide un lado activo, el proyecto debe quedar intacto. Los recorridos guardados divididos pasan a consulta. Comprobá el sentido, la vía y los totales de 400 y 200 mm tras el segundo recorte.
 2. Ejecutá `node fuente/test-foto-molde-edge.cjs Hilvan.html`. En el calco de dos paños se guardan tres guías. Al desplazar los vértices sin mover las guías, sólo debe aparecer el aviso en el paño afectado. Al quitarlo deben desaparecer del DXF únicamente sus líneas. Comprobá la recuperación con Deshacer.
 3. Si repetís los casos en una base del taller, verificá aparte las uniones automáticas de catálogo, la orientación del hilo, las marcas y la ubicación de las pinzas. La comparación de contornos por sí sola no comprueba esos datos.
+4. Ejecutá `node fuente/test-tramos-edge.cjs Hilvan.html`. Abrí y cerrá los dibujos con el teclado. Seleccioná el inicio y el fin de un tramo inverso antes y después de insertar un punto. Comprobá que la selección siga el borde original y no cambie el JSON. Al deshacer, se debe quitar la inserción, sin un paso adicional por la navegación.
 
 ### Fotos y lecturas
 

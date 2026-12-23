@@ -462,3 +462,25 @@ El selector en Edge confirmó que un arco representado con 16 segmentos y otro c
 Inicio y Fin en cada dibujo de tramo enfocan el vértice correspondiente con la herramienta Puntos. Se conserva el sentido aunque se inserten anclas. El acceso comprueba la revisión vigente antes de cambiar la selección. El lector de proyectos y los archivos no cambian.
 
 Pasó el selector con tramos, pares y las referencias de camisa y buzo. Edge comprobó ambos extremos con teclado, recorridos inversos, inserción de un punto, reapertura de copias simples y dobles, y que la selección no alterara el JSON ni consumiera un paso de Deshacer. Sigue actualizar el HTML autónomo con este último acceso.
+
+### Resumen para el taller · Quinta pasada
+
+Al abrir Hilvan.html se ve la nueva pantalla inicial. **Probar el calco** utiliza una remera dibujada para practicar sin buscar una foto. Revisá la silueta a la izquierda y los puntos sobre la referencia. Al aceptar y abrir la copia podés mover puntos, medirla y guardarla. Con tu foto necesitás una distancia conocida. El ejemplo no autoriza corte.
+
+Después de un recorte por color, **Revisar molde** muestra los recorridos del catálogo que se pudieron reconstruir. Cuando un par guardado atraviesa varios paños, se puede desplegar cada lado y elegir Inicio o Fin para retocar la pieza. La suma se vuelve a medir en la próxima revisión. Si hay una guía que sale de la pieza, revisá el tramo indicado. En **Mis moldes** las curvas parecidas aparecen aparte de las coincidencias de contorno.
+
+Se reemplazaron la lista inicial de tres bases por tarjetas y la consulta exclusivamente textual de tramos por una vista con dibujos y acceso al punto. Se mantienen las herramientas y los lectores anteriores. No hay recursos externos nuevos. Se revisó el inventario y no cambiaron los créditos ni los contratos de IA.
+
+### Verificación final de esta pasada
+
+La compilación con la comparación de curvas tardó 191,58 s. Pasaron foto, interfaz entre 320 y 1440 px y costuras en 123 bases. Después se agregó la navegación a los extremos. La última compilación de las cuatro variantes en Windows duró 140,28 s. El HTML sólo difiere de la prueba anterior en el módulo de tramos. Su contenido coincide con el instalado en la raíz. El conector se probó sin red.
+
+En ese último HTML pasaron tramos, recorte por color, pares, foco, las ocho copias dobles y los 88 casos de ajustes dobles con cuatro rechazos previstos. La diferencia máxima de este último ensayo fue inferior a 0,000202 mm. El inicio con texto ampliado no presentó desbordes horizontales en siete anchos de 320 a 1366 px. Las mediciones corresponden a pruebas digitales.
+
+### Continuidad · 94 % estimado
+
+Rama local codex/evolucion-hilvan desde 99d77aff. Esta pasada empieza en 3d8e70a. Último cambio del programa en 6469080. Los cambios previos de .gitignore, las dos notas locales y el plan maestro continúan separados. No se publicó, empaquetó ni etiquetó.
+
+La estimación refleja la cobertura de las funciones, no un porcentaje de aciertos ni una previsión de horas. La auditoría está terminada y se probaron recorridos locales de las etapas 1 a 10. Para evaluar los resultados de reconocimiento, comparación y tiempo en condiciones reales hacen falta las 100 fotos autorizadas, anotaciones independientes, bases aceptables por caso y registros de las dos versiones. No usar material privado del taller sin autorización. Para los ensayos de IA real se necesita confirmación del envío. Quedan el contraste de giros y aproximaciones sobre archivos propios autorizados, la prueba de dispositivos físicos y lector de pantalla, importación en Audaces, evaluación de modelista y muestra de confección.
+
+En recortes que ya no conservan las referencias necesarias se omite la relación automática. Para ampliar esa cobertura, conservar un origen verificable de cada subdivisión y cotejar sus dos cadenas con los piquetes de la base. No reasignar costuras por parecido. La progresión requiere una tabla de talles revisada. Consultar el protocolo y los pendientes antes de elegir otro caso.
