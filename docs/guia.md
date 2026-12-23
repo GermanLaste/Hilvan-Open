@@ -396,6 +396,12 @@ Abrí `brave://extensions`, activá el modo desarrollador, elegí **Cargar desco
 
 Hilván deja el envío a tu cargo y no usa una clave de API para esta función. Para generar imágenes, [Gemini](https://support.google.com/gemini/answer/14286560?hl=es) requiere una sesión iniciada con una cuenta de Google y [ChatGPT](https://help.openai.com/en/articles/11084440-images-in-chatgpt) con una de OpenAI. Se aplican los límites de cada servicio. Revisá los detalles antes de presentar una imagen como representación del producto.
 
+### Interpretar la forma de cada prenda
+
+En **Interpretar foto**, usá **Detectar por la foto** o elegí la prenda antes de copiar la consigna. Al pegar la respuesta, buscá **Forma observada** y **Forma por confirmar** en el resumen. Solo aparecen si hay información en la [lectura de forma](../PROMPTS.md#forma-según-la-prenda).
+
+En un pantalón podés ver tiro alto y pierna amplia. En una campera, fijate por separado en la caída del hombro, la inclinación, el alto del cuello y las mangas. Si la manga es raglán, Hilván descarta la lectura de hombro. Si la prenda está puesta, usá la descripción como referencia. Para obtener sugerencias de ajuste, sacá otra foto de frente con la prenda extendida. Revisá qué controles ofrece la base antes de elegirla. La foto no determina el talle ni las medidas reales.
+
 ### Aplicar paneles de color al molde
 
 Con una foto frontal y una base abierta en **Edición**, entrá en **Revisar molde → Paneles de la foto**. El cálculo es local y no requiere un JSON de IA. Hilván compara el color, los bordes, los surcos y la textura de la tela. Busca continuidad a lo largo de la línea y descarta tramas repetidas. Las zonas de color que ocultaste en **Ver prenda** siguen ocultas.

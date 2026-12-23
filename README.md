@@ -1,3 +1,5 @@
+<p align="center"><strong>Español</strong> · <a href="README.en.md" lang="en">English</a></p>
+
 <h1 align="center">
   <img src="docs/hilvan.svg" width="100%" alt="Hilván · Moldería digital de código abierto">
 </h1>

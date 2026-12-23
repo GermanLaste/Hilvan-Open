@@ -27,6 +27,37 @@ async function run(){
  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
  await p.addInitScript(()=>{window.showSaveFilePicker=undefined})
  await p.goto(base)
+ const shot=async name=>{if(shots)await p.screenshot({path:path.join(shots,name+'.png')})}
+ const site='https://hilvan-open.vercel.app/'
+ for (const en of [false,true]){
+  const suffix=en?'en/':''
+  assert.equal(await p.getAttribute('html','lang'),en?'en':'es-AR')
+  assert.equal(await p.getAttribute('link[rel="canonical"]','href'),site+suffix)
+  for(const lang of ['es','en','x-default']){
+   assert.equal(await p.getAttribute('link[hreflang="'+lang+'"]','href'),site+(lang==='en'?'en/':''))
+  }
+  assert.equal(await p.getAttribute('.language','aria-label'),en?'Español':'English')
+  assert.equal(await p.getAttribute('.logo','href'),'/'+suffix)
+  assert.deepEqual(await p.locator('#menu a[href^="#"]').evaluateAll(links=>links.filter(link=>!document.querySelector(link.hash)).map(link=>link.hash)),[])
+  for (const width of [1440,1024,920,820,430,390,366,320]){
+   await p.setViewportSize({width,height:width===390?844:900})
+   await p.evaluate(()=>document.fonts.ready)
+   await shot((en?'english':'web')+width)
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'ancho '+width)
+   assert(await p.isVisible('.language'))
+  }
+  await p.click('#toggle')
+  assert(await p.isVisible('#menu'))
+  await p.keyboard.press('Escape')
+  await p.click('[data-value="0"]')
+  assert.equal(await p.inputValue('input'),'0')
+  await p.press('input','ArrowRight')
+  assert.equal(await p.inputValue('input'),'1')
+  assert.equal(await p.getAttribute('input','aria-valuetext'),en?'1% of garment visible':'1% de la prenda visible')
+  await p.locator('.language').focus()
+  await p.keyboard.press('Enter')
+  await p.waitForURL(new URL(en?'/':'/en/',base).href)
+ }
  assert.match(await p.locator('footer').innerText(),/© 2026 Autores y colaboradores de Hilván/)
  const source=await p.getByRole('link',{name:'Código fuente',exact:true}).getAttribute('href')
  const ref=source.split('/').pop()
@@ -35,26 +66,17 @@ async function run(){
  for(const file of ['NOTICE.md','LICENSE']){
   assert.equal(await p.locator('footer a[href="https://github.com/GermanLaste/Hilvan-Open/blob/'+ref+'/'+file+'"]').count(),1)
  }
- const shot=async name=>{if(shots)await p.screenshot({path:path.join(shots,name+'.png')})}
- for (const width of [1440,1024,820,390,320]){
-  await p.setViewportSize({width,height:width===390?844:900})
-  await p.evaluate(()=>document.fonts.ready)
-  await shot('web'+width)
-  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'ancho '+width)
- }
- await p.click('#toggle')
- assert(await p.isVisible('#menu'))
- await p.keyboard.press('Escape')
- await p.click('[data-value="0"]')
- assert.equal(await p.inputValue('input'),'0')
- await p.press('input','ArrowRight')
- assert.equal(await p.inputValue('input'),'1')
  const downloads=await p.locator('a[href$=".zip"]').evaluateAll(links=>links.map(link=>link.href))
  const archive='https://github.com/GermanLaste/Hilvan-Open/archive/'
  assert.deepEqual(downloads,[archive+'refs/tags/v0.24.0-beta.1.zip',...ref==='main'?[]:[archive+ref+'.zip']])
+ await p.click('.language')
+ await p.waitForURL(new URL('/en/',base).href)
+ assert.equal(await p.getAttribute('nav a[href^="https:"]','href'),'https://github.com/GermanLaste/Hilvan-Open/blob/'+ref+'/README.en.md')
+ assert.deepEqual(await p.locator('a[href$=".zip"]').evaluateAll(links=>links.map(link=>link.href)),downloads)
+ assert.deepEqual(await p.locator('#practicas a[href^="/app/"]').evaluateAll(links=>links.map(link=>link.search)),['?practica=buzo','?practica=campera','?practica=camisa','?practica=pantalon'])
  await p.click('.intro a.btn')
  await p.waitForSelector('#homeJacket')
- console.log('OK portada, menú, comparación y entrada a la mesa')
+ console.log('OK portadas ES/EN, menú, comparación y entrada a la mesa')
  await p.setViewportSize({width:1380,height:880})
  await p.goto(base)
  await p.click('a[href$="=buzo"]')

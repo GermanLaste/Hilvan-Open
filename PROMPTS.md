@@ -64,6 +64,19 @@ En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El
 
 **Corregir lo visible** actualiza únicamente la comparación local. Quitar un rasgo inferido impide que la descripción vuelva a introducirlo. Cambiar la manga descarta la proporción de manga anterior. La visibilidad de la espalda no habilita a reconstruirla. Los controles de catálogo opcionales y la lectura específica de remeras mantienen sus formatos.
 
+### Forma según la prenda
+
+En la lectura visual, devolvé `forma` como un objeto plano. Revisá cada rasgo aplicable de la consigna en relación con un modelo regular de la misma prenda. Usá −1 para menor, 0 para regular, 1 para mayor y null si la foto no alcanza. Omití las claves ajenas a la prenda. La aplicación conserva las lecturas anteriores sin `forma`.
+
+```json
+{"prenda":"Pantalón","visible":true,"toma":"plana","rasgos":"Tiro alto y pierna amplia.","dudas":"El cinturón tapa la pretina.","forma":{"largo":0,"cintura":null,"tiro":1,"pierna":1,"botamanga":0,"pretina":null},"detalles":[],"paneles":[],"ajustes":null}
+```
+
+- En prendas superiores, separá `hombro` (posición de la unión de manga, 1 si es caída) de `pendiente` (inclinación). Una manga raglán no aporta esa referencia. En `forma`, `manga` indica largo relativo, `brazo` amplitud y `boca` ancho del extremo. El campo exterior `manga` sigue indicando corta, larga o sin.
+- En pantalones y shorts mirá tiro, pierna, botamanga y pretina. En polleras revisá cintura, cadera y vuelo. En vestidos combiná torso y falda. En accesorios mirá las claves del tipo elegido, por ejemplo fuelle y manija para un bolso o copa y banda para un gorro.
+- Con toma puesta, parcial o incierta se pueden describir rasgos. Para proponer un cambio por `forma` hace falta una foto plana, una base de catálogo compatible y un control disponible. La propuesta inicial de ±2 respeta los ajustes existentes, las proporciones y la construcción. Solo se describe la pendiente si falta un control para ella. El 0 de `forma` indica un rasgo regular y no restablece el molde.
+- En la consulta opcional con catálogo, revisá los controles comunes y los del grupo de la base elegida. Usá el contrato de `ajustes` de esa consulta. La lectura específica de remera de manga corta mantiene sus nueve claves.
+
 ### Paneles para revisar
 
 En la lectura general y en la consulta con catálogo, `paneles` admite hasta seis uniones visibles de borde a borde, incluso en tela del mismo color. Si no hay evidencia, devolvé `[]` y anotá las dudas en `dudas`. No conviertas una sombra, un bolsillo, el cierre, una arruga ni una estampa en un recorte. Hilván sigue aceptando respuestas anteriores sin esta lista. La lectura específica de nueve claves para remera y el conector de Windows conservan su contrato.

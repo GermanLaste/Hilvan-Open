@@ -1238,6 +1238,37 @@ vm.runInContext(`{
   assert.equal(garmentLotQuery(label,.8).family,family);
   assert.equal(garmentPrompt(label,'',true),garmentPrompt(label,''));
  }
+ // Cada control individual tiene al menos un rasgo de entrada para su familia.
+ // jointFit coordina dos recorridos y se reserva para la revisión de costuras.
+ for(const [label] of garmentGroups){
+  const keys=photoShape.prompt(label).split('). ').pop().trim().slice(0,-1).split(' ');
+  const shapeFacts=photoShape.relevant(Object.fromEntries(keys.map(k=>[k,1])),label,'long',[]);
+  for(const entry of garmentBases(label)){
+   const actual={},profile={tags:[],sleeve:'long'};
+   photoShape.suggestions({shapeFacts,shapeFlat:true,sleeve:'long',garment:label,tags:[],backVisible:true},entry,profile,{},actual,{});
+   for(const key of Object.keys(garmentOption(entry).controles)){
+    if(key!=='jointFit')assert.equal(actual[key],2,entry.name+' · '+key)
+   }
+  }
+ }
+ for(const [type,key] of [['Pantalón','tiro'],['Falda / pollera','vuelo'],['Camisa','hombro'],['Bolso','fuelle'],['Gorro','copa'],['Delantal','pechera']]){
+  assert(garmentPrompt(type,'').includes(key),type);
+  assert(Object.hasOwn(photoShape.relevant({[key]:1},type,'',[]),key))
+ }
+ assert.throws(()=>photoShape.read({hombro:20}));
+ assert.throws(()=>photoShape.read({otro:0}));
+ assert.deepEqual(photoShape.relevant({hombro:1,manga:1,tiro:-1},'Campera','long',['Raglán']),{manga:1});
+ for(const [label,field,key] of [['Pantalón','tiro','rise'],['Falda / pollera','vuelo','flare'],
+  ['Gorro','copa','crown'],['Bolso','manija','handle'],['Delantal','pechera','bib'],['Camisa','puño','cuff'],
+  ['Campera','panel','panel'],['Vestido','cintura','midriff'],[teeTarget,'hombro','shoulder']]){
+  const entry=garmentBases(label).find(e=>Object.hasOwn(garmentOption(e).controles,key));
+  assert(entry,label);
+  const profile={tags:[],sleeve:'long'},query={shapeFacts:{[field]:1},shapeFlat:true,sleeve:'long',tags:[]};
+  const run=(q,current={})=>{const result={};photoShape.suggestions(q,entry,profile,current,result,{});return result};
+  assert.equal(run(query)[key],2,field);
+  assert.deepEqual(run({...query,shapeFlat:false}),{});
+  assert.deepEqual(run(query,{[key]:-1}),{});
+ }
  const catalogPrompt=garmentPrompt('Pantalón','',true);
  assert.equal(catalogPrompt.split('"legWidth"').length,2);
  // Guardas de tamaño en caracteres. La lista de bases sigue completa y sin duplicados.

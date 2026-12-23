@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/README.en.md
 !/docs/
 /docs/*
 !/docs/boxy.svg
@@ -133,6 +134,7 @@
 !/web/
 /web/*
 !/web/index.html
+!/web/en.html
 !/web/sitio.css
 !/web/sitio.js
 !/web/practica.js

@@ -3,7 +3,7 @@ const slide = board.querySelector('input')
 function compare(value) {
   slide.value = value
   board.style.setProperty('--pos', slide.value + '%')
-  slide.setAttribute('aria-valuetext', slide.value + '% de la prenda visible')
+  slide.setAttribute('aria-valuetext', slide.value + (document.documentElement.lang === 'en' ? '% of garment visible' : '% de la prenda visible'))
 }
 compare(slide.value)
 slide.oninput = () => compare(slide.value)

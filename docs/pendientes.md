@@ -6,6 +6,7 @@
 
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
 |---|---|---|
+| Forma por prenda | La lectura separa observaciones, dudas y propuestas para bases compatibles. Falta cotejar respuestas de ChatGPT con fotos anotadas de forma independiente. | [Controles por base](../fuente/test.js) y [lectura de pantalón en Edge](../fuente/test-foto-molde-edge.cjs) |
 | Paneles desde Revisar molde | Detección local de una diagonal y un cambio de textura. Lecturas de chat simuladas con y sin catálogo. División de una pieza en cada una de las 123 bases. Ensayos con franjas, laterales, manga y hombro, vista móvil, deshacer, reapertura y DXF de una capa. Falta contrastar los límites propuestos con costuras identificadas a mano, en especial en estampas y paneles asimétricos. | [Recortes desde la foto](../fuente/test-recorte-color-edge.cjs) |
 | Foto a copia deportiva | Lectura simulada, correcciones, hasta tres alternativas, prioridad de taller, buzo con bolsillo de 38 cm, historial, descarga, reapertura y DXF sin escala. Se incluyen remera, campera, short, jogger y calza. | [Foto a molde](../fuente/test-foto-molde-edge.cjs) |
 | Ficha técnica y guía DXF | Foco en el próximo dato pendiente, relleno y deshacer de márgenes por pieza conservando el cero, anchos de 320 y 360 px con texto grande, PDF y contornos en mm y cm. Falta comprobar los anuncios con lector de pantalla y contrastar la ficha con el taller. | [Ficha técnica](../fuente/test-ficha-tecnica-edge.cjs) |

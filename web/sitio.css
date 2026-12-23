@@ -18,6 +18,10 @@ header{border-bottom:1px solid var(--line);position:relative;z-index:2}
 nav{gap:clamp(20px,3vw,50px);font-size:15px;font-weight:550}
 nav a{gap:7px}
 nav a:hover,footer a:not(.logo):hover,.link:hover{text-decoration:underline;text-underline-offset:5px}
+.language{display:inline-flex;align-items:center;gap:6px;min-height:42px;font-size:14px;font-weight:600;color:var(--pine)}
+.language svg{width:17px;height:17px}.language b{display:none}
+.language:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1060px){.language span{display:none}.language b{display:block}.language{gap:4px}}
 .small{width:14px;height:14px}
 .btn{display:inline-flex;background:var(--pine);color:#fff;justify-content:center;gap:14px;border:1px solid transparent;height:56px;border-radius:11px;font-size:16px;font-weight:620;padding:0 24px;transition:background .2s}
 .btn:hover{background:#0a4941;color:white}
@@ -95,9 +99,10 @@ footer .logo{font-size:27px;margin-right:auto}
 nav{gap:16px;font-size:14px}.bar{gap:15px}.lessons a{font-size:18px}.lessons{gap:10px}
 figcaption{font-size:12px}.reset{font-size:12px}
 }
-@media(max-width:810px){
+@media(max-width:910px){
 .bar{height:72px}.logo{font-size:27px;gap:7px}.logo img{width:32px;height:32px}
-.mini{margin-left:auto;height:40px;font-size:14px;padding:0 13px}
+.language{margin-left:auto}
+.mini{height:40px;font-size:14px;padding:0 13px}
 #toggle{display:grid;place-items:center;min-width:34px;height:42px}
 nav{display:none;position:absolute;top:100%;left:0;width:100%;background:var(--paper);padding:20px 6%;border-block:1px solid var(--line);box-shadow:0 16px 22px #12372e12}
 nav.open{display:grid;gap:2px;font-size:17px}nav a{padding:13px 0}
@@ -117,5 +122,6 @@ footer .bar{height:auto;flex-wrap:wrap;padding:28px 0;gap:18px}footer .logo{widt
 figcaption{padding:7px 0 0;font-size:11px}.reset{font-size:11px;gap:3px}
 h2{font-size:43px}summary{font-size:16px}
 }
-@media(max-width:365px){.actions{flex-direction:column;align-items:stretch}.actions .btn{flex:auto}.mini{font-size:12px;padding:0 8px}.reset svg{display:none}.bar{gap:7px}}
+@media(max-width:435px){header .bar{gap:9px}.mini svg{display:none}.mini{padding:0 9px}.logo{font-size:24px}.logo img{width:28px;height:28px}}
+@media(max-width:365px){header .mini{display:none}.language b{display:none}.language span{display:block}.actions{flex-direction:column;align-items:stretch}.actions .btn{flex:auto}.mini{font-size:12px;padding:0 8px}.reset svg{display:none}.bar{gap:7px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}

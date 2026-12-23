@@ -29,6 +29,27 @@ const {pathToFileURL}=require('node:url');
    await page.setInputFiles('#file',{name:'ensayo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
    await page.waitForSelector('#photoIntro #copy')
   };
+  await image();
+  await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
+   rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},
+   paneles:[['espalda','H',24,24,0,'costura']]});
+  const facts=()=>page.evaluate(()=>{const q=review().query;return [Object.keys(q.shapeFacts),q.panels.length]});
+  assert.deepEqual(await facts(),[['manga','puño','espalda','largo'],1]);
+  await page.click('#correctFacts summary');
+  await page.selectOption('#factBack','');
+  assert.deepEqual(await facts(),[['manga','puño','largo'],0]);
+  await page.selectOption('#factSleeve','corta');
+  assert.deepEqual(await facts(),[['largo'],0]);
+  await page.reload();await image();
+  const trousers={prenda:'Pantalón',visible:true,toma:'puesta',rasgos:'Tiro alto y pierna amplia.',
+   forma:{tiro:1,pierna:1,cintura:null,hombro:1},detalles:[],paneles:[['pierna','H',48,51,0,'costura']]};
+  await read(trousers);
+  assert.match(await page.innerText('#summary'),/tiro alto, pierna amplia/);
+  assert(!/hombro caído|Ajustes de forma ·/.test(await page.innerText('#summary')));
+  await page.reload();await image();
+  await read({...trousers,forma:{tiro:8}});
+  assert.match(await page.innerText('#error'),/forma/);
+  await page.reload();
   const hoodie={prenda:'Buzo',visible:true,manga:'larga',rasgos:'Capucha y bolsillo canguro',
    detalles:['Capucha','Bolsillo canguro','Raglán','Puño','Banda de cintura'],proporcion:.83,espalda:null};
   const name='Buzo canguro de entrenamiento';
