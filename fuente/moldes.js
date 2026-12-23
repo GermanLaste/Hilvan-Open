@@ -482,11 +482,6 @@ function exportGuide(unit,audit){
  if(audit)audit(check);
  return raw
 }
-// Una guía ADS puede superar los límites del editor. Comprobar sus muestras
-// con el lector DXF, como en el resto de las guías.
-function checkAdsGuide(raw,shapes,factor,unit){
- return checkGuide(raw,shapes,factor,unit)
-}
 function guideGroups(shapes){
  const groups=new Map();
  for(const part of shapes){

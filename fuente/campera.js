@@ -354,13 +354,13 @@ const jacketPilot=(()=>{
    shapes=[upper,moved,extra.rear,extra.upper,lateral,...parts.slice(3)]
   }
   const source={name:'Campera con recorte.dxf',text:drawDxf(shapes,scale)};
-  checkAdsGuide(source.text,shapes,scale,'mm');
+  checkGuide(source.text,shapes,scale,'mm');
   const first=preparePattern(source),n=upper.nodes.length;
   // El puño agrandado puede quedar a la izquierda del origen. Guardar en
   // las coordenadas normalizadas del lector para reconocer los pares al abrir.
   source.text=drawDxf(first.parts,first.scale);
   const model=preparePattern(source);
-  checkAdsGuide(source.text,model.parts,model.scale,'mm');
+  checkGuide(source.text,model.parts,model.scale,'mm');
   requireDrawing(model.parts.length===shapes.length&&model.scale>0,'No se recuperaron todas las piezas.');
   model.parts.forEach(validPart);
   const walks=[{name:model.parts[0].name,start:n-2,via:n-1,end:0,backward:true},

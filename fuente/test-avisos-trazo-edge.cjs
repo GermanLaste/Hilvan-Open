@@ -21,6 +21,16 @@ const {pathToFileURL}=require('node:url');
   const title=()=>page.textContent('#traceTitle');
   const edit=op=>page.evaluate(op=>{remember(lastSnap());opFor(piece,op);draw()},op);
   await preset('Buzo de entrenamiento');
+  const audit=await page.evaluate(()=>{
+   const nodes=[[0,0],[50,0],[50,40],[0,40]].map((p,edge)=>({p,edge}));
+   const original=reviewGeometry(nodes,1);
+   const actions=[['cut',0,.5,0],['cut',1,.25,0],['cut',0,.25,0]];
+   for(const op of actions)operate(nodes,op);
+   const refs=edgeIntervals(4,actions);
+   return [refs.map(r=>[r.edge,r.from,r.to]),nodes.map(n=>n.edge),reviewGeometry(nodes,1).cross,
+    reviewOutline(nodes.reverse()).direction*original.info.direction,edgeIntervals(4,[['cut',4,.1,0]])]
+  });
+  assert.deepEqual(audit,[[[0,0,.125],[0,.125,.5],[0,.5,.625],[0,.625,1],[1,0,1],[2,0,1],[3,0,1]],[0,0,0,0,1,2,3],null,-1,null]);
   const start=await state();
   assert(!await visible());
   const node=page.locator('.node[data-piece="0"][data-index="0"][data-type="p"]');

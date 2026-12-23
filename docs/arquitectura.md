@@ -43,7 +43,8 @@ El recorte especial de [campera.js](../fuente/campera.js) y [recorte-manga.js](.
 
 - `poly` usa por defecto 32 intervalos por curva, `lengthOf` usa 64 y `nearest` usa 90. Una curva pronunciada puede producir diferencias entre selección, medición y polilínea. Comparar un futuro muestreo adaptativo contra perfiles anteriores, con error medido en mm sólo cuando haya escala.
 - [revision.js](../fuente/revision.js) incluye detección de posibles contactos por subdivisión acotada. El agotamiento del presupuesto se considera incertidumbre. Mantener la advertencia y probar casos casi tangentes.
-- `checkAdsGuide` delega en `checkGuide`. Antes de retirar ese nombre, migrar sus dos usos en campera y sus pruebas negativas de unidad, escala y trazos. Los dos generadores DXF sí tienen diferencias funcionales.
+- La etapa 5 retiró el alias `checkAdsGuide`. Campera y las pruebas de unidad, escala y trazos ahora llaman directamente a `checkGuide`. Se conservan ambos generadores DXF.
+- `reviewGeometry` comparte la detección de cruces entre el informe y Calcar prenda. `edgeIntervals` reconstruye intervalos de parámetro sobre cada arista de la pieza de origen por orden de inserción. El parámetro de una Bézier no es una distancia. La revisión también compara el sentido mediante el signo del área orientada.
 
 ## Evolución y pruebas de regresión
 

@@ -3646,9 +3646,9 @@ async function asyncChecks(){
   assert.equal(box(readDxf(exportPattern('cm')).paths[0].pts).w,240);
   assert.equal(box(readDxf(exportPattern('mm')).paths[0].pts).w,2400);
   const cmGuide=exportPattern('cm');
-  assert.throws(()=>checkAdsGuide(cmGuide,currentShapes(),dxfScale(),'mm'),/unidad/);
-  assert.throws(()=>checkAdsGuide(cmGuide,currentShapes(),dxfScale()*1.1,'cm'),/contornos/);
-  assert.throws(()=>checkAdsGuide(cmGuide,[],dxfScale(),'cm'),/contornos/);
+  assert.throws(()=>checkGuide(cmGuide,currentShapes(),dxfScale(),'mm'),/unidad/);
+  assert.throws(()=>checkGuide(cmGuide,currentShapes(),dxfScale()*1.1,'cm'),/contornos/);
+  assert.throws(()=>checkGuide(cmGuide,[],dxfScale(),'cm'),/contornos/);
   $('openExports').onclick();
   assert($('exportHint').textContent.includes('lote'));assert($('exportSize').textContent.includes('240,00'));
   $('closeExports').onclick();

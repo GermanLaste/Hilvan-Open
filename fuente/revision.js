@@ -31,7 +31,26 @@ function reviewOutline(nodes){
   }
  }
  const bounds=box(samples);
- return {lines,bounds,perimeter,empty,area:Math.abs(twiceArea)/2}
+ return {lines,bounds,perimeter,empty,area:Math.abs(twiceArea)/2,direction:Math.sign(twiceArea)}
+}
+// La identidad de una arista se interpreta dentro de la misma pieza y fuente.
+// Una inserción divide su intervalo sin renumerar las aristas posteriores.
+function edgeIntervals(count,operations){
+ const edges=Array.from({length:count},(_,edge)=>({edge,from:0,to:1}));
+ for(const [kind,i,t] of operations){
+  if(kind!=='cut')continue;
+  const e=edges[i];
+  if(!e||!(t>0&&t<1))return null;
+  const mid=e.from+t*(e.to-e.from);
+  if(!(mid>e.from&&mid<e.to))return null;
+  edges.splice(i,1,{...e,to:mid},{...e,from:mid})
+ }
+ return edges
+}
+function reviewGeometry(nodes,scale){
+ const info=reviewOutline(nodes);
+ const cross=reviewCrossing(info.lines)||reviewCurveContact(nodes,scale);
+ return {info,cross}
 }
 function reviewCrossing(lines){
  const side=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
@@ -150,7 +169,7 @@ function reviewPattern(criteria){
  else if(sharedAdsScale())push('pending','Escala compartida del lote','Comprobá una distancia de esta copia antes de interpretar los milímetros.',{tool:'measure'});
  for(const part of actual){
   const {name,nodes}=part,base=byName.get(name),title=label(part),action={name};
-  const info=reviewOutline(nodes),cross=reviewCrossing(info.lines)||reviewCurveContact(nodes,physical?factor:0);
+  const {info,cross}=reviewGeometry(nodes,physical?factor:0);
   if(goal!==null&&name===criteria.part){
    const axis=criteria.axis,caption={w:'Ancho máximo',h:'Alto máximo',p:'Perímetro'}[axis];
    const value=(axis==='p'?info.perimeter:info.bounds[axis])*factor;
@@ -189,6 +208,13 @@ function reviewPattern(criteria){
   if(!altered)continue;
   changed++;
   const prev=reviewOutline(base.nodes),diffs=[];
+  if(info.direction*prev.direction<0)
+   push('warn',title,'Se invirtió el sentido del contorno. Revisá la orientación de las uniones.',action);
+  if(base.nodes.every(n=>Number.isInteger(n.edge))&&ops[name]?.some(op=>op[0]==='cut')){
+   const refs=edgeIntervals(base.nodes.length,ops[name]);
+   if(!refs||refs.length!==nodes.length||refs.some((e,i)=>nodes[i].edge!==base.nodes[e.edge].edge))
+    push('pending',title,'No se pudo reconstruir el origen de cada tramo. Revisá los puntos insertados.',action)
+  }
   for(const [key,description] of [['w','Ancho'],['h','Alto'],['p','Perímetro']]){
    const old=key==='p'?prev.perimeter:prev.bounds[key],now=key==='p'?info.perimeter:info.bounds[key];
    if(Math.abs(now-old)<1e-7)continue;

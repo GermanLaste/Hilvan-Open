@@ -189,8 +189,8 @@ const referenceMarks=(()=>{
    if(!scale||!(length>=1&&length<=10000))throw Error('Trazá una referencia de escala e ingresá su distancia conocida en mm.');
    const factor=length/Math.hypot((scale.a[0]-scale.b[0])*w,(scale.a[1]-scale.b[1])*h);
    parts.forEach(({nodes},i)=>{
-    const outline=reviewOutline(nodes);
-    if(outline.empty>=0||outline.area*factor*factor<1||reviewCrossing(outline.lines)||reviewCurveContact(nodes,factor))
+    const {info,cross}=reviewGeometry(nodes,factor);
+    if(info.empty>=0||info.area*factor*factor<1||cross)
      throw Error('Revisá cruces, puntos repetidos y área de la pieza '+(i+1)+'.')
    });
    // El DXF guarda anclas. Los tiradores se reconstruyen con operaciones nativas.

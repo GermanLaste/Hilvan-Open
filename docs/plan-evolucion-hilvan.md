@@ -68,3 +68,9 @@ Pasaron selección, detalles, silueta y Edge con casos de mangas desconocida y d
 Se sumaron anclas rectas y tangentes Bézier, suavizado, cierre, reflejo, varias piezas y marcas auxiliares. Se reutilizan validación, operaciones y formato HilvanDXF1. Los extremos de una distancia conocida y su largo son obligatorios para convertir. No se añadieron dependencias.
 
 Edge rechazó falta de escala y cruce. Una referencia de 300 mm quedó dentro de 0,01 mm y la curva coincidió al reabrir el JSON. Pasaron foto, temas e interfaz. Las líneas internas quedan en la sesión. La inserción de nodos se hace en el editor después de convertir. Faltan ajuste magnético, flujo de recortes internos y pruebas con prendas físicas. Sigue la revisión de referencias geométricas.
+
+### 5 · Geometría y procedencia
+
+Se reconstruyen intervalos sobre la arista de origen y se advierte inversión de sentido o pérdida de correspondencia. Se unificó revisión de cruces entre calco e informe y se retiró checkAdsGuide después de determinar que sólo llamaba a checkGuide. Se migraron las dos llamadas de campera y las tres pruebas de rechazo sin cambiar formatos.
+
+Pasó el selector con intervalos de tres inserciones sucesivas, orientación, aviso de trazado, ficha, foto, archivos en mm y cm, medidas, 45/57 en dos anchos y ocho combinaciones de doble recorte en Edge. Sin dependencias nuevas. Queda ampliar identidad entre paños de topología diferente y representación de hilo y márgenes. Sigue la previsión de uniones relacionadas.
