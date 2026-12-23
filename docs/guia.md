@@ -434,6 +434,8 @@ Después de separar una pieza del catálogo por color, abrí **Revisar molde**. 
 
 Si volvés a dividir un paño con recorridos guardados en el informe, la propuesta indica cuántos se actualizarán. Revisá los puntos y el sentido en la nueva copia. Si no se pueden reconstruir todos los tramos, se conserva la copia anterior. Las relaciones propias del catálogo requieren que siga siendo posible reconstruir el recorte original.
 
+En **Recorridos entre paños**, desplegá los tramos de una unión para reconocerlos en cada pieza. Se muestran en el orden de costura, con el punto inicial, el final, la vía si la hay y la longitud de cada tramo. La diferencia **A − B** puede ser intencional por el diseño. Abrir el dibujo no cambia los recorridos activos.
+
 **Si el recorte no está disponible**, comprobá que la edición permita agregar piezas, tenga una sola capa y una escala calibrada. Elegí un contorno cerrado de segmentos sin curvas manuales, retoques de puntos, guías interiores ni marcas de ubicación vinculadas. Si la línea cruza más de dos bordes o las curvas se tocan, probá otra posición o inclinación. Cancelar vuelve a la revisión sin cambiar la copia.
 
 **Al volver a ver la prenda**, Hilván intenta reunir los paños del delantero o de la manga para dibujar la costura. El boceto es orientativo. Puede perder esa unión si volvés a dividir un paño, cambiás su contorno o quitás una parte. Verificá siempre las piezas en la mesa.

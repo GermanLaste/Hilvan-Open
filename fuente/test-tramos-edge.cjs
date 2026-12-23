@@ -49,6 +49,15 @@ const {pathToFileURL}=require('node:url');
     const body=await page.innerText('#multiList');
     assert(body.includes(report.name));
     assert(body.includes(sleeve?'Panel de manga':'Frente inferior'));
+    assert(body.includes('A − B'));
+    const before=await page.evaluate(()=>JSON.stringify(saveState()));
+    const toggle=page.locator('#multiList summary').first();
+    assert.equal(await page.locator('#multiList svg').count(),0);
+    await toggle.press('Enter');await page.waitForSelector('#multiList svg');
+    assert.equal(await page.locator('#multiList svg').count(),report.edges.flat().length);
+    assert.match(await page.innerText('#multiList .seamPreview'),/A1.*→/);
+    await toggle.press('Space');await page.waitForSelector('#multiList svg',{state:'detached'});
+    assert.equal(await page.evaluate(()=>JSON.stringify(saveState())),before);
     assert.equal(await page.locator('#multiList b').count(),0);
     await click('reviewClose');
     return page.evaluate(()=>pattern.multiWalks[0].edges.map(list=>list.reduce((sum,e)=>{

@@ -105,12 +105,13 @@ const tramos=(()=>{
   const parts=currentShapes();
   const add=(tag,value)=>{
    const el=document.createElement(tag);
-   el.textContent=value;body.append(el)
+   el.textContent=value;body.append(el);return el
   };
   add('p','Medidas actuales por paño, en orden de recorrido. Para editar el par entero, volvé al original.');
   const format=n=>collarNumber(n*mm)+' mm';
   for(const {name,edges} of reports){
    add('h4',name);
+   const totals=[],drawings=[];
    edges.forEach((list,i)=>{
     const label=i?'B':'A',steps=[];
     let total=0;
@@ -121,12 +122,31 @@ const tramos=(()=>{
      if(a<0||b<0||!(mm>0)){add('p',label+' · Revisá la capa y la escala.');return}
      const length=walkLength(p.nodes,a,b);
      const order=item.backward?[b,a]:[a,b];
-     steps.push(p.label+' ('+order.map(k=>k+1).join(' → ')+') · '+format(length)+(item.via?' · vía':''));
+     const caption=p.label+' ('+order.map(k=>k+1).join(' → ')+') · '+format(length)+(item.via?' · vía':'');
+     steps.push(caption);
+     drawings.push({part:p,start:a,end:b,i,label:label+(steps.length)+' · '+caption});
      total+=length
     }
     add('strong',label+' · '+format(total));
+    totals.push(total);
     add('p',steps.join(' + '))
    })
+   if(totals.length!==2)continue;
+   add('strong','A − B · '+format(totals[0]-totals[1]));
+   // Dibujar a pedido. En archivos grandes puede haber decenas de pares.
+   const views=add('details','');
+   const summary=document.createElement('summary'),grid=document.createElement('div');
+   summary.textContent='Ver los '+drawings.length+' tramos de la unión';
+   grid.className='seamPreview';views.append(summary,grid);
+   views.ontoggle=()=>{
+    grid.replaceChildren();
+    if(!views.open)return;
+    for(const edge of drawings){
+     const panel=document.createElement('div'),caption=document.createElement('div');
+     panel.innerHTML=seamDiagram(edge,walkColors[edge.i]);
+     caption.textContent=edge.label;panel.append(caption);grid.append(panel)
+    }
+   }
   }
  }
  return {read,transfer,open,pieces}

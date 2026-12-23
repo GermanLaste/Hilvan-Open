@@ -432,3 +432,9 @@ Pasó el selector con seis casos de guía, incluida una pinza sobre una concavid
 Al separar por segunda vez un paño, la vista previa informa cuántos recorridos del informe anterior se actualizan. Los tramos siguen su orden y conservan el sentido inverso y la vía. Se bloquea una operación que deje huecos, pierda una referencia o exceda el límite del informe. No se permite quitar una pieza con tramos vinculados.
 
 Pasó el selector en Edge. El ejemplo de dos recortes, uno curvo, produjo cuatro tramos repartidos entre tres paños y mantuvo los totales de 400 y 200 mm tras deshacer, rehacer y reabrir. La verificación de las 25 relaciones de catálogo también pasó. Sigue verificar la integración y la presentación de los informes.
+
+### Vista de los tramos
+
+En Recorridos entre paños ahora se muestran la diferencia total A − B y los dibujos de los bordes numerados en orden. Se dibujan al desplegar el par para evitar generar todas las vistas de una biblioteca de recorridos. Las etiquetas se presentan como texto. Los dibujos se pueden abrir y cerrar con teclado sin modificar la edición ni los recorridos A y B.
+
+El selector verificó los recortes del delantero y manga, inserción, apertura de las vistas y reapertura de archivos. También se comprobó una diferencia intencional de 200 mm en HilvanDXF9. Alcance estimado del 93 %. Sigue cerrar la compilación y la regresión en el autónomo.

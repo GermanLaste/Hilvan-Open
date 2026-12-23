@@ -76,6 +76,7 @@ const {pathToFileURL}=require('node:url');
     check(Math.abs(length(a)-400)<.001&&Math.abs(length(b)-200)<.001,'suma de los paños');
     tramos.open();
     check(!$('multiReview').hidden&&$('multiList').textContent.includes('Vuelta'),'informe visible')
+    check($('multiList').textContent.includes('A − B · 200'),'diferencia intencional')
    };
    verifyRuns();revert(false);check(JSON.stringify(saveState())===initial,'deshacer informe');revert(true);verifyRuns();
    const stored=JSON.parse(separated);confirmProject();
