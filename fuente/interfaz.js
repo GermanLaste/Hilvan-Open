@@ -238,7 +238,10 @@ $('simpleReport').onclick=()=>focusReview();
 $('reviewAll').onclick=()=>{reviewLayout(false);$('reviewDialog').scrollTop=0};
 function displayPhoto(src){
  foldReference(false);
- if(currentPhoto!==src){photoScan=null;photoChatRevision++}
+ if(currentPhoto!==src){
+  photoScan=null;photoChatRevision++;colorReview.clear();
+  if(reviewCriteria)reviewCriteria.panels=null
+ }
  currentPhoto=src;
  $('readPhoto').hidden=!src;
  if(src)$('readThumb').src=src;else $('readThumb').removeAttribute?.('src');

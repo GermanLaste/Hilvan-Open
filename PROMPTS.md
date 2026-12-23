@@ -64,6 +64,28 @@ En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El
 
 **Corregir lo visible** actualiza únicamente la comparación local. Quitar un rasgo inferido impide que la descripción vuelva a introducirlo. Cambiar la manga descarta la proporción de manga anterior. La visibilidad de la espalda no habilita a reconstruirla. Los controles de catálogo opcionales y la lectura específica de remeras mantienen sus formatos.
 
+### Paneles para revisar
+
+En la lectura general y en la consulta con catálogo, `paneles` admite hasta seis uniones visibles de borde a borde, incluso en tela del mismo color. Si no hay evidencia, devolvé `[]` y anotá las dudas en `dudas`. No conviertas una sombra, un bolsillo, el cierre, una arruga ni una estampa en un recorte. Hilván sigue aceptando respuestas anteriores sin esta lista. La lectura específica de nueve claves para remera y el conector de Windows conservan su contrato.
+
+Ejemplo ficticio de una prenda con una línea curva en el frente y una diagonal en la manga.
+
+```json
+{"prenda":"Campera","visible":true,"toma":"puesta","rasgos":"Cuello bajo y recortes en frente y manga.","dudas":"Espalda oculta.","espalda":null,"proporcion":null,"silueta":null,"detalles":["Cierre","Cuello bajo"],"manga":"larga","zona":null,"ajustes":null,"paneles":[["delantero","H",31,31,-3,"costura"],["manga","H",63,53,0,"borde"]]}
+```
+
+Cada entrada contiene seis valores en este orden.
+
+| Posición | Valor |
+| --- | --- |
+| 1 | Pieza visible. Usá `delantero`, `espalda`, `manga`, `pierna` o `cuerpo`. Para la espalda en una lectura general indicá también `"espalda":"visible"`. |
+| 2 | Eje `H` de izquierda a derecha o `V` de arriba hacia abajo. |
+| 3 y 4 | Posiciones inicial y final entre 0 y 100 sobre la pieza visible. En H medí la altura desde arriba. En V medí la distancia desde la izquierda. |
+| 5 | Desvío central respecto de la recta, de −35 a 35 puntos porcentuales. Positivo hacia abajo en H y hacia la derecha en V. Cero para una recta. |
+| 6 | Indicio visible. Usá `costura`, `borde` o `textura`. |
+
+Los valores describen la imagen y solo sirven para preparar una vista previa en **Revisar molde → Paneles de la foto**. Una toma puesta o parcial mantiene las proporciones y los ajustes en null. La aplicación no cambia la escala ni aplica la línea sin confirmación. La lectura se descarta al cambiar la foto.
+
 ### Frunces, recortes y volumen
 
 En la lectura general de cualquier prenda, usá `rasgos` para ubicar lo que se ve. Indicá la dirección del recorte y dónde cambia el volumen. Por ejemplo, «Falda con recorte horizontal y frunces en el delantero», «Pantalón con recorte vertical», «Vestido evasé» o «Recorte superior y frunces verticales en delantero y mangas. Manga amplia». Si corresponde, incluí `Manga amplia` en `detalles`. Conservá las dudas en `dudas`. No estimes porcentajes de frunce, centímetros ni construcción interna. Si una línea puede ser una sombra o un pliegue, usá el estado dudoso con coordenadas nulas.

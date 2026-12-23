@@ -4,19 +4,71 @@
 const colorReview=(()=>{
  const tag=p=>lotPlain(p.label||p.name);
  const eligible=p=>p.closed&&!p.localPocket;
+ // Sólo se conserva el último análisis local. Los porcentajes se refieren
+ // a la pieza visible, nunca al tamaño de la foto en la pantalla.
+ let cached=null;
+ const lineTitle=z=>{
+  if(!z.line||z.key!=='seam')return colorZoneNames[z.key];
+  const {a,b,axis,hint,curve}=z.line;
+  const name=hint==='cintura'?'Unión de cintura':curve?'Recorte curvo':a!==b?'Recorte diagonal':
+   axis==='H'?'Recorte horizontal':'Recorte vertical';
+  return name+' · '+Math.round((a+b)/2+curve)+' %'
+ };
  function proposals(){
   if(!currentPhoto||!pattern||!$('picture').complete||$('picture').src!==currentPhoto)return [];
   const model=productModel(),kind=model.kind||sketchKinds.get(pattern)||'';
-  // Un DXF sin categoría conserva las sugerencias generales de contraste.
   const ref=sketchReference(kind||'Prenda');
-  const zones=kind?visibleColorZones({...model,withoutSleeves:!model.parts.some(p=>/^MANGA\b/.test(tag(p))),sleeve:true},ref):ref?.zones||[];
-  return zones.filter(z=>!z.off)
+  const sleeves=model.parts.some(p=>/^MANGA\b/.test(tag(p)));
+  const zones=kind?visibleColorZones({...model,withoutSleeves:!sleeves,sleeve:true},ref):ref?.zones||[];
+  const family=productFamily(kind);
+  const hints=reviewCriteria?.photo===currentPhoto?reviewCriteria.panels:null;
+  if(cached?.photo!==currentPhoto||cached.kind!==kind||cached.hints!==hints||cached.sleeves!==sleeves){
+   const detected=photoDesign.photo('recortes',family)?.lines||[];
+   const lines=[];
+   const add=(line,origin)=>{
+    if(line.part==='manga'&&!sleeves)return;
+    const match=lines.find(z=>z.line.part===line.part&&z.line.axis===line.axis&&
+     Math.abs(z.line.a-line.a)<=5&&Math.abs(z.line.b-line.b)<=5&&Math.abs(z.line.curve-line.curve)<=4);
+    if(match){
+     if(match.origin==='ChatGPT'&&origin==='Foto')match.origin='ChatGPT y foto';
+     return
+    }
+    lines.push({key:'seam',line,origin,color:'#9cbeb9'})
+   };
+   for(const line of hints||[])add(line,'ChatGPT');
+   for(const line of detected)add({...line,part:lotLower(family)?'pierna':'delantero'},'Foto');
+   cached={photo:currentPhoto,kind,hints,sleeves,lines}
+  }
+  // Conservar la línea indicada por el chat en el paño de color cuando
+  // ambas lecturas describen la misma unión de la manga o del bajo.
+  const result=zones.filter(z=>!z.off);
+  for(const lineZone of cached.lines){
+   const t=lineZone.line;
+   const color=zones.find(z=>{
+    if(t.part==='espalda')return false;
+    if(t.axis==='V')return z.key==='side'&&Math.min(t.a,100-t.a)<28&&t.part!=='manga';
+    const middle=(t.a+t.b)/2+t.curve;
+    if(t.part==='manga')return z.key==='arm'&&Math.abs(middle-z.from*100)<7;
+    if(z.key!=='stripe'&&z.key!=='end')return false;
+    return (z.spans||[[z.from,z.to]]).some(pair=>pair.some(v=>Math.abs(v*100-middle)<5))
+   });
+   if(!color){result.push(lineZone);continue}
+   if(color.off)continue;
+   if(color.key==='arm'||color.key==='end'){
+    const i=result.indexOf(color);
+    if(i<0)continue;
+    lineZone.key=color.key;lineZone.color=color.color;
+    result[i]=lineZone
+   }else if(lineZone.origin.includes('ChatGPT'))result.push(lineZone)
+  }
+  return result
  }
  function choices(){
   return currentShapes().filter(eligible).sort((a,b)=>reviewOutline(b.nodes).area-reviewOutline(a.nodes).area)
  }
- function suggested(parts,key){
-  const match=key==='arm'?/^MANGA\b/:/^(DELANTERO|FRENTE|CUERPO|GAJO)\b/;
+ function suggested(parts,zone){
+  const match=zone.key==='arm'||zone.line?.part==='manga'?/^MANGA\b/:
+   zone.line?.part==='espalda'?/^(ESPALDA|TRASERO|POSTERIOR)\b/:/^(DELANTERO|FRENTE|CUERPO|GAJO)\b/;
   return parts.find(p=>!p.kitId&&match.test(tag(p)))||parts.find(p=>p.name===piece)||parts[0]
  }
  function review(){
@@ -31,17 +83,31 @@ const colorReview=(()=>{
   const ready=pieceKit.available()&&mm>0&&mm===pattern.scale;
   $('colorHint').textContent=!pieceKit.available()?'Para dividir piezas usá una edición compatible de una sola capa.':
    !ready?'Calibrá la escala del molde para probar los recortes.':
-   'Un cambio de color también puede ser una estampa. Revisá dónde se unirían los paños.';
+   'Comprobá cada unión. Un pliegue, una estampa o un bolsillo pueden parecer una costura.';
   for(const zone of zones){
    const row=document.createElement('div'),label=document.createElement('div'),dot=document.createElement('i');
    const title=document.createElement('strong'),sub=document.createElement('small'),button=document.createElement('button');
    dot.style.backgroundColor=zone.color;
-   title.textContent=colorZoneNames[zone.key];
-   const target=suggested(parts,zone.key);
-   const existing=zone.key==='side'?/^PANEL LATERAL/:zone.key==='end'?/^(PUNO TOBILLO|BANDA DE CINTURA)/:null;
+   title.textContent=lineTitle(zone);
+   const target=suggested(parts,zone);
+   const hem=zone.line?.axis==='H'&&zone.line.part!=='manga'&&Math.min(zone.line.a,zone.line.b)>86;
+   const existing=zone.line?.hint==='cintura'?/^(PRETINA|CINTURA|BANDA DE CINTURA)/:zone.key==='side'?/^PANEL LATERAL/:zone.key==='end'||hem?/^(PUNO (DE )?TOBILLO|BANDA DE CINTURA)/:null;
    const part=existing&&parts.find(p=>existing.test(tag(p)));
-   const done=applied.find(p=>p.appliedPanel.key===zone.key);
+   const done=applied.find(p=>{
+    const c=p.appliedPanel;
+    if(c.key!==zone.key||!zone.line)return c.key===zone.key;
+    if(!matchesPiece(zone.line,p))return false;
+    const q=defaults(zone,p,0);
+    return q.mode===c.mode&&Math.abs(q.start-c.start)<3&&Math.abs(q.tilt-c.tilt)<3&&Math.abs(q.bend-c.bend)<3
+   });
    sub.textContent=done?'Aplicado · '+done.label:part?'Ya hay una pieza · '+part.label:'Propuesta · '+(target.label||target.name);
+   if(zone.line){
+    const source=zone.origin+' · '+zone.line.hint;
+    sub.textContent=source+' · '+(!done&&!matchesPiece(zone.line,target)?'Elegí la pieza de '+zone.line.part:sub.textContent);
+   }
+   if(part&&!done&&zone.line?.hint==='cintura'){
+    sub.textContent='Ya hay una pieza · '+part.label+'. Revisá si hace falta otro recorte.'
+   }
    button.textContent=done?'Aplicar a otra pieza':'Probar recorte';button.disabled=!ready;
    button.setAttribute('aria-label',button.textContent+' · '+title.textContent);
    button.setAttribute('aria-haspopup','dialog');
@@ -49,7 +115,47 @@ const colorReview=(()=>{
    label.append(title,sub);row.append(dot,label,button);list.append(row)
   }
  }
+ function matchesPiece(t,p){
+  const name=tag(p);
+  return t.part==='espalda'?/^(ESPALDA|TRASERO|POSTERIOR)\b/.test(name):
+   t.part==='manga'?/^MANGA\b/.test(name):!/^(MANGA|ESPALDA|TRASERO|POSTERIOR)\b/.test(name)
+ }
+ function fitLine(line,p){
+  let {a,b,curve}=line;
+  const horizontal=line.axis==='H',name=tag(p);
+  // Si la base representa medio torso, proyectar la mitad correspondiente
+  // de la parábola. Una pierna o una manga x2 sigue siendo una pieza entera.
+  const half=/X2|DOBLEZ|MITAD/.test(name)&&/^(DELANTERO|ESPALDA|FRENTE|CUERPO)\b/.test(name)&&
+   !lotLower(productFamily(productModel().kind))&&!['manga','pierna'].includes(line.part);
+  if(half){
+   if(horizontal){a=(a+b)/2+curve;curve/=4}
+   else{
+    if((a-50)*(b-50)<0)return {invalid:true};
+    curve*=a+b<100?-2:2;
+    a=2*Math.abs(a-50);b=2*Math.abs(b-50)
+   }
+  }
+  const round=v=>Math.round(v*10)/10;
+  const mode=horizontal?'top':a+b>100?'right':'left';
+  const sign=mode==='right'?-1:1;
+  const spec={mode,start:round(sign===1?a:100-a),tilt:round((a-b)*sign),end:50,bend:round(curve*sign)};
+  // Preferir el trazado recibido. Cerca de un vértice probar desplazamientos
+  // pequeños y explícitos. No sustituir una línea imposible por un corte libre.
+  for(const offset of [0,.5,-.5,1,-1,2,-2]){
+   const candidate={...spec,start:round(spec.start+offset)};
+   try{
+    photoDesign.colorPlan([p],{target:p.name,...candidate},mm);
+    return {...candidate,offset}
+   }catch{}
+  }
+  return spec
+ }
  function defaults(zone,p,index){
+  if(zone.line){
+   const spec=fitLine(zone.line,p);
+   if(zone.key==='arm'||zone.key==='end')spec.mode='bottom';
+   return spec
+  }
   const name=tag(p),half=/X2|DOBLEZ|MITAD/.test(name);
   const lower=lotLower(productFamily(productModel().kind));
   const percent=n=>clamp(Math.round(n*1000)/10,1,99);
@@ -115,14 +221,18 @@ const colorReview=(()=>{
   };
   target.replaceChildren();band.replaceChildren();
   for(const p of parts)option(target,p.name,p.label||p.name);
-  target.value=suggested(parts,zone.key).name;
+  target.value=suggested(parts,zone).name;
+  if(zone.line&&!matchesPiece(zone.line,parts.find(p=>p.name===target.value))){
+   option(target,'','Elegí la pieza de '+zone.line.part);
+   target.value=''
+  }
   const spans=(zone.spans||[]).slice().sort((a,b)=>a[0]-b[0]);
   spans.forEach(([a,b],i)=>option(band,String(i),Math.round(a*1000)/10+' – '+Math.round(b*1000)/10+' %'));
   $('panelCutBandField').hidden=spans.length<2;
   $('panelCutPhoto').src=photo;
-  $('panelCutTitle').textContent='Recorte · '+colorZoneNames[zone.key];
+  $('panelCutTitle').textContent=zone.line?lineTitle(zone):'Recorte · '+colorZoneNames[zone.key];
   separate.checked=false;
-  let confirmed='';
+  let confirmed='',offset=0,invalid=false;
   function render(commit=false,keep=false){
    apply.disabled=true;
    if(!keep&&!commit){ok.checked=false;confirmed=''}
@@ -136,13 +246,15 @@ const colorReview=(()=>{
    try{
     if(model!==pattern||rev!==materialRevision||photo!==currentPhoto||scale!==mm||!proposals().includes(zone))
      throw Error('Cambió la edición o la foto. Volvé a revisar el molde.');
+    if(!target.value)throw Error('Elegí la pieza que corresponde a la zona de la foto.');
+    if(invalid)throw Error('La línea atraviesa el centro. Elegí una pieza completa o ajustá la línea manualmente.');
     const plan=photoDesign.colorPlan(currentShapes(),spec,mm);
     if(!parts.find(p=>p.name===spec.target)?.kitId){
      plan.photoPanel={...spec,end:spec.mode==='band'?spec.end:0,key:zone.key,color:zone.color}
     }
     pieceKit.checkTransform(plan);
     draw(plan,zone.color,separate.checked);
-    notes.textContent=plan.items.length+' paños · '+plan.notes.join(' · ');
+    notes.textContent=plan.items.length+' paños · '+plan.notes.join(' · ')+(offset?' · Línea desplazada '+Math.abs(offset)+' puntos porcentuales para evitar un cruce.':'');
     const fingerprint=JSON.stringify([spec,plan.items]);
     if(commit){
      if(!ok.checked||confirmed!==fingerprint)throw Error('Revisá nuevamente la posición antes de aplicar.');
@@ -158,12 +270,17 @@ const colorReview=(()=>{
   }
   function reset(){
    const p=parts.find(p=>p.name===target.value);
-   const spec=defaults({...zone,spans},p,Number(band.value));
+   const spec=p?defaults({...zone,spans},p,Number(band.value)):{};
+   offset=spec.offset||0;invalid=!!spec.invalid;
+   if(!p||invalid){for(const input of Object.values(fields))input.value='';mode.value='top';render();return}
    mode.value=spec.mode;
    for(const [key,input] of Object.entries(fields))input.value=spec[key];
    render()
   }
-  $('panelCutFields').oninput=e=>e.target===target||e.target===band?reset():render();
+  $('panelCutFields').oninput=e=>{
+   if(e.target===target||e.target===band)return reset();
+   offset=0;invalid=false;render()
+  };
   $('panelCutReset').onclick=reset;
   ok.onchange=separate.onchange=()=>render(false,true);
   apply.onclick=()=>render(true);
@@ -175,5 +292,5 @@ const colorReview=(()=>{
   reset();dialog.showModal()
  }
  $('picture').addEventListener?.('load',()=>{if($('reviewDialog').open)review()});
- return {review}
+ return {review,clear:()=>{cached=null}}
 })();

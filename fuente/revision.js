@@ -9,6 +9,7 @@ function referenceDetails(query){
  if(pattern?.shape.garment?.collarParts)jacketPilot.rememberReading(query);
  reviewCriteria=reviewDefaults();
  reviewCriteria.photo=currentPhoto;
+ reviewCriteria.panels=query?.panels||null;
  reviewCriteria.details=(query?.tags||[]).join(', ')
 }
 function reviewOutline(nodes){
@@ -617,7 +618,7 @@ function openReview(task,added){
  const settings=$('reviewSettings'),pair=pattern?JSON.stringify(walks.map(w=>w&&[w.name,w.start,w.end])):'';
  const criteria=reviewCriteria||reviewDefaults();
  if(criteria.pair!==pair){criteria.expected='';criteria.margin='';criteria.pair=pair}
- if(criteria.photo!==currentPhoto){criteria.details='';criteria.photo=currentPhoto}
+ if(criteria.photo!==currentPhoto){criteria.details='';criteria.panels=null;criteria.photo=currentPhoto}
  const fields={base:'reviewBase',details:'reviewDetails',expected:'reviewExpected',margin:'reviewMargin',
   part:'reviewPart',axis:'reviewAxis',goal:'reviewGoal',limit:'reviewLimit'};
  const choices=currentShapes(),select=$('reviewPart');

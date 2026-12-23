@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // La foto sugiere superficies de color. Ni los bordes ni las proporciones
 // observadas se incorporan como costuras, piezas o medidas del proyecto.
-const colorZoneNames={shoulder:'Hombros',arm:'Mangas',side:'Laterales',stripe:'Franja horizontal',end:'Terminación'};
+const colorZoneNames={seam:'Unión de paños',shoulder:'Hombros',arm:'Mangas',side:'Laterales',stripe:'Franja horizontal',end:'Terminación'};
 function garmentColors(data,w,h,kind){
  if(!kind||Math.min(w,h)<60||w*h>260000||data.length!==w*h*4)return null;
  const lower=lotLower(productFamily(kind));
@@ -201,7 +201,7 @@ function colorPanels(zones,pair){
   };
   let applied='';
   if(cut&&frame.map){
-   const patch=cut.pieces.filter(p=>p.extra).map(p=>'<path class="colors" d="'+line(p.ps.map(frame.map))+'Z" fill="'+cut.color+'"/>').join('');
+   const patch=cut.key==='seam'?'':cut.pieces.filter(p=>p.extra).map(p=>'<path class="colors" d="'+line(p.ps.map(frame.map))+'Z" fill="'+cut.color+'"/>').join('');
    const edges=cut.joins.map(j=>'<path class="detail" data-panel-seam="1" d="'+line(j.seam.map(frame.map))+'"/>').join('');
    applied=clip(frame.mirror?pair(patch+edges):patch+edges)
   }

@@ -21,7 +21,7 @@ const photoDesign=(()=>{
   // con muestras del marco en color y luminancia, sin incluir el centro.
   if(panel){
    if(!noisy){
-    const simple=panelSignals(mask,L,w,h,false,lower);
+    const simple=panelSignals(mask,L,w,h,false,lower,panel==='recortes');
     if(simple)return simple
    }
    const patches=[];
@@ -38,7 +38,7 @@ const photoDesign=(()=>{
   }
   if(panel){
    const clean=isolate(mask,w,h);
-   return clean&&panelSignals(clean,L,w,h,true,lower)||panelSignals(mask,L,w,h,true,lower)
+   return clean&&panelSignals(clean,L,w,h,true,lower,panel==='recortes')||panelSignals(mask,L,w,h,true,lower,panel==='recortes')
   }
   // Ruedo del torso en las columnas centrales. El cuello y los puños no
   // forman parte de su alto. Exigir aire alrededor de la prenda.
@@ -249,7 +249,91 @@ const photoDesign=(()=>{
   const level=value>=.5&&value-base>.22?5+peaks.indexOf(value):null;
   return {level,flare,gathered,position:pos}
  }
- function panelSignals(mask,L,w,h,complex=false,lower=false){
+  // Buscar una unión sostenida a través de varias zonas de la tela. El
+ // contraste debe coincidir a lo largo de la línea y superar el de su entorno.
+ function traceSeams(mask,L,w,x,y,r,b,lower,belt){
+  const rows=[],W=r-x,H=b-y;
+  if(W<48||H<55)return rows;
+  if(lower&&belt?.level)rows.push({axis:'H',a:belt.level,b:belt.level,curve:0,hint:'cintura'});
+  for(const vertical of [false,true]){
+   const span=vertical?H:W,len=vertical?W:H,stride=vertical?1:w;
+   const idx=(v,u)=>vertical?(y+v)*w+x+u:(y+u)*w+x+v;
+   const gap=Math.max(2,Math.round(len*.009)),n=31;
+   // Diferencia entre paños, surco estrecho y cambio en el grano local.
+   const responses=[];
+   for(let k=0;k<n;k++){
+    const v=Math.round(span*(.19+.62*k/(n-1)));
+    const signal=new Float32Array(len);
+    for(let u=gap*3;u<len-gap*3;u++){
+     const i=idx(v,u),d=gap*stride;
+     if(!mask[i]||!mask[i-3*d]||!mask[i+3*d]||!mask[i-d]||!mask[i+d])continue;
+     const before=L[i-d],after=L[i+d],mid=L[i];
+     const noise=(Math.abs(before-L[i-3*d])+Math.abs(after-L[i+3*d]))*.5;
+     const groove=Math.max(Math.min(before,after)-mid,mid-Math.max(before,after));
+     const edge=Math.abs(before-after)-noise;
+     const rough=j=>Math.abs(2*L[j]-L[j-stride]-L[j+stride]);
+     const grain=Math.abs(rough(i-2*d)+rough(i-d)-rough(i+d)-rough(i+2*d))*.42;
+     if(groove>Math.max(7,.07*mid)&&groove>noise*.7)signal[u]=1;
+     else if(edge>Math.max(11,.1*mid))signal[u]=after>before?2:-2;
+     else if(grain>18)signal[u]=rough(i-2*d)+rough(i-d)>rough(i+d)+rough(i+2*d)?3:-3
+    }
+    responses.push(signal)
+   }
+   const lines=[];
+   for(let mid=vertical?14:8;mid<=(vertical?86:92);mid++){
+    // No cortar por una abertura central ni por la separación de piernas.
+    if(vertical&&Math.abs(mid-50)<10||!vertical&&lower&&mid<25&&belt?.level)continue;
+    for(const delta of [0,-8,8,-16,16,-28,28,-40,40]){
+     const a=mid-delta/2,z=mid+delta/2;
+     if(Math.min(a,z)<4||Math.max(a,z)>96)continue;
+     let count=0,run=0,longest=0,ends=0;
+     const votes=[0,0,0,0,0,0,0];
+     for(let k=0;k<n;k++){
+      const at=Math.round(len*(mid+delta*(k/(n-1)-.5)*.62)/100);
+      const s=responses[k],v=s[at]||s[at-1]||s[at+1];
+      if(!v){run++;longest=Math.max(run,longest);continue}
+      run=0;count++;votes[v+3]++;
+      if(k<6||k>=n-6)ends++
+     }
+     const dominant=Math.max(...votes);
+     if(count<23||ends<8||longest>4||dominant<17)continue;
+     // Cerca de la silueta un brazo pegado o el borde del fondo suelen
+     // parecer una división vertical. Exigir un corredor interior.
+     if(vertical&&(Math.min(a,z)<(lower?10:22)||Math.max(a,z)>(lower?90:78)))continue;
+     const type=Math.abs(votes.indexOf(dominant)-3);
+     if(type===2&&dominant<20||type===1&&dominant<18)continue;
+     // En un estampado hay surcos similares junto a la supuesta unión.
+     // Comprobar el entorno en lugar de premiar el contraste aislado.
+     let busy=0;
+     for(let k=0;k<n;k++){
+      const at=Math.round(len*(mid+delta*(k/(n-1)-.5)*.62)/100);
+      for(const t of [-4,-2,2,4])if(responses[k][at+t*gap])busy++
+     }
+     if(type!==3&&busy>n*1.65)continue;
+     lines.push({axis:vertical?'V':'H',a,b:z,curve:0,hint:type===3?'textura':type===1?'costura':'borde',
+      score:count+dominant-.09*Math.abs(delta)})
+    }
+   }
+   // Muchos máximos paralelos suelen ser una estampa o un acolchado.
+   lines.sort((a,b)=>b.score-a.score);
+   const distinct=[];
+   for(const line of lines)if(!distinct.some(t=>Math.abs(t.a+t.b-line.a-line.b)<12))distinct.push(line);
+   if(vertical&&lower){
+    // Una línea de cada pierna debe aparecer reflejada en la otra. Medir
+    // el desplazamiento dentro de una pierna y no en el ancho de ambas.
+    for(const t of distinct)if(t.a<40&&t.b<40&&distinct.some(z=>
+     Math.abs(t.a+z.a-100)<6&&Math.abs(t.b+z.b-100)<6)){
+     rows.push({...t,a:t.a*2,b:t.b*2});break
+    }
+   }else if(distinct.length===1)rows.push(distinct[0]);
+   else if(distinct.length===2&&distinct.every(t=>t.score>=48)){
+    const [p,q]=distinct;
+    if((p.a-q.a)*(p.b-q.b)>0&&(!vertical||(p.a-50)*(q.a-50)<0))rows.push(p,q)
+   }
+  }
+  return rows
+ }
+ function panelSignals(mask,L,w,h,complex=false,lower=false,trace=false){
   const rows=new Uint16Array(h),cols=new Uint16Array(w);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){rows[y]++;cols[x]++}
   const range=(v,min)=>[v.findIndex(n=>n>=min),v.findLastIndex(n=>n>=min)];
@@ -311,7 +395,8 @@ const photoDesign=(()=>{
   if((lower||complex)&&along.level&&Math.abs(along.level-50)<=6){along.level=null;along.score=0}
   const vertical=!belt?.gathered&&!belt?.level&&(along.score>across.score||
    (!across.score&&!along.score&&across.folds&&!along.folds&&!lower));
-  return {x:x/w,y:y/h,w:(r-x)/w,h:(b-y)/h,vertical,across,along,complex,belt}
+  return {x:x/w,y:y/h,w:(r-x)/w,h:(b-y)/h,vertical,across,along,complex,belt,
+   ...(trace?{lines:traceSeams(mask,L,w,x,y,r,b,lower,belt)}:{})}
  }
  function photo(panel=false,family=null){
   const name=pattern?.source?.name||'';

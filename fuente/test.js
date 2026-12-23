@@ -1241,6 +1241,10 @@ vm.runInContext(`{
  const catalogPrompt=garmentPrompt('Pantalón','',true);
  assert.equal(catalogPrompt.split('"legWidth"').length,2);
  // Guardas de tamaño en caracteres. La lista de bases sigue completa y sin duplicados.
+ for(const text of [garmentPrompt(autoTarget,''),catalogPrompt])assert(text.includes('"paneles":[]')&&text.includes('curva'));
+ assert.equal(readPhotoPanels([['manga','H',26,33,2,'costura']])[0].curve,2);
+ for(const row of [['otra','H',21,31,0,'borde'],['delantero','V',0,35,48,'textura'],['cuerpo','H',0,'1',3,'borde']])
+  assert.throws(()=>readPhotoPanels([row]));
  assert(garmentPrompt(autoTarget,'').length<2350&&garmentPrompt(teeTarget,'').length<1100);
  for(const [label] of garmentGroups.slice(1)){
   const entries=garmentBases(label);

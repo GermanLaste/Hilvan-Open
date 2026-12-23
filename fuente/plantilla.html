@@ -983,12 +983,12 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="panelCutFields">
 <label>Pieza<select id="panelCutPiece"></select></label>
 <label id="panelCutBandField">Franja de la foto<select id="panelCutBand"></select></label>
-<label>Zona de color<select id="panelCutMode"><option value="bottom">Inferior</option><option value="top">Superior</option><option value="band">Franja horizontal</option><option value="left">Lateral izquierdo</option><option value="right">Lateral derecho</option><option value="both">Ambos laterales</option></select></label>
+<label>Zona a separar<select id="panelCutMode"><option value="bottom">Inferior</option><option value="top">Superior</option><option value="band">Franja horizontal</option><option value="left">Lateral izquierdo</option><option value="right">Lateral derecho</option><option value="both">Ambos laterales</option></select></label>
 <div class="panelCutNumbers">
 <label><span><span id="panelCutFrom">Desde arriba</span> %</span><input type="number" id="panelCutStart" step="0.1" min="0.1" max="99.9"></label>
 <label id="panelCutEndField">Fin desde arriba %<input type="number" id="panelCutEnd" step="0.1" min="0.1" max="99.9"></label>
-<label>Inclinación %<input type="number" id="panelCutTilt" min="-300" max="300" step="1"></label>
-<label>Curva %<input type="number" id="panelCutBend" min="-35" max="35" step="1"></label>
+<label>Inclinación %<input type="number" id="panelCutTilt" min="-300" max="300" step="0.1"></label>
+<label>Curva %<input type="number" id="panelCutBend" min="-35" max="35" step="0.1"></label>
 </div>
 </div>
 <button id="panelCutReset">Restablecer propuesta</button>

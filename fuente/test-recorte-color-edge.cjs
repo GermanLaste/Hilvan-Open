@@ -23,6 +23,19 @@ const {pathToFileURL}=require('node:url');
    const reject=fn=>{let blocked=false;try{fn()}catch{blocked=true}check(blocked,'se esperaba un bloqueo')};
    for(const spec of [{start:50,end:15},{start:0},{bend:NaN},{tilt:400},{mode:'both',start:60}])reject(()=>calc(spec));
    reject(()=>calc({mode:'top',start:50},{...rectangle,nodes:[[0,0],[100,0],[100,100],[70,100],[70,20],[30,20],[30,100],[0,100]].map(p=>({p}))}));
+   const signals=(kind)=>{
+    const w=240,h=280,rgba=new Uint8ClampedArray(4*w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const inside=x>=30&&x<210&&y>=20&&y<260;
+     const line=Math.round(108+(x-120)*.21);
+     const v=!inside?250:kind==='diagonal'&&Math.abs(y-line)<=1?48:kind==='textura'&&y>135?88+15*((x+y)%2?1:-1):88;
+     rgba.set([v,v,v,255],4*(y*w+x))
+    }
+    return photoDesign.inspect(rgba,w,h,'recortes').lines
+   };
+   check(!signals('liso').length,'liso');
+   check(signals('diagonal').some(t=>t.axis==='H'&&t.b>t.a),'costura diagonal');
+   check(signals('textura').some(t=>t.axis==='H'&&t.hint==='textura'),'cambio de textura');
    let tested=0;
    for(const entry of catalogEntries){
     confirmProject();openPreset(entry);
@@ -136,6 +149,42 @@ const {pathToFileURL}=require('node:url');
    return true
   }),'DXF de una capa y rechazo de datos de recorte inválidos');
   await prepare('Remera de equipo','plain');await click('reviewOpen');assert(await page.isHidden('#reviewColors'));
+  await click('reviewClose');
+  const base=await state();
+  await page.evaluate(()=>referenceDetails({panels:readPhotoPanels([['delantero','H',35,45,3,'costura']])}));
+  await click('reviewOpen');
+  assert.match(await page.innerText('#colorProposals'),/ChatGPT · costura/);
+  await page.locator('#colorProposals button').first().click();
+  assert.equal(await page.inputValue('#panelCutTilt'),'-10');
+  assert.equal(await page.inputValue('#panelCutBend'),'3');
+  assert.equal(base,await state());
+  await click('panelCutConfirm');await click('panelCutApply');
+  assert.equal(JSON.parse(await state()).pieceSet.added[0].photoPanel.key,'seam');
+  await page.evaluate(()=>{revert(false);const pic=currentPhoto;displayPhoto('');displayPhoto(pic);return $('picture').decode()});
+  await click('reviewOpen');assert(await page.isHidden('#reviewColors'));
+  const src=await page.evaluate(()=>currentPhoto);
+  for(const catalog of [false,true]){
+   await page.reload();
+   await page.evaluate(async([src,catalog])=>{
+    reference(src);await $('picture').decode();toggleReading(true);
+    $('garment').value=catalog?'Campera':autoTarget;$('lotPrompt').checked=catalog;updateGarment()
+   },[src,catalog]);
+   const reading={prenda:'Campera',visible:true,toma:'puesta',rasgos:'Manga larga con recorte.',dudas:null,
+    ajustes:null,proporcion:null,detalles:['Cierre','Cuello bajo'],manga:'larga',
+    paneles:[['manga','H',63,53,3,'costura'],['delantero','H',31,31,-3,'textura']]};
+   if(catalog)reading.base='Campera de entrenamiento';
+   await page.fill('#answer',JSON.stringify(reading));
+   if(!catalog)await page.selectOption('#visualBase',{label:'Campera de entrenamiento'});
+   await click('apply');await click('reviewOpen');
+   const rows=page.locator('#colorProposals>div');
+   assert.equal(await rows.count(),2);
+   await rows.nth(1).locator('button').click();
+   // La mitad de la curva tiene un cuarto de su desvío.
+   assert.equal(await page.inputValue('#panelCutStart'),'28');
+   assert.equal(await page.inputValue('#panelCutBend'),'-0.7');
+   await click('panelCutConfirm');await click('panelCutApply');
+   assert.equal(JSON.parse(await state()).pieceSet.added[0].photoPanel.key,'seam')
+  }
   assert.deepEqual(errors,[]);
   console.log('OK · foto, selección, vista previa, confirmación, móvil, historial, JSON y DXF')
  }finally{await browser.close()}
