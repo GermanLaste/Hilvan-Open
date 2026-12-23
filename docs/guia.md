@@ -557,6 +557,8 @@ Una foto en perspectiva, una prenda puesta o los pliegues pueden distorsionar el
 
 ## Elegir una prenda
 
+**Enterito** permite revisar la prenda completa, incluso si la lectura dice «mameluco» o «jumpsuit». No hay un enterito en el catálogo incluido. Podés calcarlo o revisar una base propia de esa familia. Al cambiar a vestido, torso o pantalón, Hilván descarta las proporciones de la otra categoría.
+
 **Camperas con recortes.** Si la lectura describe cierre, manga raglán y panel lateral, revisá **Campera raglán con paneles**. Cuando el chat nombra una base distinta sin proponer cambios, Hilván puede sugerir esta alternativa y explicar el motivo. El selector **Catálogo incluido** permite volver a la otra base.
 
 Con un largo a la cintura y un ruedo ajustado, la mesa puede proponer acortar el cuerpo y reducir el ancho de ruedo. Son valores iniciales de diseño que podés cambiar en **Forma**. **Ancho de panel** modifica el recorte y su borde correspondiente en el delantero. Verificá la espalda, las uniones, la elasticidad de banda y puños y la presencia de bolsillos con el modelista.

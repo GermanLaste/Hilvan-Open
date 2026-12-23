@@ -3,8 +3,8 @@ const lotFamilies={REMERAS:'Remera',CAMISAS:'Camisa',BUZOS:'Buzo',PANTALONES:'Pa
  BERMUDAS:'Bermuda',CALZAS:'Calza',CHOMBAS:'Chomba',CAMPERAS:'Campera',CHALECOS:'Chaleco',
  VESTIDOS:'Vestido',BLUSAS:'Blusa',CAMISOLAS:'Camisola',POLLERAS:'Pollera',DELANTALES:'Delantal',
  SACOS:'Saco',TAPADOS:'Tapado',CARDIGANES:'Cárdigan',CAMISONES:'Camisón',BATAS:'Bata',GORROS:'Gorro',
- BOLSOS:'Bolso',BOXER:'Bóxer',ACCESORIOS:'Accesorio',OTROS:'Sin clasificar'};
-const lotUpper=k=>['REMERAS','CAMISAS','BUZOS','CAMPERAS','BLUSAS','CHOMBAS','CAMISOLAS','VESTIDOS','SACOS','TAPADOS','CARDIGANES','CAMISONES','BATAS'].includes(k);
+ BOLSOS:'Bolso',BOXER:'Bóxer',ENTERITOS:'Enterito',ACCESORIOS:'Accesorio',OTROS:'Sin clasificar'};
+const lotUpper=k=>['REMERAS','CAMISAS','BUZOS','CAMPERAS','BLUSAS','CHOMBAS','CAMISOLAS','VESTIDOS','SACOS','TAPADOS','CARDIGANES','CAMISONES','BATAS','ENTERITOS'].includes(k);
 const lotLower=k=>['PANTALONES','SHORTS','CALZAS','BERMUDAS','BOXER'].includes(k);
 const lotPlain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
 // El grupo es un filtro local de la carpeta. La foto no determina edad ni talle.
@@ -215,7 +215,7 @@ function lotPhotoShape(data,w,h){
  return {ratio,widths,hemRatio,armRatio,uncertain,family:pants?'PANTALONES':arms?'REMERAS':'',
   sleeve:armRatio?(armRatio<.57?'short':'long'):'',rect:[(cx-width/2)/w,top/h,width/w,bodyHeight/h]}
 }
-const lotMatches=(e,k)=>k==='all'||(k==='upper'?lotUpper(e.family):k==='lower'?lotLower(e.family):e.family===k);
+const lotMatches=(e,k)=>k==='all'||(k==='upper'?lotUpper(e.family)&&e.family!=='ENTERITOS':k==='lower'?lotLower(e.family):e.family===k);
 const lotSize=s=>s.replace(/^TALLE\s+/,'').replace(/^XXL$/,'2XL').replace(/^XXXL$/,'3XL');
 // La proporción de la foto es independiente de los controles de la base del catálogo.
 function garmentLotFamily(label){
@@ -515,7 +515,7 @@ function lotProposal(e,q){
  // original no debe invertir el sentido de un ajuste ni definir su escala.
  const assembledDiff=ratio&&e.silhouette?Math.log(ratio/e.silhouette.ratio):diff;
  const margin=q.visual?lotVisualLimit:.30;
- const safe=!q.worn&&!q.uncertain&&!compareTraits(e,q).conflicts.length&&!e.partial&&!e.tags?.includes('Panel lateral')&&
+ const safe=e.family!=='ENTERITOS'&&!q.worn&&!q.uncertain&&!compareTraits(e,q).conflicts.length&&!e.partial&&!e.tags?.includes('Panel lateral')&&
   (!q.visual||!missingConstruction(e,q))&&
   Math.abs(assembledDiff)<margin&&(diff===0||Math.sign(assembledDiff)===Math.sign(diff));
  const design=!ratio&&q.visual&&q.family==='CAMPERAS'&&q.waistLength&&q.wideBody&&

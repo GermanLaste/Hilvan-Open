@@ -193,6 +193,20 @@ const {pathToFileURL}=require('node:url');
   assert.match(await page.innerText('#error'),/Manga montada.*Raglán/);
   await remove('Manga montada');
   assert.deepEqual(await corrected(),[true,true,2,1,['puño','brazo','largo']]);
+  await image();
+  await read({prenda:'Jumpsuit de trabajo',visible:true,toma:'plana',rasgos:'Cierre frontal',manga:'larga',
+   proporcion:.42,silueta:[60,75,100],forma:{tiro:1,largo:1}});
+  assert.equal(await page.inputValue('#readingType'),'Enterito');
+  assert.match(await page.innerText('#summary'),/Enterito sin base incluida/);
+  assert(await page.isDisabled('#apply'));assert.equal(await page.locator('#matches button').count(),0);
+  assert(await page.evaluate(()=>lotCategory('Enterito M.dxf')==='ENTERITOS'&&!lotMatches({family:'ENTERITOS'},'upper')));
+  await page.selectOption('#readingType',{label:'Vestido'});
+  assert(await page.evaluate(()=>{const q=review().query;return !q.ratio&&!q.shapeFacts&&!q.widths&&!q.tags.length}));
+  await image();
+  await read({prenda:'Remera',visible:true,manga:'corta',rasgos:'Manga raglán',detalles:['Raglán']});
+  await page.click('#correctFacts summary');await remove('Raglán');
+  assert.equal(await page.inputValue('#readingType'),'Remera / camiseta de manga corta');
+  assert(!await page.evaluate(()=>review().query.feature));
   await page.reload();await image();
   const trousers={prenda:'Pantalón',visible:true,toma:'puesta',rasgos:'Tiro alto y pierna amplia.',
    forma:{tiro:1,pierna:1,cintura:null,hombro:1},detalles:[],paneles:[['pierna','H',48,51,0,'costura']]};

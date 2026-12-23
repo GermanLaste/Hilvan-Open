@@ -1308,7 +1308,9 @@ vm.runInContext(`{
   assert.equal(prompt.includes('"manga"'),lotUpper(family));
   assert.equal(prompt.includes('"mangaCuerpo"'),lotUpper(family));
   assert(prompt.includes('"toma"')&&prompt.includes('puesta')&&prompt.includes('plana'));
-  assert(prompt.includes('Solo sin proporcion')&&prompt.includes('solo sin silueta'));
+  if(family==='ENTERITOS'){
+   assert(prompt.includes('Incluso en plana')&&!prompt.includes('manga extendida/largo torso'));
+  }else assert(prompt.includes('Solo sin proporcion')&&prompt.includes('solo sin silueta'));
   if(!family)continue;
   const saved=photoLot;
   try{

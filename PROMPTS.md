@@ -6,6 +6,8 @@ Antes de comparar, `checkVisualFields` revisa tipos y límites. Si se envían de
 
 ## Elegir el contrato correcto
 
+En **Enterito** se conserva HilvanVisual1. Se piden rasgos visibles de la pieza entera y se dejan sin medidas la zona, la silueta, la proporción y los ajustes. Una respuesta automática que traiga esas medidas tampoco habilita adaptar por separado el torso o la pierna.
+
 La segunda investigación de Astra sobre adaptación de moldes y diseño de escritorio usa una consigna local de desarrollo. Queda fuera de los pedidos que Hilván prepara para el usuario. D106 conserva los contratos siguientes.
 
 | Tarea | Fuente del texto y de la validación | Resultado esperado |

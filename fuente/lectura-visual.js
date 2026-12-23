@@ -64,6 +64,14 @@ const visualFacts=(()=>{
      }
      draft.tags.set(tag,{name:tag,origin:'corrección local'})
     }else draft.tags.delete(tag);
+    if(draft.label==='Remera raglán'&&!draft.tags.has('Raglán')&&$('garment').value===autoTarget){
+     const nextLabel=({larga:'Remera de manga larga',corta:teeTarget,sin:'Musculosa / top'})[draft.sleeve];
+     if(nextLabel){
+      const menu=$('readingType');
+      drafts.delete(draft.label);draft.label=menu.value=menu.dataset.manual=nextLabel;
+      drafts.set(nextLabel,draft)
+     }
+    }
     changed()
    }
   }

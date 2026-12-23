@@ -16,12 +16,12 @@ const garmentGroups=[
  ['Camisón',/^Camisón/],['Bata',/^Bata/],['Delantal',/^Delantal/],
  ['Gorro',/^Gorro/],['Bolso',/^Bolso/]
 ];
-const folderGarments={'Camisola':'CAMISOLAS','Bóxer':'BOXER'};
+const folderGarments={'Camisola':'CAMISOLAS','Bóxer':'BOXER','Enterito':'ENTERITOS'};
 function fillGarments(menu=$('garment'),detect=true){
  const names=garmentGroups.map(([label])=>label);
  if(detect)names.unshift(autoTarget);
  for(const [label,family] of Object.entries(folderGarments)){
-  if(!detect||photoLot?.entries.some(e=>e.family===family))names.push(label)
+  if(!detect||family==='ENTERITOS'||photoLot?.entries.some(e=>e.family===family))names.push(label)
  }
  for(const label of names){
   const option=document.createElement('option');
@@ -63,6 +63,7 @@ function photoCatalog(label=''){
 }
 function photoSuggestions(scan,label){
  const family=garmentLotFamily(label);
+ if(family==='ENTERITOS')return null;
  const group=scan.family==='REMERAS'?'upper':scan.family==='PANTALONES'?'lower':'';
  if(label&&!family||group&&family&&!lotMatches({family},group))return null;
  const ambiguous=!group&&!family;
@@ -341,6 +342,7 @@ const photoShape=(()=>{
   DELANTALES:'largo pechera falda tiras bolsillo',POLLERAS:'largo cintura cadera vuelo pretina'
  };
  function fields(family,label){
+  if(family==='ENTERITOS')return 'largo ancho hombro manga brazo boca escote cintura cadera tiro pierna botamanga'.split(' ');
   if(special[family])return special[family].split(' ');
   if(lotLower(family))return 'largo cintura tiro pierna botamanga pretina'.split(' ');
   if(label==='Musculosa / top')return 'largo ancho bretel escote abertura vivo banda ruedo manga brazo boca'.split(' ');
@@ -449,9 +451,12 @@ const visualVersion='HilvanVisual1';
 function visualPrompt(label){
  const auto=label===autoTarget,family=garmentLotFamily(label),upper=auto||lotUpper(family);
  const schema={version:visualVersion,prenda:auto?null:label,visible:true,toma:null,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,forma:{},paneles:[],detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
- return JSON.stringify(schema)+'. '+(auto?'':'Conservá prenda. ')+
+ const header=JSON.stringify(schema)+'. '+(auto?'':'Conservá prenda. ')+
   'Ambigua: visible=false, rasgos=null. '+viewPrompt()+
-  'rasgos: vista, construcción, pinzas, pliegues, asimetría. dudas: qué revisar. 120 c/u. espalda: "visible"/null. '+
+  'rasgos: vista, construcción, pinzas, pliegues, asimetría. dudas: qué revisar. 120 c/u. espalda: "visible"/null. ';
+ if(family==='ENTERITOS')return header+
+  'Enterito de una pieza. manga corta/larga/sin/null. detalles visibles únicos. Sin dividir en torso y pantalón. Incluso en plana, dejá proporcion, silueta, zona, mangaCuerpo y ruedoMedio en null y forma vacía.';
+ return header+
   (auto?'Seguí mangas al puño. Cierre solo no define campera. ':'')+
   photoTraits(label,family)+photoShape.prompt(label)+
   'Solo sin proporcion en plana: zona del cuerpo [izq,arriba,der,abajo] 0–1000. '+
@@ -949,6 +954,7 @@ function detectedGarment(name,sleeve,details=[],traits=''){
   return sleeve==='larga'||/MANGA LARGA/.test(type)?'Remera de manga larga':teeTarget
  }
  const aliases={BUZO:'Buzo',SUDADERA:'Buzo',HOODIE:'Buzo',SWEATSHIRT:'Buzo',
+  ENTERITO:'Enterito',MAMELUCO:'Enterito',JUMPSUIT:'Enterito',MONO:'Enterito',JEANS:'Pantalón',
   FALDA:'Falda / pollera',POLLERA:'Falda / pollera',TOP:'Musculosa / top',MUSCULOSA:'Musculosa / top',
   JEAN:'Pantalón',JOGGER:'Pantalón',JOGGERS:'Pantalón',CHAQUETA:'Campera',BOXER:'Bóxer',SHORTS:'Short',CALZAS:'Calza',LEGGINGS:'Calza'};
  const first=type.split(' ')[0];
@@ -1107,13 +1113,14 @@ function reviewVisual({obj,s},target,cards,proposal){
  }
  readingLabel=label;
  // Un cambio entre torso, piernas y bolso invalida la proporción que se pidió.
- const region=type=>['Bolso','Gorro','Falda / pollera'].includes(type)?type:lotLower(garmentLotFamily(type))?'legs':'body';
+ const region=type=>['Bolso','Gorro','Falda / pollera','Enterito'].includes(type)?type:lotLower(garmentLotFamily(type))?'legs':'body';
  const changed=detected&&region(detected)!==region(label);
  const query=visualFacts.read(label,obj,changed,limited?[]:elements,panels);
- if(limited)limitPhotoQuery(query);
+ const onePiece=label==='Enterito';
+ if(limited||onePiece)limitPhotoQuery(query);
  if(query&&!changed&&Object.keys(shape).length){
   query.shapeFacts=photoShape.relevant(shape,label,query.sleeve,query.tags);
-  query.shapeFlat=obj.toma==='plana';
+  query.shapeFlat=!onePiece&&obj.toma==='plana';
   query.backVisible=$('factBack').value==='visible';
   if(!query.backVisible)delete query.shapeFacts.espalda;
   const derived={'Puño':'puño','Capucha':'capucha','Manga amplia':'brazo','Canesú':'canesu',
@@ -1132,7 +1139,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  // Para desempatar necesitamos los anchos de la lectura antes de completar
  // datos ausentes con los de la propia foto.
  const scan=query?.widths&&label===detected&&!$('garmentDetail').value.trim()?photoScan:null;
- if(query&&!limited&&!changed&&!$('garmentDetail').value.trim()&&photoScan?.family&&
+ if(query&&!limited&&!onePiece&&!changed&&!$('garmentDetail').value.trim()&&photoScan?.family&&
   (photoScan.family==='REMERAS'?lotUpper(query.family):lotLower(query.family))){
   // No sustituir un null explícito por una medición sobre una pose.
   if(!query.ratio&&!query.apparentRatio&&!query.discardedRatio)query.apparentRatio=photoScan.ratio;
@@ -1214,7 +1221,8 @@ function reviewVisual({obj,s},target,cards,proposal){
   (query?.evidence.some(t=>t.origin==='descripción'&&['Capucha','Raglán','Panel lateral'].includes(t.name))?
    '\nDescripción para confirmar · '+query.evidence.filter(t=>t.origin==='descripción').map(t=>t.name).join(', '):'')+
   (query?.apparentRatio?'\nRecuadro estimado · solo para ordenar.':'')+
-  (!limited&&query?.uncertain?'\nLa foto y la lectura difieren. Revisá la prenda antes de ajustar.':'')+
+  (onePiece?'\nEnterito sin base incluida. Podés calcar la prenda o revisar una base propia de enterito sin ajustes automáticos.':
+   !limited&&query?.uncertain?'\nLa foto y la lectura difieren. Revisá la prenda antes de ajustar.':'')+
   explainShape(hints)+(comparison?comparisonText:explainProjection(entry,query,plan))+
   (lines.length?'\nAjustes de forma · '+lines.join(' · ')+'\nRevisá las uniones. Podés deshacer.':
    localWinner&&row.proposal?'\nAjustes de forma · '+lotChangeText(row.proposal):entry?'\nSe conserva la forma de la base.':'')+
