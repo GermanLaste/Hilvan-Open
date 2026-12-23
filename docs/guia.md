@@ -552,6 +552,8 @@ En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arra
 
 ### Calcar prenda
 
+En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos rectos interiores por contraste de color en una silueta aislada. Revisá las líneas punteadas. Podés descartarlas o agregarlas como marcas temporales, corregir los extremos y clasificar cada una. Una arruga, sombra o estampa puede producir la misma señal que una costura.
+
 Con **Marcar → Detectar contorno**, Hilván busca una silueta aislada sobre fondo uniforme. Si hay varias prendas, usá **Elegir prenda** y dejá un poco de fondo en los cuatro lados. La línea punteada es una estimación local. Descartala si sigue una sombra o una parte del cuerpo. **Usar como calco** agrega un contorno editable que podés deshacer de una vez. No se generan piezas ocultas, aberturas interiores, márgenes ni escala. Marcá las zonas ocultas antes de detectar para evitar completar esos sectores.
 
 Para crear una curva con teclado, marcá el ancla con **Mayús + Enter**, mové el tirador con las flechas y confirmá con **Enter**. Para comparar una copia abierta con su foto, buscá **Superponer pieza** con **Ctrl + K**.

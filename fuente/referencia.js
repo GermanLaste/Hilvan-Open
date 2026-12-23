@@ -38,10 +38,10 @@ const referenceMarks=(()=>{
   }
   ctx.putImageData(out,0,0);return c
  }
- function detect(){
+ function detect(lines){
   proposal=null;paint();
   const hint=$('markHint');
-  if(contours(marks,1,1).at(-1)?.closed===false){
+  if(!lines&&contours(marks,1,1).at(-1)?.closed===false){
    hint.textContent='Cerrá el calco actual antes de buscar otra silueta.';return
   }
   const {a,b}=region()||{a:[0,0],b:[1,1]},w=image.naturalWidth,h=image.naturalHeight;
@@ -54,20 +54,25 @@ const referenceMarks=(()=>{
   c.width=Math.max(1,Math.round(u*w*f));c.height=Math.max(1,Math.round(v*h*f));
   const ctx=c.getContext('2d');
   ctx.drawImage(image,x*w,y*h,u*w,v*h,0,0,c.width,c.height);
-  const shape=isolatedOutline(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+  const shape=isolatedOutline(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,lines);
   if(!shape){hint.textContent='No se aisló una silueta. Encuadrá una sola prenda con fondo uniforme y espacio alrededor.';return}
-  if(shape.length+marks.length>120){hint.textContent='El contorno supera el límite de 120 marcas.';return}
-  proposal=shape.map(([px,py],i)=>{
-   const p=[x+u*px,y+v*py];
+  if(!shape.length){hint.textContent='Sin líneas interiores claras. Podés marcarlas a mano.';return}
+  if(shape.length+marks.length>120){hint.textContent='La propuesta supera el límite de 120 marcas.';return}
+  const point=([px,py])=>[x+u*px,y+v*py];
+  proposal=lines?shape.map(([a,b])=>({kind:'line',a:point(a),b:point(b),nature:'Por revisar'})):shape.map((pos,i)=>{
+   const p=point(pos);
    return {kind:'trace',a:p,b:p,close:i===shape.length-1}
   });
   paint();$('acceptOutline').focus()
  }
- $('detectOutline').onclick=detect;
- $('rejectOutline').onclick=()=>{proposal=null;paint();$('detectOutline').focus()};
+ $('detectOutline').onclick=()=>detect(false);
+ $('detectLines').onclick=()=>detect(true);
+ $('rejectOutline').onclick=()=>{
+  proposal=null;paint();$(mode.value==='line'?'detectLines':'detectOutline').focus()
+ };
  $('acceptOutline').onclick=()=>{
   if(!proposal||gesture)return;
-  $('markShow').checked=true;mode.value='move';save(marks.concat(proposal));mode.focus()
+  $('markShow').checked=true;mode.value=proposal[0].kind==='line'?'line':'move';save(marks.concat(proposal));mode.focus()
  };
  // Una ancla por gesto. El tirador arrastrado define la tangente simétrica.
  function contours(list,w,h){
@@ -161,9 +166,20 @@ const referenceMarks=(()=>{
   const list=gesture?.preview||marks;
   overlay(ctx,w,h,list);
   $('acceptOutline').hidden=$('rejectOutline').hidden=!proposal;
-  $('detectOutline').hidden=!!proposal;
+  const lines=proposal?.[0].kind==='line';
+  $('detectOutline').hidden=!!proposal||mode.value==='line';
+  $('detectLines').hidden=!!proposal||mode.value!=='line';
   if(proposal){
-   ctx.save();ctx.setLineDash([14,7]);traceDrawing(proposal,ctx,w,h);ctx.restore()
+   $('acceptOutline').textContent=lines?'Agregar líneas':'Usar como calco';
+   $('rejectOutline').textContent=lines?'Descartar líneas':'Descartar silueta';
+   ctx.save();ctx.setLineDash([14,7]);
+   if(lines){
+    ctx.beginPath();
+    for(const {a,b} of proposal){ctx.moveTo(a[0]*w,a[1]*h);ctx.lineTo(b[0]*w,b[1]*h)}
+    ctx.lineWidth=9;ctx.strokeStyle='#102633';ctx.stroke();
+    ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke()
+   }else traceDrawing(proposal,ctx,w,h);
+   ctx.restore()
   }
   if(show)traceDrawing(list,ctx,w,h);
   if(show)for(const {kind,a,b,nature,incoming} of list){
@@ -210,7 +226,8 @@ const referenceMarks=(()=>{
   $('traceMirror').disabled=!last?.closed;
   $('traceOpen').disabled=!!proposal;
   if(proposal){
-   $('markHint').textContent='Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. Sin escala ni márgenes.';
+   $('markHint').textContent=lines?'Líneas por revisar · '+proposal.length+'. Pueden ser sombras, pliegues o estampas. No se asumen costuras.':
+    'Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. Sin escala ni márgenes.';
    return
   }
   $('markHint').textContent=(show?hints[mode.value]:'Activá Ver marcas para editar.')+' '+marks.length+(marks.length===1?' marca':' marcas')+' de sesión.'+
@@ -427,7 +444,7 @@ const referenceMarks=(()=>{
   }catch(e){$('markHint').textContent=e.message}
  };
  $('markPhoto').onclick=()=>toggle(!open);
- mode.onchange=()=>{keyboardStart=null;paint()};
+ mode.onchange=()=>{keyboardStart=proposal=null;paint()};
  $('markShow').onchange=$('markEdges').onchange=$('markOverlay').onchange=paint;
  async function replace(src,restore){
   if(drag||!src)return;

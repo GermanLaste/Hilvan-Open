@@ -227,3 +227,9 @@ Avance global estimado del 71 %. Es una estimación del alcance, no una medida d
 Se implementó detección local con fondo estimado en el borde, componentes conectados y simplificación del perímetro exterior. La propuesta punteada se puede descartar o añadir al calco en una operación. No se infieren aberturas, costuras ni escala. Se bloquea ante una zona oculta registrada. El encuadre permite aislar una de varias figuras. No se incorporaron recursos externos.
 
 El selector de foto e interfaz pasó en Edge con figuras ficticias, fondo vacío, estampa interior, dos figuras, encuadre inverso, zona oculta, aceptación, descarte y deshacer. Un recorte de mouse de 299 × 419 por redondeo del dispositivo motivó usar eventos fraccionarios en el ensayo exacto de 300 × 420. Sigue la identificación de líneas interiores para revisión.
+
+### Líneas interiores
+
+Se buscan cambios de color sostenidos en el interior de la silueta aislada. Se agrupan trazos cercanos por dirección y distancia. Se presentan hasta cuatro segmentos para descartar o añadir en bloque como marcas por revisar. El resultado no confirma uniones ni envía información. Presupuesto máximo de 384 px por lado y 10000 muestras de contraste.
+
+Pasó el selector de foto, silueta e interfaz. Edge distinguió una diagonal interior ficticia de una estampa pequeña, probó aceptación, descarte e historial. La respuesta ante estampas largas, pliegues o sombras sigue requiriendo revisión visual. Sigue separar paños conservando sus recorridos.

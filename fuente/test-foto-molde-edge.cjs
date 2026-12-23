@@ -34,7 +34,11 @@ const {pathToFileURL}=require('node:url');
       ctx.closePath();ctx.fill();ctx.fillStyle='#fafafa';ctx.fillRect(220,260,60,50);ctx.restore()
      };
      if(scene.isolated==='two'){shirt(0,.55);shirt(310,.55)}
-     if(scene.isolated==='one')shirt(50,1)
+     if(scene.isolated==='one')shirt(50,1);
+     if(scene.isolated==='diagonal'){
+      shirt(50,1);ctx.strokeStyle='#ef9632';ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(220,340);ctx.lineTo(380,430);ctx.stroke()
+     }
     }
     if(kind==='ambigua')ctx.drawImage(image,-200,15,600,600);
     if(scene?.effect==='oculta'){ctx.fillStyle='#ddd';ctx.fillRect(335,0,265,600)}
@@ -105,8 +109,16 @@ const {pathToFileURL}=require('node:url');
    };
    c.onpointerdown(eventAt(x,y));c.onpointerup(eventAt(u,v))
   },[x,y,u,v]);
-  for(const isolated of ['none','two','one']){
+  for(const isolated of ['none','two','one','diagonal']){
    await image('Buzo',{isolated,tags:[],sleeve:'long'});await click('markPhoto');await click('detectOutline');
+   if(isolated==='diagonal'){
+    await click('rejectOutline');await page.selectOption('#markMode','line');await click('detectLines');
+    assert.match(await page.innerText('#markHint'),/Líneas por revisar · 1\./);
+    await click('acceptOutline');assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
+    await click('markUndo');assert.match(await page.innerText('#markHint'),/0 marcas/);
+    await click('detectLines');await click('rejectOutline');assert(await page.isDisabled('#markUndo'));
+    continue
+   }
    if(isolated!=='one'){
     assert.match(await page.innerText('#markHint'),/No se aisló/);
     assert(!await page.isVisible('#acceptOutline'));
@@ -118,6 +130,9 @@ const {pathToFileURL}=require('node:url');
     continue
    }
    assert.match(await page.innerText('#markHint'),/Silueta estimada/);
+   await page.selectOption('#markMode','line');await click('detectLines');
+   assert.match(await page.innerText('#markHint'),/Sin líneas interiores/);
+   await page.selectOption('#markMode','region');await click('detectOutline');
    assert(await page.isDisabled('#markUndo'));
    await click('rejectOutline');assert(await page.isDisabled('#markUndo'));
    await click('detectOutline');await click('acceptOutline');

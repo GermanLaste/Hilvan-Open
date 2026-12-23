@@ -3,7 +3,7 @@
 const profileLevels=[.35,.60,.90];
 // Fondo uniforme y una sola figura aislada. La máscara nunca decide
 // costuras, escala ni qué partes de la prenda no se ven.
-function isolatedOutline(data,w,h){
+function isolatedOutline(data,w,h,lines=false){
  if(w<32||h<32||w*h>384**2||data.length!==w*h*4)return null;
  const rim=[];
  for(let x=0;x<w;x++)rim.push(x,(h-1)*w+x);
@@ -75,7 +75,55 @@ function isolatedOutline(data,w,h){
  if(contour.length<3)return null;
  const {info,cross}=reviewGeometry(contour.map(p=>({p})),0);
  if(cross||info.empty>=0||info.area<largest*.85||info.area>largest*1.5)return null;
+ if(lines)return interiorFeatures(data,w,h,(x,y)=>mask[(y+1)*stride+x+1]===component);
  return contour.map(([x,y])=>[x/w,y/h])
+}
+// Buscar cambios de color sostenidos entre zonas de la misma figura.
+// Las rectas sólo son indicios. Una franja impresa también puede votar.
+function interiorFeatures(data,w,h,inside){
+ const samples=[],span=Math.min(w,h),minimum=Math.max(16,span*.2);
+ for(let y=4;y<h-4;y++)for(let x=4;x<w-4;x++){
+  if(!inside(x,y)||!inside(x-4,y)||!inside(x+4,y)||!inside(x,y-4)||!inside(x,y+4))continue;
+  const k=4*(y*w+x);
+  let contrast=0;
+  for(const d of [4,4*w])for(let c=0;c<3;c++)
+   contrast=Math.max(contrast,Math.abs(data[k+c-d]-data[k+c+d]));
+  if(contrast>=42)samples.push([x+.5,y+.5]);
+  if(samples.length>10000)return []
+ }
+ if(samples.length<minimum)return [];
+ const peaks=[],radius=Math.ceil(Math.hypot(w,h));
+ for(let angle=0;angle<180;angle+=2){
+  const radians=angle*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
+  const votes=new Uint16Array(2*radius+1);
+  for(const [x,y] of samples)votes[radius+Math.round(y*c-x*s)]++;
+  for(let i=1;i<votes.length-1;i++){
+   const count=votes[i-1]+votes[i]+votes[i+1];
+   if(count>=minimum&&votes[i]>=votes[i-1]&&votes[i]>votes[i+1])peaks.push({c,s,d:i-radius,count})
+  }
+ }
+ const candidates=[];
+ for(const {c,s,d} of peaks.sort((a,b)=>b.count-a.count).slice(0,48)){
+  const along=[];
+  for(const [x,y] of samples)if(Math.abs(y*c-x*s-d)<1.6)along.push(x*c+y*s);
+  along.sort((a,b)=>a-b);
+  let start=0;
+  for(let i=1;i<=along.length;i++){
+   if(i<along.length&&along[i]-along[i-1]<4)continue;
+   const lo=along[start],hi=along[i-1],length=hi-lo;
+   if(length>=minimum&&i-start>=length*.85){
+    const point=t=>[t*c-d*s,t*s+d*c];
+    candidates.push({a:point(lo),b:point(hi),length,c,s,d})
+   }
+   start=i
+  }
+ }
+ const selected=[];
+ for(const line of candidates.sort((a,b)=>b.length-a.length)){
+  if(selected.some(({c,s,d})=>[line.a,line.b].every(([x,y])=>Math.abs(y*c-x*s-d)<Math.max(6,span*.028))))continue;
+  selected.push(line);if(selected.length===4)break
+ }
+ return selected.map(({a,b})=>[a,b].map(([x,y])=>[x/w,y/h]))
 }
 function relativeWidths(values){
  if(!Array.isArray(values)||values.length!==3||!values.every(n=>Number.isFinite(n)&&n>0&&n<=100))return null;
