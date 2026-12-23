@@ -5,7 +5,8 @@ const productFamily=kind=>({Top:'REMERAS',Musculosa:'REMERAS',Jogger:'PANTALONES
  Object.keys(lotFamilies).find(k=>lotFamilies[k]===kind);
 function productModel(shapes){
  if(!params)return {parts:[],kind:''};
- const parts=assembledColorParts((shapes||currentShapes()).map(p=>({...p,label:p.label||p.name,closed:true})));
+ const visible=(shapes||currentShapes()).map(p=>({...p,label:p.label||p.name,closed:true}));
+ const parts=assembledDesignFront(assembledColorParts(visible));
  const model={parts,pattern,params};
  if(!pattern)return {...model,kind:'Remera',upright:true};
  const base=pattern.shape.preset;
@@ -17,6 +18,43 @@ function productModel(shapes){
  const kind=/^(Minifalda|Pollera)\b/.test(base.name)?'Falda':productKinds.find(k=>base.name===k||base.name.startsWith(k+' '))||
   (/^Crop top/.test(base.name)?'Top':lotFamilies[garmentLotFamily(label)]);
  return {...model,kind,base,upright:!base.publication}
+}
+// Transformar según foto guarda los paños por separado en HilvanDXF9.
+// Recuperar la forma terminada solo si el mismo cálculo reproduce cada
+// vértice, incluido el largo extra de la franja antes de recogerla.
+function assembledDesignFront(parts){
+ if(!pattern?.removedParts||!mm)return parts;
+ const upper=parts.filter(p=>p.kitId&&p.label==='Canesú delantero x2');
+ if(upper.length!==1)return parts;
+ const originals=patternShapes(ops,false,params.tuning,{...pattern,removedParts:null});
+ const sources=originals.filter(p=>!p.kitId&&pattern.removedParts.has(p.name)&&/^Delantero\b/i.test(p.label));
+ if(sources.length!==1)return parts;
+ const source=sources[0],bounds=p=>box(points(p.nodes)),b=bounds(source),top=bounds(upper[0]);
+ const member=i=>parts.find(p=>p.kitId===upper[0].kitId+i);
+ const front=member(1)?.label==='Centro delantero x2';
+ const percent=n=>Math.round(n*100*1e9)/1e9;
+ const spec={cut:true,front,level:percent(top.h/b.h)};
+ const edge=upper[0].nodes.filter(n=>Math.abs(n.p[1]-top.y-top.h)<1e-6);
+ if(edge.length!==2)return parts;
+ const joins=[{seam:edge.map(({p})=>[b.x+p[0]-top.x,b.y+top.h])}];
+ if(front){
+  if(!member(2)||!member(3))return parts;
+  const center=bounds(member(1)),strip=bounds(member(2));
+  spec.axis=percent((center.w+strip.w/2)/b.w);
+  spec.width=percent(strip.w/b.w);
+  spec.gain=percent(strip.h/(b.h-top.h)-1);
+  for(const x of [b.x+center.w,b.x+center.w+strip.w])joins.push({seam:[[x,b.y+top.h],[x,b.y+b.h]]})
+ }
+ let plan;
+ try{plan=photoDesign.build([source],spec,mm)}catch{return parts}
+ const members=plan.items.map((_,i)=>member(i));
+ if(!members.every((part,i)=>{
+  const item=plan.items[i];
+  if(!part||part.label!==item.label||part.nodes.length!==item.nodes.length)return false;
+  const shift=minus(part.nodes[0].p,item.nodes[0].p);
+  return part.nodes.every((n,k)=>!n.l&&!n.r&&dist(n.p,plus(item.nodes[k].p,shift))<1e-6)
+ }))return parts;
+ return parts.filter(p=>!members.includes(p)).concat({...source,designPanel:{pieces:[],joins}})
 }
 // Unir únicamente las piezas reconocidas de la copia. Las marcas individuales
 // se dibujan desde las piezas editadas, sin alterar la fuente ni el historial.
@@ -450,10 +488,11 @@ function productArt(p,color,view='technical',split=50,accents={}){
   const tipX=round(clamp((p.tip?.offset||0)*scale,4-neck,neck-4));
   const neckline=(r,h)=>p.v?`M${-r} 0 L${tipX} ${h} L${r} 0`:`M${-r} 0 C${-r*.92} ${h*1.3} ${r*.92} ${h*1.3} ${r} 0`;
   const face={neck,shoulder,under,sideAt,bottom:hemY};
-  if(p.front?.appliedPanel&&scale){
+  const frontCut=p.front?.appliedPanel||p.front?.designPanel;
+  if(frontCut&&scale){
    const b=box(points(p.front.nodes)),mirror=/x2|doblez/i.test(p.front.label);
    const cx=b.x+(mirror?0:b.w/2);
-   Object.assign(face,{cut:p.front.appliedPanel,mirror,map:([x,y])=>[(x-cx)*scale,(y-b.y)*scale]})
+   Object.assign(face,{cut:frontCut,mirror,map:([x,y])=>[(x-cx)*scale,(y-b.y)*scale]})
   }
   if(draft){
    const {right,left,opening,back,hem:bottomEdge}=draft;

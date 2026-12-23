@@ -448,6 +448,8 @@ Elegí **Inicio** o **Fin** bajo el dibujo de un tramo para enfocar ese punto en
 
 ### Transformar según foto
 
+Después de aplicar **Campera · delantero y manga**, tocá **Boceto** para ver el frente armado. La línea horizontal separa la parte superior. Si elegiste la franja fruncida, las dos líneas verticales de cada lado muestran dónde se une una vez recogida la tela. La mesa conserva el largo extra en las piezas. Podés moverlas sin perder la vista. Si falta un paño o cambiaste la forma de su borde, el boceto puede dejar de reconocer la unión.
+
 1. En **Inicio**, tocá **Empezar con una foto** y elegí la imagen frontal de la prenda extendida. Conviene un fondo liso.
 2. Para trabajar localmente, elegí **Elegir sin IA**. Tocá una tarjeta o abrí **Catálogo**, buscá una base como **Campera de entrenamiento** y elegila. También podés usar un DXF compatible. Si partís de una lectura externa, la propuesta puede aparecer al elegir la base.
 3. En **Edición**, buscá **Transformar según foto** junto a **Ajustar pieza**, en el panel de referencia. Si estás en **Original**, **Medir** o **Uniones**, volvé a **Edición** y elegí **Puntos**. Comprobá que la foto siga cargada, que la copia tenga escala y que admita cambios de piezas.

@@ -636,3 +636,7 @@ Se verificó el [flujo local completo](sam2.md#qué-se-probó) con CUDA y dos ca
 En la [ventana opcional](sam2.md#pegar-y-analizar-en-windows) se puede pegar la foto y pedir el contorno a SAM 2 en memoria. Se retiró el análisis automático sin el complemento. El calco indica qué pieza está abierta y permite pasar al análisis conservando los puntos. Si falla SAM 2 se ofrece corrección manual. Solo se proponen zonas en una toma plana cuando coinciden con la máscara.
 
 Se probó el pegado simulado con el modelo real en WebView2 y con el canal simulado en Edge. Con las dos referencias manuales previas, el acuerdo de área fue del 97,9 % para la campera puesta y del 98,4 % para la extendida. Ambas bases conservaron ocho piezas y la escala. El ensayo mide el borde visible. Quedan la prueba del atajo desde distintas aplicaciones, otras poses y la validación del calce con una muestra.
+
+### Camperas 14 · Boceto del delantero con frunce
+
+La vista reconstruye el frente después de transformar una campera. Repite el cálculo sobre el delantero de origen y coteja los vértices de todos los paños antes de dibujar las uniones. Se probó en Edge con banda y puños, recorte simple y franja fruncida de una campera de doce piezas, deshacer, rehacer, reapertura y rechazo de paños incompletos o modificados. El boceto conserva la forma terminada y la mesa mantiene el desarrollo para fruncir. Queda comprobar la caída de la tela con una muestra.

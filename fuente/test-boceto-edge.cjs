@@ -189,7 +189,40 @@ const {pathToFileURL}=require('node:url');
      await page.getByRole('button',{name:'Agregar · '+label,exact:true}).click();
      await click('partConfirm')
     }
-    await click('reviewClose')
+    await click('reviewClose');
+    // La campera con banda y puños pasa de nueve piezas a doce con el frunce.
+    const beforeCut=await state();
+    for(const front of [false,true]){
+     await page.evaluate(front=>{
+      const spec={cut:true,front,arm:true,level:35,axis:55,width:18,gain:25,sleeve:20,volume:15};
+      pieceKit.transform(photoDesign.build(currentShapes(),spec,mm))
+     },front);
+     assert.equal(await page.evaluate(()=>scene.length),front?12:10);
+     const cut=await state();
+     await click('showSketch');
+     const sketch=await frame();
+     assert.equal(decodeURIComponent(sketch).match(/data-panel-seam="1"/g)?.length,front?6:2);
+     assert.equal(await state(),cut);
+     await page.evaluate(()=>revert(false));assert.equal(await state(),beforeCut);
+     await page.evaluate(()=>revert(true));assert.equal(await frame(),sketch);
+     await page.evaluate(()=>revert(false))
+    }
+    await page.evaluate(()=>{
+     const spec={cut:true,front:true,level:35,axis:55,width:18,gain:25};
+     pieceKit.transform(photoDesign.build(currentShapes(),spec,mm))
+    });
+    const saved=await state(),uri=await frame();
+    await page.evaluate(raw=>{const s=JSON.parse(raw);confirmProject();openPattern(s.source,s.layer,s)},saved);
+    await click('showSketch');assert.equal(await frame(),uri);assert.equal(await state(),saved);
+    assert(await page.evaluate(()=>{
+     const parts=currentShapes(),strip=parts.find(p=>p.label.startsWith('Franja x2'));
+     const joined=()=>productModel(parts).parts.some(p=>p.designPanel);
+     strip.nodes=strip.nodes.map(n=>({...n,p:plus(n.p,[17,5])}));
+     if(!joined())return false;
+     strip.nodes[0].p[0]+=1;
+     return !joined()&&!productModel(parts.filter(p=>p!==strip)).parts.some(p=>p.designPanel)
+    }));
+    await page.evaluate(raw=>{const s=JSON.parse(raw);confirmProject();openPattern(s.source,s.layer,s)},beforeCut)
    }
    const original=await state();
    const sizes=()=>page.evaluate(()=>{
