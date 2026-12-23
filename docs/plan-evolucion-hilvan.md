@@ -510,3 +510,9 @@ Pasaron el selector, el boceto, los detalles y el recorte por color en Edge. En 
 La vista previa indica qué recorte se está probando y recuerda que el porcentaje corresponde al paño seleccionado. Al volver a Revisar molde se distingue una zona de color aplicada en una subdivisión. Las líneas con posición propia requieren coincidencia geométrica.
 
 Pasaron el selector y el diálogo de Edge con una franja y dos terminaciones sucesivas. Se comprobaron cinco paños, confirmación sin edición anticipada, reapertura y rechazo de un paso que intentaba reutilizar un paño retirado. El ensayo en 123 bases verificó las propuestas y en los seis ejemplos de aplicación se recuperaron 25 relaciones de catálogo, 14 con más tramos. Falta cotejar el sentido y los piquetes en el taller.
+
+### Etapa 6 · Traslado antes de recortar
+
+Una pieza que se movió entera admite un recorte por color. Al confirmar se retiran las operaciones de la pieza sustituida, incluidas listas vacías de archivos anteriores. Deshacer restaura sus traslados en un solo paso. Si el movimiento arrastra otra pieza del mismo grupo o se retocó un vértice, el recorte se bloquea.
+
+Pasaron el selector, la prueba de piezas y el recorte en Edge. Se verificaron dos traslados acumulados, el rechazo de un grupo compartido simulado y el de un punto retocado, además de los largos antes y después de reabrir. Falta cotejar las inserciones del taller con originales autorizados.

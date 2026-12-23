@@ -432,6 +432,8 @@ Los recorridos activos A y B deben quedar enteros. Los pares guardados que queda
 
 Después de separar una pieza del catálogo por color, abrí **Revisar molde**. Si se reconoce el recorte, **Ver bordes** muestra en orden los tramos de cada lado y suma sus largos actuales. Conserva la diferencia de la base, incluso cuando se diseñó con holgura. Si falta un tramo, se indica qué relación revisar a mano. No se ajustan automáticamente los paños.
 
+Podés mover un paño entero antes de volver a recortarlo. La mesa usa la posición actual y separa las piezas nuevas. Con **Deshacer** recuperás el paño en el lugar donde lo dejaste. Si el traslado también mueve otras piezas de una misma inserción DXF o retocaste puntos individuales, deshacé esos cambios antes de recortar.
+
 Si volvés a dividir un paño, los porcentajes se miden sobre ese paño. La propuesta indica el número del recorte en la pieza y cuántos recorridos guardados se actualizarán. Revisá los puntos y el sentido en la nueva copia. Si no se pueden reconstruir todos los tramos, se conserva la copia anterior. En los recortes por color reconocidos, el boceto y las relaciones del catálogo siguen la secuencia de divisiones desde la pieza de origen. Si falta un paño o su geometría inicial cambió, revisá los recorridos a mano.
 
 En **Recorridos entre paños**, desplegá los tramos de una unión para reconocerlos en cada pieza. Se muestran en el orden de costura, con el punto inicial, el final, la vía si la hay y la longitud de cada tramo. La diferencia **A − B** puede ser intencional por el diseño. Abrir el dibujo no cambia los recorridos activos.

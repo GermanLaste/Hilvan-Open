@@ -194,10 +194,18 @@ const pieceKit=(()=>{
   const linked=walks.some(uses)||walkBook.some(p=>p.edges.some(uses))||recut.length;
   check((!linked||joins.length&&replace.length===1&&pieces?.length===items.length)&&!(params.placements||[]).some(uses),
    'Hay recorridos o marcas en estas piezas. Trabajá en una copia sin ellos.');
-  check(!replace.some(name=>ops[name]?.length),'Usá una copia sin retoques de puntos en las piezas a transformar.');
+  // El recorte se calcula sobre la posición actual. Un traslado puro no
+  // cambia las anclas, pero puede pertenecer a toda una inserción de DXF.
+  const shifted=replace.filter(name=>ops[name]?.length);
+  check(!shifted.length||photoPanel&&shifted.every(name=>ops[name].every(op=>op[0]==='all')),
+   'Usá una copia sin retoques de puntos en las piezas a transformar.');
   // Conservar las transformaciones anteriores y sus identificadores.
   const prior=kit(),sources=currentShapes().filter(p=>replace.includes(p.name));
   check(sources.length===replace.length&&sources.every(p=>p.closed&&!p.localPocket),'Revisá la selección de piezas.');
+  for(const source of sources)if(shifted.includes(source.name)){
+   check(!pattern.parts.some(p=>p.group===source.group&&p.name!==source.name&&active(pattern,p)),
+    'El traslado incluye otras piezas de la misma inserción. Deshacé el movimiento antes de recortar.')
+  }
   check(!pattern.parts.some(p=>!p.closed&&sources.some(s=>s.group===p.group)),
    'La pieza tiene guías interiores. Se conserva la copia para no dejar trazos sin pieza.');
   let added=prior.added.filter(a=>!sources.some(p=>p.kitId===a.id));
@@ -266,7 +274,9 @@ const pieceKit=(()=>{
  }
  function transform(plan){
   const {data,id,pairs,mapped}=checkTransform(plan);
-  remember(lastSnap());saveKit(data);
+  remember(lastSnap());
+  for(const name of plan.replace)delete ops[name];
+  saveKit(data);
   if(mapped)restoreWalks(mapped.active);
   if(pairs.length)resetWalkBook((mapped?.book||walkBook).concat(pairs));
   finish(nameOf(id),'Diseño aplicado a la copia. Verificá el desarrollo y las uniones de las piezas nuevas.')

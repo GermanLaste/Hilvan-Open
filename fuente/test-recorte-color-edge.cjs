@@ -249,13 +249,26 @@ const {pathToFileURL}=require('node:url');
      const firstCut=await state();
      const report=await page.evaluate(pos=>{
       const item=params.pieceSet.added[pos],part=scene.find(p=>p.kitId===item.id);
+      if(pos===0)ops[part.name]=[];
+      if(pos===2){
+       remember(lastSnap());opFor(part.name,['all',0,12/mm,-8/mm]);opFor(part.name,['all',0,-3/mm,6/mm]);draw()
+      }
       const spec={target:part.name,mode:'bottom',start:55,end:0,tilt:0,bend:2,key:'end',color:'#336677'};
       const plan=photoDesign.colorPlan(currentShapes(),spec,mm);
       plan.photoPanel=spec;
       const original=JSON.stringify(saveState());
+      if(pos===2){
+       const other=pattern.parts.find(p=>p.kitId&&p.name!==part.name),group=other.group;
+       let rejected=false;
+       try{other.group=part.group;pieceKit.checkTransform(plan)}
+       catch(e){rejected=/misma inserción/.test(e.message)}
+       finally{other.group=group}
+       if(!rejected)throw Error('Se perdería parte del traslado compartido')
+      }
       pieceKit.checkTransform(plan);
       if(original!==JSON.stringify(saveState()))throw Error('La propuesta cambió la edición');
       pieceKit.transform(plan);
+      if(ops[part.name])throw Error('Quedó un traslado de una pieza retirada');
       const saved=copy(saveState()),art=()=>{const m=productModel();return productArt(productProfile(m,m.kind),'#445566','cloth')};
       const svg=art(),panel=verifiedColorPanels(pattern.parts)[0];
       if(!panel||panel.members.length!==4||panel.plan.joins.length!==3||!svg.includes('#336677'))throw Error('Falta el recorte nuevo');
@@ -279,6 +292,15 @@ const {pathToFileURL}=require('node:url');
      assert(rerun.every((pair,i)=>pair.title===priorSeams[i].title&&Math.abs(pair.a-priorSeams[i].a)<.001&&Math.abs(pair.b-priorSeams[i].b)<.001));
      await page.evaluate(text=>{const s=JSON.parse(text);confirmProject();openPattern(s.source,s.layer,s)},firstCut)
     }
+    assert(await page.evaluate(()=>{
+     const part=scene.find(p=>p.kitId),spec={target:part.name,mode:'bottom',start:55,end:0,tilt:0,bend:0,key:'end',color:'#336677'};
+     const plan=photoDesign.colorPlan(currentShapes(),spec,mm);
+     plan.photoPanel=spec;
+     remember(lastSnap());opFor(part.name,['p',0,1/mm,0]);draw();
+     const original=JSON.stringify(saveState());
+     try{pieceKit.transform(plan);return false}
+     catch(e){return /retoques de puntos/.test(e.message)&&original===JSON.stringify(saveState())}
+    }),'Conservar los retoques individuales sin aplicar el recorte')
    }
   }
   assert(restoredCount&&splitCount,'Faltan uniones completas y divididas');
