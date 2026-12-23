@@ -98,3 +98,9 @@ Pasó la prueba de perfiles renovados, cambio de contenido y dos nombres para el
 Ctrl + K encuentra Calcar prenda y lleva el foco a la capa. Flechas, Mayús, Enter y Escape permiten colocar marcas. El historial de marcas tiene prioridad con foco en la capa. Se actualizó la guía interna. Se corrigió un salto del panel que impedía activar Contraste al cambiar el foco.
 
 Pasaron la prueba de teclado en la foto, el buscador, la interfaz de 320 a 1440 px y los temas en Edge. Sin recursos nuevos. Falta evaluar gestos en dispositivos físicos, lectura en voz alta y recorridos largos del taller. Sigue validar el contrato de lectura.
+
+### 10 · Contrato visual
+
+HilvanVisual1 mantiene las respuestas preparadas sin versión y la consulta manual. Antes de comparar se revisan versión, listas, zona, silueta, proporción y tipo de manga. Hay ocho casos de rechazo y una lectura válida de vestido. Las rutas de API, adjuntos, confirmación y guardado no cambian. Se mantuvo la consigna por debajo de 2350 caracteres después de detectar una primera versión de 2386. No se instalaron paquetes ni se incorporaron datos de terceros.
+
+Pasaron selector, extensión simulada, ficha, foto a molde, detalles, diseño por foto y recortes en las 123 bases de Edge. La primera ejecución directa de compilar.ps1 fue bloqueada por falta de firma. Se usó una excepción limitada al proceso de PowerShell. Se corrigió el fallo de longitud de consigna sin flexibilizar la prueba. Sigue validar la compilación, completar métricas y documentar resultados.

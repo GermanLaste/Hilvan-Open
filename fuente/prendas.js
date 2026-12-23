@@ -423,7 +423,7 @@ function photoTraits(label,family){
  const ratio=label===autoTarget?'ancho sin mangas/largo, pierna cadera/largo, bolso sin manijas':
   label==='Bolso'?'ancho/alto sin manijas':lotLower(family)?'cadera/largo exterior':'ancho máximo sin mangas/largo';
  const collar=label===autoTarget||['Campera','Buzo','Chaleco'].includes(label);
- return (collar?'Cuello bajo si bordea la base del cuello, alto si cubre el cuello. Si dudás, omitilo. ':'')+'proporcion: '+ratio+' (0.2–2.4). detalles visibles únicos de '+(label===autoTarget?'cuello, cierre, puño, bolsillo, raglán y otros':JSON.stringify(traitNames(family)))+'. '+
+ return (collar?'Cuello bajo en la base, alto si lo cubre. Omití dudas. ':'')+'proporcion: '+ratio+' (0.2–2.4). detalles visibles únicos de '+(label===autoTarget?'cuello, cierre, puño, bolsillo, raglán y otros':JSON.stringify(traitNames(family)))+'. '+
   (label===autoTarget||lotUpper(family)?'manga: corta/larga/sin/null. ':'')
 }
 // Líneas relativas de la pieza visible. No son medidas ni ajustes del catálogo.
@@ -443,14 +443,15 @@ function readPhotoPanels(rows){
 }
 function viewPrompt(){
  return 'toma: plana (frente extendido), puesta, parcial o null. Salvo plana, proporciones y ajustes null. Frunce: pliegues en unión. Ignorá pose, sombras y estampas. '+
-  'paneles: ≤6 uniones entre bordes, aun sin contraste. [pieza,"H" o "V",a,b,curva,indicio]. pieza delantero|espalda|manga|pierna|cuerpo. a,b=0–100% de la pieza. H: alturas izq→der desde arriba. V: distancias arriba→abajo desde izq. curva=desvío central ±35 (+abajo/derecha), recta 0. indicio costura|textura|borde. Si dudás []. '
+  'paneles: ≤6 uniones entre bordes aun sin contraste. [pieza,H/V,a,b,curva,indicio]. pieza delantero|espalda|manga|pierna|cuerpo. a,b=0–100%. H: alturas izq→der desde arriba. V: anchos arriba→abajo desde izq. curva=desvío central ±35 (+abajo/derecha), recta 0. indicio costura|textura|borde. Duda []. '
 }
+const visualVersion='HilvanVisual1';
 function visualPrompt(label){
  const auto=label===autoTarget,family=garmentLotFamily(label),upper=auto||lotUpper(family);
- const schema={prenda:auto?null:label,visible:true,toma:null,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,forma:{},paneles:[],detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
+ const schema={version:visualVersion,prenda:auto?null:label,visible:true,toma:null,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,forma:{},paneles:[],detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
  return JSON.stringify(schema)+'. '+(auto?'':'Conservá prenda. ')+
   'Ambigua: visible=false, rasgos=null. '+viewPrompt()+
-  'rasgos: vista, construcción, pinzas, pliegues, asimetría. dudas: qué verificar. 120 c/u. espalda: "visible" o null. '+
+  'rasgos: vista, construcción, pinzas, pliegues, asimetría. dudas: qué revisar. 120 c/u. espalda: "visible"/null. '+
   (auto?'Seguí mangas al puño. Cierre solo no define campera. ':'')+
   photoTraits(label,family)+photoShape.prompt(label)+
   'Solo sin proporcion en plana: zona del cuerpo [izq,arriba,der,abajo] 0–1000. '+
@@ -1039,11 +1040,36 @@ function limitPhotoQuery(query){
  for(const key of ['armRatio','hemRatio','apparentRatio','discardedRatio','elements','design','waistLength','wideBody','fittedHem'])delete query[key]
 }
 const viewNotice='\nSolo construcción visible. Se conserva la forma del molde. Para ajustar proporciones, usá una foto frontal de la prenda extendida.';
+// Los formatos previos sin versión se siguen aceptando. La respuesta no elige
+// funciones ni puede introducir nombres de propiedades en el proyecto.
+function checkVisualFields(obj){
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Pegá un objeto de lectura visual.');
+ if(Object.hasOwn(obj,'version')&&obj.version!==visualVersion)throw Error('Versión de lectura visual desconocida.');
+ if(obj.detalles!=null){
+  const tags=obj.detalles;
+  if(!Array.isArray(tags)||tags.length>48||tags.some(t=>typeof t!=='string'||!t.trim()||t.length>80)||
+   new Set(tags.map(t=>lotPlain(t.trim()))).size!==tags.length)
+   throw Error('Revisá detalles. Usá una lista de textos sin repetir.')
+ }
+ if(obj.manga!=null&&typeof obj.manga!=='string')throw Error('Revisá la manga de la lectura.');
+ if(obj.silueta!=null&&!relativeWidths(obj.silueta))throw Error('Revisá los tres anchos relativos de la silueta.');
+ if(obj.zona!=null){
+  const z=obj.zona;
+  if(!Array.isArray(z)||z.length!==4||!z.every(n=>Number.isFinite(n)&&n>=0&&n<=1000)||z[0]>=z[2]||z[1]>=z[3])
+   throw Error('Revisá la zona de la prenda. Usá un rectángulo de 0 a 1000.')
+ }
+ if(obj.proporcion!=null){
+  const v=obj.proporcion;
+  const n=typeof v==='string'&&/^\d+(?:[,.]\d+)?$/.test(v.trim())?Number(v.replace(',','.')):v;
+  if(!Number.isFinite(n)||n<.2||n>2.4)throw Error('Revisá la proporción visual. Usá un número entre 0,2 y 2,4 o null.')
+ }
+}
 function reviewVisual({obj,s},target,cards,proposal){
+ checkVisualFields(obj);
  const elements=readElements(obj.elementos),panels=readPhotoPanels(obj.paneles);
  const shape=photoShape.read(obj.forma);
  const limited=limitedView(obj);
- const fields=['prenda','visible','toma','rasgos','dudas','espalda','proporcion','silueta','detalles','manga','base','ajustes','zona','elementos','paneles','forma'];
+ const fields=['version','prenda','visible','toma','rasgos','dudas','espalda','proporcion','silueta','detalles','manga','base','ajustes','zona','elementos','paneles','forma'];
  const keys=Object.keys(obj);
  const goals=obj.ajustes??{};
  if(typeof goals!=='object'||Array.isArray(goals)||Object.entries(goals).some(([k,n])=>

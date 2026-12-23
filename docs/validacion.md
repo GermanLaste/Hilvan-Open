@@ -4,6 +4,8 @@ El ensayo con fotos autorizadas y revisión de un modelista sigue pendiente. La 
 
 ## Preparar el lote
 
+Al registrar la versión, distinguí respuestas antiguas y `HilvanVisual1`. Anotá por separado lo declarado en detalles, lo sugerido por la descripción y lo corregido por el modelista. Medí primera opción y tres primeras antes y después de corregir. Para una foto con varias prendas guardá en el registro privado cuál era el objetivo y si se aisló con un recorte. Una misma prenda con otro encuadre no cuenta como una muestra independiente.
+
 1. Reuní 100 referencias distintas con autorización documentada para el uso previsto. Reservá los códigos F001 a F100 en un registro privado. Una distribución de ensayo posible es 20 buzos, 16 remeras, 16 camperas, 16 shorts, 16 joggers y 16 calzas. Empezá por un buzo con capucha y bolsillo canguro. Incluí fotos ambiguas, prendas con partes tapadas, vistas sin escala y prendas que no tengan una base adecuada. Evitá varias fotos del mismo modelo.
 2. Guardá las imágenes y el registro de permisos fuera del repositorio. El consentimiento para trabajar en el taller no implica permiso para enviar imágenes a un servicio externo. Verificalo por separado antes de compartir cada referencia. El comparador sólo lee las anotaciones.
 3. Fijá la versión de Hilván, el método de interpretación, la prioridad del taller y el inventario de bases, con un código distinto por original y talle. Conservá la misma configuración durante toda la tanda. Si querés comparar otras opciones, repetí el ensayo por separado.

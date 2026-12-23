@@ -30,6 +30,18 @@ const {pathToFileURL}=require('node:url');
    await page.waitForSelector('#photoIntro #copy')
   };
   await image();
+  assert.match(await page.inputValue('#prompt'),/HilvanVisual1/);
+  const valid={version:'HilvanVisual1',prenda:'Vestido',visible:true,rasgos:'Frente visible'};
+  for(const invalid of [{version:'otra'},{detalles:['Puño','puno']},{manga:4},{zona:[5,4,1,2]},
+    {silueta:[2,3]},{proporcion:'dato'},{detalles:[{}]},{instruccion:'Aplicar'}]){
+   await read({...valid,...invalid});
+   assert(await page.innerText('#error'),JSON.stringify(invalid));
+   assert(await page.isDisabled('#apply'));
+   assert.equal(await page.evaluate(()=>!!params),false)
+  }
+  await read(valid);
+  assert.equal(await page.innerText('#error'),'');
+  await image();
   const full=await page.evaluate(()=>currentPhoto);
   await click('markPhoto');
   const layer=page.locator('#photoLayer');

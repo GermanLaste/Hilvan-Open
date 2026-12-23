@@ -25,6 +25,8 @@
 
 ## De una foto a los paños
 
+En la rama de desarrollo, **Marcar** permite recortar la referencia, revisar contrastes y [calcar una prenda](docs/guia.md#calcar-prenda). Para abrir el calco como pieza editable necesitás una distancia real conocida en el mismo plano. Las líneas visibles pueden corresponder a estampas o pliegues.
+
 ¿La franja del buzo es una estampa o está hecha con otra tela? Hilván busca cambios de color y textura y líneas continuas en la tela. Si hay una costura, podés dividir el delantero en tres piezas editables y comprobar cuánto mide cada unión.
 
 1. **Abrí la versión del repositorio.** En GitHub elegí **Code → Download ZIP**, extraé la carpeta completa y abrí `Abrir Hilván.html`. La beta publicada puede tener menos herramientas.

@@ -4,6 +4,8 @@
 
 ## Cambios y comprobaciones digitales
 
+El [registro de evolución](plan-evolucion-hilvan.md#registro-de-trabajo) distingue las funciones incorporadas en la rama local y los ensayos que siguen abiertos. Priorizar fotos autorizadas con más de una prenda, mangas parcialmente tapadas, pinzas y líneas de contraste sin costura. Comparar una segunda distancia real en calcos y revisar las uniones con un modelista.
+
 | Tarea | Resultado en Edge con datos ficticios | Prueba reproducible |
 |---|---|---|
 | Forma por prenda | La lectura separa observaciones, dudas y propuestas para bases compatibles. Falta cotejar respuestas de ChatGPT con fotos anotadas de forma independiente. | [Controles por base](../fuente/test.js) y [lectura de pantalón en Edge](../fuente/test-foto-molde-edge.cjs) |

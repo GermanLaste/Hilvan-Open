@@ -4,6 +4,10 @@ La referencia de esta auditoría es `99d77af`. La mesa trabaja sobre una copia. 
 
 ## De la fuente a la mesa
 
+La referencia se procesa en tres niveles. `referencia.js` conserva una capa temporal en coordenadas de imagen y comparte el zoom de `interfaz.js`. El recorte es una imagen nueva para el mismo flujo de análisis. Al convertir un calco, el DXF contiene las anclas y las operaciones de HilvanDXF1 reconstruyen los tiradores. Guardar el JSON preserva las curvas editables.
+
+La consigna visual de `prendas.js` usa HilvanVisual1. El lector valida forma, zona, proporciones y listas antes de construir la consulta. `lectura-visual.js` separa las correcciones por categoría dentro de una respuesta. El comparador utiliza sólo rasgos que pueden contrastarse con los perfiles locales. `revision.js` permite revisar hipótesis sin persistirlas. Las imágenes, los nombres de la biblioteca y las decisiones de revisión no se agregan a la consigna.
+
 [plantilla.html](../fuente/plantilla.html) ordena los scripts locales que también consume la compilación. Comparten el ámbito de la página. [interfaz.js](../fuente/interfaz.js) dirige la apertura y [mesa.js](../fuente/mesa.js) mantiene selección, cámara, operaciones e historial. Una función de cálculo que lee la selección global puede dar otro resultado si cambia la mesa durante una propuesta. Para las operaciones nuevas conviene pasar datos explícitos y comprobar que la edición sigue vigente al confirmar.
 
 1. [cad.js](../fuente/cad.js) lee el DXF de texto. En [moldes.js](../fuente/moldes.js), `preparePattern` conserva la fuente, agrupa trazos y mantiene la capa. Requiere al menos un contorno cerrado. El editor admite hasta 500 trazos, 30.000 puntos en total y 10.000 por trazo. Una vista previa legible puede superar esos límites.

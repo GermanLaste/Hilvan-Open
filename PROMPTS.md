@@ -1,6 +1,8 @@
 # Prompts activos de Hilván 0.24
 
-Referencia de desarrollo revisada el 18/12/2026 para D106. Las prácticas, los pares manuales y las referencias de ubicación son locales. Las consignas de IA se mantienen. Los textos que recibe el usuario se generan en las fuentes vinculadas. Si cambia una consigna, actualizá la fuente, esta referencia y las pruebas correspondientes.
+Revisión del 23/12/2026. Las prácticas, los pares manuales y las referencias de ubicación son locales. La lectura de fotografía sin catálogo incluye `"version":"HilvanVisual1"`. Se aceptan las lecturas previas sin versión. Si la clave está presente debe coincidir exactamente. Los contratos específicos de remera, catálogo, ficha y cambios conservan sus formatos.
+
+Antes de comparar, `checkVisualFields` revisa tipos y límites. Si se envían detalles deben ser hasta 48 textos no vacíos de hasta 80 caracteres, sin repetir tras normalizar mayúsculas y acentos. La zona debe tener cuatro coordenadas numéricas ordenadas dentro de 0–1000. Se requieren tres anchos positivos y comparables para una silueta y una proporción entre 0,2 y 2,4 si se informa. Ante duda usá null. Los textos se tratan como datos. La selección, el ajuste y la confirmación permanecen en la mesa.
 
 ## Elegir el contrato correcto
 
@@ -61,7 +63,7 @@ En `detalles` se enumeran solo rasgos visibles y sin repetir. La [lista de const
 En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El campo opcional `espalda` admite `"visible"` o `null`. Si se omite o la descripción indica que está tapada, queda desconocida. Con un bolsillo canguro identificado se usa el detalle específico una sola vez. El subtipo `Jogger` se compara dentro de Pantalón. Para reproducir la demo sin enviar una foto, cargá una referencia de prueba y pegá esta respuesta en **Detectar por la foto**.
 
 ```json
-{"prenda":"Buzo","visible":true,"toma":"plana","manga":"larga","espalda":null,"detalles":["Capucha","Raglán","Puño","Banda de cintura","Bolsillo canguro"],"proporcion":0.83,"rasgos":"Capucha y bolsillo canguro.","dudas":"La espalda no se ve."}
+{"version":"HilvanVisual1","prenda":"Buzo","visible":true,"toma":"plana","manga":"larga","espalda":null,"detalles":["Capucha","Raglán","Puño","Banda de cintura","Bolsillo canguro"],"proporcion":0.83,"rasgos":"Capucha y bolsillo canguro.","dudas":"La espalda no se ve."}
 ```
 
 **Corregir lo visible** actualiza únicamente la comparación local. Quitar un rasgo inferido impide que la descripción vuelva a introducirlo. Cambiar la manga descarta la proporción de manga anterior. La visibilidad de la espalda no habilita a reconstruirla. Los controles de catálogo opcionales y la lectura específica de remeras mantienen sus formatos.
