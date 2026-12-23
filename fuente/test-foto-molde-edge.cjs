@@ -24,6 +24,18 @@ const {pathToFileURL}=require('node:url');
     await image.decode();
     const ctx=canvas.getContext('2d');
     ctx.drawImage(image,0,0,600,600);
+    if(scene?.isolated){
+     ctx.fillStyle='#fafafa';ctx.fillRect(0,0,600,600);
+     const shirt=(dx,width)=>{
+      ctx.save();ctx.translate(dx,0);ctx.scale(width,1);
+      ctx.fillStyle='#284b6b';ctx.beginPath();
+      for(const [x,y] of [[140,80],[210,80],[250,105],[290,80],[360,80],[440,185],[370,230],
+       [340,185],[340,500],[160,500],[160,185],[130,230],[60,185]])ctx.lineTo(x,y);
+      ctx.closePath();ctx.fill();ctx.fillStyle='#fafafa';ctx.fillRect(220,260,60,50);ctx.restore()
+     };
+     if(scene.isolated==='two'){shirt(0,.55);shirt(310,.55)}
+     if(scene.isolated==='one')shirt(50,1)
+    }
     if(kind==='ambigua')ctx.drawImage(image,-200,15,600,600);
     if(scene?.effect==='oculta'){ctx.fillStyle='#ddd';ctx.fillRect(335,0,265,600)}
     if(scene?.effect==='estampa'){
@@ -84,10 +96,40 @@ const {pathToFileURL}=require('node:url');
    assert.deepEqual(checked,[tags,toma==='plana',toma==='plana',false],prenda)
   }
   console.log('OK · ocho lecturas simuladas con estampa, oclusión o sombra y límites de vista');
+  const layer=page.locator('#photoLayer');
+  // La prueba de tamaño de recorte y de mm usa eventos fraccionarios.
+  const precise=(x,y,u=x,v=y)=>layer.evaluate((c,[x,y,u,v])=>{
+   const eventAt=(a,b)=>{
+    const r=c.getBoundingClientRect();
+    return {clientX:r.left+r.width*a,clientY:r.top+r.height*b,pointerId:-1,button:0}
+   };
+   c.onpointerdown(eventAt(x,y));c.onpointerup(eventAt(u,v))
+  },[x,y,u,v]);
+  for(const isolated of ['none','two','one']){
+   await image('Buzo',{isolated,tags:[],sleeve:'long'});await click('markPhoto');await click('detectOutline');
+   if(isolated!=='one'){
+    assert.match(await page.innerText('#markHint'),/No se aisló/);
+    assert(!await page.isVisible('#acceptOutline'));
+    if(isolated==='two'){
+     await precise(.48,.95,.01,.04);await click('detectOutline');
+     assert(await page.isVisible('#acceptOutline'));
+     await click('rejectOutline');await click('markUndo')
+    }
+    continue
+   }
+   assert.match(await page.innerText('#markHint'),/Silueta estimada/);
+   assert(await page.isDisabled('#markUndo'));
+   await click('rejectOutline');assert(await page.isDisabled('#markUndo'));
+   await click('detectOutline');await click('acceptOutline');
+   assert.equal(await page.inputValue('#markMode'),'move');
+   await click('traceOpen');assert.match(await page.innerText('#markHint'),/escala/);
+   await click('markUndo');assert.match(await page.innerText('#markHint'),/0 marcas/);
+   await click('markRedo');assert(await page.isEnabled('#traceMirror'));
+   assert(!await page.evaluate(()=>!!params))
+  }
   await image();
   const full=await page.evaluate(()=>currentPhoto);
   await click('markPhoto');
-  const layer=page.locator('#photoLayer');
   await page.selectOption('#markMode','point');
   await layer.focus();await page.keyboard.press('Shift+ArrowRight');await page.keyboard.press('Enter');
   assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
@@ -106,10 +148,11 @@ const {pathToFileURL}=require('node:url');
    await page.mouse.move(box.x+box.width*x,box.y+box.height*y);
    await page.mouse.down();await page.mouse.move(box.x+box.width*u,box.y+box.height*v,{steps:3});await page.mouse.up()
   };
-  await stroke(.2,.1,.7,.8);
+  await precise(.2,.1,.7,.8);
   await page.check('#markEdges');
   assert.match(await page.innerText('#markHint'),/contraste/);
   await page.selectOption('#markMode','hidden');await stroke(.3,.3,.5,.5);
+  await click('detectOutline');assert.match(await page.innerText('#markHint'),/zona oculta/);
   await click('markUndo');assert.match(await page.innerText('#markHint'),/1 marca de sesión/);
   await click('markRedo');assert.match(await page.innerText('#markHint'),/2 marcas/);
   await page.selectOption('#markMode','line');
@@ -141,13 +184,6 @@ const {pathToFileURL}=require('node:url');
   // Para medir a centésimas de mm usamos posiciones fraccionarias exactas.
   // El mouse real, probado arriba, redondea a píxeles de pantalla.
   await click('markUndo');await click('markUndo');
-  const precise=(x,y,u=x,v=y)=>layer.evaluate((c,[x,y,u,v])=>{
-   const eventAt=(a,b)=>{
-    const r=c.getBoundingClientRect();
-    return {clientX:r.left+r.width*a,clientY:r.top+r.height*b,pointerId:-1,button:0}
-   };
-   c.onpointerdown(eventAt(x,y));c.onpointerup(eventAt(u,v))
-  },[x,y,u,v]);
   await precise(.2,.2);await precise(.7,.2);await precise(.7,.7);await precise(.2,.7);
   await click('traceClose');await click('traceSmooth');
   const smooth=await pixels();

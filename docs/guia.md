@@ -552,6 +552,8 @@ En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arra
 
 ### Calcar prenda
 
+Con **Marcar → Detectar contorno**, Hilván busca una silueta aislada sobre fondo uniforme. Si hay varias prendas, usá **Elegir prenda** y dejá un poco de fondo en los cuatro lados. La línea punteada es una estimación local. Descartala si sigue una sombra o una parte del cuerpo. **Usar como calco** agrega un contorno editable que podés deshacer de una vez. No se generan piezas ocultas, aberturas interiores, márgenes ni escala. Marcá las zonas ocultas antes de detectar para evitar completar esos sectores.
+
 Para crear una curva con teclado, marcá el ancla con **Mayús + Enter**, mové el tirador con las flechas y confirmá con **Enter**. Para comparar una copia abierta con su foto, buscá **Superponer pieza** con **Ctrl + K**.
 
 También podés abrir **Calcar prenda** desde **Ctrl + K** con una foto cargada. Si la capa tiene el foco, las flechas mueven la cruz y Mayús aumenta el paso. Enter marca un punto. Para un rectángulo o una línea, usá Enter en cada extremo. Escape cancela y vuelve al selector. Ctrl + Z y Ctrl + Y en la capa actúan sobre las marcas.

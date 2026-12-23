@@ -219,3 +219,11 @@ Avance global estimado del 71 %. Es una estimación del alcance, no una medida d
 1. Ampliar la detección de líneas y regiones y medir primera opción, tres primeras, errores y correcciones con las 100 fotos autorizadas y anotadas de forma independiente. Hasta disponer de ese lote, usar casos ficticios con líneas ambiguas y combinaciones de oclusiones. No se verificó una IA real.
 2. Continuar con los recortes internos del calco, la relación entre bordes de origen y paños separados y las propuestas de ajuste entre piezas. Comprobar conservación de marcas, tolerancias, signos, simetría, escala y reapertura. Evitar inferir uniones por similitud de largos.
 3. Completar agrupación de variantes geométricas, pruebas de accesibilidad en dispositivos reales y evaluación del tiempo de uso. Pendientes prueba con modelista, importación en Audaces y muestra física. Ningún ensayo autoriza corte.
+
+## Tercera pasada · Detección y construcción local
+
+### Contorno exterior
+
+Se implementó detección local con fondo estimado en el borde, componentes conectados y simplificación del perímetro exterior. La propuesta punteada se puede descartar o añadir al calco en una operación. No se infieren aberturas, costuras ni escala. Se bloquea ante una zona oculta registrada. El encuadre permite aislar una de varias figuras. No se incorporaron recursos externos.
+
+El selector de foto e interfaz pasó en Edge con figuras ficticias, fondo vacío, estampa interior, dos figuras, encuadre inverso, zona oculta, aceptación, descarte y deshacer. Un recorte de mouse de 299 × 419 por redondeo del dispositivo motivó usar eventos fraccionarios en el ensayo exacto de 300 × 420. Sigue la identificación de líneas interiores para revisión.

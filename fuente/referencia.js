@@ -5,7 +5,7 @@ const referenceMarks=(()=>{
  let marks=[],past=[],future=[],gesture=null,original=null,edges=null,open=false;
  const region=()=>marks.find(m=>m.kind==='region');
  const distances=new WeakMap();
- let cursor=null,keyboardStart=null;
+ let cursor=null,keyboardStart=null,proposal=null;
  function layout(w,h,[x,y]){
   if(!open)return;
   Object.assign(layer.style,{width:w+'px',height:h+'px',left:'calc(50% + '+(x-w/2)+'px)',top:'calc(50% + '+(y-h/2)+'px)'})
@@ -14,7 +14,7 @@ const referenceMarks=(()=>{
   open=on;tools.hidden=layer.hidden=!on;
   $('markPhoto').setAttribute('aria-expanded',String(on));
   if(on){renderPhoto();paint()}
-  else gesture=null
+  else gesture=proposal=null
  }
  function clear(){
   cursor=keyboardStart=null;
@@ -38,6 +38,37 @@ const referenceMarks=(()=>{
   }
   ctx.putImageData(out,0,0);return c
  }
+ function detect(){
+  proposal=null;paint();
+  const hint=$('markHint');
+  if(contours(marks,1,1).at(-1)?.closed===false){
+   hint.textContent='Cerrá el calco actual antes de buscar otra silueta.';return
+  }
+  const {a,b}=region()||{a:[0,0],b:[1,1]},w=image.naturalWidth,h=image.naturalHeight;
+  const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),u=Math.abs(a[0]-b[0]),v=Math.abs(a[1]-b[1]);
+  const overlaps=m=>[x,y].every((n,i)=>Math.max(m.a[i],m.b[i])>n&&Math.min(m.a[i],m.b[i])<n+[u,v][i]);
+  if(marks.some(m=>m.kind==='hidden'&&overlaps(m))){
+   hint.textContent='Hay una zona oculta. Revisá el encuadre o trazá a mano.';return
+  }
+  const c=document.createElement('canvas'),f=Math.min(1,384/Math.max(u*w,v*h));
+  c.width=Math.max(1,Math.round(u*w*f));c.height=Math.max(1,Math.round(v*h*f));
+  const ctx=c.getContext('2d');
+  ctx.drawImage(image,x*w,y*h,u*w,v*h,0,0,c.width,c.height);
+  const shape=isolatedOutline(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+  if(!shape){hint.textContent='No se aisló una silueta. Encuadrá una sola prenda con fondo uniforme y espacio alrededor.';return}
+  if(shape.length+marks.length>120){hint.textContent='El contorno supera el límite de 120 marcas.';return}
+  proposal=shape.map(([px,py],i)=>{
+   const p=[x+u*px,y+v*py];
+   return {kind:'trace',a:p,b:p,close:i===shape.length-1}
+  });
+  paint();$('acceptOutline').focus()
+ }
+ $('detectOutline').onclick=detect;
+ $('rejectOutline').onclick=()=>{proposal=null;paint();$('detectOutline').focus()};
+ $('acceptOutline').onclick=()=>{
+  if(!proposal||gesture)return;
+  $('markShow').checked=true;mode.value='move';save(marks.concat(proposal));mode.focus()
+ };
  // Una ancla por gesto. El tirador arrastrado define la tangente simétrica.
  function contours(list,w,h){
   const result=[];let nodes=[];
@@ -129,6 +160,11 @@ const referenceMarks=(()=>{
   if($('markEdges').checked)ctx.drawImage(edges??=contrast(),0,0,w,h);
   const list=gesture?.preview||marks;
   overlay(ctx,w,h,list);
+  $('acceptOutline').hidden=$('rejectOutline').hidden=!proposal;
+  $('detectOutline').hidden=!!proposal;
+  if(proposal){
+   ctx.save();ctx.setLineDash([14,7]);traceDrawing(proposal,ctx,w,h);ctx.restore()
+  }
   if(show)traceDrawing(list,ctx,w,h);
   if(show)for(const {kind,a,b,nature,incoming} of list){
    const x=a[0]*w,y=a[1]*h,u=b[0]*w,v=b[1]*h;
@@ -172,6 +208,11 @@ const referenceMarks=(()=>{
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
   $('traceSmooth').disabled=!last||last.nodes.length<3;
   $('traceMirror').disabled=!last?.closed;
+  $('traceOpen').disabled=!!proposal;
+  if(proposal){
+   $('markHint').textContent='Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. Sin escala ni márgenes.';
+   return
+  }
   $('markHint').textContent=(show?hints[mode.value]:'Activá Ver marcas para editar.')+' '+marks.length+(marks.length===1?' marca':' marcas')+' de sesión.'+
    ($('markEdges').checked?' El amarillo indica contraste. Puede ser sombra, arruga o estampa.':'')
  }
@@ -191,6 +232,7 @@ const referenceMarks=(()=>{
   return hit
  }
  function save(next){
+  proposal=null;
   past.push(marks);if(past.length>60)past.shift();
   future=[];marks=next;paint()
  }
@@ -273,8 +315,8 @@ const referenceMarks=(()=>{
   save(next)
  };
  layer.onlostpointercapture=layer.onpointercancel=()=>{if(gesture){gesture=null;paint()}};
- $('markUndo').onclick=()=>{if(past.length){future.push(marks);marks=past.pop();paint()}};
- $('markRedo').onclick=()=>{if(future.length){past.push(marks);marks=future.pop();paint()}};
+ $('markUndo').onclick=()=>{if(past.length){proposal=null;future.push(marks);marks=past.pop();paint()}};
+ $('markRedo').onclick=()=>{if(future.length){proposal=null;past.push(marks);marks=future.pop();paint()}};
  function editLast(action){
   const points=marks.filter(m=>m.kind==='trace');
   const piece=points.slice(points.slice(0,-1).findLastIndex(m=>m.close)+1);

@@ -1,6 +1,82 @@
 // Proyección frontal plana. Cada fila representa el ancho exterior a una altura
 // del cuerpo. Todo queda en memoria, sin escala y sin cambiar los contornos.
 const profileLevels=[.35,.60,.90];
+// Fondo uniforme y una sola figura aislada. La máscara nunca decide
+// costuras, escala ni qué partes de la prenda no se ven.
+function isolatedOutline(data,w,h){
+ if(w<32||h<32||w*h>384**2||data.length!==w*h*4)return null;
+ const rim=[];
+ for(let x=0;x<w;x++)rim.push(x,(h-1)*w+x);
+ for(let y=1;y<h-1;y++)rim.push(y*w,y*w+w-1);
+ const median=v=>v.sort((a,b)=>a-b)[v.length>>1];
+ const value=(i,c)=>c===3?data[4*i+3]:data[4*i+c]*data[4*i+3]/255;
+ const bg=[0,1,2,3].map(c=>median(rim.map(i=>value(i,c))));
+ const difference=i=>{
+  let d=0;
+  for(let c=0;c<4;c++)d=Math.max(d,Math.abs(value(i,c)-bg[c]));
+  return d
+ };
+ const limit=Math.max(34,4*median(rim.map(difference)));
+ if(limit>105||rim.filter(i=>difference(i)>limit).length>rim.length*.02)return null;
+ // Una orla de ceros permite recorrer los cuatro vecinos sin unir filas.
+ const stride=w+2,mask=new Int32Array(stride*(h+2)),queue=new Int32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+  if(difference(y*w+x)>limit)mask[(y+1)*stride+x+1]=-1;
+ const steps=[1,-1,stride,-stride];
+ let largest=0,second=0,component=0;
+ for(let start=stride+1;start<mask.length-stride;start++){
+  if(mask[start]!==-1)continue;
+  mask[start]=queue[0]=start;
+  let count=1;
+  for(let i=0;i<count;i++)for(const step of steps){
+   const k=queue[i]+step;
+   if(mask[k]===-1){mask[k]=start;queue[count++]=k}
+  }
+  if(count>largest){second=largest;largest=count;component=start}
+  else second=Math.max(count,second)
+ }
+ if(largest<w*h*.045||largest>w*h*.9||second>largest*.18)return null;
+ // Recorrer el perímetro exterior en sentido horario. Los huecos de
+ // estampas o detalles internos no son contornos independientes.
+ const edges=new Map();
+ for(let i=component;i<mask.length-stride;i++){
+  if(mask[i]!==component)continue;
+  const x=i%stride,y=Math.floor(i/stride);
+  if(x===1||x===w||y===1||y===h)return null;
+  if(mask[i-stride]!==component)edges.set(i,i+1);
+  if(mask[i+1]!==component)edges.set(i+1,i+stride+1);
+  if(mask[i+stride]!==component)edges.set(i+stride+1,i+stride);
+  if(mask[i-1]!==component)edges.set(i+stride,i)
+ }
+ const loop=[];
+ let v=component,far=0;
+ do{
+  if(!edges.has(v)||loop.length>=8192)return null;
+  const p=[v%stride-1,Math.floor(v/stride)-1];
+  loop.push(p);
+  if(dist(loop[0],p)>dist(loop[0],loop[far]))far=loop.length-1;
+  const next=edges.get(v);edges.delete(v);v=next
+ }while(v!==component);
+ loop.push(loop[0]);
+ // Simplificación por distancia al segmento, con presupuesto de anclas.
+ const keep=new Set([0,far]),pending=[[0,far],[far,loop.length-1]];
+ while(pending.length){
+  if(keep.size>72)return null;
+  const [left,right]=pending.pop(),a=loop[left],b=loop[right],d=minus(b,a);
+  let max=Math.max(1.5,Math.min(w,h)*.006),index=-1;
+  for(let i=left+1;i<right;i++){
+   const u=minus(loop[i],a),t=clamp((u[0]*d[0]+u[1]*d[1])/(d[0]**2+d[1]**2||1),0,1);
+   const error=dist(loop[i],mix(a,b,t));
+   if(error>max){max=error;index=i}
+  }
+  if(index>=0){keep.add(index);pending.push([left,index],[index,right])}
+ }
+ const contour=[...keep].sort((a,b)=>a-b).map(i=>loop[i]);
+ if(contour.length<3)return null;
+ const {info,cross}=reviewGeometry(contour.map(p=>({p})),0);
+ if(cross||info.empty>=0||info.area<largest*.85||info.area>largest*1.5)return null;
+ return contour.map(([x,y])=>[x/w,y/h])
+}
 function relativeWidths(values){
  if(!Array.isArray(values)||values.length!==3||!values.every(n=>Number.isFinite(n)&&n>0&&n<=100))return null;
  const max=Math.max(...values);
