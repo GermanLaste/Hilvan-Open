@@ -873,6 +873,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="flex"><button id="lotMeasure" class="main">Medir una referencia</button><button id="lotApply" class="main" disabled>Aplicar escala</button><button id="lotClear">Quitar escala del lote</button></div>
 <p id="lotResult" role="status"></p>
 </dialog>
+<dialog id="collarDraft" aria-labelledby="collarTitle">
+<h2 id="collarTitle">Cambiar a cuello bajo</h2>
+<div class="collarViews">
+<div>Actual<img id="collarBefore" alt="Boceto con el cuello actual"></div>
+<div>Cuello bajo<img id="collarAfter" alt="Boceto con el cuello más bajo"></div>
+</div>
+<p id="collarEffect" role="status"></p>
+<div class="flex"><button id="cancelCollar">Cancelar</button><button id="applyCollarDraft" class="main">Aplicar al molde</button></div>
+</dialog>
 <dialog id="product" aria-labelledby="productTitle">
 <div class="between aiHead"><h1 id="productTitle">Ver prenda</h1><button id="productClose">Cerrar</button></div>
 <div class="productLayout">
@@ -888,7 +897,6 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="sketchTechnical">Técnico</button><button id="sketchCloth">Tela</button><button id="sketchCompare">Comparar</button>
 </div>
 <p id="productCaption"></p>
-<div class="flex"><button id="tryCollar" hidden>Probar cuello bajo</button><button id="applyCollarDraft" class="main" hidden>Aplicar al molde</button></div>
 <div class="flex"><button id="productCopy">Copiar imagen</button><button id="productDownload">Guardar PNG</button><button id="productPin">Ver en la mesa</button></div>
 </section>
 <section class="productOptions">
@@ -906,7 +914,6 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="zoneChoices"></div>
 <p>Desmarcá las zonas que no coincidan. El color solo afecta la vista en tela.</p>
 </details>
-<label id="productBands" hidden>Franjas por manga · solo boceto<select id="bandCount"><option value="0">Sin franjas</option><option value="1">Una franja</option><option value="2">Dos franjas</option><option value="3">Tres franjas</option></select></label>
 <label>Detalles opcionales<input id="productDetails" type="text" maxlength="250" placeholder="Ej. vivos blancos y cierre al tono"></label>
 <div class="productSteps">
 <p id="productAccount"></p>
@@ -1526,6 +1533,11 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="partDelete" aria-haspopup="dialog" title="Quitar la pieza seleccionada">Quitar</button>
 </div>
 <div class="sub" id="pieceActionHint" hidden></div>
+<div id="pieceStyle" hidden>
+<button id="tryCollar" hidden aria-haspopup="dialog">Cambiar a cuello bajo…</button>
+<label id="productBands" hidden>Franjas por manga<select id="bandCount"><option value="0">Sin franjas</option><option value="1">Una franja</option><option value="2">Dos franjas</option><option value="3">Tres franjas</option></select></label>
+<p id="pieceStyleHint" class="sub"></p>
+</div>
 <div class="listHead"><span>Nombre</span><span id="sizeLabel">Ancho × alto</span></div>
 <div id="partsList" aria-label="Acercar una pieza"></div>
 <div class="fileData">

@@ -1382,7 +1382,7 @@ function reviewGarment({obj,s},label,cards,proposal){
   (alternative?(entry===alternative?'\nEl chat indicó '+matched.name+'. Esta variante incluye raglán y paneles laterales.':'\nRevisá si esta base incluye raglán y paneles laterales.'):'')+
   (entry?.detail?'\nEn el molde · '+entry.detail:'')+'\nEn la foto · '+obj.rasgos+
   (obj.dudas?'\nPor revisar · '+obj.dudas:'')+
-  (query?.tags.includes('Cuello bajo')&&entry?.detail?.includes('Cuello alto')?'\nLa base trae cuello alto. En Ver prenda podés probar un cuello bajo antes de aplicarlo.':'')+
+  (query?.tags.includes('Cuello bajo')&&entry?.detail?.includes('Cuello alto')?'\nLa base trae cuello alto. En Piezas, seleccioná Cuello alto para ver si podés bajarlo.':'')+
   (limited?viewNotice:'')+explainShape(hints)+
   (lines.length?'\nAjustes de forma · '+lines.join(' · ')+'\n'+(same?'Se reemplazan solo esos valores.':'Se aplican sobre una copia.')+' Revisá las uniones.':
    entry?(same?'\nYa tenés abierta esta base. Se conservan tus retoques.':'\nSe abrirá una copia con la foto, sin ajustes.'):

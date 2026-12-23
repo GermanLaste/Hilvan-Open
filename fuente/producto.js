@@ -71,6 +71,16 @@ function productAssembly(model){
  }
  return parts
 }
+// El nombre guardado identifica la pieza de la base. Para mostrar el cuello
+// usamos el mismo criterio del boceto, incluso después de reabrir una copia.
+function loweredCollar(part,source){
+ if(part?.label!=='Cuello alto'||!source?.shape.preset||source.shape.preset.publication)return false;
+ const original=source.parts.find(p=>p.name===part.name);
+ return !!original&&box(points(part.nodes)).h<box(points(original.nodes)).h*.6
+}
+function pieceLabel(part){
+ return loweredCollar(part,pattern)?'Cuello bajo':part.label||part.name
+}
 function productProfile(model,kind){
  const family=productFamily(kind);
  const generic={kind,tags:[],s:null};
@@ -91,8 +101,7 @@ function productProfile(model,kind){
  const zip=labels.some(x=>/TAPACIERRE|VISTA (DE |MEDIO )?CIERRE/.test(x)&&!/BOLSILLO/.test(x))&&
   (['Buzo','Campera','Chaleco'].includes(kind)||base?.design?.shirt?.zip);
  const neckPiece=upright&&parts.find(p=>p.label==='Cuello alto');
- const original=neckPiece&&model.pattern?.parts.find(p=>p.name===neckPiece.name);
- const low=original&&box(points(neckPiece.nodes)).h<box(points(original.nodes)).h*.6;
+ const low=loweredCollar(neckPiece,model.pattern);
  if(low&&tags.includes('Cuello alto'))tags[tags.indexOf('Cuello alto')]='Cuello bajo';
  const pouch=labels.some(x=>x.includes('CANGURO'));
  const name=base?.name.split(' + ')[0];
@@ -699,7 +708,6 @@ function visibleColorZones(profile,ref){
 }
 function colorControls(profile,ref,sketch){
  const box=$('productZones'),holder=$('zoneChoices');
- $('productBands').hidden=!sketch||!sleeveColorsVisible(profile);
  const zones=visibleColorZones(profile,ref);
  box.hidden=!sketch||!zones.length;
  if(box.hidden||holder.palette===ref&&holder.children.length===zones.length)return;
@@ -816,42 +824,65 @@ function shortCollarPlan(model,checkOnly=false){
  const preview=productModel(patternShapes(edits).filter(editablePart));
  return {preview,edits,revision:materialRevision,fly:fly.label==='Tapacierre'?'el tapacierre':'la vista de cierre'}
 }
-function previewShortCollar(){
- const state=productState;
- if(!state||state.source!=='sketch'||state.model.kind!==$('productKind').value)return;
- state.plan=state.plan?null:shortCollarPlan(state.model);
- renderProduct('sketch')
+let collarDraft=null,stripedPattern=null;
+function pieceStyleControls(part){
+ if(stripedPattern!==pattern){stripedPattern=pattern;sketchStripes=null}
+ const label=pattern&&mode!=='base'&&part.label;
+ const collar=label==='Cuello alto',sleeve=/^Manga(?:s| |$)/i.test(label);
+ const controls=$('pieceStyle');
+ controls.hidden=true;
+ if(!collar&&!sleeve)return;
+ const model=productModel(scene);
+ if(!model.kind)return;
+ if(collar&&!shortCollarPlan(model,true))return;
+ if(sleeve){
+  const profile=productProfile(model,model.kind);
+  if(!profile.s||!sleeveColorsVisible(profile))return;
+  const ref=sketchReference(profile.kind);
+  $('bandCount').value=String(sketchStripes??ref?.stripes??0)
+ }
+ controls.hidden=false;
+ $('tryCollar').hidden=!collar;
+ $('productBands').hidden=!sleeve;
+ $('pieceStyleHint').textContent=collar?'Compará los dos cuellos antes de modificar el molde.':
+  'Solo cambia el boceto de ambas mangas.'
 }
-function applyShortCollar(){
- const state=productState,plan=state?.plan;
- if(!plan||state.source!=='sketch'||state.model.kind!==$('productKind').value)return;
+$('tryCollar').onclick=()=>{
+ if(!params||drag||mode==='base'||selectedShape().label!=='Cuello alto')return;
+ const model=productModel(),plan=shortCollarPlan(model);
+ if(!plan)return;
+ collarDraft=plan;
+ $('collarBefore').src=sketchUri(productProfile(model,model.kind),sketchColor);
+ $('collarAfter').src=sketchUri(productProfile(plan.preview,model.kind),sketchColor);
+ const height=m=>panelNumber(box(points(m.parts.find(p=>p.label==='Cuello alto').nodes)).h);
+ $('collarEffect').textContent='La tira del cuello pasa de '+height(model)+' a '+height(plan.preview)+' '+unit()+'. También se acorta '+plan.fly+' para que coincidan. Podés deshacer ambos cambios juntos.';
+ $('applyCollarDraft').disabled=false;
+ $('collarDraft').showModal()
+};
+$('cancelCollar').onclick=()=>$('collarDraft').close();
+$('collarDraft').onclose=()=>{if(!$('collarDraft').open)collarDraft=null};
+$('applyCollarDraft').onclick=()=>{
+ const plan=collarDraft;
+ if(!plan||!$('collarDraft').open)return;
  const next=shortCollarPlan(productModel());
- if(!next||state.model.pattern!==pattern||plan.revision!==materialRevision||JSON.stringify(plan.edits)!==JSON.stringify(next.edits)){
-  productNotice('La edición cambió. Volvé a abrir Ver prenda.',true);return
+ if(!next||plan.preview.pattern!==pattern||plan.revision!==materialRevision||JSON.stringify(plan.edits)!==JSON.stringify(next.edits)){
+  $('collarEffect').textContent='El molde cambió. Cancelá y volvé a elegir el cuello.';
+  $('applyCollarDraft').disabled=true;return
  }
  const previous=lastSnap();
  ops=next.edits;mode='new';lastChange=null;
- remember(previous);draw();
- state.model=productModel();state.plan=null;
- renderProduct('sketch');
- productNotice('Cuello y '+(plan.fly==='el tapacierre'?'tapacierre':'vista de cierre')+' actualizados. Revisá la unión y el cierre.')
-}
-$('tryCollar').onclick=previewShortCollar;
-$('applyCollarDraft').onclick=applyShortCollar;
+ $('collarDraft').close();collarDraft=null;
+ remember(previous);draw();pinProduct();
+ message('Cuello y cierre actualizados. Revisá la unión antes de usar el molde.')
+};
 function renderProduct(source){
  const state=productState;
  if(!state)return;
  const sketch=source==='sketch',kind=$('productKind').value;
  const ref=sketchReference(kind),view=sketchMode||(ref?'cloth':'technical');
  const color=$('productColor').value=sketchTint||ref?.body||sketchColor;
- $('bandCount').value=String(sketchStripes??ref?.stripes??0);
- if(kind!==state.model.kind)state.plan=null;
- const plan=sketch&&state.plan;
- const profile=state.profile=productProfile(plan?plan.preview:state.model,kind);
+ const profile=state.profile=productProfile(state.model,kind);
  colorControls(profile,ref,sketch);
- $('tryCollar').hidden=!sketch||kind!==state.model.kind||!shortCollarPlan(state.model,true);
- $('tryCollar').textContent=plan?'Cancelar':'Probar cuello bajo';
- $('applyCollarDraft').hidden=!plan;
  state.source=source;
  state.version++;
  for(const [id,choice] of [['productSketch','sketch'],['productPhoto','photo'],['productResult','result']])
@@ -861,7 +892,7 @@ function renderProduct(source){
  $('sketchSplit').hidden=!sketch||!kind||view!=='compare';
  for(const [id,value] of [['sketchTechnical','technical'],['sketchCloth','cloth'],['sketchCompare','compare']])
   $(id).setAttribute('aria-pressed',String(view===value));
- $('productPin').hidden=!sketch||!profile.s||!!plan;
+ $('productPin').hidden=!sketch||!profile.s;
  if(sketch&&profile.s)refreshSketch();
  const image=$('productImage');
  image.alt=sketch?'Boceto frontal de '+kind:source==='photo'?'Foto de referencia':'Resultado pegado';
@@ -872,7 +903,6 @@ function renderProduct(source){
  else image.src=sketch?sketchUri(profile,color):
   source==='photo'?state.photo:state.result;
  $('productCaption').textContent=!ready?'Elegí la prenda para preparar un boceto.':
-  plan?'Vista previa · 35 % del alto actual. También se acorta '+plan.fly+'.':
   sketch&&profile.s&&ref?'Colores estimados de la foto. Las zonas de color no confirman costuras.':
   sketch&&profile.s&&currentPhoto&&!sketchTint?'No se pudo aislar la tela. Elegí el color para el boceto.':
   sketch?(profile.s?'Vista de la edición. Caída, guías y detalles sin marcar son aproximados.':'Boceto genérico. No se pudo reconstruir el frente de la edición.'):
@@ -942,8 +972,9 @@ $('productColor').oninput=()=>{
  setSketchMode(sketchMode==='compare'?'compare':'cloth')
 };
 $('bandCount').onchange=()=>{
+ if($('pieceStyle').hidden||$('productBands').hidden||drag)return;
  sketchStripes=Number($('bandCount').value);
- setSketchMode(sketchMode==='compare'?'compare':'cloth')
+ sketchMode='cloth';pinProduct()
 };
 $('productStyle').onchange=$('productFabric').onchange=$('productDetails').oninput=productText;
 $('productProvider').onchange=()=>{

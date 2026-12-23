@@ -85,6 +85,20 @@ header:has(#actions) #commandOpen{border:1px solid var(--track);background:var(-
  header #commandOpen{min-width:0}
  #commandOpen kbd,#showProduct svg{display:none}
 }
+#pieceStyle{padding:9px;background:var(--wash);border-block:1px solid var(--rule)}
+#pieceStyle :is(button,select){width:100%;white-space:normal;font-size:13px;padding:6px}
+#pieceStyle label{font-weight:600;font-size:13px}
+#pieceStyle select{margin-top:5px}
+#pieceStyleHint{margin:5px 0 0;line-height:1.4}
+#collarDraft{width:min(600px,94vw);border-radius:14px;padding:22px}
+#collarDraft h2{margin:0 0 16px}
+.collarViews{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;font-weight:600}
+.collarViews div{padding:12px;border-radius:10px;background:var(--paper);border:1px solid var(--rule)}
+.collarViews div+div{background:var(--wash);color:var(--accent)}
+.collarViews img{display:block;margin:10px auto 0;max-width:100%;height:min(32dvh,250px)}
+#collarDraft .flex{justify-content:flex-end}
+#collarDraft .themeAction{margin-right:auto}
+#collarDraft .themeAction span{display:none}
 #product{padding:0;width:min(910px,95vw);max-height:93dvh;border-radius:14px;overflow:auto}
 #product .aiHead{position:sticky;top:0;background:var(--panel);z-index:1}
 .productLayout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}

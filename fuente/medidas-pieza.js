@@ -19,7 +19,7 @@ const pieceMeasures=(()=>{
   form.hidden=mode==='base'||tool==='measure'||tool==='seam'||!(details||canPlace||currentPhoto);
   if(form.hidden)return;
   form.dataset.photo=String(!!currentPhoto&&!details&&!canPlace);
-  $('sizePieceName').textContent=part.label||part.name;
+  $('sizePieceName').textContent=pieceLabel(part);
   const unitName=dxfScale()?unit():'u';
   const factor=dxfScale()?displayFactor():1;
   $('sizeWidthLabel').textContent='Ancho ('+unitName+')';
@@ -34,7 +34,7 @@ const pieceMeasures=(()=>{
    target.replaceChildren();
    for(const p of others){
     const option=document.createElement('option');
-    option.value=p.name;option.textContent=p.label||p.name;target.append(option)
+    option.value=p.name;option.textContent=pieceLabel(p);target.append(option)
    }
    target.value=location?.target||others.find(front)?.name||others[0].name;
    target.onchange=()=>{

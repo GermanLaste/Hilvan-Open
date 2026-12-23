@@ -397,7 +397,7 @@ function pieceDiagram(part,b){
   '<text transform="translate('+(right+29)+' 88) rotate(-90)">'+panelNumber(h)+' '+unit()+'</text></svg>';
  $('pointCount').textContent=part.nodes.length+' puntos';
  $('outlineSize').textContent='Perímetro ≈ '+panelNumber(part.nodes.reduce((sum,_,i)=>sum+lengthOf(part.nodes,i),0))+' '+unit();
- $('refTitle').textContent=part.label||part.name
+ $('refTitle').textContent=pieceLabel(part)
 }
 function patternPanel(){
  pieceKit.update();
@@ -413,7 +413,7 @@ function patternPanel(){
   icon.className='partIcon';
   icon.innerHTML='<svg viewBox="'+[b.x-pad,b.y-pad,b.w+2*pad,b.h+2*pad].join(' ')+'" aria-hidden="true"><path d="'+contour(part.nodes)+'" vector-effect="non-scaling-stroke"/></svg>';
   const name=document.createElement('span');name.className='partName';
-  name.textContent=(part.label||part.name)+(pattern&&!deskLayer()&&pattern.layers.length>1?' · '+part.layer:'');
+  name.textContent=pieceLabel(part)+(pattern&&!deskLayer()&&pattern.layers.length>1?' · '+part.layer:'');
   const size=document.createElement('span');size.className='partSize';
   size.textContent=panelNumber(b.w)+' × '+panelNumber(b.h);
   button.append(icon);button.append(name);button.append(size);
@@ -1422,7 +1422,7 @@ function syncTuning(sel){
   });
   pattern.panel={scope,rows}
  }
- $('shapeHint').textContent=pattern.ads?sel.label+' · Copia experimental de ADS':tee?'Remera completa · Revisá sisas, manga y cuello':whole?garment.name+' · Revisá las uniones':sel.label+' · Todas las capas del bloque';
+ $('shapeHint').textContent=pattern.ads?sel.label+' · Copia experimental de ADS':tee?'Remera completa · Revisá sisas, manga y cuello':whole?garment.name+' · Revisá las uniones':pieceLabel(sel)+' · Todas las capas del bloque';
  if(!pattern.panel.rows.length)$('shapeHint').textContent='Usá Ancho y Alto en Ajustar pieza.';
  if(whole&&garment.shirt&&mm&&scene[0].label.startsWith('Delantero')){
   const front=box(points(scene[0].nodes));
@@ -1530,13 +1530,13 @@ $('openExports').onclick=()=>{
  if(factor&&part){
   const b=box(points(part.nodes));
   const cm=n=>(n*factor/10).toFixed(2).replace('.',',');
-  $('exportSize').textContent=(part.label||part.name)+' · '+cm(b.w)+' × '+cm(b.h)+' cm';
+  $('exportSize').textContent=pieceLabel(part)+' · '+cm(b.w)+' × '+cm(b.h)+' cm';
   $('exportHint').textContent='Elegí DXF para Audaces (cm). Al importar, usá centímetros y comprobá el ancho y el alto máximos de esta pieza.';
   $('exportCount').textContent='Ver '+shapes.length+' contornos de la vista · ancho × alto en cm';
   for(const shape of shapes){
    const bounds=box(points(shape.nodes)),row=document.createElement('div');
    const label=document.createElement('span'),size=document.createElement('span');
-   label.textContent=shape.label||shape.name;
+   label.textContent=pieceLabel(shape);
    size.textContent=cm(bounds.w)+' × '+cm(bounds.h);
    row.append(label);row.append(size);$('exportRows').append(row)
   }

@@ -113,14 +113,16 @@ const {pathToFileURL}=require('node:url');
     check(sleevePalette(rgba,w,h).stripes===(side?3:0),'La señal tiene que repetirse en ambos lados')
    }
   });
+  assert(await page.isHidden('#bandCount'));
+  await page.locator('#partsList button').filter({hasText:/Manga/}).first().click();
   const jacketState=await state();
-  await click('showProduct');
+  assert(await page.evaluate(()=>$('patternDetails').contains($('bandCount'))));
   await page.selectOption('#bandCount','3');
-  const striped=decodeURIComponent(await page.getAttribute('#productImage','src'));
+  const striped=decodeURIComponent(await frame());
   assert(striped.includes('data-sleeve-bands="3"')&&striped.includes('data-product-front="contour"'));
   await page.selectOption('#bandCount','0');
-  assert(!decodeURIComponent(await page.getAttribute('#productImage','src')).includes('data-sleeve-bands'));
-  await click('productClose');assert.equal(await state(),jacketState);
+  assert(!decodeURIComponent(await frame()).includes('data-sleeve-bands'));
+  assert.equal(await state(),jacketState);
   await page.evaluate(()=>{
    const saved=jacketPilot.proposal(null,[45,57,true]).split.saved;
    confirmProject();openPattern(saved.source,saved.layer,saved)
@@ -224,6 +226,8 @@ const {pathToFileURL}=require('node:url');
     }));
     await page.evaluate(raw=>{const s=JSON.parse(raw);confirmProject();openPattern(s.source,s.layer,s)},beforeCut)
    }
+   await page.locator('#partsList button').filter({hasText:'Cuello alto'}).first().click();
+   assert(await page.isHidden('#bandCount'));
    const original=await state();
    const sizes=()=>page.evaluate(()=>{
     const bounds=rx=>box(points(currentShapes().find(p=>rx.test(p.label)).nodes));
@@ -231,13 +235,20 @@ const {pathToFileURL}=require('node:url');
     return [band.w,band.h,bounds(/^(Tapacierre|Vista de cierre x2)$/).w]
    });
    const before=await sizes();
-   await click('showProduct');await click('tryCollar');
-   const low=await page.getAttribute('#productImage','src');
+   assert(await page.evaluate(()=>$('patternDetails').contains($('tryCollar'))));
+   await click('tryCollar');
+   const low=await page.getAttribute('#collarAfter','src');
+   assert.notEqual(low,await page.getAttribute('#collarBefore','src'));
    assert(decodeURIComponent(low).includes('data-collar="low"'));
-   assert(!(await page.inputValue('#productPrompt')).includes('Cuello alto'));
    assert.equal(await state(),original);
-   await click('tryCollar');assert.equal(await state(),original);
+   await click('cancelCollar');assert.equal(await state(),original);
+   await click('tryCollar');await page.keyboard.press('Escape');assert.equal(await state(),original);
    await click('tryCollar');await click('applyCollarDraft');
+   assert.equal(await frame(),low);
+   assert.match(await page.innerText('#partsList .active'),/Cuello bajo/);
+   assert.equal(await page.innerText('#metricPiece'),'Cuello bajo');
+   await click('showProduct');
+   assert(!(await page.inputValue('#productPrompt')).includes('Cuello alto'));
    assert.equal(await page.getAttribute('#productImage','src'),low);
    assert(!await page.isVisible('#tryCollar'));
    await click('productClose');
@@ -246,8 +257,11 @@ const {pathToFileURL}=require('node:url');
    assert(Math.abs(before[1]*.35-after[1])<1e-6);
    assert(Math.abs((before[1]-after[1])/2-(before[2]-after[2]))<1e-6);
    await page.evaluate(()=>revert(false));assert.equal(await state(),original);
+   assert.match(await page.innerText('#partsList'),/Cuello alto/);
    await page.evaluate(()=>{revert(true);const saved=JSON.parse(JSON.stringify(saveState()));confirmProject();openPattern(saved.source,saved.layer,saved)});
    assert.deepEqual(await sizes(),after);
+   assert.match(await page.innerText('#partsList'),/Cuello bajo/);
+   assert(!await page.isVisible('#tryCollar'));
    if(name==='Campera de entrenamiento')assert.deepEqual(JSON.parse(await state()).pieceSet,JSON.parse(original).pieceSet)
   }
   await page.setViewportSize({width:390,height:844});

@@ -77,11 +77,12 @@ const {pathToFileURL}=require('node:url');
    return [catalogEntries.length,kinds.size]
   });
   const state=()=>page.evaluate(()=>JSON.stringify(saveState()));
+  await page.locator('#partsList button').filter({hasText:'Manga'}).first().click();
   const before=await state();
+  await page.selectOption('#bandCount','3');
   await page.click('#showProduct');await page.click('#sketchCloth');
   const svg=async()=>decodeURIComponent(await page.getAttribute('#productImage','src'));
   assert((await svg()).includes('data-color-zone="arm"'));
-  await page.selectOption('#bandCount','3');
   assert((await svg()).includes('data-sleeve-bands'));
   await page.click('#sketchTechnical');
   assert(!/data-sleeve-bands|data-color-zone/.test(await svg()));

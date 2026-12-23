@@ -286,7 +286,7 @@ function inspector(){
  const boxEl=$('inspector');boxEl.replaceChildren();
  if(!params)return;
  const ns=selectedShape().nodes;
- const label=pattern?selectedShape().label.replace(/&/g,'&amp;').replace(/</g,'&lt;'):piece;
+ const label=pattern?pieceLabel(selectedShape()).replace(/&/g,'&amp;').replace(/</g,'&lt;'):piece;
  if(pattern&&mode==='base'&&tool!=='measure'){boxEl.textContent='Original de consulta. Elegí Edición para seguir trabajando.';return}
  if(mode==='base'&&tool!=='measure'){boxEl.textContent='Base original en modo de consulta. Volvé a Propuesta para editar.';return}
  if(tool==='seam'){
@@ -358,7 +358,7 @@ function originalBounds(sel){
 function showPieceMetrics(sel,bounds,base){
  const factor=measureFactor(),units=measureUnits();
  $('metricView').textContent=mode==='base'?'Original':base?'Edición vs. original':'Pieza nueva';
- $('metricPiece').textContent=sel.label||sel.name;
+ $('metricPiece').textContent=pieceLabel(sel);
  $('metricPiece').title=$('metricPiece').textContent;
  for(const [key,id,change] of [['w','metricWidth','widthChange'],['h','metricHeight','heightChange']]){
   const value=bounds[key]*factor;
@@ -399,7 +399,7 @@ function renderMeasurements(){
   const a=start&&box(points(start.nodes)),b=end&&box(points(end.nodes));
   const row=document.createElement('tr'),heading=document.createElement('th');
   heading.scope='row';
-  const label=(part.label||part.name)+(pattern&&!deskLayer()&&pattern.layers.length>1?' · '+part.layer:'');
+  const label=pieceLabel(part)+(pattern&&!deskLayer()&&pattern.layers.length>1?' · '+part.layer:'');
   if(end){
    const button=document.createElement('button');
    button.textContent=label;
@@ -460,7 +460,9 @@ function redesk(live=false){
  const all=pattern?patternShapes(mode==='base'?{}:ops,mode==='base'):null;
  scene=pattern?all.filter(editablePart):currentShapes(mode==='base');
  if(!live)organizeDesk();
- const sel=selectedShape();piece=sel.name;if(!sel.nodes[idx])idx=0;if(!sel.nodes[idx][handle])handle='p';
+ const sel=selectedShape();piece=sel.name;
+ if(!live)pieceStyleControls(sel);
+ if(!sel.nodes[idx])idx=0;if(!sel.nodes[idx][handle])handle='p';
  referenceMarks.sync();
  const rect=deskB&&stage.getBoundingClientRect();
  const w=rect.width||stage.clientWidth||900,h=rect.height||stage.clientHeight||500;
@@ -491,7 +493,7 @@ function redesk(live=false){
    out+=line([xg,y-dh],[xg,y+dh],color);
    for(let sign of [-1,1])for(let f of [-1,1])out+=line([xg,y+sign*dh],[xg+f*3/u,y+sign*(dh-6/u)],color);
   }
-  const label=s.label||s.name;
+  const label=pieceLabel(s);
   if(b.w*u>Math.max(56,label.length*6)&&b.h*u>21){
    const size=clamp(Math.min(b.w*u/Math.max(10,label.length*.7),b.h*u*.44),10,16);
    out+=text(x,pattern?y+size*.33/u:y,label,act?'var(--ink)':'var(--ink)',size)
