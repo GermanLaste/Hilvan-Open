@@ -402,3 +402,9 @@ Pasaron el selector, la revisión de sintaxis, el ensayo de los cuatro argumento
 El inicio ahora presenta la mesa, la apertura de fotos y archivos, el catálogo y una práctica de calco. El botón Probar el calco utiliza el mismo detector que una foto sobre una ilustración propia. La distancia de 480 mm se conoce por construcción y está ligada a la marca del ejemplo. Se corrige la inicialización para conservarla al repintar y se borra al dejar la práctica. No se le asigna escala a una foto real.
 
 El selector en plantilla pasó con interfaz, temas y foto. En Edge se comprobó el inicio de 320 a 1440 px y la práctica con teclado, vista previa, aceptación, conversión y salida en 320 y 1366 px. Se conservan la importación y los accesos anteriores. Sigue el dibujo de control en la mesa antes de abrir un calco.
+
+### Vista previa de calco
+
+La mesa sin molde muestra la silueta sobre una retícula a la izquierda y la referencia con sus marcas a la derecha. El dibujo comparte anclas y tiradores con la capa de la foto. Indica si faltan cierres o una medida conocida antes de convertir. Al ocultar Marcar, se recupera la selección anterior.
+
+Pasó el selector en plantilla. Se verificó en Edge la separación de vistas, la escala al cargar una nueva imagen, la vista con y sin referencia, el regreso al selector y la conversión en 320 y 1366 px. Se revisó visualmente el inicio y la práctica. El alcance estimado llega al 90 %. Sigue trasladar los recorridos de catálogo en recortes por color.

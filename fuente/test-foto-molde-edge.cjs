@@ -197,6 +197,7 @@ const {pathToFileURL}=require('node:url');
    assert(await page.isDisabled('#markUndo'));
    await click('rejectOutline');assert(await page.isDisabled('#markUndo'));
    await click('detectOutline');await click('acceptOutline');
+   assert.match(await page.innerText('#draftNext'),/distancia conocida/);
    assert.equal(await page.inputValue('#markMode'),'move');
    await click('traceOpen');assert.match(await page.innerText('#markHint'),/escala/);
    await click('markUndo');assert.match(await page.innerText('#markHint'),/0 marcas/);
@@ -205,6 +206,7 @@ const {pathToFileURL}=require('node:url');
    // El dibujo tiene una distancia ficticia de 480 mm en 480 px.
    await click('photoMore');await page.selectOption('#markMode','scale');
    await precise(.1,.9,.9,.9);await page.fill('#traceLength','480');
+   assert.match(await page.innerText('#draftNext'),/Abrir calco editable/);
    await page.selectOption('#markMode','checkScale');await precise(.05,.25,.05,.75);
    await page.fill('#traceCheck','300');await page.fill('#traceTolerance','0');
    await click('traceOpen');

@@ -251,8 +251,15 @@ async function keyboard(page){
     assert.equal(await page.evaluate(()=>document.activeElement.id),'acceptOutline');
     assert.equal(await page.inputValue('#traceLength'),'480');
     assert(await page.evaluate(()=>!params));
-    await page.click('#acceptOutline');await page.click('#traceOpen');
+    assert.equal(await page.innerText('#draftTitle'),'Silueta propuesta');
+    assert(!await page.isVisible('#pickGarment'));
+    await page.click('#acceptOutline');
+    assert.match(await page.innerText('#draftNext'),/Abrir calco editable/);
+    await page.click('#markPhoto');assert(!await page.isVisible('#traceDraft'));
+    await page.click('#markPhoto');assert(await page.isVisible('#traceDraft'));
+    await page.click('#traceOpen');
     await page.waitForFunction(()=>!!pattern&&!photoFocus);
+    assert(!await page.isVisible('#traceDraft'));
     assert(await page.evaluate(()=>scene.length===1&&Math.abs(box(points(scene[0].nodes)).w*mm-840)<8));
     await page.click('#homeButton');await page.waitForSelector('#welcome');
     assert.equal(await page.inputValue('#traceLength'),'');

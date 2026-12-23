@@ -15,7 +15,7 @@ const referenceMarks=(()=>{
   open=on;tools.hidden=layer.hidden=!on;
   $('markPhoto').setAttribute('aria-expanded',String(on));
   if(on){renderPhoto();paint()}
-  else gesture=proposal=cutTrial=null
+  else{gesture=proposal=cutTrial=null;$('traceDraft').hidden=true}
  }
  function clear(){
   cursor=keyboardStart=null;
@@ -92,7 +92,7 @@ const referenceMarks=(()=>{
    marks=[{kind:'scale',a:[78/300,203/220],b:[222/300,203/220]}];
    distances.set(marks[0],{traceLength:'480'});mode.value='trace';
    $('pickTitle').textContent='Calco de práctica';
-   $('pickHint').textContent=$('desc').textContent;
+   $('pickHint').textContent='Volvé a Marcar para revisar el dibujo de ejemplo o elegí otra base.';
    setPhotoFocus(true);toggle(true);detect(false)
   }catch(error){if(id===requestId)message(error.message)}
  };
@@ -218,8 +218,7 @@ const referenceMarks=(()=>{
   }
   updated.splice(start+1,0,added);save(updated)
  }
- function traceDrawing(list,ctx,w,h){
-  for(const {nodes,closed} of contours(list,w,h)){
+ function tracePath(ctx,{nodes,closed}){
    ctx.beginPath();ctx.moveTo(...nodes[0].p);
    nodes.forEach((a,i)=>{
     if(!closed&&i===nodes.length-1)return;
@@ -227,6 +226,11 @@ const referenceMarks=(()=>{
     if(a.r)ctx.bezierCurveTo(...a.r,...b.l,...b.p);
     else ctx.lineTo(...b.p)
    });
+ }
+ function traceDrawing(list,ctx,w,h){
+  for(const part of contours(list,w,h)){
+   const {closed}=part;
+   tracePath(ctx,part);
    ctx.strokeStyle='#102633';ctx.lineWidth=9;ctx.stroke();
    ctx.strokeStyle=closed?'#4affb8':'#fff';ctx.lineWidth=5;ctx.stroke()
   }
@@ -253,6 +257,37 @@ const referenceMarks=(()=>{
   ctx.strokeStyle='#f6a4ff';ctx.lineWidth=5;ctx.stroke();ctx.restore();
   const label=sel.name+' · silueta rosa sin escala. Usá Elegir prenda para encuadrarla.';
   if(note.textContent!==label)note.textContent=label
+ }
+ // Compartir el trazado exacto del lienzo de la foto. El encuadre y la
+ // resolución del dibujo de control no intervienen en la escala del DXF.
+ function draft(list,w,h){
+  const panel=$('traceDraft'),kind=proposal?.[0].kind;
+  const candidate=kind==='divide'?proposal[0].result:kind==='trace'?list.concat(proposal):list;
+  panel.hidden=!!params||!candidate.some(m=>m.kind==='trace')||!$('markShow').checked;
+  if(panel.hidden)return;
+  const canvas=$('draftCanvas');
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d'),parts=contours(candidate,w,h);
+  for(const [i,part] of parts.entries()){
+   tracePath(ctx,part);
+   if(part.closed){
+    ctx.fillStyle=i%2?'#109c9950':'#488dea47';ctx.fill()
+   }
+   ctx.strokeStyle=i%2?'#158b89':'#477dde';ctx.lineWidth=4;
+   if(kind==='trace')ctx.setLineDash([14,7]);
+   ctx.stroke();
+   for(const {p} of part.nodes){
+    ctx.beginPath();ctx.arc(...p,6,0,2*Math.PI);
+    ctx.fillStyle='#15374d';ctx.fill();ctx.strokeStyle='#abebda';ctx.lineWidth=2;ctx.stroke()
+   }
+  }
+  const count=parts.reduce((s,p)=>s+p.nodes.length,0);
+  $('draftTitle').textContent=kind==='trace'?'Silueta propuesta':kind==='divide'?'Propuesta de recorte':'Vista previa del calco';
+  $('draftSummary').textContent=parts.length+(parts.length===1?' contorno':' contornos')+' · '+count+(count===1?' punto':' puntos');
+  $('draftNext').textContent=kind==='trace'?'Revisá la línea sobre la imagen. Si coincide, elegí Usar como calco.':
+   kind==='divide'?'Revisá los dos lados de la nueva unión antes de separar los paños.':
+   parts.some(part=>!part.closed)?'Cerrá la pieza para completar el contorno.':
+   calibration().error||'Podés mover los puntos sobre la imagen o elegir Abrir calco editable.'
  }
  function sync(){if(open&&$('markOverlay').checked)paint()}
  function paint(){
@@ -327,6 +362,7 @@ const referenceMarks=(()=>{
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
   $('traceTools').hidden=!!proposal||!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
   showDistances();
+  draft(list,w,h);
   $('traceGuideRow').hidden=!marks.some(m=>Object.hasOwn(guideLayers,m.kind));
   if($('traceGuideRow').hidden)$('traceGuides').checked=false;
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
@@ -514,7 +550,8 @@ const referenceMarks=(()=>{
   $(id).oninput=()=>{
    const mark=marks.find(m=>m.kind===kind);
    if(mark)distances.set(mark,{...distances.get(mark),[id]:$(id).value});
-   reportDistance()
+   reportDistance();
+   if(open)draft(marks,layer.width,layer.height)
   }
  }
  // Las líneas abiertas comparten grupo con una sola pieza. No forman
