@@ -422,6 +422,36 @@ const {pathToFileURL}=require('node:url');
   await page.reload();
   await page.setInputFiles('#load',{name:'tres.json',buffer:Buffer.from(threeJSON),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await threePanels(),group);
+  await image();await click('markPhoto');await page.selectOption('#markMode','trace');
+  for(const [x,y] of [[.1,.1],[.5,.1],[.9,.1],[.9,.9],[.5,.9],[.1,.9]])await precise(x,y);
+  await click('traceClose');await page.selectOption('#markMode','divide');
+  await precise(.5,.1,.5,.9);await click('acceptOutline');
+  await page.selectOption('#markMode','scale');await precise(.1,.95,.9,.95);await page.fill('#traceLength','800');
+  for(const [mode,x] of [['fold',.2],['dart',.35],['seam',.7]]){
+   await page.selectOption('#markMode',mode);await precise(x,.2,x,.75)
+  }
+  assert(!await page.isChecked('#traceGuides'));await page.check('#traceGuides');
+  await precise(.25,.55,.75,.55);await click('traceOpen');
+  assert.match(await page.innerText('#markHint'),/una sola pieza/);assert(!await page.evaluate(()=>!!pattern));
+  await click('markUndo');await click('traceOpen');
+  assert(await page.evaluate(()=>!!pattern),await page.innerText('#markHint'));
+  const guideState=()=>page.evaluate(()=>{
+   const shapes=patternShapes(ops),open=shapes.filter(p=>!p.closed),closed=shapes.filter(p=>p.closed);
+   const guide=readDxf(exportPattern('cm'));
+   return {layers:open.map(p=>p.layer).sort(),names:closed.map(p=>p.name),pair:walks.map(w=>w.name),
+    moved:open.every(p=>{
+     const owner=closed.find(q=>p.group===q.group);
+     const shifted=patternShapes({[owner.name]:[['all',0,7,-3]]}).find(q=>q.name===p.name);
+     return dist(plus(p.nodes[0].p,[7,-3]),shifted.nodes[0].p)<1e-7
+    }),exported:guide.paths.filter(p=>!p.closed).map(p=>p.layer).sort()}
+  });
+  const guides=await guideState();
+  assert.deepEqual(guides.layers,['COSTURA_INTERNA','DOBLEZ','PINZA']);
+  assert.deepEqual(guides.exported,guides.layers);assert(guides.moved);
+  assert.deepEqual(guides.pair,guides.names);
+  const guideJSON=await page.evaluate(()=>JSON.stringify(saveState()));
+  await page.reload();await page.setInputFiles('#load',{name:'guias.json',buffer:Buffer.from(guideJSON),mimeType:'application/json'});
+  await page.waitForFunction(()=>!!pattern);assert.deepEqual(await guideState(),guides);
   await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},

@@ -5,6 +5,7 @@ const referenceMarks=(()=>{
  let marks=[],past=[],future=[],gesture=null,original=null,edges=null,open=false;
  const region=()=>marks.find(m=>m.kind==='region');
  const distances=new WeakMap();
+ const guideLayers={fold:'DOBLEZ',dart:'PINZA',seam:'COSTURA_INTERNA'};
  let cursor=null,keyboardStart=null,proposal=null,cutTrial=null;
  function layout(w,h,[x,y]){
   if(!open)return;
@@ -20,6 +21,7 @@ const referenceMarks=(()=>{
   cursor=keyboardStart=null;
   $('markOverlay').checked=false;$('markLine').selectedIndex=0;
   $('cutBend').value='0';
+  $('traceGuides').checked=false;
   marks=[];past=[];future=[];edges=original=null;
   mode.value='region';$('traceLength').value='';$('markEdges').checked=false;$('markShow').checked=true;
   toggle(false)
@@ -298,6 +300,8 @@ const referenceMarks=(()=>{
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
   $('traceTools').hidden=!!proposal||!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
   showDistances();
+  $('traceGuideRow').hidden=!marks.some(m=>Object.hasOwn(guideLayers,m.kind));
+  if($('traceGuideRow').hidden)$('traceGuides').checked=false;
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
   $('traceSmooth').disabled=!last||last.nodes.length<3||last.nodes.some(n=>n.mark.join);
   $('traceMirror').disabled=!last?.closed;
@@ -485,6 +489,25 @@ const referenceMarks=(()=>{
    reportDistance()
   }
  }
+ // Las líneas abiertas comparten grupo con una sola pieza. No forman
+ // parte de su perímetro ni participan del par de unión.
+ function addGuides(shapes,parts,w,h,factor){
+  if(!$('traceGuides').checked)return;
+  const borders=parts.map(({nodes})=>nodes.flatMap((_,i)=>poly(nodes,i,128)));
+  const point=([x,y])=>[x*w,y*h];
+  for(const mark of marks){
+   if(!Object.hasOwn(guideLayers,mark.kind))continue;
+   const a=point(mark.a),b=point(mark.b),layer=guideLayers[mark.kind];
+   if(dist(a,b)*factor<.001)throw Error('Una guía interior tiene sus extremos juntos.');
+   const segment=[a,mix(a,b,.5),b];
+   const owners=[];
+   for(const [i,border] of borders.entries()){
+    if(accessoryFits(segment,border)&&accessoryDistance(segment,border)*factor>.001)owners.push(i)
+   }
+   if(owners.length!==1)throw Error('La guía de '+layer.toLowerCase().replace('_',' ')+' debe quedar dentro de una sola pieza sin tocar el borde.');
+   shapes.push({group:owners[0]+1,layer,closed:false,nodes:[{p:a},{p:b}]})
+  }
+ }
  // El lector normaliza las coordenadas del DXF. Comparar en mm, con un
  // origen común para todas las piezas, antes de reemplazar la mesa.
  function verifyTrace(parts,factor,model,edits){
@@ -515,9 +538,14 @@ const referenceMarks=(()=>{
    });
    // El DXF guarda anclas. Los tiradores se reconstruyen con operaciones nativas.
    const shapes=parts.map(({nodes},i)=>({label:'Calco '+(i+1),group:i+1,layer:'1',closed:true,nodes:nodes.map(({p})=>({p}))}));
+   addGuides(shapes,parts,w,h,factor);
    const source={name:'Calco de referencia.dxf',text:drawDxf(shapes,factor)};
    checkGuide(source.text,shapes,factor,'mm');
-   const model=preparePattern(source),edits={};
+   const parsed=preparePattern(source),edits={};
+   // El lector intercala las guías después del contorno de su grupo.
+   const model={scale:parsed.scale,parts:parsed.parts.filter(p=>p.closed)};
+   if(model.parts.length!==parts.length||parsed.parts.length!==shapes.length)
+    throw Error('Al leer el calco cambió la cantidad de piezas o guías.');
    parts.forEach(({nodes},i)=>{
     const ops=[];
     nodes.forEach((a,j)=>{

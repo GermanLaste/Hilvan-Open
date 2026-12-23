@@ -285,3 +285,9 @@ Estos números corresponden únicamente a contornos sintéticos, no a precisión
 ### Orden de los recortes sucesivos
 
 Se reprodujo en Edge que una segunda separación en el primer paño invertía el orden de los pares al recorrer las piezas. Ahora cada recorte conserva su orden de creación y la identidad de los dos lados. Pasó el selector sobre las fuentes con tres paños, una recta de 800 mm y una curva de 820,84 mm, par activo y reapertura. La compilación iniciada antes de la corrección pasó las cuatro variantes, interfaz y costuras en 123 bases, pero su HTML reprodujo el problema de orden. Pendiente regenerar y verificar el HTML con la corrección.
+
+### Guías interiores de construcción
+
+Se pueden conservar explícitamente doblez, pinza y costura interna como trazos abiertos, agrupados por pieza y en capas separadas. El control se inicia desactivado. Los indicios automáticos no se convierten en costuras. Se rechazan trazos vacíos, exteriores o que no puedan asignarse de forma inequívoca. Al leer el DXF se vuelven a localizar los contornos cerrados para no desplazar índices de curvas ni de uniones.
+
+Pasaron foto a molde e interfaz. Edge comprobó el rechazo de una guía transversal a dos paños, las tres capas en DXF en cm, el traslado por grupo, los pares activos y la reapertura. Las guías no siguen los cambios de forma salvo los movimientos del grupo completo. Sigue reforzar la verificación de contacto en curvas.
