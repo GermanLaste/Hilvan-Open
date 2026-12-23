@@ -660,6 +660,8 @@ En Windows, elegí los JSON de base en el conector antes de elegir la foto. Con 
 
 ## Buscar en Mis moldes
 
+Al ampliar una miniatura, **Comparar con otro** fija la primera vista como A. Usá las flechas para cambiar B. Las vistas se encuadran por separado. Si ambos DXF declaran escala, Hilván compara anclas y tiradores de los contornos cerrados, redondeados a centésimas de mm, independientemente de la posición, punto inicial y sentido. Las rotaciones, puntos extra o redondeos pueden impedir una coincidencia. Los nombres, márgenes y marcas internas requieren revisión aparte. No se combinan ni eliminan archivos.
+
 En **Carpeta ADS**, combiná características como «buzo manga larga puño talle M». La manga se busca según lo que indica la ficha o el nombre del archivo. Una manga sin identificar requiere revisar el dibujo. El índice de búsqueda se prepara en memoria y se actualiza si cambian los datos. La búsqueda en **Guardados** conserva el filtro por nombre que también se usa al limpiar.
 
 **Contenido repetido** aparece si dos o más guardados tienen exactamente el mismo contenido, aunque sus nombres difieran. Buscá por nombre dentro del grupo para revisar cada original. Una diferencia en el archivo, incluso de formato, puede dejarlo fuera. La detección no borra nada y la limpieza en bloque no aparece en esa vista. El principal sigue protegido.

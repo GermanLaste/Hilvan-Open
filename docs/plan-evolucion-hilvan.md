@@ -245,3 +245,9 @@ Pasó el selector de interfaz y foto a molde. En Edge se rechazaron anclas vecin
 El control de desvío modifica la propuesta sobre la foto. La normal se calcula en píxeles naturales y la curva se recorre en sentidos opuestos. Se comparten los puntos de control para evitar diferencias de longitud. La vista previa impide confirmar si un paño cruza el borde.
 
 Pasó el selector con interfaz y Edge. Se rechazó un desvío exterior del −20 % y se corrigió al 15 % sin repetir el gesto. Para 700 mm de cuerda se comprobaron los 105 mm centrales, 41 muestras emparejadas, largos y reapertura del proyecto. Sin dependencias nuevas. Sigue la comparación geométrica de guardados.
+
+### Comparación de dos moldes
+
+La vista ampliada permite fijar A y navegar por originales como B. Para DXF con unidades declaradas se comparan posiciones relativas de anclas y tiradores redondeadas a 0,01 mm con independencia del primer punto, sentido y traslación. Se cuentan por separado las repeticiones y los contornos que no pudieron emparejarse. Las medidas estimadas de ADS se excluyen.
+
+Pasó el selector de biblioteca, archivos, medidas, interfaz y foto en Edge. Se contrastaron dos rectángulos trasladados con orden opuesto y unidades distintas, y una tercera pieza con otro ancho. Se verificó el ancho a 390 px, el cierre sin abrir copias y la ausencia de cambios en la mesa. Sigue la búsqueda entre variantes.

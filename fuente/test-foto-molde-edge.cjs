@@ -442,6 +442,23 @@ const {pathToFileURL}=require('node:url');
   });
   const original=()=>page.evaluate(name=>presetSource(catalogEntries.find(e=>e.name===name)).text,name);
   const cards=page.locator('#matches button');
+  await page.evaluate(()=>{
+   const make=(key,x,w,reverse,unit)=>{
+    const points=[[x,0],[x+w,0],[x+w,100],[x,100]];
+    const nodes=(reverse?points.reverse():points).map(p=>({p}));
+    return {name:key+'.dxf',key,text:drawDxf([{nodes,closed:true,label:'Panel',layer:'1',group:1}],1,unit)}
+   };
+   zoomItems=[make('Original',0,60,false,'mm'),make('Traslado',13,60,true,'cm'),make('Ancho',0,70,true,'mm')];
+   zoomShelf(0)
+  });
+  await click('zoomPin');assert.equal(await page.locator('#zoomCompare svg').count(),2);
+  assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 1/);
+  await click('zoomNext');assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 0/);
+  await page.setViewportSize({width:390,height:844});
+  assert(await page.evaluate(()=>$('shelfZoom').scrollWidth<=$('shelfZoom').clientWidth+1));
+  await page.setViewportSize({width:1366,height:820});
+  await click('zoomClose');await page.waitForFunction(()=>!zoomPinned&&!zoomItems.length);
+  assert(!await page.evaluate(()=>!!params));
   assert.deepEqual(await page.evaluate(name=>{
    const first={...presetSource(catalogEntries.find(e=>e.name===name)),name:'Buzo A.dxf',key:'A',main:true};
    const same={...first,key:'B',main:false,name:'Buzo B.dxf'};

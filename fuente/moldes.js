@@ -882,6 +882,75 @@ function drawShelfPage(queue,dialog){
  if(!queue.length||!dialog.open)return;
  if(window.requestAnimationFrame)window.requestAnimationFrame(batch);else batch()
 }
+// Comparar contornos cerrados. Se conserva el tamaño en mm, se ignoran
+// el traslado, el primer vértice y el sentido. No se convierten cm estimados.
+function outlineKey(nodes,scale){
+ if(nodes.length<3||!scale)return '';
+ const bounds=box(nodes.map(n=>n.p));
+ const position=p=>p?[Math.round((p[0]-bounds.x)*scale*100),Math.round((p[1]-bounds.y)*scale*100)]:null;
+ const data=nodes.map(n=>[position(n.p),position(n.l),position(n.r)]);
+ let first=0;
+ for(let j=1;j<data.length;j++){
+  const [x,y]=data[j][0],[u,v]=data[first][0];
+  if(x<u||x===u&&y<v)first=j
+ }
+ // Una esquina inicial ambigua no sirve de identificador.
+ const [x,y]=data[first][0];
+ if(data.some(([[u,v]],j)=>j!==first&&x===u&&y===v))return '';
+ const rotated=data.slice(first).concat(data.slice(0,first));
+ const forward=JSON.stringify(rotated);
+ const backward=JSON.stringify([rotated[0],...rotated.slice(1).reverse()].map(([p,l,r])=>[p,r,l]));
+ return forward<backward?forward:backward
+}
+function shelfGeometry(item){
+ const source=shelfItemSource(item),model=preparePattern(source);
+ const parts=model.parts.filter(p=>p.closed),scale=model.ads?0:model.scale;
+ const keys=scale?parts.map(p=>outlineKey(p.nodes,scale)).filter(Boolean):[];
+ return {keys,count:parts.length,scale,source,svg:presetPreview(parts)}
+}
+function sharedOutlines(a,b){
+ const counts=new Map();
+ for(const key of a.keys)counts.set(key,(counts.get(key)||0)+1);
+ let matches=0;
+ for(const key of b.keys)if(counts.get(key)>0){
+  counts.set(key,counts.get(key)-1);matches++
+ }
+ return matches
+}
+let zoomPinned=null;
+function showComparison(item){
+ const pin=$('zoomPin'),drawing=$('zoomDrawing'),pair=$('zoomCompare'),summary=$('zoomComparison');
+ pin.hidden=zoomItems.length<2;
+ pin.disabled=!zoomPinned&&!drawing.innerHTML.includes('<svg');
+ pin.setAttribute('aria-pressed',String(!!zoomPinned));
+ pin.textContent=zoomPinned?'Terminar comparación':'Comparar con otro';
+ pair.replaceChildren();pair.hidden=summary.hidden=true;drawing.hidden=false;summary.textContent='';
+ if(!zoomPinned)return;
+ if(zoomPinned.item===item){summary.hidden=false;summary.textContent='Referencia A. Usá Anterior o Siguiente para elegir B.';return}
+ try{
+  const a=zoomPinned.geometry,b=shelfGeometry(item);
+  for(const [title,entry,geometry] of [['A',zoomPinned.item,a],['B',item,b]]){
+   const figure=document.createElement('figure'),label=document.createElement('figcaption');
+   figure.innerHTML=geometry.svg;
+   label.textContent=title+' · '+(entry.path||entry.key)+' · '+geometry.count+(geometry.count===1?' contorno':' contornos');
+   figure.append(label);pair.append(figure)
+  }
+  const common=sharedOutlines(a,b);
+  const report=a.source.text===b.source.text?'Contenido de archivo idéntico.':
+   !a.scale||!b.scale?'Sin escala declarada en ambos archivos. Revisá el tamaño manualmente.':
+   'Contornos coincidentes a 0,01 mm · '+common+'. Sin emparejar en A · '+(a.count-common)+' y en B · '+(b.count-common)+'.';
+  summary.textContent=report+' Las vistas se encuadran por separado. Abrir copia usa B.';
+  drawing.hidden=true;pair.hidden=summary.hidden=false
+ }catch(error){$('zoomError').textContent=error.message}
+}
+$('zoomPin').onclick=()=>{
+ const item=zoomItems[shelfIndex];if(!item)return;
+ try{
+  if(zoomPinned){zoomPinned=null;zoomShelf(shelfIndex);return}
+  zoomPinned={item,geometry:shelfGeometry(item)};
+  zoomShelf(shelfIndex+1<zoomItems.length?shelfIndex+1:shelfIndex-1)
+ }catch(error){$('zoomError').textContent=error.message}
+};
 function zoomShelf(index){
  const item=zoomItems[index];
  if(!item)return;
@@ -895,6 +964,7 @@ function zoomShelf(index){
  $('zoomNext').disabled=index===zoomItems.length-1;
  $('zoomOpen').disabled=!svg;
  $('zoomError').textContent='';
+ showComparison(item);
  if(!dialog.open)dialog.showModal()
 }
 $('zoomPrev').onclick=()=>zoomShelf(shelfIndex-1);
@@ -919,6 +989,7 @@ $('zoomOpen').onclick=()=>{
 $('shelfZoom').onclose=()=>{
  const index=shelfIndex;
  shelfIndex=-1;zoomItems=[];
+ zoomPinned=null;showComparison(null);
  $('zoomDrawing').innerHTML='';
  $('zoomName').textContent=$('zoomInfo').textContent=$('zoomError').textContent='';
  if(index<0)return;

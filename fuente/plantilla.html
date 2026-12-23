@@ -256,6 +256,12 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 #shelfZoom{width:min(940px,94vw);max-height:94dvh}
 #zoomName,#zoomInfo{overflow-wrap:anywhere}
 #zoomDrawing{height:min(57dvh,640px);grid-template:100% / 100%;padding:18px;margin:14px 0}
+#zoomCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#zoomCompare figure{min-width:0;margin:0;overflow-wrap:anywhere}
+#zoomCompare svg{display:block;width:100%;height:min(36dvh,360px);background:var(--wash);border-radius:8px}
+#zoomCompare figcaption{font-weight:600;padding:6px 0}
+#zoomComparison{line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:540px){#zoomCompare{grid-template-columns:1fr}#zoomCompare svg{height:20dvh}}
 #shelfZoom .between{flex-wrap:wrap}
 #zoomError{color:var(--error)}
 #zoomError:empty{display:none}
@@ -750,8 +756,11 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="between"><h1 id="zoomName" aria-live="polite"></h1><button id="zoomClose">Cerrar <kbd>Esc</kbd></button></div>
 <p class="sub" id="zoomInfo"></p>
 <div id="zoomDrawing"></div>
+<div id="zoomCompare" hidden></div>
+<p id="zoomComparison" class="sub" role="status" hidden></p>
 <p id="zoomError" role="alert"></p>
 <div class="between"><div class="flex"><button id="zoomPrev">‹ Anterior</button><button id="zoomNext">Siguiente ›</button></div>
+<button id="zoomPin" aria-pressed="false">Comparar con otro</button>
 <button class="main" id="zoomOpen">Abrir copia</button></div>
 </dialog>
 <dialog id="linkLot" aria-labelledby="linkTitle">
