@@ -572,6 +572,7 @@ En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos re
 4. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.
 5. Si conocés otra distancia, usá **Comprobar otra distancia** y escribí su valor y tu tolerancia en mm. Si la diferencia supera el límite, revisá la perspectiva y la posición de ambas marcas. El control no cambia la escala. Al mover o reemplazar una referencia, volvé a ingresar su medida.
 6. Para conservar dobleces, pinzas o costuras internas trazadas a mano, activá **Conservar guías interiores en JSON y DXF**. Cada línea debe estar dentro de una única pieza sin tocar bordes. Se guarda como trazo abierto en su propia capa y acompaña el traslado de la pieza. Al cambiar la forma, revisá su posición. Las líneas detectadas por contraste y los demás indicios quedan fuera del archivo.
+7. Si quitás el último contorno de un grupo, sus trazos abiertos también salen de la copia y del DXF exportado. **Deshacer** recupera el conjunto. Los demás grupos conservan sus trazos.
 7. **Abrir calco editable** crea una edición con los contornos cerrados y sus curvas. Guardá el JSON y verificá las medidas.
 
 #### Separar paños

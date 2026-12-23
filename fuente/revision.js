@@ -367,7 +367,7 @@ function reviewPattern(criteria){
   }else if(walks.some(Boolean)||!found.length)push('pending','Comparar costuras',walks.some(Boolean)?'Falta elegir el segundo recorrido manual.':'No se reconoció un par claro. Podés comparar dos bordes en Uniones.',{tool:'seam'});
   if(pattern.ads)push('pending','Lectura ADS parcial','Solo se recuperan contornos. Revisá piquetes, líneas internas, márgenes y progresión de talles en el original.');
   else if(pattern.omitted.length)push('pending','Elementos omitidos del DXF',pattern.omitted.join(', ')+'. Comprobá el original.');
-  const open=pattern.parts.filter(p=>!p.closed).length;
+  const open=pattern.parts.filter(p=>!p.closed&&pieceKit.active(pattern,p)).length;
   if(open)push('pending','Trazos abiertos',open+' fuera del control de contornos cerrados. Pueden ser guías internas.');
  }else{
   const prior=seams(original);

@@ -53,6 +53,13 @@ const pieceKit=(()=>{
   if(!kit&&!model.removedParts&&!model.parts.some(p=>p.kitId))return;
   model.parts=model.parts.filter(p=>!p.kitId);
   model.removedParts=kit?.removed.length?new Set(kit.removed):null;
+  // Sólo se guardan los nombres de los contornos. Al reabrir o deshacer,
+  // reconstruir los trazos que quedan sin contorno en su propia inserción.
+  if(model.removedParts){
+   const empty=new Set(model.parts.filter(p=>p.closed&&!active(model,p)).map(p=>p.group));
+   for(const p of model.parts)if(p.closed&&active(model,p))empty.delete(p.group);
+   for(const p of model.parts)if(!p.closed&&empty.has(p.group))model.removedParts.add(p.name)
+  }
   for(const item of kit?.added||[]){
    const name=nameOf(item.id);
    model.parts.push({name,label:item.label,group:name,kitId:item.id,layer:model.layers[0],closed:true,
@@ -200,9 +207,12 @@ const pieceKit=(()=>{
   const uses=m=>m.name===name||m.target===name;
   const marks=(params.placements||[]).filter(uses).length;
   const links=walkBook.filter(p=>p.edges.some(uses)).length;
+  const guides=scene.some(p=>p.group===part.group&&p.name!==name)?0:
+   pattern.parts.filter(p=>!p.closed&&p.group===part.group).length;
   const pairs=seamFit.options().filter(p=>[...p.A,...p.B].some(e=>e.part.name===name)).length;
   $('removePartName').textContent=part.label||name;
   $('removePartInfo').textContent='Se quita de esta copia. Podés deshacer el cambio.'+
+   (guides?' También se quitarán los trazos abiertos del grupo ('+guides+').':'')+
    (marks?' Se quitarán '+marks+' marcas asociadas.':'')+
    (links||walks.some(w=>w&&uses(w))?' Se borrarán los recorridos que usan esta pieza.':'')+
    (pairs?' Dejarán de figurar '+pairs+' uniones relacionadas.':'');

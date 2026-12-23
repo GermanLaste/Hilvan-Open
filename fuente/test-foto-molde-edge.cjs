@@ -473,6 +473,24 @@ const {pathToFileURL}=require('node:url');
   const guideJSON=await page.evaluate(()=>JSON.stringify(saveState()));
   await page.reload();await page.setInputFiles('#load',{name:'guias.json',buffer:Buffer.from(guideJSON),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await guideState(),guides);
+  await page.evaluate(()=>{
+   const owner=selectedShape(),others=pattern.parts.filter(p=>!p.closed&&p.group!==owner.group);
+   const expected=others.map(p=>p.layer).sort().join();
+   if(!expected||others.length===3)throw Error('Faltan guías en uno de los paños');
+   $('partDelete').click();
+   if(!$('removePartInfo').textContent.includes('trazos abiertos'))throw Error('Falta el aviso sobre guías');
+   $('confirmPartDelete').click();
+   const check=()=>{
+    const layers=readDxf(exportPattern()).paths.filter(p=>!p.closed).map(p=>p.layer).sort().join();
+    if(layers!==expected||scene.length!==1)throw Error('Quedaron guías sin paño');
+   };
+   check();revert(false);
+   if(patternShapes(ops).filter(p=>!p.closed).length!==3)throw Error('No se recuperaron las guías');
+   revert(true);check();
+   const saved=saveState();confirmProject();
+   if(!openPattern(pattern.source,saved.layer,saved))throw Error('No se pudo reabrir');
+   check()
+  });
   assert(await page.evaluate(()=>{
    // El máximo cae entre dos muestras del polígono de 128 intervalos.
    const a={p:[0,0],r:[330,-140]},b={p:[990,0],l:[660,-60]};

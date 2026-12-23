@@ -340,3 +340,9 @@ Pasó el selector por cambio en plantilla, con comprobaciones de cadenas rectas 
 El verificador de uniones compara cada punto y cada longitud con los paños antes de moverlos. A/B y Mis pares pasan a los nombres definitivos únicamente si se conserva cada lado en un solo paño. Un tramo dividido, una guía de la misma inserción o una ubicación vinculada impiden aplicar la operación. Las reglas de campera y manga siguen en su entrada original.
 
 Se comprobó en Edge la vista previa sin mutación, el sentido inverso con punto intermedio, el conflicto de nombres, el rechazo de un recorrido interrumpido, Deshacer, Rehacer y el JSON reabierto. La prueba usa el orden de campos del lector. Pasó el selector con pares manuales, tramos, piezas y 123 bases. Falta comprobar las guías interiores tras editar y quitar piezas.
+
+### Guías al quitar una pieza
+
+La confirmación indica cuántos trazos abiertos se retiran con el último contorno de una inserción. HilvanDXF9 conserva los datos originales. El filtro de la copia y de la exportación se reconstruye al quitar, reabrir, deshacer y rehacer.
+
+Pasó el selector con la prueba en Edge de dos paños y tres guías. El DXF conservó las líneas del otro paño. Se verificaron también las operaciones anteriores de piezas y revisión. Sigue la comprobación de guías después de modificar los puntos.
