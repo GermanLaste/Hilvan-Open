@@ -135,3 +135,11 @@ Partir de la rama local codex/evolucion-hilvan. Consultar el historial desde cod
 1. Ampliar la revisión de evidencias para detalles que se contradicen o cambian con la zona, en especial manga montada y raglán, y completar el tratamiento de prendas sin familia de base. Verificar que retirar un indicio suprima también toda propuesta que dependa de él.
 2. Asociar marcas y contornos de la foto con una pieza seleccionada, agregar inserción en el propio calco y verificar escalas con una segunda referencia. Conservar las líneas auxiliares separadas de los bordes de confección.
 3. Contrastar la clasificación y las tres primeras opciones con las 100 referencias autorizadas. En paralelo medir índices de bibliotecas grandes y evaluar relaciones de bordes después de recortes generales. No hay evidencia de validación con IA real, modelista, Audaces o confección. Ninguna prueba autoriza corte.
+
+## Segunda pasada · 23/12/2026
+
+### Evidencia y corrección
+
+Se reprodujo en Edge que una campera podía indicar a la vez manga montada y raglán sin aviso. Ahora las contradicciones impiden proponer hasta que se corrijan. Quitar un rasgo descarta sus datos de forma, elementos o paneles relacionados. Se excluyen los indicios de manga en una prenda sin mangas y los de espalda cuando se desconoce. Se conserva la respuesta para restaurar.
+
+Pasó el selector para lectura visual, prendas y foto a molde. Se comprobó con una lectura mixta, retroceso al original y conservación de los datos independientes. Sin recursos externos nuevos. Sigue cubrir familias sin base incluida.

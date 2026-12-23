@@ -167,6 +167,32 @@ const {pathToFileURL}=require('node:url');
   assert(!await page.evaluate(()=>review().query.tags.includes('Pinza')));
   assert(await page.isChecked('#factList input[value="Puño"]'));
   assert(!summary.includes('Corregido'));
+  await image();
+  const mixed={prenda:'Campera',visible:true,toma:'plana',manga:'larga',espalda:'visible',
+   rasgos:'Manga amplia. Recorte horizontal en delantero.',silueta:[80,100,95],
+   detalles:['Manga montada','Raglán','Manga amplia','Recorte','Puño'],
+   forma:{puño:1,brazo:1,largo:0},paneles:[['manga','H',24,24,0,'costura'],['delantero','H',30,30,0,'costura']],
+   elementos:[{tipo:'recorte',zona:'delantero',vista:'frente',estado:'visible',linea:[0,300,900,300]}]};
+  await read(mixed);
+  assert.match(await page.innerText('#error'),/Manga montada.*Raglán/);
+  assert(await page.isDisabled('#apply'));assert.equal(await page.locator('#matches button').count(),0);
+  const remove=tag=>page.uncheck('#factList input[value="'+tag+'"]');
+  await remove('Raglán');assert.equal(await page.innerText('#error'),'');
+  await remove('Manga amplia');await remove('Puño');
+  const corrected=()=>page.evaluate(()=>{
+   const q=review().query;
+   return [!!q.design?.volume,!!q.design?.divide,q.panels.length,q.elements.length,Object.keys(q.shapeFacts)]
+  });
+  assert.deepEqual(await corrected(),[false,true,2,1,['largo']]);
+  await page.selectOption('#factSleeve','sin');
+  assert.deepEqual(await corrected(),[false,true,1,1,['largo']]);
+  await remove('Recorte');
+  assert.deepEqual(await corrected(),[false,false,0,0,['largo']]);
+  assert.deepEqual(JSON.parse(await page.inputValue('#answer')),mixed);
+  await click('resetFacts');
+  assert.match(await page.innerText('#error'),/Manga montada.*Raglán/);
+  await remove('Manga montada');
+  assert.deepEqual(await corrected(),[true,true,2,1,['puño','brazo','largo']]);
   await page.reload();await image();
   const trousers={prenda:'Pantalón',visible:true,toma:'puesta',rasgos:'Tiro alto y pierna amplia.',
    forma:{tiro:1,pierna:1,cintura:null,hombro:1},detalles:[],paneles:[['pierna','H',48,51,0,'costura']]};

@@ -402,6 +402,8 @@ Hilván deja el envío a tu cargo y no usa una clave de API para esta función. 
 
 ### Interpretar la forma de cada prenda
 
+Si la respuesta indica a la vez manga montada y raglán, se abre **Corregir lo visible**. Quitá el dato equivocado o desmarcá ambos si la unión está tapada. Hasta resolver el conflicto no se propone una base. Elegir **Sin mangas** retira sus atributos y líneas. Quitar **Recorte** descarta los paneles de esa lectura. Las señales locales de contraste siguen disponibles por separado.
+
 En **Prenda para comparar**, probá una categoría, abrí **Corregir lo visible** y cambiá un rasgo. Si explorás otra categoría y volvés, recuperás las correcciones de la primera. La manga de una remera puede cambiar su categoría y se lleva las correcciones. **Restaurar lectura** borra los cambios de todas las categorías de esa respuesta. Una foto o respuesta nueva inicia otra revisión.
 
 **Observado en la lectura** reúne datos explícitos de la respuesta. **Probable por descripción** indica que Hilván encontró una frase en el texto. **Corregido por vos** y **Retirado por vos** distinguen tus cambios. Una duda queda sin confirmar. Los detalles del grupo **Para revisar**, como pinzas y abertura, son apuntes temporales sin peso en la elección de la base. Revisá siempre la imagen. La aplicación no verifica por sí sola que la respuesta sea correcta.

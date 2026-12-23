@@ -2,6 +2,8 @@
 // volver a leerlo y para distinguir evidencias explícitas de inferencias.
 const visualFacts=(()=>{
  const drafts=new Map();
+ const conflicts=[['Manga montada','Raglán'],...incompatibleTraits,['Bolsillo','Bolsillo canguro']];
+ const sleeveTraits=['Manga montada','Raglán','Manga amplia','Manga tres cuartos','Puño'];
  let draft=null,answer='';
  function reset(){
   drafts.clear();answer='';
@@ -23,6 +25,10 @@ const visualFacts=(()=>{
  $('factBack').onchange=()=>{draft.back=$('factBack').value;draft.changedBack=true;changed()};
  $('factSleeve').onchange=()=>{
   draft.sleeve=$('factSleeve').value;draft.changedSleeve=true;
+  if(draft.sleeve==='sin'){
+   for(const tag of sleeveTraits)draft.tags.delete(tag);
+   render(garmentLotFamily(draft.label))
+  }
   const menu=$('readingType'),long='Remera de manga larga';
   if($('garment').value===autoTarget&&[teeTarget,long].includes(menu.value)&&['larga','corta'].includes(draft.sleeve)){
    menu.value=menu.dataset.manual=draft.sleeve==='larga'?long:teeTarget;
@@ -50,7 +56,7 @@ const visualFacts=(()=>{
    row.append(input,tag);list.append(row);boxes.set(tag,input);
    input.onchange=()=>{
     if(input.checked){
-     for(const group of [...incompatibleTraits,['Bolsillo','Bolsillo canguro'],['Manga montada','Raglán']]){
+     for(const group of conflicts){
       if(!group.includes(tag))continue;
       for(const other of group)if(other!==tag&&boxes.has(other)){
        boxes.get(other).checked=false;draft.tags.delete(other)
@@ -62,7 +68,7 @@ const visualFacts=(()=>{
    }
   }
  }
- function read(label,obj,changedRegion,elements){
+ function read(label,obj,changedRegion,elements,panels){
   const family=garmentLotFamily(label),data=changedRegion?{}:obj;
   if(answer!==$('answer').value){
    answer=$('answer').value;drafts.clear();draft=null
@@ -70,6 +76,8 @@ const visualFacts=(()=>{
   if(!drafts.has(label)){
    const evidence=visibleEvidence(family,data,[...traitNames(family),...reviewTraits(family)]);
    const tags=new Map(evidence.map(t=>[t.name,t]));
+   if(!changedRegion&&panels.length&&!tags.has('Recorte')&&traitNames(family).includes('Recorte'))
+    tags.set('Recorte',{name:'Recorte',origin:'descripción',panelOnly:true});
    if(!changedRegion)for(const e of elements){
     const name=e.tipo==='recorte'?'Recorte':'Bolsillo';
     if(e.estado==='visible'&&!tags.has(name)&&traitNames(family).includes(name))
@@ -108,16 +116,37 @@ const visualFacts=(()=>{
    !back&&!draft.changedBack?'Espalda desconocida':'',
    pending.length?'Sin confirmar · '+pending.join(', '):''
   ].filter(Boolean).join('\n');
+  const clash=conflicts.find(group=>group.filter(tag=>tags.has(tag)).length>1);
+  const impossible=sleeve==='sin'?sleeveTraits.filter(tag=>tags.has(tag)):[];
+  if(clash||impossible.length){
+   $('correctFacts').open=true;
+   const choices=clash?clash.filter(tag=>tags.has(tag)):['Sin mangas',...impossible];
+   throw Error('Hay datos incompatibles. Corregí lo visible antes de comparar · '+choices.join(' y ')+'.')
+  }
   const adjusted={...data,manga:sleeve};
   if(sleeve!==readSleeve(data.manga))adjusted.ajustes={ruedoMedio:data.ajustes?.ruedoMedio};
   const allowed=traitNames(family);
-  const query=visualQuery(label,adjusted,[...tags.values()].filter(t=>allowed.includes(t.name)));
+  const query=visualQuery(label,adjusted,[...tags.values()].filter(t=>!t.panelOnly&&allowed.includes(t.name)));
+  if(query)Object.defineProperty(query,'removed',{value:removed});
   if(query&&!changedRegion&&data.visible===true){
    const design=photoDesign.read(data);
-   if(design&&!(sleeve==='sin'&&design.zone==='MANGA'))query.design=design
+   if(design){
+    if(removed.includes('Recorte')||removed.includes('Canesú'))design.divide=design.cut=design.vertical=false;
+    if(removed.includes('Manga amplia')||sleeve==='sin')design.volume=false;
+    if(sleeve==='sin')design.sleeve=false;
+    if(removed.includes('Ruedo con vuelo'))design.flare=false;
+    const hidden=design.zone==='MANGA'&&sleeve==='sin'||design.zone==='ESPALDA'&&!back;
+    if(!hidden&&(design.front||design.sleeve||design.cut||design.volume||design.divide||design.flare||design.pleat))
+     query.design=design
+   }
+   if(panels.length)query.panels=panels.filter(t=>!removed.includes('Recorte')&&
+    (t.part!=='espalda'||back==='visible')&&(t.part!=='manga'||sleeve!=='sin'))
   }
   if(query&&!changedRegion&&elements.length){
-   query.elements=elements.filter(e=>e.estado!=='visible'||tags.has(e.tipo==='recorte'?'Recorte':'Bolsillo'))
+   query.elements=elements.filter(e=>{
+    const tag=e.tipo==='recorte'?'Recorte':'Bolsillo';
+    return !removed.includes(tag)&&(e.zona!=='manga'||sleeve!=='sin')&&(e.estado!=='visible'||tags.has(tag))
+   })
   }
   return query
  }

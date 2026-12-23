@@ -1109,17 +1109,19 @@ function reviewVisual({obj,s},target,cards,proposal){
  // Un cambio entre torso, piernas y bolso invalida la proporción que se pidió.
  const region=type=>['Bolso','Gorro','Falda / pollera'].includes(type)?type:lotLower(garmentLotFamily(type))?'legs':'body';
  const changed=detected&&region(detected)!==region(label);
- const query=visualFacts.read(label,obj,changed,limited?[]:elements);
+ const query=visualFacts.read(label,obj,changed,limited?[]:elements,panels);
  if(limited)limitPhotoQuery(query);
  if(query&&!changed&&Object.keys(shape).length){
   query.shapeFacts=photoShape.relevant(shape,label,query.sleeve,query.tags);
   query.shapeFlat=obj.toma==='plana';
   query.backVisible=$('factBack').value==='visible';
   if(!query.backVisible)delete query.shapeFacts.espalda;
+  const derived={'Puño':'puño','Capucha':'capucha','Manga amplia':'brazo','Canesú':'canesu',
+   'Recorte':'panel','Panel lateral':'panel','Ruedo con vuelo':'vuelo','Banda de cintura':'pretina','Solapa':'solapa'};
+  for(const tag of query.removed)if(Object.hasOwn(derived,tag))delete query.shapeFacts[derived[tag]];
   if($('factSleeve').value!==readSleeve(obj.manga))
    for(const key of ['manga','brazo','puño','boca'])delete query.shapeFacts[key]
  }
- if(query&&!changed&&panels.length)query.panels=panels.filter(t=>t.part!=='espalda'||$('factBack').value==='visible');
  if(query?.elements?.length||query?.design){
   // Un perfil de anchos no alcanza cuando la propia lectura contradice la vista.
   const text=lotPlain([obj.prenda,obj.rasgos,obj.dudas].join(' '));
