@@ -41,11 +41,33 @@ const {pathToFileURL}=require('node:url');
    revert(true);check(JSON.stringify(saveState())===afterCut,'rehacer traslado');
    const savedPanel=JSON.parse(afterCut);confirmProject();openPattern(source,savedPanel.layer,savedPanel);
    check(JSON.stringify(saveState())===afterCut,'reapertura del recorrido');
+   // Separar de nuevo un paño debe conservar ambos pares anteriores.
+   const again=photoDesign.colorPlan(currentShapes(),{target:walks[0].name,mode:'bottom',start:50,tilt:0,bend:3},mm);
+   pieceKit.transform(again);
+   const three=JSON.stringify(saveState());
+   check(scene.length===3&&walkBook.length===3&&walks[0].via!==undefined,'tres paños y vía');
+   const lengths=()=>walkBook.map(pair=>pair.edges.map(edge=>{
+    const part=scene.find(p=>p.name===edge.name);
+    return walkLength(part.nodes,edge.start,edge.end)*mm
+   }));
+   const sizes=lengths();
+   check(sizes.slice(0,2).flat().every(n=>Math.abs(n-200)<.001),'largo de los pares anteriores');
+   check(sizes[2][0]>200&&Math.abs(sizes[2][0]-sizes[2][1])<.001,'tercera unión curva');
+   revert(false);check(JSON.stringify(saveState())===afterCut,'deshacer segundo recorte');
+   revert(true);check(JSON.stringify(saveState())===three,'rehacer segundo recorte');
+   confirmProject();check(openPattern(source,savedPanel.layer,JSON.parse(three)),'abrir tres paños');
+   check(JSON.stringify(saveState())===three&&JSON.stringify(lengths())===JSON.stringify(sizes),'restaurar tres pares');
    confirmProject();openPattern(source);restoreWalks([{name:target,start:2,end:3},null]);
    const kept=JSON.stringify(saveState());
    let blocked=false;
    try{pieceKit.transform(panel())}catch(error){blocked=/atraviesa el recorte/.test(error.message)}
    check(blocked&&kept===JSON.stringify(saveState()),'bloquear un borde separado entre dos paños');
+   restoreWalks([null,null]);
+   resetWalkBook(Array.from({length:pairLimit},(_,i)=>({name:'Par '+i,edges:[path,bottom]})));
+   const full=JSON.stringify(saveState());
+   blocked=false;
+   try{pieceKit.transform(panel())}catch(error){blocked=/espacio para guardar/.test(error.message)}
+   check(blocked&&full===JSON.stringify(saveState()),'conservar el límite del libro de pares');
    const reject=fn=>{let blocked=false;try{fn()}catch{blocked=true}check(blocked,'se esperaba un bloqueo')};
    for(const spec of [{start:50,end:15},{start:0},{bend:NaN},{tilt:400},{mode:'both',start:60}])reject(()=>calc(spec));
    reject(()=>calc({mode:'top',start:50},{...rectangle,nodes:[[0,0],[100,0],[100,100],[70,100],[70,20],[30,20],[30,100],[0,100]].map(p=>({p}))}));

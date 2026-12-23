@@ -358,3 +358,7 @@ Pasó el selector sobre plantilla. Edge verificó las tres guías iniciales, la 
 Mis moldes compara cada contorno en un sistema de coordenadas propio, con escala física. Admite giros, cambio de sentido y vértices intermedios sobre una recta. Distingue la imagen especular de un paño asimétrico. Si hay más de ocho cuerdas empatadas se conserva la comparación por orientación. Las coincidencias de geometría se muestran al comparar y buscar variantes. No se usan para limpiar la biblioteca.
 
 Pasó el selector en plantilla con giro de un rectángulo, vértice adicional, orden inverso, unidades distintas, escala ausente, reflejo, cambio de tamaño y tiradores. En el índice de texto de 1500 fichas ficticias se midieron 5,10 ms y 0,76 ms en la repetición. Esos tiempos no corresponden al recorrido de contornos. Sigue ampliar la regresión de recortes sucesivos e integrar el bloque.
+
+### Recortes sucesivos y límite de pares
+
+La regresión en Edge separó por segunda vez un paño ya vinculado. Conservó dos pares de 200 mm, comprobó los largos de la nueva curva y verificó las tres relaciones después de deshacer, rehacer y volver a abrir. Al alcanzar los 40 pares, la propuesta se rechazó y no cambió el proyecto. Pasaron el selector y la prueba del HTML autónomo. Sigue cuantificar la búsqueda por forma con datos sintéticos y comprobar la integración.
