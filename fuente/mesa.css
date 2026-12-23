@@ -422,11 +422,22 @@ body:has(#preview.pending) #actions>button:disabled{display:none}
 #photoBox #markPhoto{font-weight:600;font-family:inherit;font-size:13px;border-left:1px solid var(--line)}
 #markPhoto[aria-expanded=true]{color:var(--accent);background:var(--wash)}
 #markTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;border-top:1px solid var(--line)}
-#markTools :is(button,select){min-height:30px;max-width:100%;padding:4px 7px;font-size:inherit}
+#markTools :is(button,select){min-height:34px;max-width:100%;padding:4px 8px;font-size:inherit}
+#markTools .markGroup{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#markMode{flex:1 1 165px;min-width:0;font-weight:600}
+#markTools .markLayers{gap:4px 14px;padding:4px 0;border-block:1px solid var(--line)}
+#markTools .markLayers label{min-height:28px;cursor:pointer}
+#markHelp{width:100%;font-size:12px;color:var(--steel)}
+#markHelp summary{cursor:pointer;color:var(--accent);font-weight:600;padding:5px 0}
+#markHelp small{display:block;font-size:inherit;line-height:1.4;margin:4px 0}
+#cutBendRow{width:100%;min-width:0;flex-wrap:wrap}
+#cutBend{flex:1 1 100px;min-width:0}
+#cutBendValue{font-variant-numeric:tabular-nums;min-width:4em;text-align:right}
+@media(pointer:coarse){#markTools :is(button,select,.markLayers label){min-height:44px}}
 #markTools label{display:flex;align-items:center;gap:4px;margin:0}
 #markHint,#markPiece{width:100%;line-height:1.4;color:var(--steel);font-size:12px;overflow-wrap:anywhere}
 #markNature{max-width:100%;flex-wrap:wrap}
-#traceTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#traceTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;min-width:0}
 #traceTools input{width:82px}
 #traceTools label{max-width:100%;flex-wrap:wrap}
 #assemblyReview{padding:10px 14px;background:var(--paper);border-radius:8px}

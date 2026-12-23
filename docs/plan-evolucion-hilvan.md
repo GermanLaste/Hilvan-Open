@@ -257,3 +257,9 @@ Pasó el selector de biblioteca, archivos, medidas, interfaz y foto en Edge. Se 
 Desde la comparación se pueden buscar piezas comunes en todo el resultado filtrado, incluso fuera de la página actual. Se procesan lotes breves, se permite cancelar y se liberan las referencias al cerrar. No se borra ni se modifica ningún guardado. Los originales sin unidad declarada no participan del emparejamiento físico.
 
 Pasó el selector de archivos, medidas, foto e interfaz. Edge comprobó coincidencia en otra unidad, exclusión de un DXF sin escala, elección como B, cancelación y vista de 390 px. Falta validar conjuntos reales grandes con variantes por talle. Sigue ordenar herramientas y revisar anchos de pantalla.
+
+### Interfaz de referencia
+
+Se agruparon las herramientas por tarea y se separaron las capas de los controles de edición. Las acciones de detección dependen del modo y la propuesta desplaza controles inactivos. Se mantuvo visible la advertencia de escala y se añadió ayuda desplegable. En punteros táctiles los controles tienen una altura mínima de 44 px.
+
+Pasó el selector de interfaz, tema y foto, con calco, línea, separación de paños, escala y control en 390 px con texto grande. Sigue probar con un dispositivo físico. Próximo incremento digital, vincular encuadres específicos a las hipótesis de pieza.

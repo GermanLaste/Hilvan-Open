@@ -635,6 +635,13 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(()=>applyTextSize(true));
   await click('markPhoto');
   assert(await page.evaluate(()=>$('markTools').scrollWidth<=$('markTools').clientWidth+1));
+  for(const mode of ['line','divide','trace','scale','checkScale']){
+   await page.selectOption('#markMode',mode);
+   assert(await page.evaluate(()=>['markTools','traceTools','cutBendRow','markNature'].every(id=>
+    $(id).hidden||$(id).scrollWidth<=$(id).clientWidth+1)),mode)
+  }
+  await page.click('#markHelp summary');assert(await page.isVisible('#markKeys'));
+  await page.click('#markHelp summary');
   await click('markPhoto');
   await page.evaluate(name=>{
    originals=[{...presetSource(catalogEntries.find(e=>e.name===name)),name:'Buzo privado M.dxf'}]

@@ -1160,28 +1160,41 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <button id="photoMore" aria-label="Acercar foto">+</button>
 <button id="markPhoto" aria-expanded="false" aria-controls="markTools">Marcar</button></div></div>
 <div id="markTools" hidden>
+<div class="markGroup" role="group" aria-label="Herramienta e historial">
 <select id="markMode" aria-label="Herramienta de referencia">
+<optgroup label="Referencia">
 <option value="region">Elegir prenda</option><option value="point">Punto de referencia</option>
 <option value="hidden">Zona oculta</option><option value="line">Línea a revisar</option>
+</optgroup>
+<optgroup label="Calco y escala">
 <option value="trace">Calcar prenda</option><option value="insert">Insertar punto en calco</option>
 <option value="divide">Separar paños del calco</option>
 <option value="scale">Referencia de escala</option><option value="checkScale">Comprobar otra distancia</option>
+</optgroup>
+<optgroup label="Construcción">
 <option value="fold">Doblez</option><option value="dart">Pinza</option><option value="seam">Costura interna</option>
+</optgroup>
+<optgroup label="Edición y cámara">
 <option value="move">Mover extremo</option><option value="erase">Quitar marca</option><option value="pan">Desplazar foto</option>
+</optgroup>
 </select>
+<button id="markUndo">Deshacer marca</button><button id="markRedo">Rehacer</button>
+</div>
 <label id="cutBendRow" hidden>Curva <input type="range" id="cutBend" min="-30" max="30" step="1" value="0"><output id="cutBendValue" for="cutBend">0 %</output></label>
 <label id="markNature" hidden>Indicio <select id="markLine">
 <option>Por revisar</option><option>Costura</option><option>Estampa</option><option>Sombra</option>
 <option>Arruga</option><option>Pliegue</option><option>Cambio de tela</option><option>Accesorio</option><option>Borde exterior</option>
 </select></label>
-<button id="markUndo">Deshacer marca</button><button id="markRedo">Rehacer</button>
-<label><input type="checkbox" id="markEdges"> Contraste</label>
 <button id="detectOutline">Detectar contorno</button>
 <button id="detectLines" hidden>Detectar líneas</button>
-<button id="acceptOutline" hidden>Usar como calco</button>
+<button id="acceptOutline" class="main" hidden>Usar como calco</button>
 <button id="rejectOutline" hidden>Descartar silueta</button>
+<small id="markHint" role="status"></small>
+<div class="markGroup markLayers" role="group" aria-label="Capas de la referencia">
+<label><input type="checkbox" id="markEdges"> Contraste</label>
 <label><input type="checkbox" id="markShow" checked> Ver marcas</label>
 <label><input type="checkbox" id="markOverlay"> Superponer pieza</label>
+</div>
 <small id="markPiece" hidden role="status"></small>
 <button id="markCrop" hidden>Usar zona y reiniciar lectura</button>
 <button id="markRestore" hidden>Volver a foto completa</button>
@@ -1192,11 +1205,14 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label id="traceCheckRow" hidden>Control real (mm) <input id="traceCheck" type="number" min="1" max="10000" step="any"></label>
 <label id="traceToleranceRow" hidden>Tolerancia (mm) <input id="traceTolerance" type="number" min="0" step="any"></label>
 <small id="traceResult" hidden role="status"></small>
-<button id="traceOpen">Abrir calco editable</button>
-<small>El contorno visible no equivale al molde de corte. Revisá perspectiva, distorsión, arrugas, elasticidad, holgura, zonas ocultas y márgenes. Usá una referencia del mismo plano.</small>
+<button id="traceOpen" class="main">Abrir calco editable</button>
+<small>El contorno visible no equivale al molde de corte. Verificá escala, perspectiva y márgenes.</small>
 </div>
-<small id="markHint" role="status"></small>
+<details id="markHelp">
+<summary>Teclado y límites del calco</summary>
 <small id="markKeys">Flechas para mover, Mayús para acelerar y Enter para marcar. En Calcar, Mayús + Enter inicia una curva. Escape cancela.</small>
+<small>Revisá distorsión, arrugas, elasticidad, holgura y zonas ocultas. Usá una referencia del mismo plano. Una línea detectada puede ser sombra o estampa.</small>
+</details>
 </div>
 <div class="refActions" id="refActions">
 

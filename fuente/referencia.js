@@ -234,7 +234,7 @@ const referenceMarks=(()=>{
   overlay(ctx,w,h,list);
   $('acceptOutline').hidden=$('rejectOutline').hidden=!proposal;
   const lines=proposal?.[0].kind==='line',divide=proposal?.[0].kind==='divide';
-  $('detectOutline').hidden=!!proposal||mode.value==='line';
+  $('detectOutline').hidden=!!proposal||!['region','trace','hidden'].includes(mode.value);
   $('detectLines').hidden=!!proposal||mode.value!=='line';
   if(proposal){
    $('acceptOutline').textContent=divide?'Separar paños':lines?'Agregar líneas':'Usar como calco';
@@ -293,7 +293,7 @@ const referenceMarks=(()=>{
   hints.insert='Tocá un borde para dividirlo sin cambiar su forma.';
   hints.divide='Arrastrá entre dos anclas no vecinas de la misma pieza cerrada.';
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
-  $('traceTools').hidden=!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
+  $('traceTools').hidden=!!proposal||!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
   showDistances();
   $('traceClose').disabled=!last||last.closed||last.nodes.length<3;
   $('traceSmooth').disabled=!last||last.nodes.length<3||last.nodes.some(n=>n.mark.join);
