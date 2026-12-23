@@ -374,3 +374,17 @@ Estas cifras describen un caso de cinco vértices. No miden la precisión sobre 
 Se actualizó el protocolo con los casos reproducibles y sus límites. La lista de pendientes distingue pares guardados y relaciones automáticas del catálogo. Pasaron la revisión del diff y la sintaxis de 95 archivos.
 
 La prueba rápida llevó 3,75 s con integración en paralelo frente a los 2,81 s iniciales. La carga simultánea impide atribuir la diferencia al programa. En una ejecución aparte de los casos referencia y escala, el máximo de memoria residente de Node fue de 98 820 KiB. Es una medición de la mesa simulada, sin incluir el proceso de Edge. El ensayo de Camisa de vestir y Buzo con capucha conservó las uniones de cuello tras los ajustes, historial, JSON y SVG. Sigue comprobar el HTML generado contra el ensayado.
+
+## Cuarta pasada · Resumen para el taller
+
+Al probar un recorte por color, buscá los dos lados de cada unión nueva en Mis pares. Los recorridos completos se trasladan con su sentido y vía. Si la línea parte un recorrido, se conserva la copia. Podés separar un paño otra vez, deshacer y volver a abrir. Si quitás una pieza, sus guías salen con ella cuando no hay otro contorno en el grupo. En Revisar molde podés detectar cuándo un retoque deja una guía afuera. En Mis moldes probá comparar una pieza con una copia girada. Revisá siempre el hilo y las marcas por separado. Se conservaron las herramientas anteriores.
+
+La compilación de Windows terminó en 353,36 s con cuatro variantes y conector simulado. Se comprobó la identidad del HTML de la raíz y el ensayado. En paralelo pasaron foto, interfaz de 320 a 1440 px, foco, costuras y avisos de 123 bases, pares, tramos, traslado, recortes dobles y marcas, diseño por foto, piezas y ficha técnica. En el control DXF en mm y cm, la mayor diferencia de perímetro fue de 0,05218 mm. Es una medición digital de esos ejemplos. No autoriza corte.
+
+No se añadieron componentes externos. Siguen vigentes las condiciones del inventario de licencias. Sin publicación, empaquetado ni envío de fotos. Los cambios locales anteriores del usuario siguen separados.
+
+### Continuidad · Estimación del 88 % del plan
+
+Rama codex/evolucion-hilvan, referencia inicial 99d77aff, cuarta pasada a partir de 4be46cb y último cambio funcional en 482988b. El porcentaje estima cobertura, no precisión ni tiempo restante. Para ahorrar tiempo, mantener el selector automático por cambio y los commits separados. Ejecutar una sola compilación de cierre por bloque funcional y probar el HTML temporal en Edge mientras se comprueban las demás variantes. Antes de cerrar, cotejar el HTML resultante con el ensayado.
+
+El siguiente trabajo digital es conservar las referencias explícitas de las relaciones automáticas de catálogo y los recorridos divididos entre paños. Siguen pendientes guías de varios tramos y variantes con otras discretizaciones. Para validar el uso de taller se necesitan las 100 fotos autorizadas y anotadas, modelista, dispositivos físicos, Audaces y muestras. La IA real requiere autorización aparte. No sustituir esas pruebas por las cifras de casos ficticios.
