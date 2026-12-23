@@ -104,6 +104,15 @@ const {pathToFileURL}=require('node:url');
   });
   const original=()=>page.evaluate(name=>presetSource(catalogEntries.find(e=>e.name===name)).text,name);
   const cards=page.locator('#matches button');
+  const reasons=await page.evaluate(()=>{
+   const q={family:'BUZOS',tags:['Capucha'],sleeve:'long',visual:true,ratio:.85};
+   const p={family:q.family,tags:[]};
+   return [photoReason(p,q),photoReason({...p,sleeve:'short'},q),Number.isFinite(lotScore(p,q,.85))]
+  });
+  assert.match(reasons[0],/Manga sin identificar/);
+  assert.match(reasons[0],/por determinar/);
+  assert.match(reasons[1],/alta · revisar construcción/);
+  assert(reasons[2]);
   for(const scenario of ['buzo','ambigua','sin escala']){
    await image(scenario==='ambigua'?scenario:'Buzo');
    const source=await original();
@@ -117,6 +126,8 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await cards.count(),3);
     assert.match(await page.innerText('#observedFacts'),/Espalda desconocida/);
     assert.match(await cards.first().innerText(),/Bolsillo canguro/);
+    assert.match(await cards.first().innerText(),/Coincidencias registradas/);
+    assert.match(await cards.first().innerText(),/Adaptación estimada/);
     if(scenario==='buzo'){
      assert.match(await cards.first().innerText(),new RegExp(name));
      await page.click('#correctFacts summary');

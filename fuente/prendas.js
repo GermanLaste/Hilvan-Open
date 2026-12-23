@@ -118,14 +118,22 @@ function photoShortlist(profiles,query,comparison,pick,pinned){
 function photoReason(profile,query){
  if(!query)return '';
  const facts=traitSummary(profile,query);
+ const {hits,near,missing,conflicts}=compareTraits(profile,query);
  const sleeve=({long:'larga',short:'corta',none:'sin mangas',both:'dos variantes'})[profile.sleeve];
- const arm=query.sleeve?(lotDetailsMatch(profile,query)?'Manga compatible':'Revisar manga')+' · '+(sleeve||'sin identificar'):'';
+ const arm=query.sleeve?(!sleeve?'Manga sin identificar':(lotDetailsMatch(profile,query)?'Manga compatible':'Revisar manga')+' · '+sleeve):'';
  const shape=profile.silhouette,ratio=lotRatio(query);
  const form=shape&&ratio?Math.abs(Math.log(shape.ratio/ratio))>=lotVisualLimit?
   'Revisá la proporción. El frente es relativamente más '+(shape.ratio>ratio?'ancho.':'angosto.'):
   'Proporción cercana a la referencia.':'';
- return [facts,arm,shape&&silhouetteCaption(shape,query),form,
-  compareTraits(profile,query).missing.length?'Revisá si hay que agregar esos detalles.':''].filter(Boolean).join('\n')
+ const different=conflicts.length||query.sleeve&&sleeve&&!lotDetailsMatch(profile,{sleeve:query.sleeve});
+ const unknown=profile.unidentified||missing.length||query.sleeve&&!sleeve||ratio&&!shape;
+ const effort=different?'alta · revisar construcción':unknown?'por determinar · faltan datos':
+  !hits.length&&!ratio||query.uncertain?'por determinar':near.length||form.startsWith('Revisá')?'media · verificar forma':'baja en los rasgos comparados';
+ const count=query.tags?.length;
+ const evidence=count?'Coincidencias registradas · '+hits.length+' de '+count:'';
+ return [evidence,facts,arm,shape&&silhouetteCaption(shape,query),form,
+  missing.length?'Revisá si hay que agregar esos detalles.':'',
+  'Adaptación estimada · '+effort].filter(Boolean).join('\n')
 }
 const sameMatchContext=(a,b)=>!!a&&a.every((value,i)=>value===b[i]);
 function showMatches(suggestion=null,local=null,alternatives=null,query=null,plan=catalogProposal,comparison=null,origin='Sugerida',variants=[]){

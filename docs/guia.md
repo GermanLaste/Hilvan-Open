@@ -605,6 +605,8 @@ La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marc
 
 ## De una foto a una copia editable
 
+Las tarjetas cuentan coincidencias directas entre rasgos de la lectura y datos de la base. Las aproximaciones por forma se muestran aparte. La dificultad estimada es alta ante una contradicción, queda por determinar si faltan datos, es media si hay que verificar inferencias o proporciones, y baja cuando concuerdan los rasgos comparables. No mide horas ni probabilidad de acierto. La lista prioriza tu elección y, si lo pedís, las alternativas compatibles del taller. El orden tiene en cuenta también la silueta y la tarea elegida.
+
 Para practicar con una ilustración sin enviar datos, abrí la [demo del buzo](../web/README.md#comprobación). También podés cargar una foto de ensayo y pegar la [lectura ficticia](../PROMPTS.md#foto-con-varias-prendas-en-la-mesa) en **Detectar por la foto**.
 
 1. Revisá **Prenda para comparar** y **Corregir lo visible**. Podés modificar la manga, la visibilidad de la espalda y los rasgos de construcción. Desmarcá lo que sea dudoso. **Restaurar lectura** recupera los rasgos del JSON original. Si hay dos prendas y no se distingue una, elegí sin IA o precisá cuál te interesa.

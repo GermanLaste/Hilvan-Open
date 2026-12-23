@@ -56,3 +56,9 @@ La clasificación depende de lo visible y de la lectura aportada. Falta medir pr
 En Marcar se puede elegir una prenda, obtener una copia recortada, volver a la foto completa y revisar contrastes, líneas, puntos y oclusiones. La capa comparte cámara con la imagen, sin cambiar las medidas de la base. No se quitó ninguna herramienta ni se añadieron dependencias. Se corrigió una carrera entre la primera notificación de tamaño y la carga del módulo.
 
 Pasaron test-comandos, el selector y Edge para foto, interfaz y temas. Se comprobó recorte de 300 × 420 sobre imagen ficticia de 600 × 600 después del zoom, deshacer, rehacer, recuperación exacta de la foto y ancho móvil. Queda pendiente distinguir semánticamente los indicios, probar gestos táctiles en un dispositivo y medir con fotos autorizadas. Sigue la explicación del comparador.
+
+### 3 · Comparador de bases
+
+Las tarjetas muestran coincidencias registradas y dificultad estimada. Desconocer la manga deja la adaptación por determinar. Una diferencia conocida pide revisar la construcción. Se evitó una distancia no numérica al faltar la proporción. Se conservan selección manual, tres alternativas y prioridad del taller. Sin recursos nuevos.
+
+Pasaron selección, detalles, silueta y Edge con casos de mangas desconocida y distinta, correcciones, biblioteca y reapertura. Falta evaluar aciertos primera y tres primeras sobre fotos anotadas, cobertura de espaldas y uniones fuera de las tareas verificables. Sigue Calcar prenda.

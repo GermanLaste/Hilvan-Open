@@ -252,7 +252,8 @@ function lotScore(e,q,ratio){
  const {missing,near,conflicts}=compareTraits(e,q);
  const shape=e.silhouette;
  const target=ratio||q.apparentRatio;
- const distance=target?Math.abs(Math.log(target/(shape?.ratio||e.ratio))):0;
+ const source=shape?.ratio||e.ratio;
+ const distance=target>0&&source>0?Math.abs(Math.log(target/source)):0;
  // Con varios rasgos, la proporción desempata construcciones parecidas.
  // Un paño lateral o una pieza al doblez no es el frente armado.
  const partial=!shape&&(e.tags?.includes('Panel lateral')||e.partial);
