@@ -653,4 +653,14 @@ En Edge de escritorio a 1366 × 825 se comparó la etapa 13 con la 15. Se contar
 | Herramientas al entrar al calco | 19 | 12 |
 | Barras de vista y herramientas al abrir Campera de entrenamiento | 15 | 7 |
 
-La ventana con el complemento agrega el botón de análisis al pegar. Las pruebas de escritorio, calco y teclado verifican la navegación, el historial, el texto ampliado y el acceso a las herramientas plegadas. Falta observar a personas que usan Hilván por primera vez para comprobar si eligen un molde, ven el boceto y guardan sin ayuda.
+En esa versión la ventana con el complemento agregaba el botón de análisis al pegar.
+
+### Etapas 16 a 18 · De la foto al molde en PC
+
+La primera acción es **Identificar con IA**. La consigna incluye los controles públicos disponibles. Las tarjetas abren la copia con los cambios que muestran. La comparación técnica y las herramientas de dibujo se despliegan a pedido. El calco permite cerrar y editar una pieza sin escala, pero la exportación requiere calibrarla. El visor de predicciones externas sigue siendo de consulta.
+
+La lista de piezas de la izquierda concentra los cambios específicos. El cuello ofrece una comparación antes de cambiar dos piezas juntas. Las franjas de las mangas son temporales y solo cambian el boceto. La revisión de bordes y la modificación de piezas con foto muestran el resultado antes de confirmar.
+
+En Edge, [escritorio](../fuente/test-escritorio-edge.cjs) simula el pegado y las respuestas del chat, comprueba la apertura de la copia con los ajustes mostrados y prueba deshacer y rehacer. [Calco](../fuente/test-calco-edge.cjs) verifica las curvas al reabrir y el bloqueo de exportación sin escala. [Boceto](../fuente/test-boceto-edge.cjs) comprueba la selección de manga, la comparación del cuello y la reapertura. La compilación completa verifica las cuatro variantes de mesa con el conector simulado.
+
+La ventana de Windows se probó además con el modelo SAM 2.1 Tiny instalado y dos fotos locales, una con la prenda puesta y otra en plano. Se comprobó la inferencia desde el evento de pegado y la posibilidad de revisar el contorno. Queda observar a una persona que use Hilván por primera vez, contrastar los bordes con referencias independientes y validar las medidas con un modelista.

@@ -43,7 +43,7 @@ Con una [campera puesta](docs/guia.md#comparar-bases-de-campera), delimitá el c
 
 ![Ejemplo de Hilván con un buzo ilustrado y el delantero separado en parte superior, franja amarilla y parte inferior. Se muestran las dos longitudes de unión.](docs/recorte-color.png)
 
-Las señales de la foto se analizan en tu equipo. Si usás **Interpretar foto**, la [lectura de ChatGPT](PROMPTS.md#paneles-para-revisar) también puede proponer uniones curvas o diagonales. La foto orienta la posición. Los largos salen del molde calibrado. Si la franja está estampada, cancelá la propuesta y conservá el color en **Ver prenda**. [Qué zonas se detectan y cuándo se puede dividir una pieza](docs/guia.md#aplicar-paneles-de-color-al-molde).
+Las señales de la foto se analizan en tu equipo. Si usás **Identificar con IA**, la [lectura de ChatGPT](PROMPTS.md#paneles-para-revisar) también puede proponer uniones curvas o diagonales. La foto orienta la posición. Los largos salen del molde calibrado. Si la franja está estampada, cancelá la propuesta y conservá el color en **Ver prenda**. [Qué zonas se detectan y cuándo se puede dividir una pieza](docs/guia.md#aplicar-paneles-de-color-al-molde).
 
 ## Probá tu primer ajuste
 

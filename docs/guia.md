@@ -6,12 +6,19 @@ Para practicar con capturas de la mesa, abrí [De la foto al molde](recorrido.ht
 
 ## Al abrir Hilván
 
-Si es tu primera vez, **Empezar con una foto** te permite usar una imagen de referencia. También podés pegarla con **Ctrl + V**. Elegí según lo que quieras hacer.
+Pegá la foto con **Ctrl + V** o usá **Empezar con una foto**. Para obtener un molde editable seguí estos pasos.
+
+1. Elegí **Identificar con IA**. Si se ven varias prendas, indicá cuál en **Dar una pista o elegir prenda**.
+2. Copiá la consigna a ChatGPT. Volvé a Hilván, tocá **Copiar foto** y pegala en el mismo mensaje antes de enviarlo. Si usás la extensión, podés preparar el mensaje desde Hilván.
+3. Pegá la respuesta en Hilván. Revisá las opciones y elegí **Abrir copia editable** en la tarjeta más parecida. **Cómo se eligió el molde** explica la propuesta.
+4. Elegí una pieza en la lista de la izquierda para editarla. **Boceto** muestra cómo quedaría armada la prenda. **Guardar proyecto** guarda el trabajo con la foto.
+
+También podés trabajar sin ChatGPT.
 
 - **Elegir un molde** abre el catálogo para buscar una prenda parecida. Seleccioná el tipo de prenda y tocá una tarjeta. Probá **Boceto** para ver cómo quedaría armada.
 - **Otras herramientas → Dibujar una pieza sobre la foto** te permite dibujar sobre la imagen. Una prenda puesta cambia de forma con la postura. Para ese caso, empezá con un molde del catálogo.
-- **Analizar campera con SAM 2** aparece en la ventana de Windows con el complemento. Revisá el borde y los detalles, tocá **Comparar bases** y elegí la más parecida.
-- **Más opciones** reúne la consulta a ChatGPT, las predicciones de SewFormer y la apertura de un archivo. Volvé a la pantalla anterior con **Volver a las opciones**.
+- **Otras herramientas → Analizar campera con SAM 2** aparece en la ventana de Windows con el complemento. Revisá el borde y los detalles, tocá **Comparar bases** y elegí la más parecida.
+- Si ya tenés una predicción de SewFormer, **Otras herramientas → Ver piezas de un archivo externo (JSON)** abre un visor para comparar.
 
 En la mesa, **Más herramientas** muestra los controles de vista y el imán. **Ver menos** los vuelve a plegar. **Guardar proyecto** conserva la edición para seguir otro día.
 
@@ -421,7 +428,7 @@ En **Prenda para comparar**, probá una categoría, abrí **Corregir lo visible*
 
 **Observado en la lectura** reúne datos explícitos de la respuesta. **Probable por descripción** indica que Hilván encontró una frase en el texto. **Corregido por vos** y **Retirado por vos** distinguen tus cambios. Una duda queda sin confirmar. Los detalles del grupo **Para revisar**, como pinzas y abertura, son apuntes temporales sin peso en la elección de la base. Revisá siempre la imagen. La aplicación no verifica por sí sola que la respuesta sea correcta.
 
-En **Interpretar foto**, usá **Detectar por la foto** o elegí la prenda antes de copiar la consigna. Al pegar la respuesta, buscá **Forma observada** y **Forma por confirmar** en el resumen. Solo aparecen si hay información en la [lectura de forma](../PROMPTS.md#forma-según-la-prenda).
+En **Identificar con IA**, usá **Detectar por la foto** o elegí la prenda antes de copiar la consigna. Al pegar la respuesta, buscá **Forma observada** y **Forma por confirmar** en el resumen. Solo aparecen si hay información en la [lectura de forma](../PROMPTS.md#forma-según-la-prenda).
 
 En un pantalón podés ver tiro alto y pierna amplia. En una campera, fijate por separado en la caída del hombro, la inclinación, el alto del cuello y las mangas. Si la manga es raglán, Hilván descarta la lectura de hombro. Si la prenda está puesta, usá la descripción como referencia. Para obtener sugerencias de ajuste, sacá otra foto de frente con la prenda extendida. Revisá qué controles ofrece la base antes de elegirla. La foto no determina el talle ni las medidas reales.
 
@@ -429,7 +436,7 @@ En un pantalón podés ver tiro alto y pierna amplia. En una campera, fijate por
 
 Con una foto frontal y una base abierta en **Edición**, entrá en **Revisar molde → Paneles de la foto**. El cálculo es local y no requiere un JSON de IA. Hilván compara el color, los bordes, los surcos y la textura de la tela. Busca continuidad a lo largo de la línea y descarta tramas repetidas. Las zonas de color que ocultaste en **Ver prenda** siguen ocultas.
 
-Si además usaste **Interpretar foto**, podés recibir [líneas propuestas por ChatGPT](../PROMPTS.md#paneles-para-revisar). La revisión indica si la línea proviene de la foto, del chat o de ambos. Sin una respuesta nueva funcionan las sugerencias locales. Si la prenda ya tiene una pretina, una banda o un lateral, revisá si esa pieza resuelve el diseño antes de volver a dividirlo.
+Si además usaste **Identificar con IA**, podés recibir [líneas propuestas por ChatGPT](../PROMPTS.md#paneles-para-revisar). La revisión indica si la línea proviene de la foto, del chat o de ambos. Sin una respuesta nueva funcionan las sugerencias locales. Si la prenda ya tiene una pretina, una banda o un lateral, revisá si esa pieza resuelve el diseño antes de volver a dividirlo.
 
 Una costura clara, una costura decorativa y un pliegue pueden parecerse. El porcentaje de una línea indica su posición aproximada en la pieza, sin convertir píxeles en centímetros. En un medio delantero, la curva se proyecta sobre la mitad correspondiente. Si el recorrido roza un vértice, la propuesta puede desplazarse hasta dos puntos porcentuales. El aviso aparece junto a la longitud. Comprobá los dos extremos antes de aplicar.
 
@@ -594,14 +601,15 @@ En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos re
 1. En **Marcar → Calcar prenda**, tocá las esquinas de la primera pieza. Para una curva, arrastrá al poner el punto. La dirección y el largo del tirador controlan la tangente. Usá **Mover extremo** para corregirlo o **Quitar marca** para borrar el punto.
 2. Tocá **Cerrar pieza** y, si corresponde, **Suavizar**. Podés iniciar otra pieza, por ejemplo un bolsillo, o reflejar una copia respecto del centro vertical de la imagen. Los dobleces, pinzas y costuras internas son anotaciones de la foto. Los botones de deshacer y rehacer actúan sobre los trazos.
 3. Con **Insertar punto en calco**, tocá un borde lejos de sus extremos. La curva conserva la forma. Después podés mover cada tirador por separado. **Suavizar** vuelve a calcular las tangentes de la última pieza. Si necesitás separar paños, hacelo antes de abrir el calco y antes de trazar las guías interiores.
-4. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.
+4. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, podés editar los contornos y dejar la escala pendiente.
 5. Si conocés otra distancia, usá **Comprobar otra distancia** y escribí su valor y tu tolerancia en mm. Si la diferencia supera el límite, revisá la perspectiva y la posición de ambas marcas. El control no cambia la escala. Al mover o reemplazar una referencia, volvé a ingresar su medida.
 6. Para conservar dobleces, pinzas o costuras internas trazadas a mano, activá **Conservar guías interiores en JSON y DXF**. Cada línea debe estar dentro de una única pieza sin tocar bordes. Se guarda como trazo abierto en su propia capa y acompaña el traslado de la pieza. Al cambiar la forma, revisá su posición. Las líneas detectadas por contraste y los demás indicios quedan fuera del archivo.
 7. Si quitás el último contorno de un grupo, sus trazos abiertos también salen de la copia y del DXF exportado. **Deshacer** recupera el conjunto. Los demás grupos conservan sus trazos.
 8. Después de mover puntos, abrí **Revisar molde**. Con escala y una pieza por grupo, se comprueba cada guía de doblez, pinza o costura interna. Si la guía tiene varios tramos, el informe identifica el primero que sale del contorno, queda sin longitud o puede tocar una curva. Las guías conservan su posición al deformar la pieza. El control no certifica su ubicación de confección.
 
-Al calcar sin una base abierta, la mesa muestra el contorno sin la foto. Compará el dibujo con la referencia mientras movés los puntos. La línea punteada es una propuesta. El calco se convierte en una pieza cuando aceptás los puntos y abrís la copia con una referencia de escala. Cerrá **Marcar** para recuperar el selector de bases sin perder los puntos aceptados.
-7. **Cerrar y editar** completa el último contorno y abre la edición con sus curvas. Si ya lo cerraste, usá **Editar sin escala** o **Abrir calco editable** según tengas una medida real. Podés editar y guardar sin escala, pero para exportar necesitás calibrar. Guardá el JSON y verificá las medidas.
+Al calcar sin una base abierta, la mesa muestra el contorno sin la foto. Compará el dibujo con la referencia mientras movés los puntos. La línea punteada es una propuesta. Si elegís **Identificar con IA**, podés volver al dibujo sin perder los puntos mientras mantengas la misma foto.
+
+**Cerrar y editar** completa el último contorno y abre la edición con sus curvas. Si ya lo cerraste, usá **Editar sin escala** o **Abrir calco editable** según tengas una medida real. Podés editar y guardar sin escala, pero para exportar necesitás calibrar. Guardá el JSON y verificá las medidas.
 
 #### Separar paños
 
@@ -635,13 +643,13 @@ Pegá una foto al inicio y elegí **Elegir un molde**. Con una sola prenda de fr
 
 Si la categoría es dudosa, elegí **Short**, **Bermuda**, **Calza** u otra prenda en el selector central. Para filtrar más opciones usá **Comparar con mi lote**. Si ya estabas editando, cambiar la foto conserva la copia y sus ajustes.
 
-Al pegar, arrastrar o abrir la primera imagen, tocá **Identificar con IA** y usá **Copiar consigna**. No se envía nada al cargar la foto. Si estás editando, abrí **Identificar con IA**. Si hay varias prendas parecidas, usá **Dar una pista** para indicar color y ubicación, por ejemplo «la azul del centro». La aclaración forma parte del texto copiado. No escribas datos personales. Usá **Copiar foto**, pegala en ChatGPT, volvé a Hilván y usá **Copiar consigna**. Pegá el texto en el mismo mensaje antes de enviarlo. Compartí únicamente imágenes autorizadas. Para preservar la privacidad podés recortar solo la prenda antes de pegarla.
+Al pegar, arrastrar o abrir la primera imagen, tocá **Identificar con IA** para preparar el mensaje. No se envía nada al cargar la foto. Si estás editando, abrí **Identificar con IA**. Si hay varias prendas parecidas, usá **Dar una pista** para indicar color y ubicación, por ejemplo «la azul del centro». La aclaración forma parte del texto copiado. No escribas datos personales. Usá **Copiar consigna**, pegala en ChatGPT, volvé a Hilván y usá **Copiar foto**. Pegá la foto en el mismo mensaje antes de enviarlo. Compartí únicamente imágenes autorizadas. Para preservar la privacidad podés recortar solo la prenda antes de pegarla.
 
 Si falta el largo de manga de una remera, revisá **Prenda para comparar**. La mesa puede sugerir manga larga por la silueta. Si no alcanza la información, ofrece las dos variantes sin ajustes. Con capucha y cierre, verificá si hay puños y banda de cintura o señales de abrigo como el acolchado. La mesa puede mostrar también una alternativa de la otra categoría. Esa tarjeta abre una copia sin ajustes. Al elegir el tipo a mano, la búsqueda se limita a tu elección.
 
 Si no sabés el nombre de la prenda, elegí **Detectar por la foto**. Al pegar la respuesta, revisá **Prenda para comparar**. El chat puede indicar qué parte de la imagen ocupa la prenda. Ese recuadro ayuda a ordenar opciones, incluso si la pose impide ajustar. Al cambiar de torso a pantalón se descartan las proporciones de la zona anterior.
 
-Usá **Vincular carpeta de moldes** antes o después de pegar la respuesta. En **Comparación local** revisá las cantidades de la prenda elegida. **Catálogo** incluye las bases de la app, **Carpeta ADS** corresponde al grupo activo y **Guardados** cuenta originales adicionales con un perfil legible. Si aparece **Sin carpeta vinculada en esta pestaña**, volvé a vincularla. En **Elegir de Mis moldes** podés abrir a mano un original sin aplicar la propuesta. La categoría específica de remera corta conserva su lectura para adaptar DXF.
+Usá **Vincular carpeta de moldes** antes o después de pegar la respuesta. En **Cómo se eligió el molde** buscá **Comparación local** y revisá las cantidades de la prenda elegida. **Catálogo** incluye las bases de la app, **Carpeta ADS** corresponde al grupo activo y **Guardados** cuenta originales adicionales con un perfil legible. Si aparece **Sin carpeta vinculada en esta pestaña**, volvé a vincularla. En **Elegir de Mis moldes** podés abrir a mano un original sin aplicar la propuesta. La categoría específica de remera corta conserva su lectura para adaptar DXF.
 
 Si elegís una base en **Catálogo incluido**, Hilván vuelve a calcular los ajustes para esa base. Compara la proporción, el perfil del frente, el ruedo y la manga extendida cuando se distinguen. Revisá la propuesta y tocá **Aplicar ajustes de forma**. El modelista define los avíos, la elasticidad, los márgenes, las uniones y el calce.
 
