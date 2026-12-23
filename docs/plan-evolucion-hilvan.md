@@ -112,3 +112,26 @@ El protocolo de 100 anotaciones mide ahora la primera sugerencia además de las 
 ### Regresión de consigna y banco visual
 
 Una aserción de la mesa completa detectó que al abreviar la consigna se había perdido la frase que diferencia el cuello bajo. Se repuso el criterio explícito manteniendo el límite de caracteres. Pasaron pruebas de foto, ficha IA, selector, extensión simulada, detalles, diseño y recorte de color. La prueba foto a molde suma ocho prendas sintéticas con lecturas preparadas, perturbaciones visuales y controles de proporción según vista. Los ocho casos pasaron en la plantilla de Edge. No miden la precisión de un detector.
+
+## Estado al terminar la primera pasada · 23/12/2026
+
+**Estimación de avance integral del 55 %.** Es una valoración de cobertura funcional y verificación, no una métrica de precisión ni de horas. La auditoría está terminada. Las etapas 1 a 10 tienen un primer incremento funcional en orden, con los límites registrados arriba. La validación de taller y el desarrollo de las funciones restantes siguen abiertos.
+
+### Qué puede probar el modelista
+
+Abrí Hilvan.html local, cargá una foto de prueba y usá Marcar para aislar una prenda. Con una lectura preparada podés alternar categorías, comprobar lo que cambiaste y comparar alternativas. Para ensayar el calco elegí una vista plana con referencia conocida. Cerrá una pieza, indicá la escala y abrí una copia. Guardá el JSON para verificar las curvas. En una base del catálogo revisá las hipótesis de construcción y los recorridos relacionados antes de confirmar. El principal de Mis moldes sigue protegido. No se eliminó ninguna herramienta del taller.
+
+### Resultado de integración
+
+- Windows, Node 20.19.6, Edge 159.0.4402.72. La compilación completa terminó en 325,15 s con ilustraciones sintéticas. Pasaron el conector sin red, la extensión simulada y las variantes autónoma, entrega, bases propias y DXF con foto. El HTML local coincide con el probado. No se generó una entrega ni se publicó nada.
+- Sobre el autónomo pasaron interfaz, foto a molde y banco visual, costuras en 123 bases, foco y marcas dobles. En marcas hubo 120 traslados y 48 bloqueos previstos. El selector nativo de Windows no se reensayó en esta pasada.
+- Pruebas rápidas finales en 2,79 s frente a 2,81 s iniciales. Una ejecución aislada de cada versión no permite concluir una mejora de velocidad. Sin medición de memoria o ahorro real de tiempo de taller.
+- Los permisos revisados y pendientes están en el inventario. No se agregaron pesos, fotos, datasets, dependencias de ejecución ni geometrías externas. Siguen sin verificar licencias internas del archivo de Zenodo y procedencia individual de gráficos. No realizar pruebas comerciales con material de derechos dudosos.
+
+### Para retomar
+
+Partir de la rama local codex/evolucion-hilvan. Consultar el historial desde codex/hilvan-inicial, el plan maestro local y este registro. Hay cambios anteriores del usuario en .gitignore y tres documentos sin seguimiento. Mantenerlos separados. La compilación requiere PowerShell 7 y en este equipo se ejecutó el script no firmado con excepción de proceso, sin modificar la configuración persistente.
+
+1. Ampliar la revisión de evidencias para detalles que se contradicen o cambian con la zona, en especial manga montada y raglán, y completar el tratamiento de prendas sin familia de base. Verificar que retirar un indicio suprima también toda propuesta que dependa de él.
+2. Asociar marcas y contornos de la foto con una pieza seleccionada, agregar inserción en el propio calco y verificar escalas con una segunda referencia. Conservar las líneas auxiliares separadas de los bordes de confección.
+3. Contrastar la clasificación y las tres primeras opciones con las 100 referencias autorizadas. En paralelo medir índices de bibliotecas grandes y evaluar relaciones de bordes después de recortes generales. No hay evidencia de validación con IA real, modelista, Audaces o confección. Ninguna prueba autoriza corte.
