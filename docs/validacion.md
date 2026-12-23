@@ -65,7 +65,7 @@ node fuente/validar-fotos.cjs --plantillas "D:\Ensayo privado"
 
 ### Campera extendida · Ensayo del 23 de diciembre de 2026
 
-Se abrió en Edge el frente público de la [Adicolor Classics SST IM4545](https://www.adidas.com.au/adicolor-classics-sst-track-jacket/IM4545.html), con la red bloqueada durante el análisis. El repositorio excluye la foto, los archivos del ensayo y los proyectos con la imagen. La [guía de uso](guia.md#analizar-una-campera-sin-conexión) explica cómo repetirlo.
+Se abrió en Edge el frente público de la [Adicolor Classics SST IM4545](https://www.adidas.com.au/adicolor-classics-sst-track-jacket/IM4545.html), con la red bloqueada durante el análisis. El repositorio excluye la foto, los archivos del ensayo y los proyectos con la imagen. La [guía de uso](guia.md#comparar-bases-de-campera) explica el flujo actual con SAM 2.
 
 Se buscaron seis detalles. El detector señaló cierre, cuello bajo, raglán, puño y banda de cintura. El bolsillo quedó para revisión. Tras marcar la abertura a mano, la tarjeta pasó de cinco coincidencias a seis. Reconoció además manga larga y tres franjas por manga. Se eligió la base genérica raglán de cuello bajo. La relación aparente de ancho y largo fue 0,47 frente a 0,82 en la base. Las mangas no permitieron obtener los tres anchos. La copia quedó sin ajuste automático. Se reabrió con la misma escala y dibujo vectorial, y la lectura del DXF devolvió ocho piezas cerradas.
 

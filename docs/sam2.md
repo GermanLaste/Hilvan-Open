@@ -2,9 +2,17 @@
 
 La mesa sigue funcionando sin Python ni red. Esta opción sirve para obtener una propuesta del **borde exterior visible**. En una campera puesta, marcá torso y mangas como prenda, y manos, cara y pantalón como fondo. Revisá cuellos, axilas y puños. La silueta puede incluir partes de la persona u omitir tela. No indica costuras, holgura, centímetros ni piezas ocultas.
 
-## Ensayo local
+## Pegar y analizar en Windows
 
-1. En **Delimitar campera a mano o con SAM 2**, abrí **Separar con SAM 2**. Marcá dos esquinas opuestas o aprovechá el recuadro de **Marcar → Elegir prenda**. Sin recuadro se usa la foto completa. Elegí **Prenda** y **Fondo** para agregar marcas lejos del borde. Descargá primero el PNG y después el pedido JSON. Guardalos en una carpeta privada fuera del repositorio. El PNG contiene la foto. El JSON contiene coordenadas y la huella del PNG.
+1. Con el complemento instalado, abrí **Abrir Hilvan con SAM 2.cmd** en la carpeta del proyecto. Pegá la foto con **Ctrl+V**. El modelo se carga recién al tocar **Analizar campera con SAM 2**. El primer análisis puede tardar unos segundos más.
+2. Si ya estás calcando, el mismo botón permite analizar la foto con el dibujo abierto. Para volver a los puntos durante la revisión, tocá **Calcar foto**. Las marcas son temporales y se pierden al cambiar la foto o cerrar la ventana.
+3. En una campera puesta, revisá el cuello, las manos y el borde de la cintura. Si hace falta, usá **Corregir con SAM 2**, marcá prenda y fondo y revisá el nuevo borde antes de aceptarlo. Elegí **Confirmar contorno**, indicá la manga y los detalles visibles y tocá **Comparar bases**. Elegí una base para abrir la copia editable. En una toma plana con zonas reconocibles podés revisar directamente los detalles.
+
+La ventana usa WebView2 con un perfil propio. Las preferencias y la biblioteca del navegador pueden diferir. La foto pasa al proceso de Python en memoria, sin archivos intermedios ni servidor. El modelo se reutiliza hasta cerrar la ventana. Si falla la separación podés delimitar la prenda a mano. El HTML común conserva el calco y la delimitación manual. Solo la ventana con el complemento muestra el botón de análisis.
+
+## Intercambio manual en el HTML común
+
+1. En **Delimitar campera a mano**, abrí **Separar con SAM 2**. Marcá dos esquinas opuestas o aprovechá el recuadro de **Marcar → Elegir prenda**. Sin recuadro se usa la foto completa. Elegí **Prenda** y **Fondo** para agregar marcas lejos del borde. Descargá primero el PNG y después el pedido JSON. Guardalos en una carpeta privada fuera del repositorio. El PNG contiene la foto. El JSON contiene coordenadas y la huella del PNG.
 2. Usá el [adaptador](../herramientas/sam2/segmentar.py) en el entorno opcional indicado abajo. Desde la raíz de Hilván, reemplazá `ID` por los mismos 32 caracteres de ambas descargas y ajustá las rutas. El último archivo debe ser nuevo.
 
    ```sh
@@ -23,6 +31,10 @@ Preparalo fuera de Hilván. Meta recomienda Ubuntu en WSL para Windows. Seguí l
 - Los [mínimos declarados](https://github.com/facebookresearch/sam2/blob/main/setup.py) son Python 3.10, [torch](https://github.com/pytorch/pytorch/blob/main/LICENSE) 2.5.1 y [torchvision](https://github.com/pytorch/vision/blob/main/LICENSE) 0.20.1 (familia BSD), [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt) 1.24.4 (BSD), [tqdm](https://github.com/tqdm/tqdm/blob/master/LICENCE) 4.66.1 (MIT y excepciones MPL 2.0), [hydra-core](https://github.com/facebookresearch/hydra/blob/main/LICENSE) 1.3.2 e [iopath](https://github.com/facebookresearch/iopath/blob/main/LICENSE) 0.1.10 (MIT), y [Pillow](https://github.com/python-pillow/Pillow/blob/main/LICENSE) 9.4.0 (MIT-CMU). La extensión opcional de CUDA usa [cc_torch](https://github.com/facebookresearch/sam2/blob/main/LICENSE_cctorch) con BSD de tres cláusulas. Podés omitir su compilación con `SAM2_BUILD_CUDA=0`. Revisá por separado las bibliotecas incluidas en los binarios concretos y las condiciones de CUDA antes de redistribuir un entorno.
 - Los conjuntos de entrenamiento tienen condiciones propias. Meta identifica [SA-V](https://github.com/facebookresearch/sam2/blob/main/sav_dataset/README.md) con CC BY 4.0 y [SA-1B](https://github.com/facebookresearch/segment-anything#dataset) con licencia de investigación. Este flujo de inferencia prescinde de los conjuntos de entrenamiento, del servidor de demostración y de sus recursos. Hilván distribuye únicamente su adaptador y sus pruebas.
 
+### Instalar la ventana opcional
+
+En Windows x64 con WebView2 Runtime y el compilador de .NET Framework, prepará el entorno de Python que se detalla más abajo. Colocá los pesos oficiales en `%LOCALAPPDATA%\Hilvan\SAM2\sam2.1_hiera_tiny.pt`. Desde PowerShell, en la raíz de Hilván, ejecutá `.\herramientas\sam2\instalar-mesa.ps1`. El instalador descarga el [SDK de WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50), comprueba su huella, compila la ventana y copia el adaptador en la carpeta local del usuario. Repetilo con la ventana cerrada cuando cambien la ventana o los scripts de Python. El iniciador abre la mesa común si falta el complemento.
+
 ## Intercambio y límites
 
 `HilvanSAM2Entrada1` lleva `id` hexadecimal, ancho y alto en píxeles (`width`, `height`), `sha256` del PNG, `box` con las dos esquinas opuestas ordenadas de izquierda a derecha y de arriba abajo, y `points` como ternas de x, y, etiqueta (1 prenda, 0 fondo). Las coordenadas son fracciones de la imagen completa con origen arriba a la izquierda. Se aceptan hasta 128 marcas, JSON de 64 KiB, PNG fijo de 80 MB, 16 millones de píxeles y 16.384 px por lado.
@@ -30,6 +42,8 @@ Preparalo fuera de Hilván. Meta recomienda Ubuntu en WSL para Windows. Seguí l
 El [predictor de imagen](https://github.com/facebookresearch/sam2/blob/main/notebooks/image_predictor_example.ipynb) recibe la caja y las marcas en píxeles. `HilvanSAM2Mascara1` conserva identificador y dimensiones y agrega `outline`, el polígono exterior simplificado de 3 a 512 pares normalizados, sin repetir el primero. No guarda la foto ni la máscara binaria. Se descartan huecos e islas pequeños. Si en conjunto superan el 2 % del área exterior, si la simplificación cambia el área más del 5 %, si aparecen cruces o si se contradice una marca, el adaptador rechaza el resultado. Son límites de representación, sin valor de precisión textil.
 
 ## Qué se probó
+
+En la ventana de Windows se simuló el evento de pegado de las dos fotos de control y se ejecutó SAM 2.1 real. Se obtuvieron 179 vértices en la toma puesta y 166 en la extendida. El primer análisis con carga tardó unos 10,5 s y el segundo 0,7 s en el equipo del ensayo. Queda comprobar el atajo físico con distintas aplicaciones de origen. Para probar el canal con datos ficticios, ejecutá `node fuente/test-sam2-edge.cjs Hilvan.html` y `python -B -m unittest discover -s herramientas/sam2 -p "test_*.py"`.
 
 Desde la raíz, con Python, NumPy y Pillow, ejecutá `python -B herramientas/sam2/test_segmentar.py -v`. La prueba usa un PNG ficticio y un predictor simulado para comprobar la lectura, el búfer RGB escribible, el cálculo de coordenadas, los rechazos y el contorno de una máscara sintética.
 

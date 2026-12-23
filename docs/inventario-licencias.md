@@ -33,6 +33,7 @@ La descarga local HilvanZonas1 usa la selección traducida de la ontología indi
 ### Otros antecedentes para la campera
 
 - [SewFormer](https://github.com/sail-sg/sewformer) estudia la reconstrucción de moldes desde una sola imagen. Hilván incluye un [lector propio de predicciones](sewformer.md). No distribuye código del modelo, pesos, datos ni ejemplos. Siguen pendientes las condiciones de uso de esos recursos.
+- La ventana opcional de Windows usa [Microsoft.Web.WebView2 1.0.4402.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) bajo los términos de Microsoft. El [instalador](../herramientas/sam2/instalar-mesa.ps1) obtiene el SDK por separado. El repositorio excluye el paquete, el runtime y los binarios compilados.
 - [SAM 2](https://github.com/facebookresearch/sam2) admite máscaras guiadas. El [adaptador opcional de Hilván](sam2.md) documenta SAM 2.1 Hiera Tiny, pesos y código Apache 2.0, condiciones de datos y dependencias. Se distribuye solo el adaptador propio. Queda medir el borde del torso, la separación de mangas y las zonas sin resolver.
 
 ### Fashionpedia

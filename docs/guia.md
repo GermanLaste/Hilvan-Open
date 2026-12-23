@@ -677,16 +677,18 @@ Usá solo geometría autorizada y evitá datos personales en el pedido. La ficha
 
 La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marcas intermedias y el sentido de lectura. Volvé a **Uniones** después de retocar la pieza para ver la diferencia actualizada. Si el navegador inicia una descarga, comprobá el JSON en Descargas antes de pulsar **Ya lo verifiqué**. El aviso de cambios pendientes sigue activo hasta que confirmes.
 
-## Analizar una campera sin conexión
+## Comparar bases de campera
 
-Si la campera está puesta, **Analizar campera sin conexión** ofrece marcar el borde. También podés elegir **Delimitar campera a mano** si la detección falla. Tocá los puntos en orden alrededor de la prenda, sin repetir el primero. Usá **Quitar último punto** para corregir o **Cancelar** para descartar. Tras **Confirmar contorno**, indicá la manga y marcá únicamente los detalles visibles. **Comparar bases** conserva las proporciones originales. El color de las mangas, las franjas y los escudos no demuestran cómo se unen las piezas.
+Si la campera está puesta, usá la foto para elegir una base. El calco reproduce la pose y los pliegues. Reservá **Abrir calco editable** para contornos cerrados con una distancia conocida en el mismo plano.
 
-Si tenés el entorno opcional para [SAM 2](sam2.md), elegí **Delimitar campera a mano o con SAM 2** y desplegá **Separar con SAM 2**. La máscara importada se revisa antes de confirmar el contorno.
+Con el [complemento opcional](sam2.md), abrí **Abrir Hilvan con SAM 2.cmd**, pegá la foto con **Ctrl+V** y tocá **Analizar campera con SAM 2**. También podés hacerlo desde el calco y volver con **Calcar foto** sin perder los puntos. En el HTML común, elegí **Delimitar campera a mano** y tocá los puntos en orden alrededor de la prenda, sin repetir el primero.
+
+Revisá el borde visible. Tras **Confirmar contorno**, indicá la manga y marcá únicamente los detalles visibles. Tocá **Comparar bases** y elegí una tarjeta para abrir el molde con sus proporciones originales. Las franjas y los escudos no demuestran cómo se unen las piezas.
 
 Para una toma plana seguí estos pasos.
 
 1. Elegí **Empezar con una foto**. Usá el frente completo de una campera con cierre y manga larga, extendida sobre fondo uniforme. Dejá espacio entre las mangas y el torso. Trabajá con una sola prenda y sin una respuesta ya pegada.
-2. Pulsá **Analizar campera sin conexión**. El color señala zonas aproximadas dentro de la silueta. Las líneas amarillas muestran posibles recorridos del cierre y del raglán. Usá **Inspeccionar zona** para aislar una parte.
+2. En la ventana opcional, pulsá **Analizar campera con SAM 2**. Si la silueta coincide con las zonas reconocidas, el color señala zonas aproximadas y las líneas amarillas muestran posibles recorridos del cierre y del raglán. Usá **Inspeccionar zona** para aislar una parte.
 3. Corregí las casillas según la foto. Si distinguís una abertura, elegí **Marcar boca del bolsillo** y tocá sus dos extremos en el torso. Con el teclado usá las flechas y Enter. Escape cancela. La marca queda en el informe como referencia, sin mover la bolsa del molde ni estimar su profundidad. **Guardar análisis sin foto** descarga el contorno, las zonas y la lectura revisada. Para guardar un proyecto editable usá **Guardar proyecto** desde la mesa.
 4. Pulsá **Comparar bases**. Revisá las diferencias de construcción y de proporción. Si faltan anchos fiables, elegí una tarjeta para abrir la base tal como está. Si hay una propuesta comprobable, revisala antes de aplicarla. En **Ver prenda** podés cambiar las franjas del boceto.
 5. En la [base raglán de cuello bajo](costuras.md#campera-raglán-de-cuello-bajo) ajustá puños, cuello, banda y bolsa, y verificá los recorridos. La foto no da centímetros. Antes del corte hacen falta medidas, revisión del modelista y una muestra.

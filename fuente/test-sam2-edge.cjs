@@ -27,6 +27,8 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
    });
    await loc('file').setInputFiles({name:'privada.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
    await loc('manualJacket').waitFor();await page.evaluate(()=>$('picture').decode());
+   assert(await loc('scanJacket').isHidden());
+   await page.evaluate(()=>$('scanJacket').click());assert(await loc('localJacketResult').isHidden());
    await click('manualJacket');await page.locator('#samPanel summary').click();
    await point(.1,.1);await click('samExport');assert(await loc('samRequest').isDisabled());
    await point(.9,.9);await point(.4,.4);
@@ -50,6 +52,68 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
    assert.equal(report.lecturaRevisada.proporcion,null);assert(!/privada|data:image|sha256/.test(JSON.stringify(report)));
    assert(await loc('samRequest').isDisabled());assert(await loc('samImport').isDisabled())
   }
-  assert.deepEqual(errors,[]);console.log('OK SAM 2 · PNG, pedido, marcas y máscara simulada en Edge sin conexión')
+  // Simular solo el canal nativo. Pegar no debe iniciar la inferencia ni descargar nada.
+  page.on('download',()=>errors.push('Archivo intermedio inesperado'));
+  await page.addInitScript(()=>{
+   const bus=new EventTarget();
+   window.sent=[];
+   Object.defineProperty(window.chrome,'webview',{value:{
+    addEventListener:bus.addEventListener.bind(bus),removeEventListener:bus.removeEventListener.bind(bus),
+    postMessage:data=>sent.push(data)
+   }});
+   window.reply=(i,extra={})=>{
+    const {id,width,height}=sent[i].request;
+    bus.dispatchEvent(new MessageEvent('message',{data:{version:'HilvanSAM2Mascara1',id,width,height,
+     outline:[[.2,.2],[.8,.2],[.8,.7],[.2,.7]],...extra}}))
+   }
+  });
+  const url=pathToFileURL(path.resolve(process.argv[2]||'fuente/plantilla.html')).href;
+  await page.goto('about:blank');
+  await page.goto(url+'#hilvan-sam2');
+  const paste=async width=>{
+   await page.evaluate(async w=>{
+    const c=document.createElement('canvas');c.width=w;c.height=300;
+    c.getContext('2d').fillRect(70,40,160,215);
+    const data=new DataTransfer(),blob=await new Promise(resolve=>c.toBlob(resolve));
+    data.items.add(new File([blob],'ensayo.png',{type:'image/png'}));
+    document.body.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true}))
+   },width);
+   await page.waitForFunction(w=>$('picture').naturalWidth===w&&!$('pasteNotice').hidden,width);
+   await page.evaluate(()=>{photoScan={worn:true,rect:[.3,.3,.4,.4]}})
+  };
+  const send=async n=>{await click('scanJacket');await page.waitForFunction(count=>sent.length===count,n)};
+  await paste(320);assert.equal(await page.evaluate(()=>sent.length),0);
+  await click('startTrace');
+  const layer=loc('photoLayer'),{width:w,height:h}=await layer.boundingBox();
+  for(const [x,y] of [[.2,.2],[.5,.2],[.5,.5],[.2,.2],[.6,.6],[.8,.6],[.8,.8]]){
+   await layer.click({position:{x:x*w,y:y*h}})
+  }
+  await click('traceOpen');assert.match(await loc('markHint').innerText(),/pieza 2.*Cerrar pieza/);
+  const summary=await loc('draftSummary').textContent();
+  assert.match(summary,/2 contornos · 6 puntos/);
+  await click('draftJacket');await page.waitForFunction(()=>sent.length===1);
+  assert.equal(await loc('scanJacket').getAttribute('aria-busy'),'true');
+  await click('scanJacket');await page.evaluate(()=>reply(0));
+  assert(await loc('localJacketResult').isHidden());
+  await click('startTrace');assert.equal(await loc('draftSummary').textContent(),summary);
+  assert(await loc('traceClose').isEnabled());assert(await loc('markUndo').isEnabled());
+  await click('draftJacket');await page.waitForFunction(()=>sent.length===2);
+  await paste(330);await page.evaluate(()=>reply(1));
+  assert(await loc('localJacketResult').isHidden());
+  await send(3);
+  assert(await page.evaluate(()=>sent[2].request.points.length===3&&sent[2].png.startsWith('iVBOR')));
+  await page.evaluate(()=>reply(2,{width:331}));
+  await loc('cancelJacket').waitFor();assert(await loc('confirmJacket').isDisabled());
+  assert.match(await loc('jacketStatus').innerText(),/no pudo/);
+  await click('cancelJacket');await send(4);
+  await page.evaluate(()=>{reply(1);reply(3)});
+  await loc('confirmJacket').waitFor();assert(await loc('confirmJacket').isEnabled());
+  await page.locator('#samPanel summary').click();
+  assert(await loc('samExport').isHidden());await click('samRefine');
+  await page.waitForFunction(()=>sent.length===5);await page.evaluate(()=>reply(4));
+  await click('samUse');await click('confirmJacket');await click('compareJacket');
+  const reading=JSON.parse(await loc('answer').inputValue());
+  assert.equal(reading.toma,'puesta');assert.equal(reading.proporcion,null);
+  assert.deepEqual(errors,[]);console.log('OK SAM 2 · archivo, canal simulado, cancelación, cambio de foto y corrección sin descargas')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

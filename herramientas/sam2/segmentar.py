@@ -46,14 +46,18 @@ def read_input(request, photo):
         raise ValueError("Entrada demasiado grande.")
     data = json.loads(request.read_text(encoding="utf-8"))
     validate(data)
-    raw = photo.read_bytes()
+    return data, decode_image(data, photo.read_bytes())
+
+
+def decode_image(data, raw):
+    """Verificar el PNG contra el pedido ya validado y convertirlo a RGB."""
     if hashlib.sha256(raw).hexdigest() != data["sha256"]:
         raise ValueError("El PNG no corresponde a este pedido.")
     with Image.open(io.BytesIO(raw), formats=["PNG"]) as image:
         if image.size != (data["width"], data["height"]) or image.n_frames != 1:
             raise ValueError("Se esperaba una imagen fija del tamaño indicado.")
         # TorchVision comparte el búfer con PyTorch. Pillow expone uno de solo lectura.
-        return data, np.array(image.convert("RGB"), copy=True)
+        return np.array(image.convert("RGB"), copy=True)
 
 
 def load_predictor(checkpoint, device):

@@ -30,10 +30,19 @@ const {pathToFileURL}=require('node:url');
     return c.toDataURL().split(',')[1]
    },blank);
    await page.setInputFiles('#file',{name:'taller-privado.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')});
-   await page.waitForSelector('#photoIntro #scanJacket');
+   await page.waitForSelector('#photoIntro #manualJacket');
    await page.evaluate(()=>$('picture').decode())
   };
-  await page.goto(url);await upload(false);await click('scanJacket');
+  const direct=async()=>{
+   await page.goto('about:blank');await page.goto(url+'#hilvan-sam2');
+   // Simular únicamente la máscara de la ilustración. Las zonas se calculan en la mesa.
+   await page.evaluate(()=>{
+    samMask.automatic=async()=>[[165,20],[219,20],[219,38],[293,69],[314,335],[280,335],[266,186],[266,320],[118,320],[118,186],[104,335],[70,335],[91,69],[165,38]].map(p=>p.map(v=>v/384))
+   })
+  };
+  await page.addInitScript(()=>Object.defineProperty(window.chrome,'webview',{value:{postMessage(){}}}));
+  const scan=async()=>{await click('scanJacket');await loc('localJacketResult').waitFor()};
+  await direct();await upload(false);await scan();
   assert(await loc('compareJacket').isVisible(),await loc('jacketStatus').innerText());
   const preview=()=>page.evaluate(()=>$('jacketMap').toDataURL());
   const all=await preview();await loc('jacketZone').selectOption({label:'Torso'});
@@ -57,6 +66,7 @@ const {pathToFileURL}=require('node:url');
   assert(!/data:image|base64|taller-privado/.test(raw));
   const result=JSON.parse(raw);
   assert.equal(result.version,'HilvanZonas1');
+  assert.equal(result.deteccion.source,'SAM 2');
   assert.deepEqual(result.deteccion.muestreo,[384,384]);
   assert.equal(result.bocaManual.length,2);
   assert(Math.abs(result.bocaManual[1][1]-.72)<.01);
@@ -68,24 +78,24 @@ const {pathToFileURL}=require('node:url');
   assert.deepEqual(JSON.parse(await loc('answer').inputValue()),result.lecturaRevisada);
   assert.match(await loc('matches').innerText(),/Campera/i);
   assert(await loc('scanJacket').isHidden());
-  await page.goto(url);await page.setViewportSize({width:390,height:844});
-  await upload(false);await click('scanJacket');
+  await direct();await page.setViewportSize({width:390,height:844});
+  await upload(false);await scan();
   assert(await loc('compareJacket').isVisible());
   assert(await page.evaluate(()=>$('dialog').scrollWidth<=$('dialog').clientWidth+1));
   await click('scanJacket');assert(await loc('compareJacket').isHidden());
-  await upload(true);await click('scanJacket');
-  assert.match(await loc('jacketStatus').textContent(),/No distinguí/);
+  await direct();await upload(true);await page.evaluate(()=>{samMask.automatic=async()=>null});await scan();
+  assert.match(await loc('jacketStatus').textContent(),/SAM 2 no pudo/);
   assert(await loc('compareJacket').isHidden());
-  await upload(false);
+  await direct();await upload(false);
   // Simular una primera grilla sin contorno. La segunda recibe los píxeles originales.
-  const attempts=await page.evaluate(()=>{
+  const attempts=await page.evaluate(async()=>{
    const detect=jacketEvidence,sizes=[];
    try{
     jacketEvidence=(data,w,h)=>{
      sizes.push([w,h]);
      return sizes.length>1?detect(data,w,h):null
     };
-    $('scanJacket').click();return sizes
+    await $('scanJacket').onclick();return sizes
    }finally{jacketEvidence=detect}
   });
   assert.deepEqual(attempts,[[384,384],[365,365]]);
@@ -93,13 +103,14 @@ const {pathToFileURL}=require('node:url');
   assert.equal(await loc('answer').inputValue(),'');
   for(const width of [390,1366]){
    await page.setViewportSize({width,height:844});
-   await page.goto(url);await upload(false);
+   await page.goto('about:blank');await page.goto(url);await upload(false);
+   assert(await loc('scanJacket').isHidden());
    // Reproducir el resultado del detector de pose independientemente del color.
    await page.evaluate(()=>{photoScan={worn:true}});
-   await click('scanJacket');assert.match(await loc('jacketStatus').innerText(),/puesta/);
+   await click('manualJacket');assert.match(await loc('jacketStatus').innerText(),/puesta/);
    await loc('jacketMap').press('Enter');await loc('jacketMap').press('Escape');
    assert(await loc('localJacketResult').isHidden());
-   await click('scanJacket');
+   await click('manualJacket');
    await point(.2,.2);await point(.8,.8);await point(.2,.8);await point(.8,.2);
    await click('confirmJacket');assert(await loc('compareJacket').isHidden());
    await click('resetJacket');
@@ -117,6 +128,6 @@ const {pathToFileURL}=require('node:url');
    assert.match(await loc('matches').innerText(),/Campera/i)
   }
   assert.deepEqual(errors,[]);
-  console.log('OK · Campera local, zonas, revisión, categorías, descarga sin foto, celular y rechazo de fondo vacío')
+  console.log('OK · Máscara simulada, zonas, revisión manual, categorías, descarga sin foto, celular y fallo de SAM 2')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

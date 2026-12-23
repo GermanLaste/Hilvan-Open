@@ -30,7 +30,7 @@ En la rama de desarrollo, elegí **Probar el calco** en la pantalla inicial. Com
 
 Para probar con una foto propia, pegala con **Ctrl + V** desde el inicio y elegí **Calcar foto**. Tocá el borde en orden y volvé al primer punto para cerrar. En **Marcar** podés corregir puntos, recortar la referencia y revisar contrastes. Para [abrir el calco como pieza editable](docs/guia.md#calcar-prenda) necesitás una distancia real conocida en el mismo plano.
 
-Con una [campera puesta](docs/guia.md#analizar-una-campera-sin-conexión), delimitá el contorno visible y confirmá los detalles para comparar bases sin cambiar sus proporciones. También podés probar el [adaptador local de SAM 2.1](docs/sam2.md) o [revisar paneles de SewFormer](docs/sewformer.md). Los modelos y sus pesos se obtienen por separado y son opcionales.
+Con una [campera puesta](docs/guia.md#comparar-bases-de-campera), delimitá el contorno visible y confirmá los detalles para comparar bases sin cambiar sus proporciones. En Windows, el [complemento opcional de SAM 2.1](docs/sam2.md) permite pegar con **Ctrl+V** y analizar la foto sin guardar archivos intermedios. También podés [revisar paneles de SewFormer](docs/sewformer.md). Los modelos y sus pesos se obtienen por separado y son opcionales.
 
 ¿La franja del buzo es una estampa o está hecha con otra tela? Hilván busca cambios de color y textura y líneas continuas en la tela. Si hay una costura, podés dividir el delantero en tres piezas editables y comprobar cuánto mide cada unión.
 

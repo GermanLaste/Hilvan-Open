@@ -16,6 +16,15 @@ const referenceMarks=(()=>{
   $('markShow').checked=true;mode.value='trace';toggle(true);
   layer.focus();$('photoBox').scrollIntoView({block:'nearest'})
  };
+ $('draftJacket').onclick=()=>{
+  if(drag||gesture||practice||!samMask.direct||!localVision.available())return;
+  toggle(false);setPhotoFocus(false);
+  if(!$('garment').value)$('garment').value=autoTarget;
+  toggleReading(true);
+  const scan=$('scanJacket');
+  scan.focus();
+  if(scan.getAttribute('aria-expanded')==='false'&&scan.getAttribute('aria-busy')!=='true')scan.click()
+ };
  const distances=new WeakMap();
  const guideLayers={fold:'DOBLEZ',dart:'PINZA',seam:'COSTURA_INTERNA'};
  let cursor=null,keyboardStart=null,proposal=null,cutTrial=null,practice=false;
@@ -311,7 +320,7 @@ const referenceMarks=(()=>{
   $('draftSummary').textContent=parts.length+(parts.length===1?' contorno':' contornos')+' · '+count+(count===1?' punto':' puntos');
   $('draftNext').textContent=kind==='trace'?'Revisá la línea sobre la imagen. Si coincide, elegí Usar como calco.':
    kind==='divide'?'Revisá los dos lados de la nueva unión antes de separar los paños.':
-   parts.some(part=>!part.closed)?'Cerrá la pieza para completar el contorno.':
+   parts.some(part=>!part.closed)?'Para terminar el dibujo, tocá Cerrar pieza cuando tenga al menos tres puntos.':
    calibration().error||'Podés mover los puntos sobre la imagen o elegir Abrir calco editable.'
  }
  function sync(){if(open&&$('markOverlay').checked)paint()}
@@ -387,6 +396,7 @@ const referenceMarks=(()=>{
   hints.divide='Arrastrá entre dos anclas no vecinas de la misma pieza cerrada.';
   hints.checkScale='Trazá otra distancia conocida en el mismo plano e indicá la tolerancia.';
   $('traceTools').hidden=!!proposal||!last&&!['trace','scale','insert','checkScale'].includes(mode.value);
+  $('traceJacket').hidden=practice||!samMask.direct||!localVision.available();
   showDistances();
   draft(list,w,h);
   $('traceGuideRow').hidden=!marks.some(m=>Object.hasOwn(guideLayers,m.kind));
@@ -630,7 +640,9 @@ const referenceMarks=(()=>{
   try{
    const w=image.naturalWidth,h=image.naturalHeight;
    const parts=contours(marks,w,h);
-   if(!parts.length||parts.some(p=>!p.closed||p.nodes.length<3))throw Error('Cerrá cada pieza con al menos tres puntos.');
+   if(!parts.length||parts.some(p=>p.nodes.length<3))throw Error('Marcá al menos tres puntos en cada pieza antes de cerrarla.');
+   const openPiece=parts.findIndex(p=>!p.closed);
+   if(openPiece>=0)throw Error('La pieza '+(openPiece+1)+' sigue abierta. Tocá Cerrar pieza para unir el último punto con el primero.');
    const {factor,error}=calibration();
    if(error)throw Error(error);
    parts.forEach(({nodes},i)=>{

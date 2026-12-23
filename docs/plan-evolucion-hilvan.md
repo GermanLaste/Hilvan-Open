@@ -630,3 +630,9 @@ En el cierre de las etapas 8 a 11 pasaron el selector, las cuatro variantes de W
 ### Camperas 12 · SAM 2.1 con pesos reales
 
 Se verificó el [flujo local completo](sam2.md#qué-se-probó) con CUDA y dos camperas. El adaptador entrega a TorchVision una copia RGB escribible y la regresión comprueba que mantenga los píxeles. La mesa sigue funcionando sin el entorno opcional. Quedan otros fondos, prendas distintas y el contraste entre anotadores.
+
+### Camperas 13 · Pegar y analizar en la ventana de Windows
+
+En la [ventana opcional](sam2.md#pegar-y-analizar-en-windows) se puede pegar la foto y pedir el contorno a SAM 2 en memoria. Se retiró el análisis automático sin el complemento. El calco indica qué pieza está abierta y permite pasar al análisis conservando los puntos. Si falla SAM 2 se ofrece corrección manual. Solo se proponen zonas en una toma plana cuando coinciden con la máscara.
+
+Se probó el pegado simulado con el modelo real en WebView2 y con el canal simulado en Edge. Con las dos referencias manuales previas, el acuerdo de área fue del 97,9 % para la campera puesta y del 98,4 % para la extendida. Ambas bases conservaron ocho piezas y la escala. El ensayo mide el borde visible. Quedan la prueba del atajo desde distintas aplicaciones, otras poses y la validación del calce con una muestra.

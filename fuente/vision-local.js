@@ -31,8 +31,20 @@ const localVision=(()=>{
  const credit='Fashionpedia Consortium © 2020 · selección y traducción de categorías y atributos · https://creativecommons.org/licenses/by/4.0/ · https://github.com/KMnP/fashionpedia-api/blob/1ef732050e15d446c38d58ef945ccadc28c59328/data/demo/category_attributes_descriptions.json';
  const categories={'Campera':4,'Capucha':27,'Cuello bajo':28,'Manga':31,'Bolsillo':32,'Cierre':35};
  const options=['Cierre','Raglán','Cuello bajo','Bolsillo','Puño','Banda de cintura','Capucha'];
- const help='Con la prenda extendida busco zonas. Si está puesta, marcá el borde visible. La foto queda en este equipo.';
- let editing=false;
+ const help=samMask.direct?'SAM 2 está disponible en esta PC. Revisá el borde antes de comparar.':
+  'Para comparar bases de campera, marcá el borde visible y elegí los detalles que ves.';
+ let editing=false,pending=null;
+ const scanButton=$('scanJacket');
+ if(samMask.direct){
+  scanButton.hidden=false;
+  $('manualJacket').textContent='Delimitar o corregir a mano';
+  $('samPanel').querySelector('summary').textContent='Corregir con SAM 2'
+ }
+ function scanning(ticket){
+  pending=ticket;
+  scanButton.setAttribute('aria-busy',String(!!ticket));
+  if(samMask.direct)scanButton.textContent=ticket?'Cancelar análisis':'Analizar campera con SAM 2'
+ }
  let found=null,original=null,acceptedBands=0,mouth=[],cursor=null;
  const map=$('jacketMap');
  function stopMark(){
@@ -42,6 +54,7 @@ const localVision=(()=>{
   $('mouthStatus').textContent=mouth.length===2?'Boca marcada a mano. Se guarda en el análisis como referencia visual.':''
  }
  function clear(){
+  scanning(null);
   samMask.clear();
   editing=false;
   $('manualJacket').hidden=false;$('jacketSleeve').value='';
@@ -53,9 +66,13 @@ const localVision=(()=>{
   $('scanJacket').setAttribute('aria-expanded','false');
   $('jacketFacts').replaceChildren();$('jacketZone').replaceChildren()
  }
+ function available(){
+  return !params&&!!currentPhoto&&!$('answer').value.trim()&&!$('garmentDetail').value.trim()&&
+   [autoTarget,'Campera'].includes($('garment').value||autoTarget)
+ }
  function refresh(){
-  $('localVision').hidden=!!params||!currentPhoto||!!$('answer').value.trim()||
-   ![autoTarget,'Campera'].includes($('garment').value)||!!$('garmentDetail').value.trim()
+  $('localVision').hidden=!available()||!$('garment').value;
+  if(pending&&($('localVision').hidden||$('dialog').hidden))clear()
  }
  function zoneTest(){
   const seams=found.lines.filter(l=>l.label==='Raglán').sort((l,r)=>l.a[0]-r.a[0]);
@@ -83,13 +100,14 @@ const localVision=(()=>{
    ctx.lineWidth=4;ctx.strokeStyle='#082838';ctx.stroke();
    ctx.lineWidth=2;ctx.strokeStyle='#72fff0';ctx.stroke();
    if(editing){
-    for(const [x,y] of [...path,cursor]){
+    for(const [x,y] of found.source&&path.length>40?[cursor]:[...path,cursor]){
      ctx.beginPath();ctx.arc(x*w,y*h,4,0,2*Math.PI);
      ctx.fillStyle='#102a3a';ctx.fill();ctx.strokeStyle='white';ctx.stroke()
     }
     $('undoJacket').disabled=$('resetJacket').disabled=!path.length;
     $('confirmJacket').disabled=path.length<3;
     $('selectionStatus').textContent=samMask.active()?'Modo SAM 2. Cerrá el desplegable para seguir el trazado manual.':
+     found.source?'Confirmá el borde o corregilo con las herramientas de abajo.':
      path.length+' puntos. Tocá el borde en orden o usá flechas y Enter. Escape cancela.';
     samMask.draw(ctx,w,h)
    }
@@ -189,18 +207,20 @@ const localVision=(()=>{
    map.focus()
   }else{
    stopMark();
-   $('jacketStatus').textContent='Contorno confirmado. Marcá solo lo que se ve en la foto.'
+   $('jacketStatus').textContent='Elegí la manga y los detalles visibles. Después tocá Comparar bases para abrir un molde editable.'
   }
   paint()
  }
- function manual(){
+ function manual(path){
   const pic=$('picture'),w=pic.naturalWidth,h=pic.naturalHeight;
   if(!w||!h||!pic.complete||$('localVision').hidden)return;
   clear();
   const scale=512/Math.max(w,h);
   map.width=Math.max(1,Math.round(w*scale));map.height=Math.max(1,Math.round(h*scale));
   found={manual:true,view:photoScan?.worn?'puesta':'parcial',outline:[],tags:[],lines:[],regions:[],bands:0};
-  showResult();selection(true)
+  if(path){found.outline=path;found.source='SAM 2'}
+  showResult();selection(true);
+  if(path)$('jacketStatus').textContent='SAM 2 · '+(found.view==='puesta'?'Campera puesta. ':'Vista parcial. ')+'Revisá el contorno propuesto. No se ajustan proporciones.'
  }
  function validateOutline(path){
   const pair=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1);
@@ -210,7 +230,7 @@ const localVision=(()=>{
   if(Math.abs(twice)<.001)throw Error('Delimitá una zona visible sin cruces.');
   checkAIContour(path.map(p=>({p})),path.map((_,i)=>i+1))
  }
- $('manualJacket').onclick=manual;
+ $('manualJacket').onclick=()=>manual();
  $('undoJacket').onclick=()=>{
   found.outline.pop();if(found.source)found.source='SAM 2 con corrección manual';paint()
  };
@@ -221,11 +241,31 @@ const localVision=(()=>{
   try{validateOutline(found.outline)}catch(e){$('selectionStatus').textContent=e.message;return}
   samMask.clear();selection(false);$('jacketSleeve').focus()
  };
- function analyze(){
-  if($('localVision').hidden)return;
-  if(found){clear();return}
+ async function analyze(){
+  if(!samMask.direct||$('localVision').hidden)return;
+  if(found||pending){clear();return}
+  const ticket={},photo=currentPhoto;
+  scanning(ticket);
+  $('jacketStatus').textContent='SAM 2 está separando la campera en esta PC. La primera vez puede tardar unos segundos…';
+  let path;
+  try{
+   await $('picture').decode();
+   if(pending!==ticket)return;
+   path=await samMask.automatic(photoScan)
+  }catch{path=null}
+  if(pending!==ticket)return;
+  scanning(null);
+  if(currentPhoto!==photo||$('localVision').hidden||$('dialog').hidden)return;
+  if(!path){
+   manual();
+   $('jacketStatus').textContent='SAM 2 no pudo separar la prenda. Marcá el borde a mano o abrí Corregir con SAM 2.';
+   return
+  }
+  reviewMask(path)
+ }
+ function reviewMask(path){
   const pic=$('picture'),c=$('jacketMap'),size=Math.max(pic.naturalWidth,pic.naturalHeight);
-  if(photoScan?.worn||photoScan?.uncertain)return manual();
+  if(photoScan?.worn||photoScan?.uncertain)return manual(path);
   if(pic.complete&&pic.naturalWidth&&pic.naturalHeight){
    // Un borde diagonal puede tocar la manga en una sola grilla de píxeles.
    // Reintentar una vez desde el original sin relajar los umbrales ni mezclar lecturas.
@@ -242,10 +282,17 @@ const localVision=(()=>{
     }
    }
   }
-  if(!found){
-   clear();$('jacketStatus').textContent='No distinguí una campera con cierre y mangas separadas. '+(size<384?'Probá con el original de mayor resolución.':'Probá otra toma o elegí la base a mano.');return
+  if(!found)return manual(path);
+  // Agregar zonas de la toma plana solo si coinciden con la silueta de SAM 2.
+  let both=0,either=0;
+  for(let j=0;j<32;j++)for(let i=0;i<32;i++){
+   const p=[(i+.5)/32,(j+.5)/32],a=contains(path,p),b=contains(found.outline,p);
+   if(a||b)either++;
+   if(a&&b)both++
   }
-  $('jacketStatus').textContent='Posible campera de manga larga. Las zonas y líneas son aproximadas. Revisá el frente antes de comparar.';
+  if(!either||both<.75*either)return manual(path);
+  found.outline=path;found.source='SAM 2';
+  $('jacketStatus').textContent='Contorno de SAM 2. Posible campera de manga larga. Las zonas y líneas son aproximadas. Revisá el frente antes de comparar.';
   $('jacketZone').add(new Option('Todas las zonas y líneas','-1'));
   found.regions.forEach((r,i)=>{
    const side=found.regions.filter(o=>o.label===r.label).length>1?(r.x+r.w/2<.5?' · izquierda de la foto':' · derecha de la foto'):'';
@@ -254,6 +301,7 @@ const localVision=(()=>{
   showResult();paint()
  }
  function showResult(){
+  if(samMask.direct)scanButton.textContent='Cerrar análisis';
   $('zoneManual').hidden=!found.manual;$('jacketAutomatic').hidden=!!found.manual;
   $('zoneReview').hidden=!!found.manual;$('jacketSelection').hidden=!found.manual;
   $('manualJacket').hidden=!!found.manual;
@@ -297,5 +345,5 @@ const localVision=(()=>{
   if(path){found.outline=path;found.source='SAM 2'}
   paint()
  }
- return {clear,refresh,bands:()=>acceptedBands,validateOutline,showMask,contains}
+ return {clear,refresh,available,bands:()=>acceptedBands,validateOutline,showMask,contains}
 })();
