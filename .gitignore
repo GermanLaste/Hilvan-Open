@@ -161,6 +161,8 @@
 !/fuente/test-boceto-recortes-edge.cjs
 !/fuente/test-boceto-mangas-edge.cjs
 !/fuente/piezas.js
+!/fuente/diseno-foto.js
+!/fuente/test-diseno-foto-edge.cjs
 !/fuente/test-piezas-edge.cjs
 !/fuente/medidas-pieza.js
 !/fuente/test-medidas-pieza-edge.cjs

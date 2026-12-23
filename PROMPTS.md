@@ -62,6 +62,12 @@ En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El
 
 **Corregir lo visible** actualiza únicamente la comparación local. Quitar un rasgo inferido impide que la descripción vuelva a introducirlo. Cambiar la manga descarta la proporción de manga anterior. La visibilidad de la espalda no habilita a reconstruirla. Los controles de catálogo opcionales y la lectura específica de remeras mantienen sus formatos.
 
+### Frunces, recortes y volumen
+
+En la lectura general de una campera, usá `rasgos` para ubicar lo que se ve. Por ejemplo, «Recorte superior y frunces verticales en delantero y mangas. Manga amplia». Si corresponde, incluí `Manga amplia` en `detalles`. Conservá las dudas en `dudas`. No estimes porcentajes de frunce, centímetros ni construcción interna. Si una línea puede ser una sombra o un pliegue, usá el estado dudoso con coordenadas nulas.
+
+Con un frente plano compatible, esos indicios pueden abrir **Transformar según foto**. La propuesta se revisa en la mesa. El análisis de contraste es local y los porcentajes de tela extra los define el modelista. Se conserva el formato de la lectura.
+
 ### Elementos visibles del frente
 
 La lectura general admite `elementos` como lista opcional con hasta seis entradas. El límite del JSON sigue en 2500 caracteres. Las respuestas sin la lista y la lectura específica de nueve claves siguen funcionando. Para probar un bolsillo aplicado en una remera, usá esta respuesta simulada y elegí **Remera boxy**.

@@ -178,6 +178,7 @@ function detailSummary(query){
  }).join('')
 }
 function proposeDetails(query){
+ if(photoDesign.suggest(query))return;
  if(!query?.elements?.length)return;
  const visible=query.elements.filter(e=>e.estado==='visible');
  const pockets=visible.filter(e=>e.tipo==='bolsillo_aplicado'),cuts=visible.filter(e=>e.tipo==='recorte');

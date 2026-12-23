@@ -94,6 +94,7 @@ const pieceKit=(()=>{
   sync(model,data);return data
  }
  function update(){
+  photoDesign.update();
   const note=reason(pattern)||(dxfFit?'Usá una copia sin adaptación por foto.':mode==='base'?'Volvé a Edición para cambiar piezas.':'');
   $('pieceActions').hidden=!pattern;
   $('partAdd').disabled=!!note||!(mm>0);
@@ -126,6 +127,20 @@ const pieceKit=(()=>{
  }
  function canChange(){
   return !!params&&!drag&&mode!=='base'&&!dxfFit&&!reason(pattern)
+ }
+ function available(){return canChange()&&!params.pieceSet}
+ function checkTransform({items,replace}){
+  check(available()&&mm>0&&pattern.scale===mm,'Revisá la base y la escala antes de transformar.');
+  const uses=m=>m&&(replace.includes(m.name)||replace.includes(m.target));
+  check(!walks.some(uses)&&!walkBook.some(p=>p.edges.some(uses))&&!(params.placements||[]).some(uses),
+   'Hay recorridos o marcas en estas piezas. Trabajá en una copia sin ellos.');
+  check(!replace.some(name=>ops[name]?.length),'Usá una copia sin retoques de puntos en las piezas a transformar.');
+  return validate(pattern,{added:items.map(({label,nodes},i)=>({id:i+1,label,nodes})),removed:replace})
+ }
+ function transform(plan){
+  const next=checkTransform(plan);
+  remember(lastSnap());saveKit(next);
+  finish(nameOf(1),'Diseño aplicado a la copia. Verificá el frunce, la boca y las uniones de las piezas nuevas.')
  }
  function remove(){
   if(!canChange()||scene.length<2)return;
@@ -278,5 +293,5 @@ const pieceKit=(()=>{
  $('partAdd').onclick=open;$('partClone').onclick=duplicate;$('partDelete').onclick=remove;
  $('partClose').onclick=()=>$('partGallery').close();
  $('partCancelDelete').onclick=()=>$('removePartDialog').close();
- return {sync,active,restore,update,open,duplicate,remove,shapes,replaceShape}
+ return {sync,active,restore,update,open,duplicate,remove,shapes,replaceShape,available,checkTransform,transform}
 })();

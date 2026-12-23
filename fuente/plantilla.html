@@ -945,6 +945,34 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <strong id="removePartName"></strong><p id="removePartInfo"></p>
 <div class="flex"><button id="partCancelDelete" autofocus>Cancelar</button><button id="confirmPartDelete">Quitar pieza</button></div>
 </dialog>
+<dialog id="designDialog" aria-labelledby="designTitle">
+<div class="between"><strong id="designTitle">Transformar según foto</strong><button id="designClose">Cancelar</button></div>
+<p id="designSignals"></p>
+<div class="designGrid">
+<div>
+<div class="designReference"><img id="designImage" alt="Frente de la prenda"><svg id="designLines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<small>Guías aproximadas · naranja para el recorte y verde para las zonas de desarrollo. Verificá que no sean sombras o estampas.</small>
+</div>
+<div>
+<div id="designSettings">
+<label><input type="checkbox" id="design-cut"> Recorte horizontal</label>
+<label>Desde arriba % <input type="number" id="design-level" min="15" max="65"></label>
+<label><input type="checkbox" id="design-front"> Franja fruncida desde el recorte</label>
+<label>Eje desde el cierre % <input type="number" id="design-axis" min="10" max="90"></label>
+<label>Ancho de franja % <input type="number" id="design-width" min="5" max="45"></label>
+<label>Largo extra % <input type="number" id="design-gain" min="1" max="80"></label>
+<label><input type="checkbox" id="design-arm"> Volumen de manga</label>
+<label>Extra de costado % <input type="number" id="design-sleeve" min="0" max="80"></label>
+<label>Extra de boca % <input type="number" id="design-volume" min="0" max="50"></label>
+</div>
+<svg id="designPreview" role="img" aria-label="Piezas nuevas, con desarrollo en color"></svg>
+</div>
+</div>
+<p id="designNotes" aria-live="polite"></p>
+<p>Los porcentajes son de prueba. Los mm salen del molde. Se reemplazan las piezas en esta copia y se pierden sus pares automáticos. Revisá las uniones antes de hacer la muestra.</p>
+<label><input id="designConfirm" type="checkbox"> Revisé las zonas y la tela extra. Es una propuesta sin márgenes.</label>
+<button id="designApply" class="main" disabled>Aplicar a la copia</button>
+</dialog>
 <dialog id="detailDialog" aria-labelledby="detailTitle">
 <div class="between"><h1 id="detailTitle">Bolsillo aplicado</h1><button id="detailClose">Cerrar</button></div>
 <select id="detailReading" aria-label="Bolsillo de la foto" hidden></select>
@@ -1053,6 +1081,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <span id="view"></span>
 </div>
 <section id="pieceSizing" hidden aria-labelledby="pieceSizingTitle">
+<button type="button" id="designOpen" hidden>Transformar según foto</button>
 <div class="between"><strong id="pieceSizingTitle">Ajustar pieza</strong><span id="sizePieceName"></span></div>
 <form id="pieceSizeForm" novalidate>
 <label><span id="sizeWidthLabel">Ancho</span><input id="sizeWidth" type="text" inputmode="decimal" autocomplete="off"></label>
@@ -1333,6 +1362,7 @@ const photos=[];
 <script src="paneles.js"></script>
 <script src="foco-recortes.js"></script>
 <script src="piezas.js"></script>
+<script src="diseno-foto.js"></script>
 <script src="medidas-pieza.js"></script>
 <script src="avisos-trazo.js"></script>
 <script src="inicio.js"></script>

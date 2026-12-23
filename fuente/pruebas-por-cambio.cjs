@@ -12,6 +12,7 @@ function changedFiles(root, run = spawnSync) {
 
 // Archivo de fuente, casos de mesa, pruebas de Edge. Un cambio puede tocar varios grupos.
 const rules = [
+  ['diseno-foto', 'foto detalles', 'diseno-foto'],
   ['ficha-ia', 'ficha-ia escala'],
   ['ficha-tecnica', 'escala', 'ficha-tecnica'],
   ['revision avisos-trazo', 'referencia escala', 'avisos-trazo ficha-tecnica'],

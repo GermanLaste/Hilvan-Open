@@ -388,6 +388,19 @@ Abrí `brave://extensions`, activá el modo desarrollador, elegí **Cargar desco
 
 Hilván deja el envío a tu cargo y no usa una clave de API para esta función. Para generar imágenes, [Gemini](https://support.google.com/gemini/answer/14286560?hl=es) requiere una sesión iniciada con una cuenta de Google y [ChatGPT](https://help.openai.com/en/articles/11084440-images-in-chatgpt) con una de OpenAI. Se aplican los límites de cada servicio. Revisá los detalles antes de presentar una imagen como representación del producto.
 
+### Transformar según foto
+
+Abrí un frente en plano, centrado, sobre fondo liso. Elegí una copia calibrada, por ejemplo **Campera de entrenamiento**. En **Ajustar pieza**, abrí **Transformar según foto**. La propuesta también puede aparecer al elegir la base si la lectura de campera indica un recorte superior, frunces verticales por zona o una manga amplia. Podés cancelar sin cambiar el molde.
+
+1. Compará la foto con la guía naranja del recorte y las guías verdes de desarrollo. Hilván busca continuidad horizontal, sombras repetidas a ambos lados del cierre y estrechamiento de las mangas sobre los puños. Una estampa o el drapeado de la foto pueden confundirlo. Sin señales claras podés elegir las zonas a mano.
+2. Ajustá la altura desde el punto superior del delantero. El recorte solo genera dos paños. Al sumar frunce, la parte inferior se divide en centro, franja y costado. El eje y el ancho se expresan como porcentajes del ancho del medio delantero. La franja se alarga para recoger ambos bordes hasta el largo original. El cierre se conserva.
+3. En la manga regulá por separado el excedente de costado para fruncir y la amplitud de boca. Cero anula ese excedente. La copa queda intacta. Los valores iniciales son supuestos de prueba. Las medidas salen del molde y la foto no determina el consumo.
+4. Revisá los recorridos indicados antes de confirmar. **Aplicar a la copia** reemplaza las piezas elegidas por contornos editables. Se conservan las demás piezas. Usá **Deshacer** para volver en un paso o guardá la copia como JSON HilvanDXF9. Al reabrir se recuperan los contornos y rótulos, no los controles de la propuesta. Tras nuevos retoques, volvé a medir.
+
+Se requiere una sola capa sin divisiones previas ni piezas agregadas, un medio delantero con cierre recto a la izquierda y, para la manga, una pieza montada con costados rectos simétricos y boca horizontal. Las piezas a transformar deben estar libres de marcas, recorridos manuales y retoques de puntos. Los pares automáticos de las piezas reemplazadas se pierden. Comprobá las uniones, el sostén del frunce y la relación con el puño en una muestra. La propuesta no agrega márgenes ni habilita el corte.
+
+Prueba reproducible con foto ficticia en Edge mediante `node fuente/test-diseno-foto-edge.cjs fuente/plantilla.html`.
+
 ### Organizar piezas
 
 Abrí una base del catálogo y desplegá **Piezas**. Los tres botones están arriba de la lista.

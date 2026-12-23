@@ -251,7 +251,7 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   }
   button.onclick=()=>{
    openPreset(entry);
-   if(query&&pattern){photoPieceControls();draw()}
+   if(query&&pattern){photoPieceControls();draw();photoDesign.suggest(query)}
   };
   const row=comparison?.rows.get(catalogProfiles.get(entry));
   if(!extra.has(entry)&&query?.visual&&(!comparison||row?.plan)){
@@ -333,7 +333,7 @@ function visualPrompt(label){
   'Solo sin proporcion y con límites visibles, zona=[izquierda,arriba,derecha,abajo] del cuerpo sin mangas ni manijas, 0–1000 sobre toda la imagen desde arriba izquierda.\n'+
   'Solo frente plano completo sin pose: silueta=[anchos al 35%,60%,90% del alto], máximo 100, sin mangas, manijas ni huecos. '+
   (upper?'Torso de hombro a ruedo. Indicá cuello, raglán, cierre y paneles. ':'')+
-  (upper?'Opcional elementos (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Para tipo recorte usá zona delantero y linea=[x1,y1,x2,y2] de cierre a panel. 0–1000 sobre frente plano sin mangas desde arriba izquierda. Ante duda, sombra o pliegue: estado dudoso y coordenadas null. ':'')+
+  (upper?'Opcional elementos (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Recorte: zona delantero, linea=[x1,y1,x2,y2] de cierre a panel. Frente sin mangas 0–1000 desde arriba izquierda. Si dudoso, coordenadas null. Rasgos: frunces verticales, recorte superior y volumen por zona. ':'')+
   'ajustes decimales: solo sin silueta, ruedoMedio=ancho al 90%/ancho al 60%.'+
   (upper?' mangaCuerpo=manga extendida de hombro a boca/largo del cuerpo. Omití si está doblada u oculta.':'')
 }
@@ -946,7 +946,7 @@ function reviewVisual({obj,s},target,cards,proposal){
  const region=type=>['Bolso','Gorro','Falda / pollera'].includes(type)?type:lotLower(garmentLotFamily(type))?'legs':'body';
  const changed=detected&&region(detected)!==region(label);
  const query=visualFacts.read(label,obj,changed,elements);
- if(query?.elements?.length){
+ if(query?.elements?.length||query?.design){
   // Un perfil de anchos no alcanza cuando la propia lectura contradice la vista.
   const text=lotPlain([obj.prenda,obj.rasgos,obj.dudas].join(' '));
   const ambiguous=/PERFIL|ESPEJAD|POSE|PARCIAL|INCOMPLET|SOMBRA|ESTAMPA|PLIEGUE|MANIQUI|PERSONA|MODELO VISTIENDO|DE ESPALDAS|VISTA (TRASERA|POSTERIOR)|DE COSTADO|TRES CUARTOS/.test(text)||
@@ -998,7 +998,7 @@ function reviewVisual({obj,s},target,cards,proposal){
   !dxfFit&&!params.pieceSet&&!params.collarGoals&&!Object.keys(params.tuning).length&&!Object.keys(ops).length;
  // Sobre una copia abierta, revisar un detalle no debe tocar las barras, la
  // escala ni los puntos antes de confirmar el bolsillo o el recorte.
- const inspectDetails=pattern&&query?.elements?.length&&(!manual||manual===active);
+ const inspectDetails=pattern&&(query?.elements?.length||query?.design?.front||query?.design?.sleeve||query?.design?.cut)&&(!manual||manual===active);
  const keep=inspectDetails||reachable&&params&&(!manual||manual===active)&&!adaptOpen;
  if(keep){
   $('summary').textContent='Se conserva la copia de la mesa y sus retoques.'+info+
