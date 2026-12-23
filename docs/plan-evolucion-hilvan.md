@@ -311,3 +311,20 @@ Se ordenó la guía por recorrido de uso, se actualizó el mapa para desarrollo 
 ### Flujo integral desde la silueta
 
 Se verificó sobre plantilla y autónomo una prenda ficticia de 380 × 420 píxeles con detalle interior. Tras aceptar el contorno, cambiar el zoom y comprobar las referencias ficticias de 480 y 300 mm, se obtuvo una sola pieza sin hueco por la estampa. El tamaño quedó a menos de 4 mm del previsto para esta imagen y coincidió a menos de 0,001 mm entre unidades. El JSON reabierto reprodujo el contorno, medidas, cantidad de puntos y unidades de exportación. No es una tolerancia de confección ni una medición de exactitud fotográfica.
+
+### Resumen para el taller · Tercera pasada
+
+Con una prenda extendida y fondo uniforme, abrí Marcar y probá Detectar contorno. Si aparece otra prenda, encuadrá una sola. Revisá la propuesta antes de convertirla. También podés pedir indicios de líneas interiores, clasificarlos y comparar cada pieza con su propia zona. Una estampa puede producir una línea sin que exista una unión.
+
+Con el calco cerrado, insertá dos puntos para separar paños. Mové Curva y observá los dos lados compartidos. Podés deshacer el recorte y volver a probarlo. Indicá una medida real y, si la conocés, comprobá otra. Podés conservar guías interiores que hayas trazado a mano. En Mis moldes, ampliá una miniatura y compará dos bases o buscá variantes que compartan piezas. Se conservan las herramientas anteriores. Se agruparon los controles y se reemplazó la numeración por posición de los recortes por el orden en que los hiciste.
+
+Se recompilaron en Windows las cuatro variantes en 307,62 s con el conector simulado sin red. El HTML de la raíz coincide con el verificado en Edge. Pasaron la corrección de los tres paños, el banco de cien siluetas sintéticas, la conversión con zoom, ambas unidades, guías, reapertura, interfaz de 320 a 1440 px y las costuras en las 123 bases. También pasaron las regresiones específicas de detalles, diseño por foto, recortes por color, pares y tramos.
+
+Los ensayos usan imágenes y datos ficticios. Ninguna prueba avala la confección ni el corte. No se incorporaron licencias o componentes externos nuevos y siguen aplicando los créditos del inventario. No se publicó, etiquetó ni empaquetó.
+
+### Estado para otra conversación
+
+Rama local codex/evolucion-hilvan. Referencia inicial 99d77aff. La tercera pasada comienza en 9bfe588. Estimación de alcance del 85 %, sin equivalencia con precisión de reconocimiento. Mantener separados los cambios previos en .gitignore, las dos notas locales y el plan maestro sin seguimiento. Leer la guía de desarrollo y el plan maestro local. El último cambio funcional del programa está en 20b4168. Los siguientes son pruebas, mediciones y documentación.
+
+- Pendiente digital. Extender las correspondencias de recortes a las transformaciones generales de una base ya editada, con referencias explícitas por tramo. Conservar guías asociadas ante cambios de forma, volver a validar después de deformaciones y ensayar casos de contornos casi tangentes. En biblioteca queda contrastar variantes rotadas, con otros vértices o progresión por talle.
+- Pendiente de datos y taller. Las cien siluetas dibujadas no reemplazan las cien fotos autorizadas con anotaciones independientes. Usar el protocolo de validación para contrastar aciertos y tiempos de ambas versiones. Faltan IA real con autorización, uso en dispositivos físicos, evaluación con modelista, verificación en Audaces y muestras de confección. No hay autorización para usar credenciales, publicar ni obtener material privado.
