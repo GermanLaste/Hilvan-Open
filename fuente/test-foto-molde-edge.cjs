@@ -475,6 +475,15 @@ const {pathToFileURL}=require('node:url');
   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await guideState(),guides);
   await page.evaluate(()=>{
    const owner=selectedShape(),others=pattern.parts.filter(p=>!p.closed&&p.group!==owner.group);
+   const report=()=>reviewPattern(reviewDefaults()).rows.filter(r=>r.title.startsWith('Guía interior'));
+   const valid=report();
+   if(valid.length!==3||valid.some(r=>r.level!=='info'))throw Error('No se verificaron las tres guías');
+   const prior=ops;
+   try{
+    ops={...ops,[owner.name]:owner.nodes.map((_,i)=>['p',i,900,0])};
+    const moved=report();
+    if(moved.some(r=>r.level!==(r.action.name===owner.name?'warn':'info')))throw Error('Guía fuera del paño sin aviso');
+   }finally{ops=prior}
    const expected=others.map(p=>p.layer).sort().join();
    if(!expected||others.length===3)throw Error('Faltan guías en uno de los paños');
    $('partDelete').click();
@@ -483,6 +492,7 @@ const {pathToFileURL}=require('node:url');
    const check=()=>{
     const layers=readDxf(exportPattern()).paths.filter(p=>!p.closed).map(p=>p.layer).sort().join();
     if(layers!==expected||scene.length!==1)throw Error('Quedaron guías sin paño');
+    if(report().length!==others.length)throw Error('Informe de guías sin actualizar');
    };
    check();revert(false);
    if(patternShapes(ops).filter(p=>!p.closed).length!==3)throw Error('No se recuperaron las guías');

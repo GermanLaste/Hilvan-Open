@@ -198,6 +198,39 @@ function reviewValue(text,signed=false){
   throw Error('Indicá un número en mm. Las tolerancias deben ser cero o positivas.');
  return value
 }
+function guideContainment(nodes,border,a,b,factor){
+ const segment=[a,mix(a,b,.5),b];
+ const inside=accessoryFits(segment,border);
+ if(inside===null)return 'pending';
+ if(!inside||accessoryDistance(segment,border)*factor<=.001)return 'outside';
+ return reviewCurveContact(nodes,factor,[a,b])?'uncertain':'inside'
+}
+function reviewGuides(shapes,factor,push){
+ const owners=new Map(),borders=new Map();
+ for(const part of shapes)if(part.closed)owners.set(part.group,owners.has(part.group)?null:part);
+ let pending=0,budget=2000000;
+ for(const line of shapes){
+  if(line.closed)continue;
+  const owner=owners.get(line.group);
+  if(!owner||!factor||line.nodes.length!==2||!['DOBLEZ','PINZA','COSTURA_INTERNA'].includes(line.layer)){
+   pending++;continue
+  }
+  const {nodes,name}=owner;
+  const size=nodes.reduce((n,p)=>n+(p.r?128:1),0);
+  if(size>160000||size>budget){pending++;continue}
+  budget-=size;
+  if(!borders.has(owner))borders.set(owner,nodes.flatMap((_,i)=>poly(nodes,i,128)));
+  const [a,b]=line.nodes.map(n=>n.p);
+  const result=dist(a,b)*factor<.001?'outside':guideContainment(nodes,borders.get(owner),a,b,factor);
+  if(result==='pending'){pending++;continue}
+  const fits=result==='inside';
+  push(fits?'info':'warn','Guía interior · '+line.layer.replace('_',' ')+' · '+name,
+   fits?'La línea queda dentro de la pieza. Revisá su función y posición.':
+   result==='uncertain'?'La guía puede tocar una curva. Revisá el contorno.':
+   'Revisá los extremos y el recorrido de la guía. Puede quedar fuera de la pieza o tocar el borde.',{name})
+ }
+ if(pending)push('pending','Trazos abiertos',pending+' fuera del control de contornos cerrados. Pueden ser guías internas.')
+}
 function reviewPattern(criteria){
  const physical=!!dxfScale(),factor=dxfScale()||1,unitName=physical?'mm':'u';
  const allowed=physical?reviewValue(criteria.base):null;
@@ -367,8 +400,7 @@ function reviewPattern(criteria){
   }else if(walks.some(Boolean)||!found.length)push('pending','Comparar costuras',walks.some(Boolean)?'Falta elegir el segundo recorrido manual.':'No se reconoció un par claro. Podés comparar dos bordes en Uniones.',{tool:'seam'});
   if(pattern.ads)push('pending','Lectura ADS parcial','Solo se recuperan contornos. Revisá piquetes, líneas internas, márgenes y progresión de talles en el original.');
   else if(pattern.omitted.length)push('pending','Elementos omitidos del DXF',pattern.omitted.join(', ')+'. Comprobá el original.');
-  const open=pattern.parts.filter(p=>!p.closed&&pieceKit.active(pattern,p)).length;
-  if(open)push('pending','Trazos abiertos',open+' fuera del control de contornos cerrados. Pueden ser guías internas.');
+  if(pattern.parts.some(p=>!p.closed))reviewGuides(patternShapes(ops),physical?factor:0,push);
  }else{
   const prior=seams(original);
   seams(actual).forEach(([title,a,b],index)=>{

@@ -38,7 +38,9 @@ La consigna visual de `prendas.js` usa HilvanVisual1. El lector valida forma, zo
 
 En [ajuste-costuras.js](../fuente/ajuste-costuras.js), `seamFit.propose` resuelve sobre copias y verifica relaciones. Una inserción sobre una recta puede reconstruirse por su fracción sobre la arista madre o por distancia al extremo elegido. Al comprobar las proporciones después del traslado se usa un umbral numérico de 0,001 mm. Conservar el embebido y la proporción previstos requiere revisar la base y el tejido.
 
-El recorte especial de [campera.js](../fuente/campera.js) y [recorte-manga.js](../fuente/recorte-manga.js) reconstruye ambos pasos y controla las marcas. En cambio, al reemplazar por paños una pieza desde la transformación general pueden perderse sus pares automáticos. Recalcularlos por cercanía podría conectar bordes equivocados. Una línea visible en una foto queda como hipótesis hasta la revisión.
+El recorte especial de [campera.js](../fuente/campera.js) y [recorte-manga.js](../fuente/recorte-manga.js) reconstruye ambos pasos y controla las marcas. La separación por color guarda los nuevos lados opuestos en Mis pares. Traslada A/B y los pares guardados mediante una correspondencia única entre todos los vértices y las longitudes de cada lado. Se bloquea si una línea corta esos recorridos. Las relaciones automáticas del catálogo aún pueden perderse al sustituir una pieza. No se infieren por cercanía.
+
+Al quitar el último contorno de una inserción, la mesa oculta también sus líneas abiertas. El lector deriva esta visibilidad a partir de los contornos quitados. La conversión del calco y la revisión posterior comparten la comprobación de interior y contacto con curvas. Sólo se evalúan automáticamente las guías rectas con capa reconocida, escala y propietario único. Las demás quedan pendientes.
 
 ## Reapertura y recuperación
 

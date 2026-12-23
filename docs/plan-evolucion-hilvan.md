@@ -346,3 +346,9 @@ Se comprobó en Edge la vista previa sin mutación, el sentido inverso con punto
 La confirmación indica cuántos trazos abiertos se retiran con el último contorno de una inserción. HilvanDXF9 conserva los datos originales. El filtro de la copia y de la exportación se reconstruye al quitar, reabrir, deshacer y rehacer.
 
 Pasó el selector con la prueba en Edge de dos paños y tres guías. El DXF conservó las líneas del otro paño. Se verificaron también las operaciones anteriores de piezas y revisión. Sigue la comprobación de guías después de modificar los puntos.
+
+### Guías después de una edición
+
+Revisar molde vuelve a comprobar las guías rectas de doblez, pinza y costura interna sobre el contorno editado. La conversión y el informe comparten las pruebas de interior, distancia y posible contacto con una curva. Sin escala, con varios propietarios o si se supera el límite de cálculo, los trazos quedan pendientes. No se modifican los extremos ni se deduce la función por proximidad.
+
+Pasó el selector sobre plantilla. Edge verificó las tres guías iniciales, la advertencia restringida al paño deformado y el informe después de quitar y reabrir. Estimación global del 87 %. Sigue comparar piezas giradas y rectas con vértices adicionales.
