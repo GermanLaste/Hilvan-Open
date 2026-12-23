@@ -23,14 +23,21 @@ Trabajá en una copia aislada del repositorio. Abrí `Abrir Hilván.html` para p
 node fuente/test-rapido.cjs
 ```
 
-El [comando local](fuente/test-rapido.cjs) revisa la sintaxis de JavaScript, prueba la división de un contorno y simula la comunicación de la extensión. El [flujo de GitHub Actions](.github/workflows/pruebas.yml) llama al mismo comando. Si el servicio no puede iniciar el trabajo, incluí la salida local en tu propuesta. No necesitás claves.
+El [comando local](fuente/test-rapido.cjs) revisa la sintaxis de JavaScript en `fuente`, `borrador` y `web`, prueba la división de un contorno, simula la extensión y compara 100 anotaciones ficticias. También arranca la mesa en memoria desde la lista de scripts de la plantilla. En camisa y buzo aplica +7 % al cuello y +5 % al puño, comprueba que se mantengan los recorridos del cuello y compara el JSON y el SVG tras deshacer, rehacer y reabrir. El [flujo de GitHub Actions](.github/workflows/pruebas.yml) llama al mismo comando. No necesitás claves.
+
+Para repetir **un caso aislado** usá `node fuente/test-rapido.cjs --caso ficha-ia escala` con los [nombres de tu tarea](trabaja-con-ia/README.md#elegir-una-prueba-por-tarea). Se valida la lista completa antes de empezar. Cada caso corre una vez en el orden pedido. La prueba rápida sin argumentos también incluye estos dos casos. Si modificás el selector, verificá su ayuda, el manejo de errores y los duplicados con `node fuente/test-comandos.cjs`.
+
+Para recorrer **toda la mesa simulada** sin compilar ni depender de un HTML anterior, ejecutá `node fuente/test.js --fuentes`. Incluye los casos individuales y los recorridos que comparten una misma edición. Usalo en cualquier sistema con Node. Las comprobaciones de la extensión incrustada y las variantes de Windows quedan en la compilación completa.
 
 **Interfaz.** Con Microsoft Edge instalado, instalá la dependencia de pruebas localmente en el clon de ensayo. Si ya tenés `playwright-core` disponible, omití la instalación.
 
 ```sh
 npm install --no-save --no-package-lock playwright-core
-node fuente/test-interfaz-edge.cjs fuente/plantilla.html
+node fuente/test-rapido.cjs --ayuda
+node fuente/test-rapido.cjs --edge interfaz ficha-tecnica
 ```
+
+La ayuda lista las pruebas disponibles. Con `--edge`, el comando corre primero las pruebas rápidas y después cada prueba elegida una vez sobre `fuente/plantilla.html`. Si un nombre es desconocido, se detiene antes de empezar. Para repetir sólo una usá, por ejemplo, `node fuente/test-ficha-tecnica-edge.cjs fuente/plantilla.html`.
 
 Cuando hayas compilado, usá `node fuente/test-interfaz-edge.cjs Hilvan.html` para comprobar también el autónomo. Para cambios de costuras, sumá `node fuente/test-costuras-edge.cjs Hilvan.html`. El [selector nativo de Windows](docs/guia.md#comprobar-el-guardado-en-windows) se verifica por separado.
 
@@ -41,6 +48,22 @@ Cuando hayas compilado, usá `node fuente/test-interfaz-edge.cjs Hilvan.html` pa
 ```
 
 Usá un clon cuya carpeta superior no contenga `01_INVESTIGACION/INFORME.html`. Si ese archivo existe, el compilador puede incorporar fotos al HTML. En un clon aislado usa ilustraciones ficticias. Comprueba la mesa autónoma, la entrega, las bases propias y DXF con foto. También prueba el conector con respuestas simuladas. Los compilados quedan locales.
+
+### Selección automática
+
+Desde la raíz, usá el primer comando para ver qué se probaría, el segundo para ejecutarlo o el tercero para trabajar sobre una lista concreta de archivos.
+
+```sh
+node fuente/test-rapido.cjs --auto --plan
+node fuente/test-rapido.cjs --auto
+node fuente/test-rapido.cjs --auto fuente/ficha-ia.js fuente/medidas-pieza.js
+```
+
+Sin rutas, el [selector](fuente/pruebas-por-cambio.cjs) consulta el estado local de Git. Incluye los cambios preparados y sin preparar, las bajas, ambos nombres de un traslado y los archivos nuevos visibles para Git. Los archivos ignorados y los cambios ya confirmados quedan fuera. Si hay cambios previos de otra tarea, pasá sólo las rutas que modificaste. Se prueban los archivos actuales del disco.
+
+Se comprueba la sintaxis y se combinan las pruebas relacionadas sin repetir nombres. Sólo la documentación común se limita a sintaxis. `PROMPTS.md` agrega pruebas de la extensión y la mesa. Si no hay cambios, Git no responde o una ruta carece de regla, se incluyen las pruebas rápidas. Las pruebas de Edge requieren Edge y `playwright-core`. La web se prepara en una carpeta temporal. Para cambios de Windows se indican las comprobaciones pendientes.
+
+Estas reglas ayudan a iterar. Al cerrar el cambio, mantené la compilación completa y las regresiones del área. Si agregás un módulo, registrá la regla y comprobala con `node fuente/test-comandos.cjs`.
 
 ## Prepará tu propuesta
 

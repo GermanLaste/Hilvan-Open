@@ -1,8 +1,21 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert");
-const html=fs.readFileSync(process.argv[2]||'./Hilvan/Hilvan.html','utf8');
-assert(html.includes('#pieceDrawing svg')&&!html.includes('href="mesa.css"'),'Faltan los estilos de la mesa autónoma');
-const script=html.split('<script>')[1].split('</script>')[0];
-assert(html.includes('download="Hilvan-extension.zip" href="data:application/zip;base64,UEsDB'),'Falta la extensión opcional en la mesa autónoma');
+const sources=process.argv[2]==='--fuentes';
+const html=fs.readFileSync(sources?__dirname+'/plantilla.html':process.argv[2]||'./Hilvan/Hilvan.html','utf8');
+function sourceScript(){
+ const local=html.split('<!-- Fuentes locales -->')[1];
+ assert(local,'Falta la entrada local de Hilván');
+ const files=Array.from(local.matchAll(/<script src="([\w-]+\.js)"><\/script>/g),m=>m[1]);
+ assert(files[0]==='motor.js'&&files.at(-1)==='inicio.js'&&new Set(files).size===files.length,'Revisá el orden y los duplicados de la lista de fuentes');
+ assert(html.includes('href="mesa.css"')&&fs.readFileSync(__dirname+'/mesa.css','utf8').includes('#pieceDrawing svg'),'Faltan los estilos locales');
+ // Image en la mesa simulada sólo necesita tres referencias distintas.
+ const photos=['AAAA','BBBB','CCCC'].map(data=>'data:image/png;base64,'+data);
+ return ['const photos='+JSON.stringify(photos)+';',...files.map(name=>fs.readFileSync(__dirname+'/'+name,'utf8'))].join('\n');
+}
+if(!sources){
+ assert(html.includes('#pieceDrawing svg')&&!html.includes('href="mesa.css"'),'Faltan los estilos de la mesa autónoma');
+ assert(html.includes('download="Hilvan-extension.zip" href="data:application/zip;base64,UEsDB'),'Falta la extensión opcional en la mesa autónoma');
+}
+const script=sources?sourceScript():html.split('<script>')[1].split('</script>')[0];
 function el(){let kids={};return {dataset:{},setAttribute(){},addEventListener(){},focus(){},setPointerCapture(){},releasePointerCapture(){},hasPointerCapture(){return true},getBoundingClientRect(){return {left:0,top:0}},classList:{toggle(){},contains(){return false}},value:'-1',children:[],append(n){this.children.push(n)},replaceChildren(){this.children=[]},querySelector(k){return kids[k]??=el()},close(){},showModal(){},style:{setProperty(){}}}}
 const ids=Array.from(html.split('<script>')[0].matchAll(/\bid="([^"]+)"/g),x=>x[1]);
 assert.equal(ids.length,new Set(ids).size);
@@ -32,7 +45,13 @@ function testDesk(){
  assert.equal(els.startupWarning?.hidden,true,'Falta el control automático de inicio');
  return c
 }
-vm.runInContext(`{
+// Cada caso usa una mesa nueva. La integración posterior comparte estado y se corre completa.
+const cases=new Map();
+function caso(name,body){
+ assert(!cases.has(name),'Caso repetido · '+name);
+ cases.set(name,body)
+}
+caso('cuello',`{
  const entry=catalogEntries.find(e=>e.name===trackName),source=presetSource(entry);
  const tuning={bodyLength:-2,chest:2,flare:-1};
  const old={format:'HilvanDXF4',garment:trackName,source,layer:'1',ops:{},
@@ -119,10 +138,9 @@ vm.runInContext(`{
   assert.throws(()=>openPattern(source,'1',{...bare,collarGoals}),/tolerancia/);
   assert.equal(state(),beforeInvalid)
  }
-}`,testDesk());
-console.log('OK D82 · cuello-tapacierre, geometría, compatibilidad, objetivos, protecciones e historial');
-if(process.argv.includes('d82'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D82 · cuello-tapacierre, geometría, compatibilidad, objetivos, protecciones e historial');
+}`);
+caso('foto',`{
  const reading={prenda:'Campera',visible:true,rasgos:'Campera con cierre, cuello alto, panel lateral y manga raglán.',
   proporcion:.90,silueta:[95,100,94],detalles:['Raglán','Panel lateral','Cuello alto','Cierre'],manga:'larga'};
  const enter=()=>{$('answer').value=JSON.stringify(reading);return $('answer').oninput()};
@@ -153,9 +171,9 @@ vm.runInContext(`{
  revert(true);assert.equal(JSON.stringify(currentShapes()),geometry);
  start(1);enter();$('apply').onclick();
  assert.equal(pattern.source.name,source);assert.equal(JSON.stringify(currentShapes()),geometry);
-}`,testDesk());
-console.log('OK D83 · una grilla final, propuestas reutilizadas, lectura vigente y geometría de tarjeta');
-vm.runInContext(`{
+ console.log('OK D83 · una grilla final, propuestas reutilizadas, lectura vigente y geometría de tarjeta');
+}`);
+caso('detalles',`{
  clear();displayPhoto('');
  const item={tipo:'bolsillo_aplicado',vista:'frente',zona:'pecho',caja:[620,240,840,480],estado:'visible'};
  const reading={prenda:'Remera',visible:true,rasgos:'Remera azul',manga:'corta',proporcion:.98,
@@ -179,10 +197,48 @@ vm.runInContext(`{
  answer({...reading,rasgos:'Frente incompleto'});$('apply').onclick();
  assert.match($('status').textContent,/Bolsillo pendiente/);
  assert.equal(snapshot(),prior)
-}`,testDesk());
-console.log('OK detalles · frente ambiguo, duplicados, cambio de prenda y protección de la copia');
-if(process.argv.includes('d83'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK detalles · frente ambiguo, duplicados, cambio de prenda y protección de la copia');
+}`);
+// Recorrido de referencia de AGENTS.md. Medir sobre el dibujo actual, no sobre
+// las longitudes de catálogo que conserva seamFit.options().
+caso('referencia',`{
+ const cuff='Boca de manga y puño';
+ const snapshot=()=>JSON.stringify([saveState(),vectorExport(scene)]);
+ const measure=title=>{
+  const pair=seamFit.options().find(p=>p.title===title);
+  assert(pair,title);
+  return [pair.A,pair.B].map(edges=>edges.reduce((sum,e)=>{
+   const part=scene.find(p=>p.name===e.part.name);
+   return sum+walkLength(part.nodes,e.start,e.end)*mm*(e.weight||1)
+  },0))
+ };
+ function adjust(title,percent){
+  const prior=snapshot(),lengths=measure(title);
+  openReview();
+  $('seamChoice').value=String(seamFit.options().findIndex(p=>p.title===title));
+  $('seamChoice').onchange();
+  $('seamAmount').value=String(percent);
+  $('seamAmount').onkeydown({key:'Enter',preventDefault(){}});
+  assert(!$('seamApply').hidden,$('seamResult').textContent);
+  assert.equal(snapshot(),prior,'La propuesta modificó la copia');
+  $('seamApply').onclick();
+  measure(title).forEach((n,i)=>assert(Math.abs(n-lengths[i]*(1+percent/100))<.001,title))
+ }
+ for(const [name,neck] of [['Camisa de vestir',['Escote, pie y cuello','Pie y cuello']],['Buzo con capucha',['Escote y capucha']]]){
+  assert(openPattern(presetSource(catalogEntries.find(e=>e.name===name))));
+  adjust(neck[0],7);
+  const first=snapshot(),expected=neck.flatMap(measure);
+  const checkNeck=()=>neck.flatMap(measure).forEach((n,i)=>assert(Math.abs(n-expected[i])<.001,name+' · recorrido de cuello'));
+  adjust(cuff,5);checkNeck();
+  const second=snapshot(),saved=JSON.parse(second)[0];
+  revert(false);assert.equal(snapshot(),first);
+  revert(true);assert.equal(snapshot(),second);
+  assert(openPattern(saved.source,saved.layer,saved));
+  assert.equal(snapshot(),second);checkNeck()
+ }
+ console.log('OK referencia · camisa y buzo, cuello +7 %, puño +5 %, recorridos, historial, JSON y SVG');
+}`);
+caso('seleccion',`{
  clear();displayPhoto('');connectorLot=[];originals=[];
  const profiles=photoCatalog('Campera');
  const track=profiles.find(e=>e.name===trackName);
@@ -291,10 +347,9 @@ vm.runInContext(`{
   hoodRead();assert.equal($('apply').textContent,'Seguir con mi copia');
   $('apply').onclick();assert.deepEqual(params.tuning,{})
  }
-}`,testDesk());
-console.log('OK D84 · referencia exhaustiva, requisitos, empate, tres orígenes y copia protegida');
-if(process.argv.includes('d84'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D84 · referencia exhaustiva, requisitos, empate, tres orígenes y copia protegida');
+}`);
+caso('tramos',`{
  const strip=(n,y)=>[0,'LWPOLYLINE',8,1,90,5,70,1,10,0,20,y,10,n,20,y,10,200,20,y,10,200,20,y+40,10,0,20,y+40];
  const source={name:'Tramos.dxf',text:[0,'SECTION',2,'HEADER',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'ENTITIES',...strip(100,0),...strip(105,60),0,'ENDSEC',0,'EOF'].join(String.fromCharCode(10))};
  assert(openPattern(source));setTool('seam');
@@ -378,12 +433,11 @@ vm.runInContext(`{
  $('clearWalk').onclick();assert($('walkIntervals').hidden);
  const wrap={name:scene[0].name,start:4,via:0,end:1};
  assert.deepEqual(checkedWalks([wrap,null],scene,{}),[wrap,null]);
-}`,testDesk());
-console.log('OK D87 · tramos, signos, sentido, historial, reapertura, inserción, escala y validación');
-console.log('OK D88 · diferencias compensadas, sentido, escala, curva y criterio del total independiente');
-console.log('OK D89 · referencia original, edición, traslación, inserciones, reapertura y correspondencia dudosa');
-if(process.argv.includes('d89'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D87 · tramos, signos, sentido, historial, reapertura, inserción, escala y validación');
+ console.log('OK D88 · diferencias compensadas, sentido, escala, curva y criterio del total independiente');
+ console.log('OK D89 · referencia original, edición, traslación, inserciones, reapertura y correspondencia dudosa');
+}`);
+caso('campera',`{
  const entry=catalogEntries.find(e=>e.name===trackName),src=presetSource(entry);
  const load=()=>assert(openPattern(src)),click=id=>$(id).onclick();
  load();
@@ -503,11 +557,10 @@ vm.runInContext(`{
  scan.uncertain=false;
  for(let i=0;i<pixels.length;i+=4)if(i/4%200<100)pixels[i]=20;
  assert.equal(line(),null);
-}`,testDesk());
-console.log('OK D90 · campera, detección simétrica, corrección reversible, protección y reapertura del recorte');
-console.log('OK D91 · uniones del recorte, marcas, inserción y alerta al editar');
-if(process.argv.includes('d91'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D90 · campera, detección simétrica, corrección reversible, protección y reapertura del recorte');
+ console.log('OK D91 · uniones del recorte, marcas, inserción y alerta al editar');
+}`);
+caso('silueta',`{
  const w=320,h=320,image=new Uint8ClampedArray(w*h*4);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const t=(y-30)/250,u=Math.abs(x-160);
@@ -573,12 +626,12 @@ vm.runInContext(`{
  assert.equal(JSON.stringify(saveState()),prior);
  deskB=false;
  image.fill(255);assert.equal(jacketPilot.jacketShape(image,w,h),null);
-}`,testDesk());
-console.log('OK D92 · cierre claro, píxeles originales y fondo sin prenda');
-console.log('OK D93 · referencia, elección de recorte, reinicio, copia y ajuste sin dividir');
-console.log('OK D94 · alternativa automática de nueve piezas, consentimiento y bloqueos');
-console.log('OK D95 · diagonal más cercana por el panel, cierre fijo y elección renovada');
-vm.runInContext(`{
+ console.log('OK D92 · cierre claro, píxeles originales y fondo sin prenda');
+ console.log('OK D93 · referencia, elección de recorte, reinicio, copia y ajuste sin dividir');
+ console.log('OK D94 · alternativa automática de nueve piezas, consentimiento y bloqueos');
+ console.log('OK D95 · diagonal más cercana por el panel, cierre fijo y elección renovada');
+}`);
+caso('paneles',`{
  const click=id=>$(id).onclick(),state=()=>JSON.stringify(saveState());
  const load=e=>assert(openPattern(presetSource(e)));
  let tested=0;
@@ -615,10 +668,9 @@ vm.runInContext(`{
  const changed=state();click('panelApply');assert.equal(state(),changed);assert($('panelApply').hidden);
  click('reviewClose');load(entry);opFor(name,['cut',2,.5,0]);assert.throws(()=>panelRepair.proposal(),/extremos/);
  load(entry);mm=0;assert.throws(()=>panelRepair.proposal(),/escala/);
-}`,testDesk());
-console.log('OK D96 · 17 bases, paneles, espejos, bolsillos, conflictos, historial y reapertura');
-if(process.argv.includes('d96'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D96 · 17 bases, paneles, espejos, bolsillos, conflictos, historial y reapertura');
+}`);
+caso('mesa',`{
  const click=id=>$(id).onclick();
  click('homeJacket');assert.equal(scene.length,8);assert(!$('simpleDesk').hidden);
  assert.match($('simpleTitle').textContent,/Sin recorte nuevo/);
@@ -628,10 +680,9 @@ vm.runInContext(`{
  click('simpleShape');click('simpleCut');assert.equal($('jacketRight').value,'');assert.equal($('jacketLeft').value,'');
  click('reviewClose');click('deskLayout');assert($('simpleDesk').hidden);
  click('deskLayout');assert(!$('simpleDesk').hidden);assert.equal(scene.length,8);
-}`,testDesk());
-console.log('OK D97 · Práctica, vista simple, revisión por tarea y recorte sin alturas precargadas');
-if(process.argv.includes('d97'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D97 · Práctica, vista simple, revisión por tarea y recorte sin alturas precargadas');
+}`);
+caso('manga',`{
  const click=id=>$(id).onclick();
  const set=(id,value)=>{$(id).value=String(value);$(id).oninput()};
  const stage=(side='derecha',a=25,b=75,d=80)=>{
@@ -700,10 +751,9 @@ vm.runInContext(`{
  assert(!sleeveDesk.candidateTrace(anchors,a,b,()=>55));
  assert(!sleeveDesk.candidateTrace([anchors[0],anchors[2],anchors[1],anchors[3]],a,b,seamY));
  assert(!sleeveDesk.candidateTrace(anchors,a,b,p=>p[1]>110&&p[1]<175?125:seamY(p)));
-}`,testDesk());
-console.log('OK D98 · recorte de manga, intención, dos bordes, 66 reaperturas, historial y ayuda visual local');
-if(process.argv.includes('d98'))process.exit(0);
-vm.runInContext(`{
+ console.log('OK D98 · recorte de manga, intención, dos bordes, 66 reaperturas, historial y ayuda visual local');
+}`);
+caso('ajustes',`{
  const names=['Camisa de vestir','Chomba polo','Camisa boxy','Camisa amplia','Camisa manga corta','Remera clásica','Buzo con capucha','Pantalón de vestir','Buzo raglán de medio cierre','Pantalón palazzo con franja'];
  for(const name of names){
   const entry=catalogEntries.find(e=>e.name===name),source=presetSource(entry);
@@ -758,9 +808,8 @@ vm.runInContext(`{
  }
  assert.equal(supported,catalogEntries.length);
  console.log('OK D99 · '+supported+' bases con ajuste conjunto, '+trials+' variantes y diez reaperturas con historial');
-}`,testDesk());
-if(process.argv.includes('d99'))process.exit(0);
-vm.runInContext(`{
+}`);
+caso('costuras',`{
  let count=0,cuffs=0;
  for(const entry of catalogEntries){
   assert(openPattern(presetSource(entry)));
@@ -834,8 +883,8 @@ vm.runInContext(`{
   assert($('seamApply').hidden)
  }
  console.log('OK D101 · '+count+' relaciones en '+catalogEntries.length+' bases y '+cuffs+' puños, historial y reapertura')
-}`,testDesk());
-vm.runInContext(`{
+}`);
+caso('punos',`{
  const title='Boca de manga y puño',setups=[
   {amounts:[-5,-1,1,5],modes:['control','manga','.37','opuesto'],markAt:.37,expected:[200,200,0]},
   {amounts:[-3,3],modes:['control','manga','traslado','.13','.83','dos','lados','movido'],markAt:.13,expected:[150,200,50]}
@@ -956,15 +1005,102 @@ vm.runInContext(`{
  assert(openPattern(edited.source,edited.layer,edited));
  assert.equal(vectorExport(scene),vector);assert.equal(JSON.stringify(saveState()),JSON.stringify(edited));
  console.log('OK D107 · dos bancos de 400 puños, 12 figuras, medio puño, propuestas vencidas, historial y reapertura')
-}`,testDesk());
-if(process.argv.includes('d101'))process.exit(0);
-if(process.argv.includes('d95'))process.exit(0);
-if(process.argv.includes('d94'))process.exit(0);
-if(process.argv.includes('d93'))process.exit(0);
-if(process.argv.includes('d92'))process.exit(0);
-if(process.argv.includes('d90'))process.exit(0);
-if(process.argv.includes('d88'))process.exit(0);
-if(process.argv.includes('d87'))process.exit(0);
+}`);
+// Dos piezas iguales con nombres ficticios. La referencia de una no sirve en la otra.
+const rect=y=>[0,'LWPOLYLINE',8,'Manga_TallerFicticio',90,4,70,1,10,0,20,y,10,100,20,y,10,100,20,y+40,10,0,20,y+40];
+const example=JSON.stringify({name:'ClienteFicticio.dxf',text:[0,'SECTION',2,'HEADER',9,'$INSUNITS',70,4,
+ 0,'ENDSEC',0,'SECTION',2,'ENTITIES',...rect(0),...rect(60),0,'ENDSEC',0,'EOF'].join('\n')});
+caso('ficha-ia',`{
+ const source=${example};
+ assert(openPattern(source,'',null,photos[0]));
+ assert.equal(currentPhoto,photos[0]);assert.equal(scene.length,2);
+ piece=scene[0].name;
+ const snapshot=()=>JSON.stringify([saveState(),vectorExport(scene),before.length,after.length]);
+ const original=snapshot(),sheet=aiSheet();
+ assert.equal(sheet.format,'HilvanFicha1');assert(!Object.hasOwn(sheet,'pedido'));
+ assert.equal(sheet.vertices.length,4);assert.equal(sheet.unidad,'mm');
+ $('openAI').onclick();
+ $('aiTask').value='Mover el punto 1 cinco mm';$('aiTask').oninput();
+ const compact=aiBody();
+ assert.equal(JSON.parse(compact).pedido,$('aiTask').value);
+ for(const text of [JSON.stringify(sheet),compact]){
+  assert.doesNotMatch(text,/ClienteFicticio|TallerFicticio|data:image|SECTION/);
+  assert(!text.includes(scene[1].name))
+ }
+ const response={...sheet.formatoDeRespuesta,cambios:[{punto:1,dx:3,dy:-4}]};
+ const answer=JSON.stringify(response);
+ for(const extra of [{unidad:'cm'},{foto:photos[0]},{cambios:[...response.cambios,...response.cambios]}])
+  assert.throws(()=>aiProposal(JSON.stringify({...response,...extra})));
+ const preview=()=>{$('aiText').value=answer;$('aiReview').onclick();assert(!$('aiCheck').hidden)};
+ preview();assert.equal(snapshot(),original);
+ piece=scene[1].name;$('aiApply').onclick();
+ assert.match($('aiError').textContent,/no coincide/);
+ piece=scene[0].name;assert.equal(snapshot(),original);
+ preview();$('aiApply').onclick();
+ assert.equal(before.length,1);assert.throws(()=>aiProposal(answer),/no coincide/);
+ const applied=snapshot();assert.notEqual(applied,original);
+ revert(false);assert.deepEqual(JSON.parse(snapshot()).slice(0,2),JSON.parse(original).slice(0,2));
+ revert(true);assert.equal(snapshot(),applied);
+ console.log('OK ficha IA · privacidad, propuesta en otra pieza, confirmación e historial')
+}`);
+caso('escala',`{
+ const source=${example};
+ const plain={...source,text:source.text.replace('$INSUNITS','$NOUNITS')};
+ assert(openPattern(plain,'',null,photos[1]));
+ assert.equal(mm,0);assert.equal(aiSheet().unidad,'u');assert(!aiSheet().formatoDeRespuesta);
+ assert.throws(()=>aiProposal('{}'),/escala/);
+ for(const unit of ['mm','cm'])assert.throws(()=>exportGuide(unit),/escala/);
+ const unscaled=copy(saveState());
+ assert(openPattern(unscaled.source,unscaled.layer,unscaled));
+ assert.equal(mm,0);assert.equal(currentPhoto,photos[1]);
+ assert(openPattern(source));
+ const saved=copy(saveState()),state=()=>JSON.stringify([saveState(),vectorExport(scene),before,after]);
+ const prior=state();
+ for(const unit of ['mm','cm']){
+  const guide=preparePattern({name:'Guia.dxf',text:exportGuide(unit)});
+  assert.equal(guide.units,unit);assert.equal(guide.parts.length,2);
+  for(const part of guide.parts){
+   const b=box(points(part.nodes));
+   assert(Math.abs(b.w*guide.scale-100)<.001&&Math.abs(b.h*guide.scale-40)<.001)
+  }
+ }
+ for(const change of [{mm:-1},{mm:'1'},{layer:'ausente'},{ops:{ausente:[]}}]){
+  const bad={...saved,...change};
+  assert.throws(()=>openPattern(bad.source,bad.layer,bad),/escala|capa|Pieza/);
+  assert.equal(state(),prior)
+ }
+ console.log('OK escala · foto sin unidad, reapertura, DXF en mm y cm y copia inválida')
+}`);
+function runCases(){
+ const quick=['cuello','foto','detalles','referencia','ficha-ia','escala'];
+ const names=[...cases.keys()];
+ const [mode,...requested]=process.argv.slice(3);
+ const invalid=(mode==='--caso'&&!requested.length)||
+  (mode==='--caso'||mode==='--rapido')&&requested.some(name=>!cases.has(name));
+ if(mode==='--listar'||invalid){
+  if(invalid)console.error('Elegí casos válidos. No se ejecutó ninguna prueba.');
+  console.log('Casos de mesa · '+names.join(', '));
+  process.exit(invalid?1:0)
+ }
+ // Conservar los cortes históricos de las corridas por entrega.
+ const stops={d82:'cuello',d83:'detalles',d84:'seleccion',d89:'tramos',d91:'campera',
+  d96:'paneles',d97:'mesa',d98:'manga',d99:'ajustes',d101:'punos',
+  d95:'punos',d94:'punos',d93:'punos',d92:'punos',d90:'punos',d88:'punos',d87:'punos'};
+ const selected=mode==='--caso'?new Set(requested):mode==='--rapido'?new Set([...quick,...requested]):
+  process.argv.includes('--rapido')?quick:names;
+ for(const name of selected){
+  const start=Date.now();
+  try{vm.runInContext(cases.get(name),testDesk(),{filename:'caso-'+name+'.js'})}
+  catch(error){
+   console.error('Para repetir en las fuentes · node fuente/test-rapido.cjs --caso '+name);
+   throw error
+  }
+  console.log('  '+name+' · '+(Date.now()-start)+' ms');
+  if(mode!=='--caso'&&Object.keys(stops).some(flag=>stops[flag]===name&&process.argv.includes(flag)))process.exit(0)
+ }
+ if(selected!==names)process.exit(0)
+}
+runCases();
 const c=testDesk();
 vm.runInContext(`{
  assert([...adsCmProfiles].every(k=>typeof k==='string'&&/^[0-9a-f]{24}$/.test(k)),'Perfil ADS mal empaquetado');

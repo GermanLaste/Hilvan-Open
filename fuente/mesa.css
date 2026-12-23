@@ -715,13 +715,17 @@ header:has(#actions){flex-wrap:wrap}
 #sampleDialog .sampleBody{padding:0 clamp(10px,3vw,24px) 24px;overflow-wrap:anywhere}
 #sampleDetails{background:var(--paper);padding:12px;border:1px solid var(--line);border-radius:8px}
 #sampleDetails summary{color:var(--accent);font-weight:600;cursor:pointer}
-#sampleDetails :is(input,select){display:block;width:100%;margin-top:4px}
+#sampleDetails :is(input,select){display:block;width:100%;margin-top:4px;scroll-margin-top:9rem}
 #sampleDetails label{min-width:0}
 #sampleDetails .flex{align-items:center;gap:15px}
 #sampleEdgeDrawing svg{display:block;width:150px;height:112px;color:var(--accent)}
 #sampleError:empty{display:none}
 #sampleError{color:var(--error)}
-#sampleStatus{font-weight:600}
+.sampleProgress{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+#sampleStatus{flex:1 1 20em;margin:0;font-weight:600}
+#sampleNext,#sampleFill{color:var(--accent)}
+#sampleNext,#sampleFill,#sampleUndoFill{max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto}
+#sampleFill,#sampleUndoFill{margin-top:10px}
 #samplePreview{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.38;overflow-wrap:anywhere}
 #samplePreview .sampleMark{display:block;border-top:3px solid currentColor;padding-top:12px;color:var(--accent);letter-spacing:.07em}
 #samplePreview h2{margin:4px 0;font:600 1.7em/1.2 Georgia,serif}

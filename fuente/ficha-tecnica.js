@@ -54,6 +54,7 @@ const sampleSheet=(()=>{
   const saved=sessions.get(fileSession);
   const page=$('samplePreview'),select=$('samplePiece'),edge=$('sampleEdge');
   const count=$('sampleCutCount'),grain=$('sampleGrain'),notches=$('sampleNotches'),allowance=$('sampleAllowance');
+  const next=$('sampleNext'),fill=$('sampleFill'),undoFill=$('sampleUndoFill');
   const label=p=>p.label&&p.label!==p.name?p.label+' · '+p.name:p.name;
   const rows=pieces.map(p=>{
    const signature=JSON.stringify([factor,p.label,p.layer,p.nodes]);
@@ -115,25 +116,41 @@ const sampleSheet=(()=>{
    add(entry,'p',body)
   }
   if(pattern?.publication)add(page,'p',creditLines(pattern.publication).join(' · '));
+  const current=()=>rows[select.selectedIndex];
+  function pendingField(data){
+   if(!data.count)return count;
+   if(!data.grain)return grain;
+   if(!data.notches)return notches;
+   if(data.values.includes(null))return allowance;
+  }
+  function fillControls(){
+   const {data,previous}=current(),value=data.values[+edge.value];
+   const gaps=data.values.filter(v=>v===null).length;
+   fill.hidden=value==null||!gaps;
+   if(!fill.hidden)fill.textContent='Copiar '+String(value).replace('.',',')+' mm a '+gaps+(gaps===1?' borde pendiente':' bordes pendientes');
+   undoFill.hidden=!previous;
+  }
   function refresh(){
    let missing=0,edges=0;
    for(const {data,notes,margin} of rows){
     const gaps=data.values.filter(v=>v===null).length;
-    if(!data.count||!data.grain||!data.notches||gaps)missing++;
+    if(pendingField(data))missing++;
     edges+=gaps;
     notes.textContent='Cantidad de corte · '+(data.count||pending)+' / Hilo · '+(data.grain||pending)+' / Piquetes · '+(data.notches||pending);
     margin.textContent='Márgenes por borde · '+margins(data.values)
    }
-   status.textContent=$('sampleStatus').textContent='Piezas con datos pendientes · '+missing+' de '+rows.length+' / Bordes sin margen informado · '+edges+'.';
+   status.textContent=$('sampleStatus').textContent=missing?'Piezas con datos pendientes · '+missing+' de '+rows.length+' / Bordes sin margen informado · '+edges+'.':'Datos del taller completos. Revisá la ficha antes de imprimir.';
+   next.disabled=!missing;
+   fillControls()
   }
-  const current=()=>rows[select.selectedIndex];
   function showEdge(){
    const {p,data}=current(),i=+edge.value;
    const mixed=i<0&&data.values.some(v=>v!==data.values[0]);
    const value=data.values[Math.max(i,0)];
    allowance.value=mixed||value===null?'':String(value).replace('.',',');
    allowance.placeholder=mixed?'Varios valores':'Pendiente';
-   drawing($('sampleEdgeDrawing'),p.nodes,i)
+   drawing($('sampleEdgeDrawing'),p.nodes,i);
+   fillControls()
   }
   function choose(){
    const {p,data}=current();
@@ -143,19 +160,55 @@ const sampleSheet=(()=>{
    p.nodes.forEach((_,i)=>list.append(new Option((i+1)+' → '+((i+1)%p.nodes.length+1),String(i))));
    edge.append(list);showEdge()
   }
-  function edit(){
+  next.onclick=()=>{
+   for(let offset=0;offset<rows.length;offset++){
+    const index=(select.selectedIndex+offset)%rows.length,{data}=rows[index];
+    const field=pendingField(data);
+    if(!field)continue;
+    $('sampleDetails').open=true;
+    select.selectedIndex=index;choose();
+    if(field===allowance&&data.values.some(v=>v!==null)){
+     edge.value=String(data.values.indexOf(null));showEdge()
+    }
+    field.focus();field.scrollIntoView({block:'center'});
+    return
+   }
+  };
+  fill.onclick=()=>{
+   const row=current(),values=row.data.values,value=values[+edge.value];
+   if(value==null||!values.includes(null))return;
+   row.previous=values;
+   row.data.values=values.map(v=>v??value);
+   refresh();undoFill.focus()
+  };
+  undoFill.onclick=()=>{
+   const row=current();
+   if(!row.previous)return;
+   row.data.values=row.previous;
+   delete row.previous;
+   showEdge();refresh();allowance.focus()
+  };
+  let marginEdited=false;
+  function edit(event){
+   // Si la cantidad es inválida, aplicar el margen recién al corregirla.
+   if(event?.target===allowance)marginEdited=true;
    const data=current().data;
    const invalid=count.value.trim()&&!/^[1-9]\d*$/.test(count.value.trim());
    let value=null,issue=invalid?'Indicá una cantidad entera mayor que cero.':'';
    try{value=reviewValue(allowance.value)}
    catch{issue='Indicá un margen en mm igual o mayor que cero.'}
    $('sampleError').textContent=issue;
-   $('samplePrint').disabled=select.disabled=edge.disabled=!!issue;
+   $('samplePrint').disabled=select.disabled=edge.disabled=fill.disabled=undoFill.disabled=next.disabled=!!issue;
    if(issue)return;
    data.count=count.value.trim();data.grain=grain.value.trim();data.notches=notches.value.trim();
-   if(+edge.value>=0)data.values[+edge.value]=value;
-   else if(allowance.placeholder!=='Varios valores'||value!==null){
-    data.values.fill(value);allowance.placeholder='Pendiente'
+   if(marginEdited){
+    delete current().previous;
+    if(+edge.value>=0)data.values[+edge.value]=value;
+    else{
+     data.values.fill(value);
+     allowance.placeholder='Pendiente'
+    }
+    marginEdited=false
    }
    refresh()
   }

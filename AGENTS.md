@@ -8,6 +8,10 @@ Si existe el proyecto completo diseñoia, leé primero su AGENTS.md y PROYECTO.m
 2. Si cambia la geometría, identificá el origen, la escala, los bordes y el formato guardado. Si cambia una consulta, ubicá el contrato en [PROMPTS.md](PROMPTS.md). Si cambia la interfaz, seguí el control desde el HTML hasta los eventos y el estado del proyecto.
 3. Comprobá la copia con datos ficticios y documentá qué quedó pendiente. La [guía de uso](docs/guia.md) describe la experiencia esperada. El [inventario de costuras](docs/costuras.md) enumera los casos cubiertos por base.
 
+**Selección automática para la IA.** Antes de editar, revisá `git status --short`. Después de cada cambio funcional, ejecutá `node fuente/test-rapido.cjs --auto` desde la raíz. Si ya había cambios ajenos a la tarea o trabajás sin Git, pasá después de `--auto` las rutas relativas que editaste, incluso las que ya estaban modificadas. Incluí ambos nombres al renombrar. El selector elige las pruebas, explica la relación con cada archivo y se detiene al primer error. Para ver la selección sin correrla, agregá `--plan` justo después de `--auto`.
+
+Si agregás un módulo a la plantilla, actualizá [las reglas](fuente/pruebas-por-cambio.cjs) y ejecutá `node fuente/test-comandos.cjs`. Para investigar un fallo, repetí el comando indicado o elegí el [caso aislado](trabaja-con-ia/README.md#elegir-una-prueba-por-tarea). Al cerrar el bloque conservá las [pruebas de integración](#pruebas-durante-el-desarrollo) y las regresiones específicas de la tarea.
+
 Consultá los [pendientes y próximos ensayos](docs/pendientes.md) antes de elegir una mejora nueva. La práctica de campera, camisa o pantalón está en `jacketLesson` de [ayuda.js](fuente/ayuda.js). Usá siempre el cálculo de la mesa. El tutorial debe poder cerrarse sin perder la edición y sus indicaciones quedan fuera del JSON.
 
 ## Interfaz y controles desde D102
@@ -69,6 +73,7 @@ D101 cubre 778 relaciones en 113 bases, contando lados y proporciones de diseño
 | Estimar prendas a partir de contornos sin rótulos | [geometria-lote.js](fuente/geometria-lote.js) y [criterios de uso](docs/guia.md#reconocer-prendas-por-la-forma) |
 | Recorridos A y B de DXF y catálogo | [uniones.js](fuente/uniones.js) |
 | Revisar molde | [revision.js](fuente/revision.js) y [guía](docs/guia.md#revisar-molde). Los criterios son temporales. No usar centímetros estimados para evaluar tolerancias. |
+| Ficha técnica para la muestra | [ficha-tecnica.js](fuente/ficha-tecnica.js) y [prueba de ficha](fuente/test-ficha-tecnica-edge.cjs). Los datos del taller son temporales, por pieza y escala. Al rellenar márgenes, respetá el cero y las excepciones. El historial del molde queda intacto. |
 | Costuras sugeridas | [costuras.js](fuente/costuras.js), [recorridos del catálogo](fuente/costuras-catalogo.js) y [guía](docs/guia.md#costuras-sugeridas). Identificar en la base por capa y seguir los bordes en la edición. No cambiar el par manual al revisar. Al modificar un generador, verificar sus extremos y la compatibilidad de los ajustes guardados con y sin armholeFit. |
 | Ajuste conjunto de costuras | [ajuste-costuras.js](fuente/ajuste-costuras.js) · `seamFit.options` reúne pares del catálogo y el par manual A/B. `seamFit.propose` prepara una copia y verifica los contornos antes de aplicar. [Guía](docs/guia.md#ajustar-costuras-en-conjunto). |
 | Recortes y paneles | [Campera](fuente/campera.js), [recorte plano](fuente/recorte-plano.js), [paneles](fuente/paneles.js), [cálculo de manga](fuente/recorte-manga.js) e [interfaz de manga](fuente/manga-mesa.js). [Práctica](docs/guia.md#recorte-curvo-de-manga). |

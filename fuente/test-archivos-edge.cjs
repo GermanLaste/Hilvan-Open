@@ -8,8 +8,17 @@ const {chromium}=require('playwright-core');
   const html=path.resolve(process.argv[2]||path.join(__dirname,'../Hilvan.html'));
   const context=await browser.newContext();
   // Origen seguro local para el almacenamiento, sin servidor ni tráfico externo.
-  await context.route('**/*',route=>route.request().url()===url?
-   route.fulfill({path:html,contentType:'text/html; charset=utf-8'}):route.abort());
+  const files=new Map([[url,html]]);
+  if(path.basename(html)==='plantilla.html'){
+   const template=require('node:fs').readFileSync(html,'utf8');
+   files.set(url+'mesa.css',path.join(path.dirname(html),'mesa.css'));
+   for(const [,name] of template.matchAll(/<script src="([\w-]+\.js)"><\/script>/g))
+    files.set(url+name,path.join(path.dirname(html),name))
+  }
+  await context.route('**/*',route=>{
+   const file=files.get(route.request().url());
+   return file?route.fulfill({path:file}):route.abort()
+  });
   const page=await context.newPage();
   await page.goto(url);
   await page.click('#homeJacket');

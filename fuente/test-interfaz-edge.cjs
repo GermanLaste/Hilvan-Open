@@ -241,7 +241,7 @@ async function keyboard(page){
    await run(compiled,page=>practice(page,width));
    console.log('OK interfaz · '+width+' px')
   }
-  for(const file of [compiled,path.join(__dirname,'plantilla.html')]){
+  for(const file of new Set([compiled,path.join(__dirname,'plantilla.html')])){
    for(const width of [960,961])await run(file,page=>initialDesk(page,width));
    await run(file,alternateDesk);
    console.log('OK mesa B · disposición alternativa, plegado y vuelta sin perder la cámara');

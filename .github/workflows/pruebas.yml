@@ -20,5 +20,7 @@ jobs:
           persist-credentials: false
       - name: Verificar Node
         run: node --version
-      - name: Comprobar sintaxis, recorte y extensión
+      - name: Probar sintaxis, recorte, extensión, anotaciones y mesa simulada
         run: node fuente/test-rapido.cjs
+      - name: Verificar la selección de pruebas por nombre
+        run: node fuente/test-comandos.cjs

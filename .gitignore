@@ -125,6 +125,8 @@
 !/.github/ISSUE_TEMPLATE/molderia.md
 !/.github/ISSUE_TEMPLATE/propuesta.md
 !/fuente/test-rapido.cjs
+!/fuente/test-comandos.cjs
+!/fuente/pruebas-por-cambio.cjs
 
 # Portada y preparación del sitio de Hilván
 !/web/

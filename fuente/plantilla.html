@@ -597,6 +597,10 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="between aiHead"><h1 id="sampleTitle">Ficha técnica</h1><button id="samplePrint" class="main">Imprimir / guardar PDF</button><button id="sampleClose" autofocus>Cerrar</button></div>
 <div class="sampleBody">
 <p>Elegí <strong>Guardar como PDF</strong> en la impresión. Revisá los rótulos y desactivá los encabezados del navegador para ocultar la ruta del archivo. La foto queda afuera.</p>
+<div class="sampleProgress">
+<p id="sampleStatus" role="status"></p>
+<button id="sampleNext" aria-controls="sampleDetails">Ir al próximo pendiente</button>
+</div>
 <details id="sampleDetails">
 <summary>Completar datos del taller</summary>
 <p>Al editar un campo se actualiza la vista previa. Estos datos duran en esta copia abierta mientras se conserve el contorno y su escala. No cambian el trazado ni se guardan en el proyecto o el DXF.</p>
@@ -611,10 +615,11 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="sampleEdgeDrawing" aria-hidden="true"></div>
 <label>Margen de costura (mm)<input id="sampleAllowance" inputmode="decimal" maxlength="12" placeholder="Pendiente"></label>
 </div>
+<button id="sampleFill" hidden></button>
+<button id="sampleUndoFill" hidden>Deshacer relleno de márgenes</button>
 <p>El borde 1 va del punto 1 al 2. El último vuelve al primero. Elegí todos para asignar un margen común y después ajustá cada excepción. Dejá el campo vacío para quitar el dato. Cero indica sin margen.</p>
 <p id="sampleError" role="alert"></p>
 </details>
-<p id="sampleStatus" role="status"></p>
 <article id="samplePreview"></article>
 </div>
 </dialog>
