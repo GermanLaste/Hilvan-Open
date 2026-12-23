@@ -1321,14 +1321,32 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <section id="localVision" hidden>
 <div class="flex"><button id="startTrace">Calcar foto</button><button id="scanJacket" class="main" aria-expanded="false" aria-controls="localJacketResult">Analizar campera sin conexión</button></div>
 <p id="jacketStatus" role="status" class="sub"></p>
+<button id="manualJacket">Delimitar campera a mano</button>
 <div id="localJacketResult" hidden>
 <canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto"></canvas>
+<div id="jacketSelection" hidden>
+<div class="flex">
+<button id="undoJacket">Quitar último punto</button>
+<button id="resetJacket">Volver a trazar</button>
+<button id="confirmJacket" class="main">Confirmar contorno</button>
+<button id="cancelJacket">Cancelar</button>
+</div>
+<p id="selectionStatus" class="sub" role="status"></p>
+</div>
+<div id="zoneReview">
+<div id="jacketAutomatic">
 <label>Inspeccionar zona<select id="jacketZone"></select></label>
 <div class="flex"><button id="markMouth" aria-pressed="false">Marcar boca del bolsillo</button><button id="clearMouth" hidden>Borrar marca</button></div>
 <p id="mouthStatus" class="sub" role="status"></p>
+</div>
+<div id="zoneManual" hidden>
+<button id="correctJacket">Corregir contorno</button>
+<label>Manga visible<select id="jacketSleeve"><option value="">No se distingue</option><option value="larga">Larga</option><option value="corta">Corta</option><option value="sin">Sin manga</option></select></label>
+</div>
 <p id="jacketMeasure" class="sub"></p>
 <fieldset><legend>Dejá marcados los detalles que ves</legend><div id="jacketFacts"></div></fieldset>
 <div class="flex"><button id="compareJacket" class="main">Comparar bases</button><button id="jacketReport">Guardar análisis sin foto</button></div>
+</div>
 </div>
 </section>
 <button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>

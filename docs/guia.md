@@ -679,6 +679,10 @@ La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marc
 
 ## Analizar una campera sin conexión
 
+Si la campera está puesta, **Analizar campera sin conexión** ofrece marcar el borde. También podés elegir **Delimitar campera a mano** si la detección falla. Tocá los puntos en orden alrededor de la prenda, sin repetir el primero. Usá **Quitar último punto** para corregir o **Cancelar** para descartar. Tras **Confirmar contorno**, indicá la manga y marcá únicamente los detalles visibles. **Comparar bases** conserva las proporciones originales. El color de las mangas, las franjas y los escudos no demuestran cómo se unen las piezas.
+
+Para una toma plana seguí estos pasos.
+
 1. Elegí **Empezar con una foto**. Usá el frente completo de una campera con cierre y manga larga, extendida sobre fondo uniforme. Dejá espacio entre las mangas y el torso. Trabajá con una sola prenda y sin una respuesta ya pegada.
 2. Pulsá **Analizar campera sin conexión**. El color señala zonas aproximadas dentro de la silueta. Las líneas amarillas muestran posibles recorridos del cierre y del raglán. Usá **Inspeccionar zona** para aislar una parte.
 3. Corregí las casillas según la foto. Si distinguís una abertura, elegí **Marcar boca del bolsillo** y tocá sus dos extremos en el torso. Con el teclado usá las flechas y Enter. Escape cancela. La marca queda en el informe como referencia, sin mover la bolsa del molde ni estimar su profundidad. **Guardar análisis sin foto** descarga el contorno, las zonas y la lectura revisada. Para guardar un proyecto editable usá **Guardar proyecto** desde la mesa.

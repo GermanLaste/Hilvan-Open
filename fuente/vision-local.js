@@ -31,7 +31,8 @@ const localVision=(()=>{
  const credit='Fashionpedia Consortium © 2020 · selección y traducción de categorías y atributos · https://creativecommons.org/licenses/by/4.0/ · https://github.com/KMnP/fashionpedia-api/blob/1ef732050e15d446c38d58ef945ccadc28c59328/data/demo/category_attributes_descriptions.json';
  const categories={'Campera':4,'Capucha':27,'Cuello bajo':28,'Manga':31,'Bolsillo':32,'Cierre':35};
  const options=['Cierre','Raglán','Cuello bajo','Bolsillo','Puño','Banda de cintura','Capucha'];
- const help='Para una sola campera de frente, extendida sobre fondo parejo. La foto queda en este equipo.';
+ const help='Con la prenda extendida busco zonas. Si está puesta, marcá el borde visible. La foto queda en este equipo.';
+ let editing=false;
  let found=null,original=null,acceptedBands=0,mouth=[],cursor=null;
  const map=$('jacketMap');
  function stopMark(){
@@ -41,6 +42,8 @@ const localVision=(()=>{
   $('mouthStatus').textContent=mouth.length===2?'Boca marcada a mano. Se guarda en el análisis como referencia visual.':''
  }
  function clear(){
+  editing=false;
+  $('manualJacket').hidden=false;$('jacketSleeve').value='';
   found=original=null;acceptedBands=0;
   mouth=[];stopMark();
   $('jacketMap').width=1;
@@ -68,6 +71,28 @@ const localVision=(()=>{
  }
  function paint(){
   const c=$('jacketMap'),ctx=c.getContext('2d'),w=c.width,h=c.height;
+  if(found.manual){
+   const path=found.outline;
+   ctx.drawImage($('picture'),0,0,w,h);
+   ctx.beginPath();
+   for(const [x,y] of path)ctx.lineTo(x*w,y*h);
+   if(path.length>=3){
+    ctx.closePath();ctx.fillStyle='#00b79c44';ctx.fill()
+   }
+   ctx.lineWidth=4;ctx.strokeStyle='#082838';ctx.stroke();
+   ctx.lineWidth=2;ctx.strokeStyle='#72fff0';ctx.stroke();
+   if(editing){
+    for(const [x,y] of [...path,cursor]){
+     ctx.beginPath();ctx.arc(x*w,y*h,4,0,2*Math.PI);
+     ctx.fillStyle='#102a3a';ctx.fill();ctx.strokeStyle='white';ctx.stroke()
+    }
+    $('undoJacket').disabled=$('resetJacket').disabled=!path.length;
+    $('confirmJacket').disabled=path.length<3;
+    $('selectionStatus').textContent=path.length+' puntos. Tocá el borde en orden o usá flechas y Enter. Escape cancela.'
+   }
+   $('jacketMeasure').textContent='Sin escala. Se conservan las proporciones de la base.';
+   return
+  }
   const selected=found.regions[Number($('jacketZone').value)];
   const pixels=ctx.createImageData(w,h);
   pixels.data.set(original);
@@ -112,6 +137,10 @@ const localVision=(()=>{
   map.tabIndex=0;map.style.cursor='crosshair';map.focus();paint()
  };
  function mark(p){
+  if(editing){
+   if(found.outline.length>=512){$('selectionStatus').textContent='Llegaste a 512 puntos.';return}
+   found.outline.push(p);cursor=p.slice();paint();return
+  }
   const torso=found.regions.find(r=>r.label==='Torso');
   if(!contains(found.outline,p)||!zoneTest()(torso,...p)){
    $('mouthStatus').textContent='Elegí un punto dentro del torso.';return
@@ -140,15 +169,57 @@ const localVision=(()=>{
   e.preventDefault();e.stopPropagation();
   if(d){cursor=cursor.map((n,i)=>clamp(n+d[i]*(e.shiftKey ? .03 : .005),0,1));paint()}
   else if(e.key==='Enter')mark(cursor);
+  else if(editing)$('cancelJacket').click();
   else{discard();$('markMouth').focus()}
  };
  $('clearMouth').onclick=()=>{discard();$('markMouth').focus()};
  $('jacketFacts').onchange=e=>{if(e.target.value==='Bolsillo'&&!e.target.checked)discard()};
+ function selection(on){
+  editing=on;
+  $('jacketSelection').hidden=!on;$('zoneReview').hidden=on;
+  if(on){
+   cursor=[.5,.5];map.tabIndex=0;map.style.cursor='crosshair';
+   $('jacketStatus').textContent=(found.view==='puesta'?'Campera puesta. ':'Vista parcial. ')+
+    'Rodeá solo la campera. Dejá afuera manos, cara y pantalón. No marques franjas ni escudos como costuras.';
+   map.focus()
+  }else{
+   stopMark();
+   $('jacketStatus').textContent='Contorno confirmado. Marcá solo lo que se ve en la foto.'
+  }
+  paint()
+ }
+ function manual(){
+  const pic=$('picture'),w=pic.naturalWidth,h=pic.naturalHeight;
+  if(!w||!h||!pic.complete||$('localVision').hidden)return;
+  clear();
+  const scale=512/Math.max(w,h);
+  map.width=Math.max(1,Math.round(w*scale));map.height=Math.max(1,Math.round(h*scale));
+  found={manual:true,view:photoScan?.worn?'puesta':'parcial',outline:[],tags:[],lines:[],regions:[],bands:0};
+  showResult();selection(true)
+ }
+ function validateOutline(path){
+  const pair=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1);
+  if(!Array.isArray(path)||path.length<3||path.length>512||!path.every(pair)||
+   path.some((p,i)=>dist(p,next(path,i))<1e-6))throw Error('Revisá los puntos del contorno. No repitas el primero.');
+  const twice=path.reduce((a,[x,y],i)=>a+x*next(path,i)[1]-y*next(path,i)[0],0);
+  if(Math.abs(twice)<.001)throw Error('Delimitá una zona visible sin cruces.');
+  checkAIContour(path.map(p=>({p})),path.map((_,i)=>i+1))
+ }
+ $('manualJacket').onclick=manual;
+ $('undoJacket').onclick=()=>{found.outline.pop();paint()};
+ $('resetJacket').onclick=()=>{found.outline=[];paint()};
+ $('cancelJacket').onclick=()=>{clear();$('scanJacket').focus()};
+ $('correctJacket').onclick=()=>selection(true);
+ $('confirmJacket').onclick=()=>{
+  try{validateOutline(found.outline)}catch(e){$('selectionStatus').textContent=e.message;return}
+  selection(false);$('jacketSleeve').focus()
+ };
  function analyze(){
   if($('localVision').hidden)return;
   if(found){clear();return}
   const pic=$('picture'),c=$('jacketMap'),size=Math.max(pic.naturalWidth,pic.naturalHeight);
-  if(pic.complete&&pic.naturalWidth&&pic.naturalHeight&&!photoScan?.worn&&!photoScan?.uncertain){
+  if(photoScan?.worn||photoScan?.uncertain)return manual();
+  if(pic.complete&&pic.naturalWidth&&pic.naturalHeight){
    // Un borde diagonal puede tocar la manga en una sola grilla de píxeles.
    // Reintentar una vez desde el original sin relajar los umbrales ni mezclar lecturas.
    const first=Math.min(size,384),second=first<352||first===384?Math.round(first*.95):384;
@@ -173,31 +244,40 @@ const localVision=(()=>{
    const side=found.regions.filter(o=>o.label===r.label).length>1?(r.x+r.w/2<.5?' · izquierda de la foto':' · derecha de la foto'):'';
    $('jacketZone').add(new Option(r.label+side,String(i)))
   });
+  showResult();paint()
+ }
+ function showResult(){
+  $('zoneManual').hidden=!found.manual;$('jacketAutomatic').hidden=!!found.manual;
+  $('zoneReview').hidden=!!found.manual;$('jacketSelection').hidden=!found.manual;
+  $('manualJacket').hidden=!!found.manual;
   for(const tag of options){
    const box=document.createElement('input'),label=document.createElement('label');
    box.type='checkbox';box.value=tag;box.checked=found.tags.includes(tag);
    label.append(box,tag);$('jacketFacts').append(label)
   }
-  $('localJacketResult').hidden=false;$('scanJacket').setAttribute('aria-expanded','true');paint()
+  $('localJacketResult').hidden=false;$('scanJacket').setAttribute('aria-expanded','true')
  }
  const checked=()=>Array.from($('jacketFacts').querySelectorAll('input:checked'),box=>box.value);
  function reading(){
   const tags=checked();
+  if(found.manual)return {version:visualVersion,prenda:'Campera',visible:true,manga:$('jacketSleeve').value||null,toma:found.view,
+   rasgos:'Revisión manual de campera'+(tags.length?' · '+tags.join(', '):''),
+   detalles:tags,espalda:null,proporcion:null,silueta:null,ajustes:null};
   return {version:visualVersion,prenda:'Campera',visible:true,manga:found.sleeve,toma:'plana',
    rasgos:'Análisis local · manga larga'+(tags.length?' · '+tags.join(', '):''),
    detalles:tags,espalda:null,proporcion:+found.ratio.toFixed(3),silueta:found.widths}
  }
  $('jacketReport').onclick=()=>{
-  if(!found||$('localVision').hidden)return;
+  if(!found||editing||$('localVision').hidden)return;
   const selected=reading(),tags=selected.detalles;
   const report={version:'HilvanZonas1',coordenadas:'fracciones de la foto desde arriba a la izquierda',
    deteccion:found,lecturaRevisada:selected,bocaManual:mouth.length===2?mouth:null,fashionpedia:{credito:credit,
-    categorias:['Campera','Manga',...tags].filter(t=>Object.hasOwn(categories,t)).map(t=>({id:categories[t],nombre:t})),
+    categorias:['Campera',...(['larga','corta'].includes(selected.manga)?['Manga']:[]),...tags].filter(t=>Object.hasOwn(categories,t)).map(t=>({id:categories[t],nombre:t})),
     atributos:tags.includes('Raglán')?[{id:206,nombre:'Raglán'}]:[]}};
   download(JSON.stringify(report,null,2),'application/json','analisis-campera.json')
  };
  $('compareJacket').onclick=()=>{
-  if(!found||$('localVision').hidden||$('answer').value.trim())return;
+  if(!found||editing||$('localVision').hidden||$('answer').value.trim())return;
   $('answer').value=JSON.stringify(reading());
   acceptedBands=found.bands;sketchPalette.delete('Campera');
   $('answer').oninput();

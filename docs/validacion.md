@@ -73,6 +73,15 @@ Con la misma foto cuadrada reducida en un lienzo y reabierta como PNG se ensayar
 
 Para la regresión automatizada se utilizan ilustraciones propias en `fuente/test-foto-molde-edge.cjs` y `fuente/test-vision-local-edge.cjs`. La prueba de ajuste reversible en `fuente/test-recorte-color-edge.cjs` usa una lectura ficticia con anchos completos.
 
+### Campera puesta y control extendido
+
+En Edge sin red a 1366 y 390 px se compararon dos prendas. El acuerdo de área es la intersección de los interiores dividida por la unión en la grilla de la foto. Se trazó la referencia visual antes de probar el flujo. No hubo inferencia de SAM 2 ni de SewFormer.
+
+- En el frente puesto de 510 × 500 se reprodujo el aviso sin zonas. Ahora se abre la selección manual. Un segundo trazado de 16 puntos del mismo anotador tuvo un acuerdo de 0,969 y 0,971 con su referencia. Se indicaron manga larga, cierre, puño y banda. Quedó toma puesta sin ajustes. La primera sugerencia fue Campera raglán con paneles, con 8 piezas, 7 controles y 11 relaciones. Esa sugerencia no confirma que existan raglán o paneles en la prenda.
+- En el control extendido de 600 × 600, el detector local alcanzó 0,981 con la referencia manual. Se conservaron los cinco detalles automáticos, la abertura manual, las tres franjas y la abstención por falta de anchos. La base raglán de cuello bajo tuvo 8 piezas, 9 controles y 13 relaciones.
+
+En ambas copias HilvanDXF1, reabrir conservó escala, JSON, dibujo SVG, recorridos y DXF. Al releer los ocho contornos cerrados exportados en mm y en cm, la diferencia de ancho, alto y perímetro fue inferior a 0,001 mm. La prueba mide consistencia digital. Quedan el contraste entre anotadores, la inferencia real y el calce sobre una muestra con medidas conocidas.
+
 ## Anotar por separado
 
 El modelista completa `modelista.json` antes de ver las sugerencias. Registrá sólo lo visible. Una prenda sin identificar queda en `null`. Enumerá en `bases` todas las opciones aceptables por construcción, piezas, talle de referencia y viabilidad del ajuste. Si ninguna sirve usá `[]`. Usá `autorizada: true` únicamente después de comprobar el permiso.

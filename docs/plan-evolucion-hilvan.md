@@ -612,3 +612,7 @@ Si el primer análisis falla con al menos 320 píxeles en el lado mayor, se vuel
 ### Camperas 8 · Pegar y calcar
 
 Al pegar una captura, el foco va a Calcar foto. La barra indica la herramienta activa y permite cerrar tocando el primer punto. Se probó el evento de pegado con una imagen sintética en Edge, el cierre y el historial a 390 y 1366 px. Falta contrastar la comodidad del gesto en una pantalla táctil física.
+
+### Camperas 9 · Prenda puesta
+
+La lectura local permite delimitar la silueta, corregir, confirmar el borde y elegir los rasgos visibles. La toma puesta o parcial bloquea proporción, tres anchos y ajustes. La regresión de Edge simula el indicador de pose con una ilustración y prueba teclado, cruces, cancelación y comparación. El [ensayo local](validacion.md#campera-puesta-y-control-extendido) comprobó también la detección de pose sobre una foto real. Falta comparar con otro anotador y una muestra medida.

@@ -91,6 +91,31 @@ const {pathToFileURL}=require('node:url');
   assert.deepEqual(attempts,[[384,384],[365,365]]);
   assert(await loc('compareJacket').isVisible());
   assert.equal(await loc('answer').inputValue(),'');
+  for(const width of [390,1366]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(url);await upload(false);
+   // Reproducir el resultado del detector de pose independientemente del color.
+   await page.evaluate(()=>{photoScan={worn:true}});
+   await click('scanJacket');assert.match(await loc('jacketStatus').innerText(),/puesta/);
+   await loc('jacketMap').press('Enter');await loc('jacketMap').press('Escape');
+   assert(await loc('localJacketResult').isHidden());
+   await click('scanJacket');
+   await point(.2,.2);await point(.8,.8);await point(.2,.8);await point(.8,.2);
+   await click('confirmJacket');assert(await loc('compareJacket').isHidden());
+   await click('resetJacket');
+   await point(.2,.2);await point(.8,.2);await point(.8,.8);await point(.2,.8);
+   await click('confirmJacket');await click('correctJacket');await click('undoJacket');
+   await point(.25,.75);await click('confirmJacket');
+   assert.equal(await page.locator('#jacketFacts input:checked').count(),0);
+   await page.locator('#jacketFacts input[value="Cierre"]').check();
+   await loc('jacketSleeve').selectOption('larga');
+   await click('compareJacket');
+   const obj=JSON.parse(await loc('answer').inputValue());
+   assert.equal(obj.toma,'puesta');assert.equal(obj.manga,'larga');assert.deepEqual(obj.detalles,['Cierre']);
+   for(const key of ['silueta','proporcion','ajustes'])assert.equal(obj[key],null);
+   assert.equal(await loc('error').textContent(),'');
+   assert.match(await loc('matches').innerText(),/Campera/i)
+  }
   assert.deepEqual(errors,[]);
   console.log('OK · Campera local, zonas, revisión, categorías, descarga sin foto, celular y rechazo de fondo vacío')
  }finally{await browser.close()}
