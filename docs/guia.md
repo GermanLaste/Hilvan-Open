@@ -550,33 +550,41 @@ En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arra
 
 **Superponer pieza** dibuja en rosa el contorno seleccionado en la mesa. Usá **Elegir prenda** para ajustar el encuadre sin recortar la foto. La pieza mantiene su proporción y se centra en esa zona o en la imagen completa. Podés ocultar las marcas y dejar visible la pieza. Esta comparación visual no calibra distancias.
 
-### Calcar prenda
-
-Si volvés a dividir un paño, **Uniones** conserva los pares por orden de creación. El último recorte queda activo y los anteriores mantienen el sentido de cada lado, aunque cambie la numeración de las piezas. Para que Hilván sepa cuál dividir, marcá dos puntos que pertenezcan juntos a un solo paño.
-
 Para recordar dónde se ve una pieza, trazá su encuadre con **Elegir prenda** y abrí **Revisar molde → Construcción probable**. En esa pieza, elegí **Vincular zona actual**. Al usar **Ver zona vinculada**, la silueta se centra en ese rectángulo. **Deshacer marca** recupera el encuadre anterior y **Desvincular zona** quita la asociación. La zona es temporal y no confirma la hipótesis.
+
+### Calcar prenda
 
 En **Marcar**, el selector agrupa las herramientas de referencia, calco, construcción y edición. Debajo de la herramienta se muestran los controles que corresponden al paso actual. **Teclado y límites del calco** reúne las indicaciones de uso.
 
-Para un recorte curvo, en **Separar paños del calco** mové **Curva** antes o después de elegir los extremos. El porcentaje indica el desvío en el centro respecto de la distancia recta. El signo cambia el lado y depende del sentido del trazo. Volvé a cero para una recta. Si la curva cruza el borde, reducí el desvío. Los dos paños comparten la misma curva en sentidos opuestos.
-
-**Separar paños del calco** permite unir dos anclas no vecinas de una pieza cerrada. Insertá puntos primero si necesitás otros extremos. Arrastrá entre ellos y revisá la línea punteada antes de confirmar. Cada paño conserva sus curvas exteriores. Los extremos compartidos quedan protegidos en la foto. Si necesitás cambiarlos, deshacé el recorte. Al abrir el calco, el último par queda activo en **Uniones** y los pares se guardan en el JSON. Los paños se tocan en la línea de unión y podés separarlos en la mesa. Agregá los márgenes que correspondan después de verificar los recorridos.
-
-En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos rectos interiores por contraste de color en una silueta aislada. Revisá las líneas punteadas. Podés descartarlas o agregarlas como marcas temporales, corregir los extremos y clasificar cada una. Una arruga, sombra o estampa puede producir la misma señal que una costura.
+#### Elegir el contorno
 
 Con **Marcar → Detectar contorno**, Hilván busca una silueta aislada sobre fondo uniforme. Si hay varias prendas, usá **Elegir prenda** y dejá un poco de fondo en los cuatro lados. La línea punteada es una estimación local. Descartala si sigue una sombra o una parte del cuerpo. **Usar como calco** agrega un contorno editable que podés deshacer de una vez. No se generan piezas ocultas, aberturas interiores, márgenes ni escala. Marcá las zonas ocultas antes de detectar para evitar completar esos sectores.
 
-Para crear una curva con teclado, marcá el ancla con **Mayús + Enter**, mové el tirador con las flechas y confirmá con **Enter**. Para comparar una copia abierta con su foto, buscá **Superponer pieza** con **Ctrl + K**.
+En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos rectos interiores por contraste de color en una silueta aislada. Revisá las líneas punteadas. Podés descartarlas o agregarlas como marcas temporales, corregir los extremos y clasificar cada una. Una arruga, sombra o estampa puede producir la misma señal que una costura.
 
-También podés abrir **Calcar prenda** desde **Ctrl + K** con una foto cargada. Si la capa tiene el foco, las flechas mueven la cruz y Mayús aumenta el paso. Enter marca un punto. Para un rectángulo o una línea, usá Enter en cada extremo. Escape cancela y vuelve al selector. Ctrl + Z y Ctrl + Y en la capa actúan sobre las marcas.
+#### Dibujar y abrir la copia
 
 1. En **Marcar → Calcar prenda**, tocá las esquinas de la primera pieza. Para una curva, arrastrá al poner el punto. La dirección y el largo del tirador controlan la tangente. Usá **Mover extremo** para corregirlo o **Quitar marca** para borrar el punto.
 2. Tocá **Cerrar pieza** y, si corresponde, **Suavizar**. Podés iniciar otra pieza, por ejemplo un bolsillo, o reflejar una copia respecto del centro vertical de la imagen. Los dobleces, pinzas y costuras internas son anotaciones de la foto. Los botones de deshacer y rehacer actúan sobre los trazos.
-3. Con **Insertar punto en calco**, tocá un borde lejos de sus extremos. La curva conserva la forma. Después podés mover cada tirador por separado. **Suavizar** vuelve a calcular las tangentes de la última pieza.
+3. Con **Insertar punto en calco**, tocá un borde lejos de sus extremos. La curva conserva la forma. Después podés mover cada tirador por separado. **Suavizar** vuelve a calcular las tangentes de la última pieza. Si necesitás separar paños, hacelo antes de abrir el calco y antes de trazar las guías interiores.
 4. Con **Referencia de escala** arrastrá sobre una distancia conocida en el mismo plano y escribí su longitud en mm. No uses el alto aparente de la persona. Sin referencia, mantené el dibujo como ayuda visual.
 5. Si conocés otra distancia, usá **Comprobar otra distancia** y escribí su valor y tu tolerancia en mm. Si la diferencia supera el límite, revisá la perspectiva y la posición de ambas marcas. El control no cambia la escala. Al mover o reemplazar una referencia, volvé a ingresar su medida.
 6. Para conservar dobleces, pinzas o costuras internas trazadas a mano, activá **Conservar guías interiores en JSON y DXF**. Cada línea debe estar dentro de una única pieza sin tocar bordes. Se guarda como trazo abierto en su propia capa y acompaña el traslado de la pieza. Al cambiar la forma, revisá su posición. Las líneas detectadas por contraste y los demás indicios quedan fuera del archivo.
 7. **Abrir calco editable** crea una edición con los contornos cerrados y sus curvas. Guardá el JSON y verificá las medidas.
+
+#### Separar paños
+
+**Separar paños del calco** permite unir dos anclas no vecinas de una pieza cerrada. Insertá puntos primero si necesitás otros extremos. Arrastrá entre ellos y revisá la línea punteada antes de confirmar. Cada paño conserva sus curvas exteriores. Los extremos compartidos quedan protegidos en la foto. Si necesitás cambiarlos, deshacé el recorte. Al abrir el calco, el último par queda activo en **Uniones** y los pares se guardan en el JSON. Los paños se tocan en la línea de unión y podés separarlos en la mesa. Agregá los márgenes que correspondan después de verificar los recorridos.
+
+Para un recorte curvo, en **Separar paños del calco** mové **Curva** antes o después de elegir los extremos. El porcentaje indica el desvío en el centro respecto de la distancia recta. El signo cambia el lado y depende del sentido del trazo. Volvé a cero para una recta. Si la curva cruza el borde, reducí el desvío. Los dos paños comparten la misma curva en sentidos opuestos.
+
+Si volvés a dividir un paño, **Uniones** conserva los pares por orden de creación. El último recorte queda activo y los anteriores mantienen el sentido de cada lado, aunque cambie la numeración de las piezas. Para que Hilván sepa cuál dividir, marcá dos puntos que pertenezcan juntos a un solo paño.
+
+#### Atajos de teclado
+
+Podés abrir **Calcar prenda** desde **Ctrl + K** con una foto cargada. Si la capa tiene el foco, las flechas mueven la cruz y Mayús aumenta el paso. Enter marca un punto. Para un rectángulo o una línea, usá Enter en cada extremo. Escape cancela y vuelve al selector. Ctrl + Z y Ctrl + Y en la capa actúan sobre las marcas.
+
+Para crear una curva con teclado, marcá el ancla con **Mayús + Enter**, mové el tirador con las flechas y confirmá con **Enter**. Para comparar una copia abierta con su foto, buscá **Superponer pieza** con **Ctrl + K**.
 
 Una foto en perspectiva, una prenda puesta o los pliegues pueden distorsionar el resultado incluso con una referencia. Faltan márgenes, elasticidad, holgura y partes ocultas. Revisá con el modelista antes de cualquier uso físico.
 
@@ -667,9 +675,9 @@ En Windows, elegí los JSON de base en el conector antes de elegir la foto. Con 
 
 ## Buscar en Mis moldes
 
-Con una referencia A de escala declarada podés **Buscar variantes** entre los resultados del filtro actual, incluidas las páginas siguientes. Se listan copias que comparten al menos un contorno cerrado y se indica cuántos coinciden. Una pieza pequeña en común no garantiza que se trate de la misma prenda. Elegí una fila para verla como B. La búsqueda se puede cancelar y se elimina al cerrar la vista.
-
 Al ampliar una miniatura, **Comparar con otro** fija la primera vista como A. Usá las flechas para cambiar B. Las vistas se encuadran por separado. Si ambos DXF declaran escala, Hilván compara anclas y tiradores de los contornos cerrados, redondeados a centésimas de mm, independientemente de la posición, punto inicial y sentido. Las rotaciones, puntos extra o redondeos pueden impedir una coincidencia. Los nombres, márgenes y marcas internas requieren revisión aparte. No se combinan ni eliminan archivos.
+
+Con una referencia A de escala declarada podés **Buscar variantes** entre los resultados del filtro actual, incluidas las páginas siguientes. Se listan copias que comparten al menos un contorno cerrado y se indica cuántos coinciden. Una pieza pequeña en común no garantiza que se trate de la misma prenda. Elegí una fila para verla como B. La búsqueda se puede cancelar y se elimina al cerrar la vista.
 
 En **Carpeta ADS**, combiná características como «buzo manga larga puño talle M». La manga se busca según lo que indica la ficha o el nombre del archivo. Una manga sin identificar requiere revisar el dibujo. El índice de búsqueda se prepara en memoria y se actualiza si cambian los datos. La búsqueda en **Guardados** conserva el filtro por nombre que también se usa al limpiar.
 

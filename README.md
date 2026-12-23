@@ -89,7 +89,9 @@ Si decidís usar IA, revisá la foto o la ficha que vas a compartir y comprobá 
 
 El [plan de evolución](docs/plan-evolucion-hilvan.md) registra qué se puede probar en la rama de desarrollo, cómo repetir los ensayos y qué falta validar en el taller.
 
-Con una foto cargada, buscá [Calcar prenda](docs/guia.md#calcar-prenda) con **Ctrl + K**. Podés trazar curvas y comprobar una distancia conocida antes de abrir una copia editable. Si ya tenés una pieza en la mesa, **Superponer pieza** permite comparar las siluetas sin asignar escala a la foto.
+Con una foto cargada, buscá [Calcar prenda](docs/guia.md#calcar-prenda) con **Ctrl + K**. Podés probar la detección de contorno sobre fondo uniforme o trazar curvas a mano, separar paños y comprobar una distancia conocida antes de abrir una copia editable. Con una pieza abierta, **Superponer pieza** compara las siluetas sin asignar escala a la foto.
+
+En [Mis moldes](docs/guia.md#buscar-en-mis-moldes), ampliá una miniatura para comparar dos bases o buscar variantes con contornos compartidos. Las comparaciones físicas requieren una unidad declarada en ambos DXF.
 
 La mesa usa HTML, CSS, JavaScript y SVG. La [plantilla](fuente/plantilla.html) carga el [motor de geometría](fuente/motor.js), el [catálogo](fuente/catalogo.js) y el [cálculo de costuras](fuente/ajuste-costuras.js). La edición local funciona sin servidor.
 

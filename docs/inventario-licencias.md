@@ -4,6 +4,8 @@ Revisión técnica del 23 de diciembre de 2026 sobre [99d77aff2754dbfabeb1de6bc2
 
 ## Material presente al inicio
 
+En la tercera pasada los contornos y las variantes de contraste del banco se construyeron con coordenadas ficticias en el propio ensayo. La segmentación, las propuestas de línea, los recortes y la comparación de contornos se implementaron en las fuentes locales sin incorporar código de terceros, archivos de taller ni datos de entrenamiento. No se modificó el catálogo ni su atribución.
+
 En la segunda pasada se reutilizaron el motor geométrico, el catálogo y las herramientas de prueba existentes. Las fichas para medir la búsqueda y las imágenes de ensayo se generan con datos ficticios. No se añadieron dependencias, modelos, fotografías ni bases de terceros. Los créditos de distribución permanecen sin cambios.
 
 | Recurso y evidencia | Archivos, cambios y dependencias | Condiciones y control antes de distribuir |

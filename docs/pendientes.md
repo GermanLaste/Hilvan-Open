@@ -4,7 +4,7 @@
 
 ## Cambios y comprobaciones digitales
 
-La segunda pasada incorporó la comparación de piezas sobre foto, la inserción de puntos en el calco y una segunda medida de control. Falta probarlas con un modelista. En el próximo bloque, verificar la correspondencia de bordes después de separar paños, conservar los trazos auxiliares útiles y medir la búsqueda de variantes que no tienen archivos idénticos. Para contrastar reconocimiento y comparación con fotos reales hace falta un lote autorizado y anotado.
+Ya se probaron digitalmente la detección de siluetas aisladas, las líneas interiores, la vinculación de encuadres, dos recortes sucesivos, las guías abiertas opcionales y las variantes con contornos comunes. Faltan referencias de taller con perspectiva, pliegues, fondos irregulares y varias prendas, además de comprobar la asociación de guías al cambiar la forma de un paño. La agrupación de variantes aún requiere vértices equivalentes y orientación común. Para contrastar reconocimiento y comparación con fotos reales hace falta un lote autorizado y anotado.
 
 El [registro de evolución](plan-evolucion-hilvan.md#registro-de-trabajo) distingue las funciones incorporadas en la rama local y los ensayos que siguen abiertos. Priorizar fotos autorizadas con más de una prenda, mangas parcialmente tapadas, pinzas y líneas de contraste sin costura. Comparar una segunda distancia real en calcos y revisar las uniones con un modelista.
 

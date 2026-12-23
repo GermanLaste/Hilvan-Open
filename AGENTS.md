@@ -64,6 +64,7 @@ D101 cubre 778 relaciones en 113 bases, contando lados y proporciones de diseño
 | --- | --- |
 | Interfaz, foto e importación | [plantilla.html](fuente/plantilla.html) y [interfaz.js](fuente/interfaz.js) |
 | Marcas, calco y superposición | [referencia.js](fuente/referencia.js) comparte la cámara de la foto. Los puntos son relativos a la imagen. La pieza superpuesta usa solo escala visual. Para convertir, verificar ambas tangentes, la medida de control opcional y el contorno reconstruido en mm en [foto a molde](fuente/test-foto-molde-edge.cjs). |
+| Detección local y calco | [silueta.js](fuente/silueta.js) extrae indicios sin escala. [referencia.js](fuente/referencia.js) controla las propuestas y convierte las aceptadas. Al separar paños, verificar el orden de creación de los pares, ambos sentidos, curvas y guías abiertas intercaladas con los contornos en [foto a molde](fuente/test-foto-molde-edge.cjs). |
 | Unidades, texto, favoritos, recientes y ajustes de medida | [preferencias.js](fuente/preferencias.js) · Sin persistir proyectos ni fotos. Conservá la lectura de ajustes enteros y la marca precision para valores fraccionarios compatibles. |
 | Estilos de la mesa y panel de referencia | [mesa.css](fuente/mesa.css) · Se incorpora al HTML autónomo al compilar. |
 | Visor local ADS y DXF | [cad.js](fuente/cad.js) |

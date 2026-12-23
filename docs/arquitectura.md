@@ -4,6 +4,12 @@ La referencia de esta auditoría es `99d77af`. La mesa trabaja sobre una copia. 
 
 ## De la fuente a la mesa
 
+En [silueta.js](../fuente/silueta.js), `isolatedOutline` opera sobre una copia de hasta 384 px por lado. Estima el fondo en el perímetro, separa componentes conectados y descarta una segunda figura de tamaño comparable. Simplifica el borde exterior y controla cruces y área. `interiorFeatures` agrupa cambios de color por dirección y desplazamiento. Son hipótesis visuales. La conversión a marcas requiere aceptación y permanece fuera de las consultas externas.
+
+Al separar paños se comparten los dos controles del arco con sentido inverso. La identidad de cada recorte y su orden de creación permanecen en el historial de marcas hasta la conversión. Se reconstruyen `walkBook` y el par activo con los nombres definitivos del DXF. Las guías manuales opcionales se guardan como trazos abiertos en el grupo de su pieza. El lector intercala esos trazos con los contornos, por lo que la correspondencia de curvas y pares se calcula exclusivamente sobre las piezas cerradas.
+
+La comparación de variantes de biblioteca normaliza anclas y controles de cada contorno cerrado con la escala declarada. Conserva la orientación de la pieza en el plano, pero acepta ambos sentidos de recorrido. La búsqueda avanza por tandas sobre la lista filtrada. Al cancelar o cerrar se liberan el índice de coincidencias y la referencia fijada. El criterio de limpieza por contenido idéntico se mantiene separado.
+
 La marca de escala del calco y la segunda distancia opcional tienen valores asociados a cada trazo en memoria. Reemplazar o mover el trazo exige volver a ingresar el valor. Al deshacer se recupera el dato asociado. La pieza superpuesta se dibuja desde la selección actual de la mesa con un factor visual uniforme. Este factor nunca interviene en la escala ni en el DXF.
 
 La subdivisión del calco utiliza `split` del motor y conserva por separado la tangente entrante y la saliente. Antes de abrir, `verifyTrace` reproduce las operaciones sobre los puntos leídos del DXF y compara todas las piezas desde un origen común en mm. Una diferencia de geometría o escala bloquea el reemplazo.

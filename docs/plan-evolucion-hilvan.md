@@ -303,3 +303,7 @@ Pasó el selector con avisos, ficha y foto en Edge. Se comprobó una guía casi 
 El validador admite una tercera lista opcional de 100 observaciones de la versión inicial. Empareja códigos antes de contar aciertos ganados y perdidos en la primera base, entre las tres primeras y en apertura editable. Para calcular ahorro, excluye de ambos lados los casos en los que falta una copia editable. El informe conserva los resultados negativos y señala el número de exclusiones.
 
 Pasaron el selector y test-validar-fotos con listas ficticias en orden distinto, tiempos iguales, ahorro y demora, pérdida y recuperación de opciones, entradas incompletas y ausencia de casos comparables. No se midió tiempo de taller real.
+
+### Guías y continuidad
+
+Se ordenó la guía por recorrido de uso, se actualizó el mapa para desarrollo y se documentaron el origen de los ensayos, los límites de comparación física y el manejo de curvas y guías. La revisión de documentación y la sintaxis de los 95 archivos pasaron. No hay nuevas obligaciones de atribución por las implementaciones propias. En el autónomo recompilado pasaron los ensayos de detalles, recortes por color, diseño por foto, pares manuales y tramos entre paños. Pendiente registrar la compilación completa y la última regresión integral.
