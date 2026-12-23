@@ -67,6 +67,18 @@ Otra persona completa `mesa.json` sin acceder al criterio del modelista. Iniciá
 
 Acordá antes las etiquetas exactas de prenda y detalle según las opciones de la mesa. Las etiquetas deben coincidir en tildes y mayúsculas. Usá un solo término por rasgo, por ejemplo «Bolsillo canguro» en lugar de contarlo además como «Bolsillo». Incluí corte, manga, cuello y recortes visibles. Si la espalda está oculta, dejala sin etiquetar. Una afirmación sobre una zona oculta cuenta como detalle sin respaldo. Mantené los nombres, las fotos y los archivos del taller fuera de estas listas.
 
+## Revisar lo que falta sin compartir respuestas
+
+Cada persona puede controlar su archivo en cualquier momento. Para la versión inicial usá el rol de mesa con el nombre de esa planilla.
+
+~~~powershell
+node fuente/validar-fotos.cjs --avance modelista modelista.json
+node fuente/validar-fotos.cjs --avance mesa mesa.json
+node fuente/validar-fotos.cjs --avance mesa inicial.json
+~~~
+
+El informe cuenta los códigos completos y enumera los pendientes y sus motivos. Si una fila tiene un código desconocido, indica su posición en la lista contando desde 1. No incluye las respuestas ni abre imágenes. La lista está completa cuando los 100 códigos aparecen una sola vez, pasan los controles y no sobran filas. Una autorización anotada debe estar respaldada en el registro privado. Este control no calcula aciertos ni sustituye la revisión de permisos.
+
 ## Calcular y leer los resultados
 
 Para contrastar dos versiones, conservá también la planilla de la mesa inicial con los mismos códigos, protocolo y bases disponibles. Alterná el orden de las versiones para reducir el efecto de la práctica. El tercer argumento es opcional.

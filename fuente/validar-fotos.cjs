@@ -11,28 +11,55 @@ function plantillas(){
  }
 }
 
+function pendientes(item,referencia){
+ const texto=s=>typeof s==='string'&&s.length<=80&&s.trim()===s&&s.length
+ const faltas=[]
+ if(referencia&&item.autorizada!==true)faltas.push('Se requiere autorización.')
+ if(!texto(item.prenda)&&item.prenda!==null)faltas.push('Revisá prenda.')
+ for(const k of ['bases','detalles']){
+  const lista=item[k]
+  if(!Array.isArray(lista)||!lista.every(texto)||new Set(lista).size!==lista.length)
+   faltas.push('Revisá '+k+'. Usá una lista sin repeticiones.')
+ }
+ if(!referencia){
+  if(Array.isArray(item.bases)&&item.bases.length>3)faltas.push('Anotá solo las primeras tres opciones.')
+  if(item.correcciones!=null&&(!Number.isSafeInteger(item.correcciones)||item.correcciones<0))
+   faltas.push('Registrá las correcciones como entero no negativo o null.')
+  if(typeof item.editable!=='boolean')faltas.push('Indicá si la copia quedó editable.')
+  else if(item.editable?!(Number.isFinite(item.segundos)&&item.segundos>0):item.segundos!==null)
+   faltas.push('Registrá el tiempo en segundos o dejalo en null si no se obtuvo una copia.')
+ }
+ return faltas
+}
+
+// Cada persona puede verificar su propia planilla sin acceder a la otra.
+// Nunca incluir nombres, anotaciones, bases ni datos de registros desconocidos.
+function avance(rol,filas){
+ assert(rol==='modelista'||rol==='mesa','Elegí modelista o mesa.')
+ assert(Array.isArray(filas),'Se esperaba una lista de casos.')
+ const casos=new Map(),fueraDeLista=[]
+ for(const [i,item] of filas.entries()){
+  if(!ids.includes(item?.id)){fueraDeLista.push(i+1);continue}
+  casos.set(item.id,casos.has(item.id)?null:item)
+ }
+ const revisar=[]
+ for(const id of ids){
+  const item=casos.get(id)
+  const motivos=item===undefined?['Falta el registro.']:item===null?['Código repetido.']:pendientes(item,rol==='modelista')
+  if(motivos.length)revisar.push({id,motivos})
+ }
+ return {rol,total:ids.length,completos:ids.length-revisar.length,
+  listaCompleta:!revisar.length&&!fueraDeLista.length,fueraDeLista,revisar}
+}
+
 function indice(filas,referencia){
  assert(Array.isArray(filas)&&filas.length===100,'Se requieren exactamente 100 casos por archivo.')
  const casos=new Map()
- const texto=s=>typeof s==='string'&&s.length<=80&&s.trim()===s&&s.length
  for(const item of filas){
   const id=item?.id
   assert(ids.includes(id)&&!casos.has(id),'Usá cada código F001 a F100 una sola vez.')
-  if(referencia)assert(item.autorizada===true,id+' requiere autorización.')
-  assert(texto(item.prenda)||item.prenda===null,id+' · Revisá prenda.')
-  for(const k of ['bases','detalles']){
-   const lista=item[k]
-   assert(Array.isArray(lista)&&lista.every(texto)&&new Set(lista).size===lista.length,
-    id+' · Revisá '+k+'. Usá una lista sin repeticiones.')
-  }
-  if(!referencia){
-   assert(item.bases.length<=3,id+' · Anotá solo las primeras tres opciones.')
-   assert(item.correcciones==null||Number.isSafeInteger(item.correcciones)&&item.correcciones>=0,
-    id+' · Registrá las correcciones como entero no negativo o null.')
-   assert(typeof item.editable==='boolean'&&(item.editable?
-    Number.isFinite(item.segundos)&&item.segundos>0:item.segundos===null),
-   id+' · Registrá el tiempo en segundos o dejalo en null si no se obtuvo una copia.')
-  }
+  const [problema]=pendientes(item,referencia)
+  if(problema)throw Error(id+' · '+problema)
   casos.set(id,item)
  }
  return casos
@@ -124,19 +151,26 @@ function comparar(modelista,mesa,inicial){
 }
 
 if(require.main===module){
- const [a,b,c]=process.argv.slice(2)
+ const [a,b,c,...extra]=process.argv.slice(2)
+ const leer=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
  try{
-  if(a==='--plantillas'&&b){
+  if(extra.length)throw Error('Revisá la cantidad de argumentos.')
+  if(a==='--avance'){
+   if(!['modelista','mesa'].includes(b)||!c)throw Error('Usá --avance modelista ARCHIVO o --avance mesa ARCHIVO.')
+   console.log(JSON.stringify(avance(b,leer(c)),null,2))
+  }else if(a==='--plantillas'&&b&&!c){
+   for(const nombre of ['modelista','mesa']){
+    if(fs.existsSync(path.join(b,nombre+'.json')))throw Error('La carpeta ya contiene '+nombre+'.json. Elegí otra carpeta.')
+   }
    for(const [nombre,filas] of Object.entries(plantillas())){
     fs.writeFileSync(path.join(b,nombre+'.json'),JSON.stringify(filas,null,2)+'\n',{flag:'wx'})
    }
-  }else if(a&&b){
-   const leer=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
+  }else if(a&&b&&!a.startsWith('--')){
    console.log(JSON.stringify(comparar(leer(a),leer(b),c?leer(c):undefined),null,2))
-  }else throw Error('Usá --plantillas CARPETA o modelista.json mesa.json.')
+  }else throw Error('Usá --plantillas CARPETA, --avance ROL ARCHIVO o modelista.json mesa.json [inicial.json].')
  }catch(e){
   console.error(e instanceof SyntaxError?'Revisá la sintaxis de los JSON.':e.message)
   process.exitCode=1
  }
 }
-module.exports={comparar,plantillas}
+module.exports={comparar,plantillas,avance}

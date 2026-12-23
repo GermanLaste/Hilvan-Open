@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict')
-const {comparar,plantillas}=require('./validar-fotos.cjs')
+const {comparar,plantillas,avance}=require('./validar-fotos.cjs')
 const {modelista,mesa}=plantillas()
+assert.equal(avance('modelista',modelista).completos,0)
+assert.equal(avance('mesa',mesa).completos,0)
+assert.throws(()=>avance('otro',[]),/modelista/)
 assert.throws(()=>comparar(modelista,mesa),/autorización/)
 for(const [i,f] of modelista.entries()){
  Object.assign(f,{autorizada:true,prenda:i<90?'Buzo':null,bases:i<80?['A','B']:[],detalles:['Capucha','Canguro']})
@@ -8,6 +11,25 @@ for(const [i,f] of modelista.entries()){
   editable:i<70,segundos:i<70?i+1:null})
 }
 const {total,porPrenda}=comparar(modelista,mesa.reverse())
+for(const [rol,filas] of [['modelista',modelista],['mesa',mesa]]){
+ assert.deepEqual(avance(rol,filas),{rol,total:100,completos:100,listaCompleta:true,fueraDeLista:[],revisar:[]})
+ const mixto=filas.slice(1).concat(filas[1],{id:'NOMBRE PRIVADO'},null)
+ const previo=JSON.stringify(mixto)
+ const parcial=avance(rol,mixto)
+ assert.equal(parcial.completos,98)
+ assert.equal(parcial.listaCompleta,false)
+ assert.deepEqual(parcial.fueraDeLista,[101,102])
+ assert.equal(parcial.revisar.length,2)
+ assert(!/PRIVADO|Buzo|Capucha|Panel/.test(JSON.stringify(parcial)))
+ assert.equal(JSON.stringify(mixto),previo)
+}
+const sinPermiso=[{...modelista[0],autorizada:false},...modelista.slice(1)]
+assert.equal(avance('modelista',sinPermiso).completos,99)
+assert.throws(()=>comparar(sinPermiso,mesa),/autorización/)
+const incompleta=mesa.concat({id:'invalido'})
+assert.equal(avance('mesa',incompleta).listaCompleta,false)
+const problemas=avance('mesa',[{...mesa[0],bases:null,detalles:['A','A'],correcciones:-1,editable:true,segundos:0},...mesa.slice(1)])
+assert.equal(problemas.revisar[0].motivos.length,4)
 assert.equal(total.prenda.aciertos,85)
 assert.equal(total.prenda.total,90)
 assert.equal(total.ambiguasSinClasificar.aciertos,10)

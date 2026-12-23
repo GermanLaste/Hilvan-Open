@@ -536,3 +536,11 @@ Pasaron en Edge foto a molde, interfaz de 320 a 1440 px, costuras de 123 bases c
 Retomar en codex/evolucion-hilvan. Referencia inicial 99d77af, comienzo de esta pasada 013962d y último cambio del programa b77d2d0. La estimación describe avance funcional. Quedan fuera los cambios ajenos de .gitignore, las notas locales y el plan maestro. No hubo publicación, etiqueta ni paquete.
 
 El siguiente paso es aplicar el [protocolo de validación](validacion.md) a las 100 fotos autorizadas con anotación independiente y bases aceptables. Comparar las dos versiones en los mismos casos. Quedan las pruebas con material real del taller, lector de pantalla y teléfono físico, la IA real con autorización de envío, importación en Audaces, tabla de talles revisada, evaluación del modelista y muestra confeccionada. La simulación no acredita esos resultados. Consultar [pendientes](pendientes.md) para los casos de geometría que requieren referencias adicionales.
+
+## Séptima pasada · Preparación de ensayos externos
+
+### Etapas 1 y 3 · Control de planillas independientes
+
+Cada persona puede comprobar su propia lista con `--avance` antes de reunir los 100 casos. Se marcan permisos pendientes, filas desconocidas, faltantes, repetidas y campos incompletos sin imprimir las respuestas. El cálculo de resultados sigue exigiendo los 100 códigos válidos. Al crear plantillas se comprueban ambos destinos antes de escribir.
+
+Pasaron el selector y las métricas con 100 registros ficticios, incluidos rechazos y control de privacidad. Se crearon las tres planillas vacías fuera del repositorio y se comprobó el rechazo de una segunda escritura. Falta reunir las fotos autorizadas y anotar las dos versiones por separado. Ver [protocolo](validacion.md).
