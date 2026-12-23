@@ -6,7 +6,7 @@ const referenceMarks=(()=>{
  const region=()=>marks.find(m=>m.kind==='region');
  const distances=new WeakMap();
  const guideLayers={fold:'DOBLEZ',dart:'PINZA',seam:'COSTURA_INTERNA'};
- let cursor=null,keyboardStart=null,proposal=null,cutTrial=null;
+ let cursor=null,keyboardStart=null,proposal=null,cutTrial=null,practice=false;
  function layout(w,h,[x,y]){
   if(!open)return;
   Object.assign(layer.style,{width:w+'px',height:h+'px',left:'calc(50% + '+(x-w/2)+'px)',top:'calc(50% + '+(y-h/2)+'px)'})
@@ -15,9 +15,22 @@ const referenceMarks=(()=>{
   open=on;tools.hidden=layer.hidden=!on;
   $('markPhoto').setAttribute('aria-expanded',String(on));
   if(on){renderPhoto();paint()}
-  else{gesture=proposal=cutTrial=null;$('traceDraft').hidden=true}
+  else{
+   // Ocultar las herramientas no equivale a descartar la silueta de práctica.
+   if(!practice||params||proposal?.[0].kind!=='trace')proposal=null;
+   gesture=cutTrial=null;$('traceDraft').hidden=true;
+   practiceHint()
+  }
+ }
+ function practiceHint(){
+  if(!practice||params||$('pickGarment')?.value!=='')return;
+  $('pickHint').textContent=!open?'Volvé a Marcar para seguir con el dibujo de ejemplo o elegí otra base.':
+   !$('markShow').checked?'Activá Ver marcas para ver el dibujo.':
+   !$('detectOutline').hidden&&!marks.some(m=>m.kind==='trace')?'Elegí Detectar contorno para volver a probar o trazá el borde a mano.':
+   'Usá las herramientas de Marcar para seguir con el dibujo de ejemplo.'
  }
  function clear(){
+  practice=false;
   cursor=keyboardStart=null;
   $('markOverlay').checked=false;$('markLine').selectedIndex=0;
   $('cutBend').value='0';
@@ -86,13 +99,13 @@ const referenceMarks=(()=>{
    reference(src);
    $('title').textContent='Calco de práctica';
    $('origin').textContent='Dibujo de ejemplo';
-   $('desc').textContent='Revisá la silueta y elegí Usar como calco. La distancia de 480 mm sólo corresponde al dibujo de práctica.';
+   $('desc').textContent='La distancia de 480 mm sólo corresponde al dibujo de práctica.';
    await image.decode();
    if(id!==requestId||params||src!==currentPhoto)return;
    marks=[{kind:'scale',a:[78/300,203/220],b:[222/300,203/220]}];
    distances.set(marks[0],{traceLength:'480'});mode.value='trace';
    $('pickTitle').textContent='Calco de práctica';
-   $('pickHint').textContent='Volvé a Marcar para revisar el dibujo de ejemplo o elegí otra base.';
+   practice=true;
    setPhotoFocus(true);toggle(true);detect(false)
   }catch(error){if(id===requestId)message(error.message)}
  };
@@ -264,7 +277,7 @@ const referenceMarks=(()=>{
   const panel=$('traceDraft'),kind=proposal?.[0].kind;
   const candidate=kind==='divide'?proposal[0].result:kind==='trace'?list.concat(proposal):list;
   panel.hidden=!!params||!candidate.some(m=>m.kind==='trace')||!$('markShow').checked;
-  if(panel.hidden)return;
+  if(panel.hidden)return practiceHint();
   const canvas=$('draftCanvas');
   canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d'),parts=contours(candidate,w,h);

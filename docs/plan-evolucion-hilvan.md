@@ -492,3 +492,9 @@ En recortes que ya no conservan las referencias necesarias se omite la relación
 Mis moldes conserva en memoria hasta 2048 recuentos por referencia. Si se reemplaza un candidato se vuelve a calcular. Si cambia la referencia se pide elegirla de nuevo. Al cerrar se libera la comparación.
 
 Pasaron el selector y la prueba de foto en Edge. En esta corrida con 300 DXF ficticios la primera búsqueda tardó 13,60 ms y la segunda 0,30 ms. Se reutilizaron los 300 recuentos y hubo 100 coincidencias estrictas en ambas. Se comprobó la invalidación, la cancelación y el límite. Queda medir con originales autorizados del taller.
+
+### Etapa 4 · Calco de práctica
+
+Al ocultar Marcar se mantiene la silueta pendiente del ejemplo. Descartar sí la elimina y permite volver a detectarla o trazar a mano. La indicación se adapta a la visibilidad del dibujo. La distancia de práctica se limpia al salir.
+
+Pasaron el selector y la prueba en Edge a 320 y 1366 px con cierre, reapertura, descarte, detección y aceptación. Falta comprobar el gesto en una pantalla táctil física.
