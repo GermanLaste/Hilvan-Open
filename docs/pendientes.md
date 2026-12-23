@@ -6,7 +6,7 @@
 
 Ya se probaron digitalmente la detección de siluetas aisladas, las líneas interiores, los encuadres, dos recortes sucesivos y el traslado de pares completos. La revisión comprueba guías rectas de un solo paño después de editarlo. Mis moldes reconoce giros y puntos intermedios en rectas.
 
-Queda seguir las relaciones automáticas del catálogo cuando se sustituye una pieza y las uniones que ahora quedarían divididas entre varios paños. También faltan las guías de varios tramos y las variantes con otra aproximación de una curva. Para contrastar la detección y comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
+Se revisan los recorridos declarados del catálogo después de un recorte por color reconocido y se comprueban las guías de varios tramos. Queda cubrir las uniones de recortes encadenados que ya no se puedan reconstruir, las variantes con otra aproximación de una curva y las guías sin propietario único. Para contrastar la detección y comparación con fotos reales hace falta un lote autorizado y anotado, con perspectiva, pliegues, fondos irregulares y varias prendas.
 
 El [registro de evolución](plan-evolucion-hilvan.md#registro-de-trabajo) distingue las funciones incorporadas en la rama local y los ensayos que siguen abiertos. Priorizar fotos autorizadas con más de una prenda, mangas parcialmente tapadas, pinzas y líneas de contraste sin costura. Comparar una segunda distancia real en calcos y revisar las uniones con un modelista.
 

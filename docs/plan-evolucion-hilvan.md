@@ -420,3 +420,9 @@ Pasó el selector con boceto, recortes, ficha, avisos y costuras. En seis casos 
 Al dividir por color, una unión guardada cuyo lado queda en más de un paño se traslada al informe de tramos. La propuesta indica cuántos pares pasan a consulta. El informe sigue las aristas, el punto intermedio y el sentido. Los lados activos que se cortarían requieren Agregar par y Limpiar. La copia guarda las referencias en el campo opcional pieceSet.multiWalks de HilvanDXF9. Las versiones anteriores no muestran este informe. Conservá el original.
 
 Pasó el selector de piezas, recortes, pares y tramos. En Edge se conservó un recorrido inverso de 400 mm y otro de 200 mm, con vista previa sin mutación, Deshacer, Rehacer y reapertura. Se rechazó una referencia al contorno retirado sin reemplazar la mesa. Sigue controlar las guías de varios segmentos y los recorridos divididos por segunda vez.
+
+### Guías de varios tramos
+
+Se revisa toda la polilínea de dobleces, pinzas y costuras internas sin cerrar sus extremos. La advertencia señala el primer tramo fuera, en contacto o sin longitud. Con más de un contorno en el grupo o sin escala, la guía permanece pendiente.
+
+Pasó el selector con seis casos de guía, incluida una pinza sobre una concavidad, y la revisión de avisos, ficha y exportación en las 123 bases. Sigue conservar los informes al dividir por segunda vez.

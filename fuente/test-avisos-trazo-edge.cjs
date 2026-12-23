@@ -11,6 +11,23 @@ const {pathToFileURL}=require('node:url');
   page.setDefaultTimeout(5500);
   await page.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'plantilla.html'))).href);
   const click=id=>page.locator('#'+id).click();
+  const guides=await page.evaluate(()=>{
+   const owner={closed:true,group:1,name:'Paño',label:'Paño',layer:'1',
+    nodes:[[0,0],[100,0],[100,100],[60,100],[60,30],[40,30],[40,100],[0,100]].map(p=>({p}))};
+   const report=(points,extra=[],scale=1)=>{
+    const line={closed:false,group:1,layer:'PINZA',nodes:points.map(p=>({p}))};
+    const rows=[];
+    reviewGuides([owner,line,...extra],scale,(level,title,body)=>rows.push({level,title,body}));
+    return rows[0]
+   };
+   // El atajo entre el primer y último punto saldría por la concavidad.
+   const path=[[20,80],[20,15],[80,15],[80,80]];
+   return [report(path),report([[20,15],[20,80],[80,80]]),report([[20,15],[40,30],[60,15]]),
+    report([[20,15],[20,80],[20,80]]),report(path,[{...owner,name:'Otro'}]),report(path,[],0)]
+  });
+  assert.deepEqual(guides.map(r=>r.level),['info','warn','warn','warn','pending','pending']);
+  assert.match(guides[0].title,/3 tramos/);assert.match(guides[1].title,/Tramo 2 de 2/);
+  assert.match(guides[2].title,/Tramo 1 de 2/);assert.match(guides[3].body,/consecutivos/);
   const capture=async name=>{if(process.argv[3])await page.screenshot({path:path.join(process.argv[3],name+'.png')})};
   const preset=async name=>{
    await page.evaluate(name=>{confirmProject();openPreset(catalogEntries.find(e=>e.name===name))},name);

@@ -42,7 +42,7 @@ El recorte especial de [campera.js](../fuente/campera.js) y [recorte-manga.js](.
 
 Para revisar las uniones de catálogo se reproduce cada recorte por color registrado y se cotejan todas las anclas de los paños antes de sus ediciones. Cada arista original requiere una cadena completa de tramos sin huecos ni solapes. La medición usa los índices de borde de la edición actual y respeta la diferencia original. Si la reconstrucción falla, la relación queda pendiente.
 
-Al quitar el último contorno de una inserción, la mesa oculta también sus líneas abiertas. El lector deriva esta visibilidad a partir de los contornos quitados. La conversión del calco y la revisión posterior comparten la comprobación de interior y contacto con curvas. Sólo se evalúan automáticamente las guías rectas con capa reconocida, escala y propietario único. Las demás quedan pendientes.
+Al quitar el último contorno de una inserción, la mesa oculta también sus líneas abiertas. El lector deriva esta visibilidad a partir de los contornos quitados. La conversión del calco y la revisión posterior comparten la comprobación de interior y contacto con curvas. Se comprueba cada tramo de las polilíneas abiertas con capa reconocida, escala y propietario único, sin unir los extremos. Las demás quedan pendientes.
 
 ## Reapertura y recuperación
 

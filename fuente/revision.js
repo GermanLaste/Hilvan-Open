@@ -212,20 +212,28 @@ function reviewGuides(shapes,factor,push){
  for(const line of shapes){
   if(line.closed)continue;
   const owner=owners.get(line.group);
-  if(!owner||!factor||line.nodes.length!==2||!['DOBLEZ','PINZA','COSTURA_INTERNA'].includes(line.layer)){
+  if(!owner||!factor||line.nodes.length<2||!['DOBLEZ','PINZA','COSTURA_INTERNA'].includes(line.layer)){
    pending++;continue
   }
   const {nodes,name}=owner;
   const size=nodes.reduce((n,p)=>n+(p.r?128:1),0);
-  if(size>160000||size>budget){pending++;continue}
-  budget-=size;
+  const count=line.nodes.length-1;
+  if(size>160000||size*count>budget){pending++;continue}
+  budget-=size*count;
   if(!borders.has(owner))borders.set(owner,nodes.flatMap((_,i)=>poly(nodes,i,128)));
-  const [a,b]=line.nodes.map(n=>n.p);
-  const result=dist(a,b)*factor<.001?'outside':guideContainment(nodes,borders.get(owner),a,b,factor);
+  // La guía es una polilínea abierta. No cerrar una pinza uniendo sus patas.
+  let result='inside',i=0;
+  for(;i<count;i++){
+   const a=line.nodes[i].p,b=line.nodes[i+1].p;
+   result=dist(a,b)*factor<.001?'empty':guideContainment(nodes,borders.get(owner),a,b,factor);
+   if(result!=='inside')break
+  }
   if(result==='pending'){pending++;continue}
   const fits=result==='inside';
-  push(fits?'info':'warn','Guía interior · '+line.layer.replace('_',' ')+' · '+name,
+  const detail=fits?(count>1?' · '+count+' tramos':''):' · Tramo '+(i+1)+' de '+count;
+  push(fits?'info':'warn','Guía interior · '+line.layer.replace('_',' ')+' · '+name+detail,
    fits?'La línea queda dentro de la pieza. Revisá su función y posición.':
+   result==='empty'?'Dos puntos consecutivos están juntos. Revisá la longitud del tramo.':
    result==='uncertain'?'La guía puede tocar una curva. Revisá el contorno.':
    'Revisá los extremos y el recorrido de la guía. Puede quedar fuera de la pieza o tocar el borde.',{name})
  }
