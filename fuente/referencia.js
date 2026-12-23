@@ -102,10 +102,13 @@ const referenceMarks=(()=>{
   for(const [i,{nodes}] of parts.entries())nodes.forEach(({mark},j)=>{
    if(!mark.join)return;
    const list=pairs.get(mark.join)||[];
-   list.push({name:model.parts[i].name,start:j,end:(j+1)%nodes.length});pairs.set(mark.join,list)
+   if(list[mark.side])throw Error('Se duplicó un borde del recorte. Deshacé el cambio.');
+   list[mark.side]={name:model.parts[i].name,start:j,end:(j+1)%nodes.length};pairs.set(mark.join,list)
   });
-  return [...pairs.values()].map((edges,i)=>{
-   if(edges.length!==2)throw Error('Se perdió un lado del recorte. Deshacé el cambio.');
+  // El orden espacial cambia al subdividir el primer paño. Conservar
+  // el orden de creación y el lado A/B incluso al cambiar de pieza.
+  return [...pairs].sort(([a],[b])=>a.order-b.order).map(([,edges],i)=>{
+   if(!edges[0]||!edges[1])throw Error('Se perdió un lado del recorte. Deshacé el cambio.');
    return {name:'Recorte de calco '+(i+1),edges}
   })
  }
@@ -135,13 +138,13 @@ const referenceMarks=(()=>{
    return point
   }
   const left=amount?control(1/3):nodes[i].mark.a,right=amount?control(2/3):nodes[j].mark.a;
-  const join={};
+  const join={order:marks.filter(m=>m.join).length/2};
   function panel(start,end){
    const path=nodes.concat(nodes).slice(start,(end>start?end:end+n)+1).map(({mark})=>({...mark,close:false}));
    const first=path[0],last=path.at(-1);
    first.incoming=start===i?left:right;
    last.incoming=last.incoming||mix(last.a,last.b,-1);
-   last.b=end===i?left:right;last.join=join;last.close=true;
+   last.b=end===i?left:right;last.join=join;last.side=start===i?0:1;last.close=true;
    const [shape]=contours(path,image.naturalWidth,image.naturalHeight);
    const {info,cross}=reviewGeometry(shape.nodes,0);
    if(cross||info.empty>=0||info.direction!==source.info.direction)

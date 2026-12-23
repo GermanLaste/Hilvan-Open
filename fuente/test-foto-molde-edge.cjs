@@ -395,6 +395,33 @@ const {pathToFileURL}=require('node:url');
   await page.reload();
   await page.setInputFiles('#load',{name:'curva.json',buffer:Buffer.from(curvedJSON),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await cutState(),curved);
+  // Tres paños. El segundo recorte se hace sobre el primer paño de la lista.
+  // El orden de dibujo de las piezas no es el orden de creación de las uniones.
+  await image();await click('markPhoto');await page.selectOption('#markMode','trace');
+  for(const x of [.1,.3,.6,.9])await precise(x,.1);
+  for(const x of [.9,.6,.3,.1])await precise(x,.9);
+  await click('traceClose');await page.selectOption('#markMode','divide');
+  await precise(.3,.1,.3,.9);await click('acceptOutline');
+  await page.selectOption('#markMode','divide');await precise(.6,.1,.6,.9);
+  await bend(10);await click('acceptOutline');
+  await page.selectOption('#markMode','scale');await precise(.1,.95,.9,.95);
+  await page.fill('#traceLength','800');await click('traceOpen');
+  const threePanels=()=>page.evaluate(()=>{
+   const parts=patternShapes(ops);
+   const length=e=>walkLength(parts.find(p=>p.name===e.name).nodes,e.start,e.end)*mm;
+   return {count:parts.length,active:walks.map(length),lengths:walkBook.map(pair=>pair.edges.map(length)),
+    labels:walkBook.map(pair=>pair.name),paths:parts.map(p=>contour(p.nodes))}
+  });
+  const group=await threePanels();
+  assert.equal(group.count,3);
+  assert.deepEqual(group.labels,['Recorte de calco 1','Recorte de calco 2']);
+  assert(group.lengths[0].every(n=>Math.abs(n-800)<.001),JSON.stringify(group.lengths));
+  assert(group.lengths[1][0]>800&&Math.abs(group.lengths[1][0]-group.lengths[1][1])<.001);
+  assert.deepEqual(group.active,group.lengths[1]);
+  const threeJSON=await page.evaluate(()=>JSON.stringify(saveState()));
+  await page.reload();
+  await page.setInputFiles('#load',{name:'tres.json',buffer:Buffer.from(threeJSON),mimeType:'application/json'});
+  await page.waitForFunction(()=>!!pattern);assert.deepEqual(await threePanels(),group);
   await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},

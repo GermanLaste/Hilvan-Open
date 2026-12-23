@@ -281,3 +281,7 @@ Pasó el selector de foto, detalles y contrato de IA en Edge. Se probaron respue
 Se generaron diez geometrías de prueba con diez variaciones cada una. El selector en Edge verificó los 80 casos de forma visible con intersección sobre unión superior a 0,90. El promedio medido fue 0,98388 y el mínimo 0,94170. Se rechazaron los 20 casos esperados por contraste insuficiente o dos figuras. La ejecución llevó 319,3 ms en esta corrida, incluido el dibujo del banco.
 
 Estos números corresponden únicamente a contornos sintéticos, no a precisión en fotografías ni a reconocimiento de prendas por IA. No se reutilizaron referencias externas. Sigue validar recorridos después de recortes sucesivos y la integración de Windows.
+
+### Orden de los recortes sucesivos
+
+Se reprodujo en Edge que una segunda separación en el primer paño invertía el orden de los pares al recorrer las piezas. Ahora cada recorte conserva su orden de creación y la identidad de los dos lados. Pasó el selector sobre las fuentes con tres paños, una recta de 800 mm y una curva de 820,84 mm, par activo y reapertura. La compilación iniciada antes de la corrección pasó las cuatro variantes, interfaz y costuras en 123 bases, pero su HTML reprodujo el problema de orden. Pendiente regenerar y verificar el HTML con la corrección.

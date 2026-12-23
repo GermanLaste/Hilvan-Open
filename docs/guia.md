@@ -552,6 +552,8 @@ En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arra
 
 ### Calcar prenda
 
+Si volvés a dividir un paño, **Uniones** conserva los pares por orden de creación. El último recorte queda activo y los anteriores mantienen el sentido de cada lado, aunque cambie la numeración de las piezas. Para que Hilván sepa cuál dividir, marcá dos puntos que pertenezcan juntos a un solo paño.
+
 Para recordar dónde se ve una pieza, trazá su encuadre con **Elegir prenda** y abrí **Revisar molde → Construcción probable**. En esa pieza, elegí **Vincular zona actual**. Al usar **Ver zona vinculada**, la silueta se centra en ese rectángulo. **Deshacer marca** recupera el encuadre anterior y **Desvincular zona** quita la asociación. La zona es temporal y no confirma la hipótesis.
 
 En **Marcar**, el selector agrupa las herramientas de referencia, calco, construcción y edición. Debajo de la herramienta se muestran los controles que corresponden al paso actual. **Teclado y límites del calco** reúne las indicaciones de uso.
