@@ -902,11 +902,11 @@ function outlineKey(nodes,scale){
  const backward=JSON.stringify([rotated[0],...rotated.slice(1).reverse()].map(([p,l,r])=>[p,r,l]));
  return forward<backward?forward:backward
 }
-function shelfGeometry(item){
+function shelfGeometry(item,draw=true){
  const source=shelfItemSource(item),model=preparePattern(source);
  const parts=model.parts.filter(p=>p.closed),scale=model.ads?0:model.scale;
  const keys=scale?parts.map(p=>outlineKey(p.nodes,scale)).filter(Boolean):[];
- return {keys,count:parts.length,scale,source,svg:presetPreview(parts)}
+ return {keys,count:parts.length,scale,source,svg:draw?presetPreview(parts):''}
 }
 function sharedOutlines(a,b){
  const counts=new Map();
@@ -918,12 +918,66 @@ function sharedOutlines(a,b){
  return matches
 }
 let zoomPinned=null;
+let variantJob=null;
+function clearVariants(){
+ variantJob=null;$('variantList').onchange=null;
+ $('variantBox').hidden=$('variantPicker').hidden=true;
+ $('variantList').replaceChildren();$('variantStatus').textContent='';
+ $('zoomVariants').textContent='Buscar variantes'
+}
+// Recorrer sólo el resultado que el usuario está mirando, por tandas.
+// Conservar los índices y los recuentos, nunca otra copia de los dibujos.
+$('zoomVariants').onclick=()=>{
+ if(!$('variantBox').hidden){clearVariants();return}
+ if(!zoomPinned?.geometry.keys.length)return;
+ const job=variantJob={},reference=zoomPinned,items=zoomItems,results=[];
+ const status=$('variantStatus'),list=$('variantList');
+ let index=0,skipped=0;
+ $('variantBox').hidden=false;$('zoomVariants').textContent='Cancelar búsqueda';
+ function batch(){
+  if(job!==variantJob||reference!==zoomPinned||items!==zoomItems||!$('shelfZoom').open)return;
+  const start=performance.now();
+  while(index<items.length){
+   const i=index++,item=items[i];
+   if(item===reference.item)continue;
+   try{
+    if(item.path||item.text.startsWith('HilvanADS1\n')){skipped++;continue}
+    const candidate=shelfGeometry(item,false);
+    if(!candidate.keys.length)skipped++;
+    else{
+     const common=sharedOutlines(reference.geometry,candidate);
+     if(common)results.push({i,common,count:candidate.count})
+    }
+   }catch{skipped++}
+   if(performance.now()-start>=7)break
+  }
+  if(index<items.length){
+   status.textContent='Revisando '+index+' de '+items.length;
+   requestAnimationFrame(batch);return
+  }
+  results.sort((a,b)=>b.common-a.common||a.count-b.count||a.i-b.i);
+  const prompt=document.createElement('option');prompt.value='';prompt.textContent='Elegí una variante';list.append(prompt);
+  for(const {i,common,count} of results){
+   const option=document.createElement('option');
+   option.value=String(i);
+   option.textContent=common+' de '+count+' · '+(items[i].path||items[i].key);
+   list.append(option)
+  }
+  status.textContent=results.length+' con contornos compartidos · '+skipped+' sin comparar por escala o lectura.';
+  $('variantPicker').hidden=!results.length;$('zoomVariants').textContent='Cerrar búsqueda';
+  list.onchange=()=>{if(job===variantJob&&list.value!=='')zoomShelf(Number(list.value))}
+ }
+ requestAnimationFrame(batch)
+};
 function showComparison(item){
  const pin=$('zoomPin'),drawing=$('zoomDrawing'),pair=$('zoomCompare'),summary=$('zoomComparison');
  pin.hidden=zoomItems.length<2;
  pin.disabled=!zoomPinned&&!drawing.innerHTML.includes('<svg');
  pin.setAttribute('aria-pressed',String(!!zoomPinned));
  pin.textContent=zoomPinned?'Terminar comparación':'Comparar con otro';
+ $('zoomVariants').hidden=!zoomPinned?.geometry.keys.length;
+ if(!zoomPinned)clearVariants();
+ else if(!$('variantPicker').hidden)$('variantList').value=String(shelfIndex);
  pair.replaceChildren();pair.hidden=summary.hidden=true;drawing.hidden=false;summary.textContent='';
  if(!zoomPinned)return;
  if(zoomPinned.item===item){summary.hidden=false;summary.textContent='Referencia A. Usá Anterior o Siguiente para elegir B.';return}
@@ -937,7 +991,7 @@ function showComparison(item){
   }
   const common=sharedOutlines(a,b);
   const report=a.source.text===b.source.text?'Contenido de archivo idéntico.':
-   !a.scale||!b.scale?'Sin escala declarada en ambos archivos. Revisá el tamaño manualmente.':
+   !a.scale||!b.scale?'Falta una escala declarada. Revisá el tamaño manualmente.':
    'Contornos coincidentes a 0,01 mm · '+common+'. Sin emparejar en A · '+(a.count-common)+' y en B · '+(b.count-common)+'.';
   summary.textContent=report+' Las vistas se encuadran por separado. Abrir copia usa B.';
   drawing.hidden=true;pair.hidden=summary.hidden=false
@@ -971,6 +1025,7 @@ $('zoomPrev').onclick=()=>zoomShelf(shelfIndex-1);
 $('zoomNext').onclick=()=>zoomShelf(shelfIndex+1);
 $('zoomClose').onclick=()=>$('shelfZoom').close();
 $('shelfZoom').onkeydown=e=>{
+ if(e.target===$('variantList'))return;
  if(e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();zoomShelf(shelfIndex+(e.key==='ArrowRight'?1:-1))
 };

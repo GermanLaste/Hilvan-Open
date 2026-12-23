@@ -454,9 +454,23 @@ const {pathToFileURL}=require('node:url');
   await click('zoomPin');assert.equal(await page.locator('#zoomCompare svg').count(),2);
   assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 1/);
   await click('zoomNext');assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 0/);
+  await page.evaluate(()=>{
+   const extra={...zoomItems[1],name:'Sin escala.dxf',key:'Sin escala',
+    text:zoomItems[1].text.replace(/(\$INSUNITS\s+70\s+)5\b/,(_,header)=>header+'0')};
+   if(preparePattern(extra).scale)throw Error('Se necesita una variante sin unidad.');
+   zoomItems.push(extra)
+  });
+  await click('zoomVariants');await page.waitForSelector('#variantList');
+  assert.match(await page.innerText('#variantStatus'),/1 con contornos compartidos · 1 sin comparar/);
+  await page.selectOption('#variantList','1');
+  assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 1/);
+  assert.equal(await page.innerText('#zoomName'),'Traslado');
   await page.setViewportSize({width:390,height:844});
   assert(await page.evaluate(()=>$('shelfZoom').scrollWidth<=$('shelfZoom').clientWidth+1));
   await page.setViewportSize({width:1366,height:820});
+  await click('zoomVariants');assert(!await page.isVisible('#variantBox'));
+  await page.evaluate(()=>{$('zoomVariants').click();$('zoomVariants').click()});
+  assert(await page.evaluate(()=>!variantJob&&!$('variantList').children.length));
   await click('zoomClose');await page.waitForFunction(()=>!zoomPinned&&!zoomItems.length);
   assert(!await page.evaluate(()=>!!params));
   assert.deepEqual(await page.evaluate(name=>{

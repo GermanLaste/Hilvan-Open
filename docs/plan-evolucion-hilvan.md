@@ -251,3 +251,9 @@ Pasó el selector con interfaz y Edge. Se rechazó un desvío exterior del −20
 La vista ampliada permite fijar A y navegar por originales como B. Para DXF con unidades declaradas se comparan posiciones relativas de anclas y tiradores redondeadas a 0,01 mm con independencia del primer punto, sentido y traslación. Se cuentan por separado las repeticiones y los contornos que no pudieron emparejarse. Las medidas estimadas de ADS se excluyen.
 
 Pasó el selector de biblioteca, archivos, medidas, interfaz y foto en Edge. Se contrastaron dos rectángulos trasladados con orden opuesto y unidades distintas, y una tercera pieza con otro ancho. Se verificó el ancho a 390 px, el cierre sin abrir copias y la ausencia de cambios en la mesa. Sigue la búsqueda entre variantes.
+
+### Búsqueda de variantes
+
+Desde la comparación se pueden buscar piezas comunes en todo el resultado filtrado, incluso fuera de la página actual. Se procesan lotes breves, se permite cancelar y se liberan las referencias al cerrar. No se borra ni se modifica ningún guardado. Los originales sin unidad declarada no participan del emparejamiento físico.
+
+Pasó el selector de archivos, medidas, foto e interfaz. Edge comprobó coincidencia en otra unidad, exclusión de un DXF sin escala, elección como B, cancelación y vista de 390 px. Falta validar conjuntos reales grandes con variantes por talle. Sigue ordenar herramientas y revisar anchos de pantalla.

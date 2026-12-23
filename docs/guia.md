@@ -660,6 +660,8 @@ En Windows, elegí los JSON de base en el conector antes de elegir la foto. Con 
 
 ## Buscar en Mis moldes
 
+Con una referencia A de escala declarada podés **Buscar variantes** entre los resultados del filtro actual, incluidas las páginas siguientes. Se listan copias que comparten al menos un contorno cerrado y se indica cuántos coinciden. Una pieza pequeña en común no garantiza que se trate de la misma prenda. Elegí una fila para verla como B. La búsqueda se puede cancelar y se elimina al cerrar la vista.
+
 Al ampliar una miniatura, **Comparar con otro** fija la primera vista como A. Usá las flechas para cambiar B. Las vistas se encuadran por separado. Si ambos DXF declaran escala, Hilván compara anclas y tiradores de los contornos cerrados, redondeados a centésimas de mm, independientemente de la posición, punto inicial y sentido. Las rotaciones, puntos extra o redondeos pueden impedir una coincidencia. Los nombres, márgenes y marcas internas requieren revisión aparte. No se combinan ni eliminan archivos.
 
 En **Carpeta ADS**, combiná características como «buzo manga larga puño talle M». La manga se busca según lo que indica la ficha o el nombre del archivo. Una manga sin identificar requiere revisar el dibujo. El índice de búsqueda se prepara en memoria y se actualiza si cambian los datos. La búsqueda en **Guardados** conserva el filtro por nombre que también se usa al limpiar.

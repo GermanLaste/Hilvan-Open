@@ -261,6 +261,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 #zoomCompare svg{display:block;width:100%;height:min(36dvh,360px);background:var(--wash);border-radius:8px}
 #zoomCompare figcaption{font-weight:600;padding:6px 0}
 #zoomComparison{line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#variantList{display:block;width:100%;min-width:0;max-width:100%;margin:6px 0}
+#variantBox{min-width:0;max-width:100%}
 @media(max-width:540px){#zoomCompare{grid-template-columns:1fr}#zoomCompare svg{height:20dvh}}
 #shelfZoom .between{flex-wrap:wrap}
 #zoomError{color:var(--error)}
@@ -758,9 +760,14 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="zoomDrawing"></div>
 <div id="zoomCompare" hidden></div>
 <p id="zoomComparison" class="sub" role="status" hidden></p>
+<div id="variantBox" hidden>
+<p class="sub" role="status" id="variantStatus"></p>
+<label id="variantPicker" hidden>Coincidencias con A <select id="variantList"></select></label>
+</div>
 <p id="zoomError" role="alert"></p>
 <div class="between"><div class="flex"><button id="zoomPrev">‹ Anterior</button><button id="zoomNext">Siguiente ›</button></div>
 <button id="zoomPin" aria-pressed="false">Comparar con otro</button>
+<button id="zoomVariants" hidden>Buscar variantes</button>
 <button class="main" id="zoomOpen">Abrir copia</button></div>
 </dialog>
 <dialog id="linkLot" aria-labelledby="linkTitle">
