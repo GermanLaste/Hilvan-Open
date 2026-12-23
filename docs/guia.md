@@ -164,6 +164,8 @@ La [compilación](../fuente/compilar.ps1) incluye la comprobación de 864 relaci
 
 ## Revisar molde
 
+Con foto y una base de hasta 80 piezas, desplegá **Construcción probable**. Los rasgos recibidos con la propuesta se identifican según la lectura, la descripción o tu corrección. Las piezas se muestran como hipótesis de la base con las uniones que conoce el ajuste conjunto. Podés editar el nombre de cada hipótesis y confirmarla o descartarla. La decisión dura en la sesión de esa copia. No agrega piezas ocultas ni se escribe en el JSON.
+
 En la barra superior, tocá **Revisar molde** o buscá la herramienta con Ctrl + K. Se analiza la **edición** de la capa elegida aunque estés mirando el original. Volvé a tocar el botón después de editar para recalcular. El análisis es local y no modifica las piezas. Si hay una foto con zonas de contraste, desde acá podés [aplicar paneles de color al molde](#aplicar-paneles-de-color-al-molde).
 
 1. Mirá **Avisos** para ubicar posibles cruces, contactos, repliegues, tramos sin longitud, áreas nulas y medidas fuera del límite que definiste. **Ver tramo** acerca la pieza y selecciona el primer tramo señalado. Las curvas se muestrean y pueden quedar detalles sin detectar.

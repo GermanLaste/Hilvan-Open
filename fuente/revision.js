@@ -10,7 +10,38 @@ function referenceDetails(query){
  reviewCriteria=reviewDefaults();
  reviewCriteria.photo=currentPhoto;
  reviewCriteria.panels=query?.panels||null;
+ reviewCriteria.evidence=(query?.evidence||[]).map(({name,origin})=>({name,origin}));
  reviewCriteria.details=(query?.tags||[]).join(', ')
+}
+// La presencia de una pieza en la base no demuestra que se vea en la foto.
+function reviewAssembly(criteria,parts){
+ const section=$('assemblyReview'),list=$('assemblyList');
+ list.replaceChildren();section.open=false;
+ section.hidden=!currentPhoto||!pattern||parts.length>80;
+ if(section.hidden)return;
+ const pairs=seamFit.options().filter(p=>!p.A[0].manual);
+ const decisions=(criteria.decisions??={});
+ const draw=(id,text,origin,links)=>{
+  const row=document.createElement('div'),label=document.createElement('label');
+  const note=document.createElement('small'),input=document.createElement('input'),choice=document.createElement('select');
+  const state=(decisions[id]??={name:text,status:'Pendiente'});
+  label.textContent=origin;input.value=state.name;input.maxLength=80;
+  input.oninput=()=>{state.name=input.value};
+  label.append(input);choice.setAttribute('aria-label','Estado de '+text);
+  for(const status of ['Pendiente','Confirmar','Descartar']){
+   const option=document.createElement('option');option.value=option.textContent=status;choice.append(option)
+  }
+  choice.value=state.status;choice.onchange=()=>{state.status=choice.value};
+  note.textContent=links.length?'Uniones de la base · '+links.join(', '):'';
+  row.append(label,choice,note);list.append(row)
+ };
+ for(const {name,origin} of criteria.evidence||[]){
+  draw('tag/'+name,name,origin==='descripción'?'Probable por descripción':origin==='corrección local'?'Corregido por vos':'Según la lectura',[])
+ }
+ for(const part of parts){
+  const links=pairs.filter(p=>[...p.A,...p.B].some(e=>e.part.name===part.name)).map(p=>p.title);
+  draw('piece/'+part.name+'/'+part.label,part.label||part.name,'Hipótesis de la base',links)
+ }
 }
 function reviewOutline(nodes){
  // Mantener la identidad de los tramos para ubicar el primer problema en la mesa.
@@ -644,10 +675,11 @@ function openReview(task,added){
  const settings=$('reviewSettings'),pair=pattern?JSON.stringify(walks.map(w=>w&&[w.name,w.start,w.end])):'';
  const criteria=reviewCriteria||reviewDefaults();
  if(criteria.pair!==pair){criteria.expected='';criteria.margin='';criteria.pair=pair}
- if(criteria.photo!==currentPhoto){criteria.details='';criteria.panels=null;criteria.photo=currentPhoto}
+ if(criteria.photo!==currentPhoto){criteria.details='';criteria.panels=null;criteria.evidence=[];criteria.decisions={};criteria.photo=currentPhoto}
  const fields={base:'reviewBase',details:'reviewDetails',expected:'reviewExpected',margin:'reviewMargin',
   part:'reviewPart',axis:'reviewAxis',goal:'reviewGoal',limit:'reviewLimit'};
  const choices=currentShapes(),select=$('reviewPart');
+ reviewAssembly(criteria,choices);
  select.replaceChildren();
  if(!criteria.part||!criteria.goal)criteria.part=choices.find(p=>p.name===piece)?.name||choices[0].name;
  if(!choices.some(p=>p.name===criteria.part))choices.unshift({name:criteria.part,label:'Fuera de la capa'});

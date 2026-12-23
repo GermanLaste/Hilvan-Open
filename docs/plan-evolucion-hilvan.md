@@ -80,3 +80,9 @@ Pasó el selector con intervalos de tres inserciones sucesivas, orientación, av
 Al ajustar una costura, se muestran las otras relaciones conocidas en las piezas afectadas y sus recorridos A y B previos y propuestos. Se comparte el cálculo por arista de origen, marca y ponderación con la validación de traslados. Aplicar, descartar y deshacer siguen usando una sola propuesta. No se agregaron recursos ni se igualaron largos.
 
 Pasaron referencia, costuras, dos bancos de 400 puños y las 123 bases en Edge con reapertura. Falta ampliar transformaciones combinadas fuera de las uniones reconocidas. Sigue la revisión de hipótesis.
+
+### 7 · Reconstrucción asistida
+
+Construcción probable permite contrastar los rasgos de la propuesta y las piezas de la base con sus uniones identificadas. Cada hipótesis se puede corregir, confirmar o descartar en la sesión. El esquema de revisión se limita a 80 piezas visibles, sin generar geometría oculta. No hay modelos ni recursos externos nuevos.
+
+En Edge se editó y descartó una hipótesis. Al reabrir el informe persistió la decisión y el proyecto fue idéntico. Pasaron también interfaz, tema, avisos y ficha. Pendientes correspondencias entre zonas de imagen y bordes y modelo visual autorizado. Sigue Mis moldes.

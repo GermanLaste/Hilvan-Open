@@ -170,6 +170,20 @@ const {pathToFileURL}=require('node:url');
    await cards.filter({hasText:name}).first().click();
    await page.waitForSelector('#pieceSizing');
    const start=JSON.parse(await state());
+   if(scenario==='buzo'){
+    await page.evaluate(()=>openReview());
+    await page.click('#assemblyReview summary');
+    const row=page.locator('#assemblyList>div').last();
+    assert.match(await row.innerText(),/Hipótesis de la base/);
+    await row.locator('input').fill('Detalle de ensayo');
+    await row.locator('select').selectOption('Descartar');
+    await page.evaluate(()=>$('reviewDialog').close());
+    await page.evaluate(()=>openReview());
+    assert.equal(await row.locator('select').inputValue(),'Descartar');
+    assert.equal(await row.locator('input').inputValue(),'Detalle de ensayo');
+    await page.evaluate(()=>$('reviewDialog').close());
+    assert.deepEqual(JSON.parse(await state()),start)
+   }
    assert.equal(start.source.text,source);assert(start.photo);
    assert.equal(start.mm,await page.evaluate(()=>pattern.scale));assert(start.mm>0);
    await page.locator('#partsList button').filter({hasText:'Bolsillo canguro'}).click();
