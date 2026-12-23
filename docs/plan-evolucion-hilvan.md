@@ -328,3 +328,9 @@ Rama local codex/evolucion-hilvan. Referencia inicial 99d77aff. La tercera pasad
 
 - Pendiente digital. Extender las correspondencias de recortes a las transformaciones generales de una base ya editada, con referencias explícitas por tramo. Conservar guías asociadas ante cambios de forma, volver a validar después de deformaciones y ensayar casos de contornos casi tangentes. En biblioteca queda contrastar variantes rotadas, con otros vértices o progresión por talle.
 - Pendiente de datos y taller. Las cien siluetas dibujadas no reemplazan las cien fotos autorizadas con anotaciones independientes. Usar el protocolo de validación para contrastar aciertos y tiempos de ambas versiones. Faltan IA real con autorización, uso en dispositivos físicos, evaluación con modelista, verificación en Audaces y muestras de confección. No hay autorización para usar credenciales, publicar ni obtener material privado.
+
+### Uniones de los paneles por color
+
+Cada línea nueva se sigue punto a punto en ambos sentidos antes de separar las piezas. Se validan los largos con la escala original y se guardan los pares en Uniones junto con los anteriores. Si faltan referencias o espacio para los pares, se conserva la copia. El formato sigue siendo HilvanDXF9.
+
+Pasó el selector por cambio en plantilla, con comprobaciones de cadenas rectas y curvas, historial y reapertura en Edge. Falta trasladar los recorridos existentes de la pieza reemplazada e integrar en las cuatro variantes.

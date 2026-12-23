@@ -593,7 +593,8 @@ const photoDesign=(()=>{
   }
   // La segunda línea no puede atravesar ni recortar la unión anterior.
   const same=(p,q)=>dist(p,q)<1e-6;
-  for(const {seam} of joins){
+  for(const join of joins){
+   const {seam}=join;
    for(let i=1;i<seam.length;i++){
     let balance=0,count=0;
     for(const {ps} of pieces)ps.forEach((p,j)=>{
@@ -603,6 +604,20 @@ const photoDesign=(()=>{
     });
     check(count===2&&balance===0,'Los recortes se cruzan. Separá las líneas o reducí la curva.')
    }
+   // Guardar los índices antes de separar los paños en la mesa. Verificar
+   // toda la cadena, incluso cuando el recorrido pasa por el vértice cero.
+   join.edges=[];
+   pieces.forEach(({ps},item)=>{
+    for(const backward of [false,true]){
+     const path=backward?seam.slice().reverse():seam;
+     const start=ps.findIndex(p=>same(p,path[0]));
+     if(start<0||!path.every((p,k)=>same(p,ps[(start+k)%ps.length])))continue;
+     join.edges.push({item,start,end:(start+path.length-1)%ps.length,backward})
+    }
+   });
+   const [a,b]=join.edges;
+   check(join.edges.length===2&&a.item!==b.item&&a.backward!==b.backward,
+    'No se pudieron seguir ambos lados de la nueva unión.')
   }
   const area=ps=>reviewOutline(ps.map(p=>({p}))).area;
   const original=area(initial),sum=pieces.reduce((total,p)=>total+area(p.ps),0);
@@ -613,6 +628,7 @@ const photoDesign=(()=>{
    return {label:label.slice(0,80-suffix.length)+suffix,short:name,extra,nodes:outline(ps)}
   });
   const notes=joins.map(({mm},i)=>'Unión '+(i+1)+' · '+mmText(mm));
+  notes.push('Los nuevos pares se guardan en Uniones')
   return {...arrange(parts,scale,items,[target],notes),pieces,joins}
  }
  // El eje de desarrollo es paralelo a la unión. El panel fruncido

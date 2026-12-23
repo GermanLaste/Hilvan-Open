@@ -45,7 +45,9 @@ const {pathToFileURL}=require('node:url');
     for(const start of [52,65,43,77,31]){
      try{
       const plan=photoDesign.colorPlan(parts,{target:main.name,mode:'bottom',start,tilt:3,bend:2},mm);
-      pieceKit.checkTransform(plan);proposal=plan;break
+      const preview=pieceKit.checkTransform(plan);
+      check(preview.pairs.length===1&&preview.pairs[0].edges.length===2,'par nuevo');
+      proposal=plan;break
      }catch{}
     }
     check(proposal?.items.length===2&&proposal.joins[0].mm>0,entry.name);
@@ -110,6 +112,20 @@ const {pathToFileURL}=require('node:url');
    assert.deepEqual(sketch,[true,true,true],name+' · reconstrucción del boceto');
    assert.equal(result.format,'HilvanDXF9');
    assert.equal(result.pieceSet.added.length,n);assert.equal(result.pieceSet.removed.length,1);
+   assert.equal(result.walkBook.length,n-1);
+   assert(await page.evaluate(()=>{
+    const shapes=currentShapes();
+    return walkBook.every(({edges})=>{
+     const paths=edges.map(e=>{
+      const nodes=shapes.find(p=>p.name===e.name).nodes;
+      const ps=Array.from({length:1+walkSteps(nodes,e.start,e.end)},(_,j)=>nodes[(e.start+j)%nodes.length].p);
+      if(e.backward)ps.reverse();
+      return ps.map(p=>minus(p,ps[0]))
+     });
+     return edges[0].name!==edges[1].name&&!!edges[0].backward!==!!edges[1].backward&&
+      paths[0].length===paths[1].length&&paths[0].every((p,i)=>dist(p,paths[1][i])*mm<.001)
+    })
+   }),name+' · correspondencia de recorridos');
    await page.evaluate(()=>revert(false));assert.equal(before,await state());
    const ok=await page.evaluate(()=>{
     revert(true);const saved=JSON.parse(JSON.stringify(saveState())),drawing=vectorExport(currentShapes()),scale=mm;
@@ -117,7 +133,7 @@ const {pathToFileURL}=require('node:url');
     const svg=art(),dxf=drawDxf(currentShapes(),mm);
     confirmProject();
     return openPattern(saved.source,saved.layer,saved)&&drawing===vectorExport(currentShapes())&&
-     scale===mm&&svg===art()&&dxf===drawDxf(currentShapes(),mm)&&!(/NaN|Infinity/.test(dxf))
+     JSON.stringify(walkBook)===JSON.stringify(saved.walkBook)&&scale===mm&&svg===art()&&dxf===drawDxf(currentShapes(),mm)&&!(/NaN|Infinity/.test(dxf))
    });
    assert(ok,name+' · reapertura')
   }

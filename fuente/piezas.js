@@ -141,7 +141,7 @@ const pieceKit=(()=>{
   return !!params&&!drag&&mode!=='base'&&!dxfFit&&!reason(pattern)
  }
  function available(){return canChange()}
- function checkTransform({items,replace,photoPanel}){
+ function checkTransform({items,replace,photoPanel,joins=[]}){
   check(available()&&mm>0&&pattern.scale===mm,'Revisá la base y la escala antes de transformar.');
   const uses=m=>m&&(replace.includes(m.name)||replace.includes(m.target));
   check(!walks.some(uses)&&!walkBook.some(p=>p.edges.some(uses))&&!(params.placements||[]).some(uses),
@@ -155,11 +155,25 @@ const pieceKit=(()=>{
   const id=1+Math.max(0,...prior.added.map(a=>a.id));
   check(added.length+items.length<=64&&id+items.length<=100001,'Se alcanzó el límite de detalles de la copia.');
   const data=validate(pattern,{added:added.concat(items.map(({label,nodes},i)=>({id:id+i,label,nodes,...(!i&&photoPanel?{photoPanel}:{})}))),removed});
-  return {data,id}
+  const pairs=[];
+  check(walkBook.length+joins.length<=pairLimit,'No hay espacio para guardar las uniones del recorte.');
+  const used=new Set(walkBook.map(pair=>pair.name.toLowerCase()));
+  let number=1;
+  for(const join of joins){
+   const edges=join.edges.map(({item,start,end,backward})=>{
+    const nodes=items[item].nodes;
+    check(Math.abs(walkLength(nodes,start,end)*mm-join.mm)<.001,'La longitud del recorte cambió al separar los paños.');
+    return {name:nameOf(id+item),start,end,...(backward?{backward:true}:{})}
+   });
+   while(used.has('panel de foto '+number))number++;
+   pairs.push({name:'Panel de foto '+number++,edges})
+  }
+  return {data,id,pairs}
  }
  function transform(plan){
-  const {data,id}=checkTransform(plan);
+  const {data,id,pairs}=checkTransform(plan);
   remember(lastSnap());saveKit(data);
+  if(pairs.length)resetWalkBook(walkBook.concat(pairs));
   finish(nameOf(id),'Diseño aplicado a la copia. Verificá el desarrollo y las uniones de las piezas nuevas.')
  }
  function remove(){
