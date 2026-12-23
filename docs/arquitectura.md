@@ -1,0 +1,52 @@
+# Arquitectura de Hilván
+
+La referencia de esta auditoría es `99d77af`. La mesa trabaja sobre una copia. El JSON permite continuar la edición y el DXF transporta trazos para revisar. Un largo coincidente no valida la confección.
+
+## De la fuente a la mesa
+
+[plantilla.html](../fuente/plantilla.html) ordena los scripts locales que también consume la compilación. Comparten el ámbito de la página. [interfaz.js](../fuente/interfaz.js) dirige la apertura y [mesa.js](../fuente/mesa.js) mantiene selección, cámara, operaciones e historial. Una función de cálculo que lee la selección global puede dar otro resultado si cambia la mesa durante una propuesta. Para las operaciones nuevas conviene pasar datos explícitos y comprobar que la edición sigue vigente al confirmar.
+
+1. [cad.js](../fuente/cad.js) lee el DXF de texto. En [moldes.js](../fuente/moldes.js), `preparePattern` conserva la fuente, agrupa trazos y mantiene la capa. Requiere al menos un contorno cerrado. El editor admite hasta 500 trazos, 30.000 puntos en total y 10.000 por trazo. Una vista previa legible puede superar esos límites.
+2. La normalización DXF aplica `f = 820 / max(ancho, alto)` y transforma cada punto a `[(x − izquierda) × f, (arriba − y) × f]`. La Y crece hacia abajo. La escala inicial en mm por unidad de dibujo es la conversión declarada dividida por `f`, o cero sin unidad reconocida. El zoom y la posición de la cámara quedan fuera de esta conversión. Dos fuentes con máximos distintos requieren factores propios.
+3. [ads.js](../fuente/ads.js) separa miniatura y recuperación experimental de contornos CADZ 7.4, 7.6 y 7.8. Al restaurar una fuente HilvanADS1 comprueba versión, límites, coordenadas y parejas de tiradores. Normaliza sobre la caja que incluye los controles. El resultado puede omitir piquetes, líneas internas y progresión. Comparar siempre con el original.
+4. En ADS una coincidencia con el perfil local permite mostrar estimaciones. La calibración individual tiene prioridad. Para compartirla, `canShareScale` requiere procedencia registrada y copia sin retoques. Se comparte la conversión de la unidad original con alcance de versión o lote. El valor compartido queda fuera del proyecto y no sustituye a `mm`. Una estimación sola no habilita el DXF ni tolerancias físicas.
+5. El perfil de la base determina los ajustes admitidos. Se calculan antes de aplicar `ops` sobre cada pieza. En [motor.js](../fuente/motor.js), cada nodo guarda ancla `p` y, si corresponde, controles de entrada `l` y salida `r`. `operate` traslada, subdivide o convierte un segmento. `checkedOps` reproduce las operaciones en una copia y limita cantidad, coordenadas e índices. Un archivo sintácticamente válido aún puede contener una pieza cruzada.
+
+## Relaciones y cambios de topología
+
+[uniones.js](../fuente/uniones.js) valida pieza, extremos, marca intermedia y sentido con el número de nodos posterior a las inserciones. `walks` contiene la selección A/B, `walkBook` los pares completos y `multiWalks` las cadenas entre paños verificadas por [tramos.js](../fuente/tramos.js). Revisar molde informa A − B, mientras que Uniones muestra B − A. Con marcas intermedias conviene comparar cada tramo, incluso si la suma coincide.
+
+[costuras.js](../fuente/costuras.js) y [costuras-catalogo.js](../fuente/costuras-catalogo.js) distinguen referencias reconocidas y sugerencias. El [inventario](costuras.md) suma 864 relaciones en 123 bases, incluyendo lados y proporciones de diseño. Es el recuento de la tabla. El dato 778 en 113 corresponde al hito D101. El saco sastrero sigue con dos relaciones de cuello. Sin extremos de referencia, la similitud de largos es insuficiente para asociar sisa y copa.
+
+En [ajuste-costuras.js](../fuente/ajuste-costuras.js), `seamFit.propose` resuelve sobre copias y verifica relaciones. Una inserción sobre una recta puede reconstruirse por su fracción sobre la arista madre o por distancia al extremo elegido. Al comprobar las proporciones después del traslado se usa un umbral numérico de 0,001 mm. Conservar el embebido y la proporción previstos requiere revisar la base y el tejido.
+
+El recorte especial de [campera.js](../fuente/campera.js) y [recorte-manga.js](../fuente/recorte-manga.js) reconstruye ambos pasos y controla las marcas. En cambio, al reemplazar por paños una pieza desde la transformación general pueden perderse sus pares automáticos. Recalcularlos por cercanía podría conectar bordes equivocados. Una línea visible en una foto queda como hipótesis hasta la revisión.
+
+## Reapertura y recuperación
+
+`saveState` delega a `patternState` para los moldes importados. `openPattern` prepara la siguiente copia y valida ajustes, recorridos, operaciones, escala, capa y ubicaciones antes de reemplazar la mesa. Evitar migraciones que escriban sobre el archivo recibido.
+
+| Familia | Invariante al reabrir |
+| --- | --- |
+| Hilvan1 a Hilvan4 y HilvanBase1 | `readState` conserva el cálculo de las remeras anteriores. Hilvan1 carece de operaciones y escala. Hilvan4 incluye una base nativa. |
+| HilvanDXF1 y 2 | Fuente, capa, operaciones y escala. La segunda conserva adaptación y lectura de foto. |
+| HilvanDXF3 y 4 | `checkedTuning` restringe claves y precisión. La cuarta vincula los ajustes de prenda a su base. Conservar la semántica anterior cuando falte `armholeFit`. |
+| HilvanDXF5, 6 y 7 | Manga curva, doble división y doble con inserciones respectivamente. Validar cada escala contra su propia fuente. Restaurar el estado previo desde el origen. Las fotos de estas copias son de sesión. |
+| HilvanDXF8 y 9 | El 8 añade bolsillos. El 9 guarda `pieceSet` y puede contener bolsillos. Reconstruir las piezas antes de validar las operaciones sobre las activas. Recuperar `baseFormat` para los controles de origen. |
+| HilvanADS1 | Guardar contornos recuperados, edición y procedencia de la calibración individual. Mantener separada la referencia del lote. |
+
+`remember` conserva hasta 60 estados anteriores en memoria y vacía Rehacer tras un cambio. `revert` distingue instantáneas y transiciones de manga. El JSON normal conserva operaciones y estado editable, sin serializar las dos pilas completas. Puede contener una foto y el DXF original. Mantenerlo fuera de consultas y registros públicos.
+
+## Salida, precisión y límites
+
+`exportGuide` selecciona el generador según el origen. Las remeras sintéticas tienen su propia distribución por capas. `drawDxf` agrupa en bloques y refleja la Y. `checkGuide` relee el texto, compara unidades, grupos, capas, cierres y coordenadas y devuelve la mayor diferencia de perímetro. La ficha de taller contiene anotaciones temporales. La exportación de contornos no sustituye esa ficha ni conserva el historial.
+
+- `poly` usa por defecto 32 intervalos por curva, `lengthOf` usa 64 y `nearest` usa 90. Una curva pronunciada puede producir diferencias entre selección, medición y polilínea. Comparar un futuro muestreo adaptativo contra perfiles anteriores, con error medido en mm sólo cuando haya escala.
+- [revision.js](../fuente/revision.js) incluye detección de posibles contactos por subdivisión acotada. El agotamiento del presupuesto se considera incertidumbre. Mantener la advertencia y probar casos casi tangentes.
+- `checkAdsGuide` delega en `checkGuide`. Antes de retirar ese nombre, migrar sus dos usos en campera y sus pruebas negativas de unidad, escala y trazos. Los dos generadores DXF sí tienen diferencias funcionales.
+
+## Evolución y pruebas de regresión
+
+Primero derivar una vista de lectura por fuente, grupo, capa, pieza, arista original e intervalo. Al insertar un nodo, `split` conserva la misma `edge` en dos segmentos. Por eso el índice visible y la arista por sí solos no identifican un tramo. Registrar sentido y procedencia de cada subdivisión. Ante reemplazo o ambigüedad indicar una relación pendiente. Validar la vista contra los recorridos actuales antes de cambiar el formato guardado.
+
+Para cada migración, comparar geometría, escala, operaciones, dibujo vectorial, marcas, pares y largos al guardar y reabrir. Probar rechazo de archivos inválidos conservando la mesa anterior. Usar datos ficticios y repetir la comprobación de camisa y buzo descrita en [validación](validacion.md). Las regresiones de Edge incluyen `test-archivos-edge.cjs`, `test-piezas-edge.cjs`, `test-costuras-edge.cjs`, `test-doble-edge.cjs`, `test-marcas-doble-edge.cjs`, `test-tramos-edge.cjs` y `test-ficha-tecnica-edge.cjs` en `fuente/`. La importación en Audaces y la confección de muestras siguen pendientes.

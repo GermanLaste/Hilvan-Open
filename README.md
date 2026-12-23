@@ -85,6 +85,8 @@ Si decidís usar IA, revisá la foto o la ficha que vas a compartir y comprobá 
 
 ## Cómo está hecho
 
+El [plan de evolución](docs/plan-evolucion-hilvan.md) registra qué se puede probar en la rama de desarrollo, cómo repetir los ensayos y qué falta validar en el taller.
+
 La mesa usa HTML, CSS, JavaScript y SVG. La [plantilla](fuente/plantilla.html) carga el [motor de geometría](fuente/motor.js), el [catálogo](fuente/catalogo.js) y el [cálculo de costuras](fuente/ajuste-costuras.js). La edición local funciona sin servidor.
 
 Para ejecutar las pruebas rápidas desde la raíz necesitás Node.js 20 o compatible. No hace falta instalar paquetes.

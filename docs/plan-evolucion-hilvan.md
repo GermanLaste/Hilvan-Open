@@ -1,0 +1,44 @@
+# Evolución de Hilván
+
+## Punto de partida · 23/12/2026
+
+Rama local `codex/evolucion-hilvan`. La referencia `codex/hilvan-inicial` apunta a `99d77aff2754dbfabeb1de6bc2a4cb38939f6af6`. Para comparar, abrir esa revisión en otra carpeta sin informe privado. Conservar aparte las notas locales, el plan maestro y los cambios anteriores en .gitignore. No subir compilados, datos del taller ni la rama.
+
+## Diagnóstico
+
+- Hay 123 bases y 864 relaciones documentadas, incluidas proporciones de diseño. Las cifras 113/778 de D101 son históricas. Conservar los generadores, sus identificadores y los ensayos de recorridos. El visor ADS recupera sólo parte de CADZ. El DXF 2D requiere contornos y escala verificados.
+- La mesa une scripts clásicos en orden de plantilla. Conservar esa distribución y el modo sin conexión. Separar el cálculo puro de los eventos y del estado global al tocar cada flujo. En particular, prendas.js mezcla consigna, interpretación, proyección de ajustes y tarjetas. test.js concentra muchos escenarios con estado compartido.
+- Ya existen reconocimiento por respuestas externas, análisis local de silueta y contraste, correcciones, tres alternativas, prioridad del taller y paneles. Un único borrador pierde las correcciones al alternar categorías. Los indicios de texto y los estructurados se presentan juntos. Una vista puesta puede sugerir un panel para revisar, nunca fijar una medida.
+- La biblioteca indexa en memoria y conserva originales por decisión explícita. Una recarga de IndexedDB cambia las identidades que usan las cachés. Los nombres poco descriptivos reducen la cobertura de búsqueda. No descartar el principal ni deduplicar por nombre.
+- Hay reglas de incertidumbre repetidas en construcción y clasificación, y una delegación de validación de escala que requiere comprobar sus consumidores. Retirar sólo duplicaciones que superen pruebas de equivalencia. Conservar los lectores anteriores, el flujo de remera de nueve claves y las consultas manuales.
+- Privacidad y límites de confianza. Confirmar cualquier envío, reconstruir campos permitidos y revisar la copia antes de aplicar. La edición JSON puede llevar foto y fuente. Usar exclusivamente ilustraciones ficticias aquí. La revisión de código y las respuestas preparadas no acreditan precisión fotográfica.
+
+## Secuencia y aceptación
+
+Cada fila depende del resultado comprobado de la anterior. Aplicar primero las protecciones de datos y compatibilidad. Para cada incremento correr el selector con rutas, la regresión específica y la compilación al cierre. Registrar resultados y pendientes debajo.
+
+| Etapa | Entrega y prueba de aceptación |
+|---|---|
+| 0 | Auditar flujos y licencias, fijar referencia de tiempo y estado recuperable. |
+| 1 | Separar observación, hipótesis, duda y corrección. Alternar categorías y restaurar sin modificar el JSON recibido. Medir clasificación en el banco autorizado. |
+| 2 | Seleccionar una región y revisar indicios en coordenadas de imagen. Comprobar zoom, desplazamiento, oclusiones y reemplazo de foto. |
+| 3 | Explicar hasta tres bases de cada búsqueda local. Probar contradicciones, datos desconocidos y ninguna base adecuada en catálogo, ADS y biblioteca. Medir aciertos primera y tres primeras. |
+| 4 | Calcar prenda sobre foto. Verificar Bézier, tangencias, cierre, cruces, historial y conversión con escala confirmada. |
+| 5 | Describir piezas y relaciones con referencias estables. Detectar bordes perdidos, escalas incompatibles y contornos inválidos. Comparar SVG, largos y operaciones al reabrir. |
+| 6 | Previsualizar adaptación y dependencias. Conservar proporciones intencionales, rechazar sin efecto y deshacer el conjunto en un paso. |
+| 7 | Revisar hipótesis de piezas y uniones. Confirmar, editar o descartar por separado sin inventar espalda ni piquetes. |
+| 8 | Indexar variantes y duplicados localmente. Medir búsqueda fría y repetida, invalidación tras cambios y conservación del principal. |
+| 9 | Recorrer las tareas con teclado, móvil, texto grande y temas claro y oscuro. Mantener molde a izquierda y foto a derecha. |
+| 10 | Versionar y validar contratos, comparar consultas preparadas y manuales. Rechazar claves ajenas o repetidas y evitar envíos implícitos. |
+
+## Compatibilidad
+
+Mantener los lectores Hilvan1–4, HilvanBase1, HilvanDXF1–9 y HilvanADS1, junto con preferencias y calibración. Derivar vistas transitorias en memoria. Antes de cambiar un escritor, reabrir ejemplos anteriores, comparar geometría, escala, marcas, recortes, pares, ajustes e historial y guardar la migración en otra copia. Ver [arquitectura](arquitectura.md), [inventario](inventario-licencias.md) y [protocolo de validación](validacion.md).
+
+## Registro de trabajo
+
+### 0 · Auditoría y plan
+
+Se conservaron las herramientas y los formatos existentes. Se documentaron los formatos 8 y 9 que faltaban en la entrada de desarrollo, las limitaciones de los contornos y los derechos de cada fuente. Sin dependencias nuevas. Las condiciones internas de Zenodo y la reutilización de gráficos requieren revisión. La guía para probar en el taller sigue siendo la de camisa y buzo de AGENTS.md.
+
+Referencia en Windows con Node 20.19.6, una ejecución por comando, tiempo de pared incluyendo arranque. `node fuente/test-rapido.cjs` pasó en 2,81 s. El selector documental verificó 94 archivos. La mesa completa y las pruebas de Edge se registran al terminar la serie. No se usaron API reales ni se ensayaron Audaces, muestra o corte. Siguiente bloque, corregir la memoria por categoría y distinguir indicios de correcciones.

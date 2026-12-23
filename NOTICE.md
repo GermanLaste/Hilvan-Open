@@ -1,5 +1,7 @@
 # Licencias y procedencia
 
+El [inventario de licencias](docs/inventario-licencias.md) incluye una selección traducida y adaptada del [vocabulario del consorcio Fashionpedia](https://fashionpedia.github.io/home/data_license.html), bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La correspondencia terminológica se limita a ese documento. No se distribuyen sus fotos, código ni pesos.
+
 ## Trabajo original de Hilván
 
 SPDX-License-Identifier: MPL-2.0

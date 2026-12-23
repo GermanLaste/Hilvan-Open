@@ -4,6 +4,8 @@ Si existe el proyecto completo diseñoia, leé primero su AGENTS.md y PROYECTO.m
 
 ## Ruta rápida para retomar
 
+Para la evolución integral, consultá el [estado por etapa](docs/plan-evolucion-hilvan.md), la [arquitectura](docs/arquitectura.md) y el [inventario de licencias](docs/inventario-licencias.md). En la copia de desarrollo se conserva el plan maestro local en `trabaja-con-ia/09-evolucion-hilvan.md`. Trabajá con commits locales separados, sin publicar.
+
 1. Ubicá la tarea en el [mapa mínimo](#mapa-mínimo). Leé el flujo de entrada, el cálculo y la prueba correspondiente. Editá las fuentes de `fuente/`. El HTML autónomo se regenera al compilar.
 2. Si cambia la geometría, identificá el origen, la escala, los bordes y el formato guardado. Si cambia una consulta, ubicá el contrato en [PROMPTS.md](PROMPTS.md). Si cambia la interfaz, seguí el control desde el HTML hasta los eventos y el estado del proyecto.
 3. Comprobá la copia con datos ficticios y documentá qué quedó pendiente. La [guía de uso](docs/guia.md) describe la experiencia esperada. El [inventario de costuras](docs/costuras.md) enumera los casos cubiertos por base.
@@ -42,6 +44,8 @@ Seguí `saveState` en [mesa.js](fuente/mesa.js), `patternState`, `openPattern` y
 | `HilvanDXF5` | Copia de recorte curvo de manga. Verificar la reconstrucción con `sleeveCut.restore`, la escala y los dos bordes. |
 | `HilvanDXF6` | Copia doble sin traslado de inserciones intermedias. Recuperar el primer recorte y respetar la escala de cada fuente. |
 | `HilvanDXF7` | Copia doble con marcas intermedias. Reconstruir el destino desde la arista de origen antes de abrir. Conservar nombres, vías y el primer estado al deshacer desde disco. |
+| `HilvanDXF8` | Conservar posiciones y geometría de bolsillos y el formato de la base. |
+| `HilvanDXF9` | Reconstruir el conjunto de piezas antes de validar sus operaciones y posiciones. |
 | `HilvanADS1` | Copia experimental ADS. Comprobar los contornos recuperados, operaciones y procedencia de la calibración. |
 
 Los ajustes de costura D101 producen desplazamientos en `ops` de la edición. El formato depende de la base y los controles activos. Al reabrir comprobá tanto el estado como el dibujo vectorial y los recorridos. Si cambia el catálogo, preservá los trazados anteriores.
