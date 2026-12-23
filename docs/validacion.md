@@ -12,7 +12,16 @@ En Edge, la prueba de foto a molde comprueba la comparación sobre una zona y so
 
 La misma prueba construye 1500 fichas ADS ficticias, mide la primera búsqueda y promedia diez repeticiones. Tras modificar tres fichas, la búsqueda pasa de 750 a 747 resultados. Para repetir la comparación con la rama inicial, usar las mismas fichas en ambas versiones, alternar talles M y L, identificar la carpeta como Adultos y buscar «Adultos buzo puño talle M». La consulta común omite la manga, que no era un filtro de la versión inicial.
 
-La prueba de variantes compara en memoria 300 DXF de un paño asimétrico de cinco vértices. Por cada giro se prepara el original, su reflejo y una copia con 2,5 % más de ancho. Se alternan mm y cm, sentido del recorrido y punto inicial. Las dos pasadas deben reconocer los cien equivalentes y excluir los doscientos controles. El reloj cubre lectura y comparación de contornos. Las miniaturas, el acceso a disco y el tiempo que tarda una persona en elegir quedan fuera. La rama inicial carece de esta búsqueda.
+En un ensayo aparte se extrajeron con `git show` las funciones de filtrado de `foto-lote.js`, `geometria-lote.js` y `moldes.js` de cada revisión. Se alternaron cinco procesos de Node 20.19.6 por versión con `--expose-gc`. En el lote de la prueba, los índices pares llevan talle L y manga corta, los impares M y manga larga. Se midió `process.memoryUsage().heapUsed` después de crear las fichas y después de una búsqueda inicial y 31 repeticiones, con dos llamadas a `global.gc()` antes de cada lectura.
+
+| Revisión | Resultados | Primera búsqueda | Búsqueda repetida | Aumento de memoria retenida |
+| --- | ---: | ---: | ---: | ---: |
+| 99d77af | 750 | 21,05 ms | 8,20 ms | 50,62 KiB |
+| b77d2d0 | 750 | 27,07 ms | 1,94 ms | 1105,17 KiB |
+
+Se informa la mediana de los cinco procesos. Para las repeticiones, cada proceso aporta su mediana. En este ensayo el índice agilizó las consultas siguientes a costa de una primera búsqueda más lenta y unos 1055 KiB adicionales. La diferencia incluye memoria de ejecución y del índice. Quedan fuera el pico de memoria, la interfaz de Edge y la lectura de archivos ADS.
+
+La prueba de variantes compara en memoria 300 DXF de un paño asimétrico de cinco vértices. Por cada giro se prepara el original, su reflejo y una copia con 2,5 % más de ancho. Se alternan mm y cm, sentido del recorrido y punto inicial. Las dos pasadas deben reconocer los cien equivalentes y excluir los doscientos controles. La primera mide lectura y comparación. La segunda reutiliza los 300 recuentos. También se comprueban el límite de 2048 fichas y la invalidación al cambiar el texto. Las miniaturas, el acceso a disco y el tiempo que tarda una persona en elegir quedan fuera. La rama inicial carece de esta búsqueda.
 
 Como segundo control, **Buscar variantes** compara un arco con 32 segmentos y otro con 16, girado y recorrido en sentido inverso. Debe aparecer una sugerencia de forma parecida y cero coincidencias estrictas. El mismo ensayo incluye un reflejo asimétrico y un desvío puntual de 4 mm. Ambos deben quedar fuera. No generalices el resultado a cualquier cambio local que pueda quedar entre dos muestras.
 

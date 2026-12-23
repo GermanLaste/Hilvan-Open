@@ -516,3 +516,7 @@ Pasaron el selector y el diálogo de Edge con una franja y dos terminaciones suc
 Una pieza que se movió entera admite un recorte por color. Al confirmar se retiran las operaciones de la pieza sustituida, incluidas listas vacías de archivos anteriores. Deshacer restaura sus traslados en un solo paso. Si el movimiento arrastra otra pieza del mismo grupo o se retocó un vértice, el recorte se bloquea.
 
 Pasaron el selector, la prueba de piezas y el recorte en Edge. Se verificaron dos traslados acumulados, el rechazo de un grupo compartido simulado y el de un punto retocado, además de los largos antes y después de reabrir. Falta cotejar las inserciones del taller con originales autorizados.
+
+### Etapa 8 · Coste del índice de búsqueda
+
+La comparación con 99d77af conservó las 750 coincidencias para la consulta común en 1500 fichas ficticias. En cinco procesos por versión la mediana de la búsqueda repetida bajó de 8,20 a 1,94 ms. La primera pasó de 21,05 a 27,07 ms y el incremento de memoria retenida pasó de 50,62 a 1105,17 KiB. Método y alcance en [Validación](validacion.md). Estos datos sólo cubren el filtrado de fichas en Node. Queda medir la biblioteca completa con archivos autorizados y miniaturas en el equipo del taller.
