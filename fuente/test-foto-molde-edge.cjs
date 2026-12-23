@@ -96,11 +96,43 @@ const {pathToFileURL}=require('node:url');
    console.log('OK',scenario,'· 38 cm, ubicación, boceto, historial, descarga, escala de la base y original')
   }
   await image();
+  await read({prenda:'Remera',visible:true,manga:null,rasgos:'Mangas recogidas'});
+  assert.equal(await page.inputValue('#readingType'),'');
+  assert(await page.isDisabled('#apply'));
+  assert.equal(await cards.count(),2);
+  assert.match(await cards.last().innerText(),/manga larga/i);
+  await page.selectOption('#readingType',{label:'Remera de manga larga'});
+  assert.equal(await cards.count(),3);
+  await page.click('#correctFacts summary');
+  await page.check('#factList input[value="Bolsillo"]');
+  await page.selectOption('#factSleeve','corta');
+  assert.equal(await page.inputValue('#readingType'),'Remera / camiseta de manga corta');
+  assert(await page.isChecked('#factList input[value="Bolsillo"]'));
+  await click('resetFacts');
+  assert.equal(await page.inputValue('#readingType'),'');
+  if(!await page.isVisible('#answer'))await click('editAnswer');
+  const zip={prenda:'Campera',visible:true,manga:'larga',rasgos:'Cierre frontal',detalles:['Capucha','Cierre','Puño','Banda de cintura','Bolsillo']};
+  await read(zip);
+  assert(await page.evaluate(()=>{
+   const name=document.querySelector('#matches button strong').textContent.replace(/^Sugerida · /,'');
+   return photoCatalog('Buzo').find(p=>p.name===name)?.tags.includes('Cierre')
+  }));
+  assert.equal(await page.inputValue('#readingType'),'Buzo');
+  assert.match(await cards.last().innerText(),/Campera/);
+  assert.match(await cards.last().innerText(),/sin ajustes/);
+  await page.selectOption('#readingType',{label:'Campera'});
+  assert.equal(await page.inputValue('#readingType'),'Campera');
+  assert(!(await cards.allTextContents()).some(s=>s.includes('Buzo')));
+  if(!await page.isVisible('#answer'))await click('editAnswer');
+  await read(zip);
+  await cards.last().click();
+  assert(await page.evaluate(()=>pattern.source.name.startsWith('Campera')&&mm===pattern.scale&&!Object.keys(params.tuning).length));
+  await image();
   for(const [prenda,detalles,base] of [
    ['Remera',['Escote en V'],/^Remera/],['Campera',['Cierre','Raglán','Panel lateral'],/^Campera/],
    ['Short',['Calza interior','Bolsillo'],/^Short/],['Jogger',['Puño de tobillo'],/^Jogger/],['Calzas',['Panel lateral','Bolsillo'],/^Calza/]
   ]){
-   await read({visible:true,prenda,detalles,rasgos:prenda});
+   await read({visible:true,prenda,detalles,rasgos:prenda,...(prenda==='Remera'?{manga:'corta'}:{})});
    assert.equal(await cards.count(),3,prenda);
    assert.match((await cards.first().locator('strong').innerText()).replace(/^Sugerida · /,''),base);
    if(!await page.isVisible('#answer'))await click('editAnswer')

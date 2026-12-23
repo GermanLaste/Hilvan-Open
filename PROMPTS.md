@@ -50,6 +50,8 @@ La lectura visual sirve también para una carpeta vinculada después de pegar la
 {"prenda":"Buzo","visible":true,"rasgos":"Cuerpo ancho y cuello redondo.","dudas":"Mangas recogidas. No se ve la espalda.","proporcion":null,"silueta":null,"detalles":["Cuello redondo","Cuerpo amplio","Puño"],"manga":null,"zona":[160,150,560,490],"ajustes":{"mangaCuerpo":null,"ruedoMedio":null}}
 ```
 
+Para detectar por foto, seguí ambas mangas hasta la boca. Si están dobladas, recogidas u ocultas, dejá `manga` en null. El cierre solo no distingue un buzo de una campera. Registrá el acolchado o forro visible y los puños, la banda de cintura o el bolsillo canguro que se distingan. No deduzcas materiales ocultos.
+
 En `detalles` se enumeran solo rasgos visibles y sin repetir. La [lista de construcción](fuente/construccion.js) varía según la prenda. Puede incluir cuello, hombro, amplitud de manga, cartera, cintura, pierna, vuelo, recortes, manijas o visera. Una lista vacía indica falta de información. En una manga recogida se pide `manga` en null. Se conservan las respuestas anteriores y se reconocen algunas expresiones afirmativas de `rasgos`.
 
 En la consulta visual general, `rasgos` incluye corte, largo y terminaciones. El campo opcional `espalda` admite `"visible"` o `null`. Si se omite o la descripción indica que está tapada, queda desconocida. Con un bolsillo canguro identificado se usa el detalle específico una sola vez. El subtipo `Jogger` se compara dentro de Pantalón. Para reproducir la demo sin enviar una foto, cargá una referencia de prueba y pegá esta respuesta en **Detectar por la foto**.

@@ -991,6 +991,13 @@ vm.runInContext(`{
  const rect=(x,y,a,b)=>{for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++)image.fill(12,(j*w+i)*4,(j*w+i)*4+3)};
  assert.equal(lotPhotoShape(image,w,h),null);
  rect(30,20,60,80);rect(12,20,96,25);
+ assert.equal(sleeveOutline(image,w,h),'');
+ const shortPhoto=image.slice();
+ rect(12,45,13,40);rect(95,45,13,40);
+ assert.equal(sleeveOutline(image,w,h),'larga');
+ rect(12,85,13,35);
+ assert.equal(sleeveOutline(image,w,h),'');
+ image.set(shortPhoto);
  const q=lotPhotoShape(image,w,h);
  assert(lotTorso(image,w,h)?.worn);
  const continued=image.slice();
@@ -1277,6 +1284,15 @@ vm.runInContext('('+function(){
  assert.deepEqual(visibleTraits('BUZOS',{prenda:'Buzo con capucha',rasgos:'Manga raglán. Puños ocultos. Posible cuello alto.'}),['Capucha','Raglán']);
  assert.deepEqual(visibleTraits('CAMPERAS',{rasgos:'Cuello alto, cierre frontal. Sin capucha.'}),['Cuello alto','Cierre']);
  assert.equal(detectedGarment('Remera raglán','Manga larga'),'Remera de manga larga');
+ const zip={prenda:'Campera',rasgos:'Cierre frontal',detalles:['Capucha','Puño','Banda de cintura']};
+ assert.equal(upperReading(zip).label,'Buzo');
+ assert.equal(upperReading({...zip,rasgos:'Cierre frontal. Exterior acolchado.'}).label,'Campera');
+ assert.equal(upperReading({...zip,detalles:['Capucha']}).label,'Campera');
+ assert.equal(upperReading({...zip,detalles:['Capucha']}).other,'Buzo');
+ assert.equal(upperReading({...zip,detalles:['Puño']}).other,undefined);
+ assert.equal(upperReading({prenda:'Remera',rasgos:'Mangas largas'}).label,'Remera de manga larga');
+ assert(upperReading({prenda:'Remera',rasgos:'Mangas largas recogidas'}).pending);
+ assert.equal(upperReading({prenda:'Remera',rasgos:'Manga larga',manga:'corta'}).label,teeTarget);
  const base={family:'BUZOS',sleeve:'long',ratio:.97,tags:['Puño','Banda de cintura'],bodies:[[0,0],[1,0]],
   inferred:['Cuello redondo','Hombro caído','Manga amplia','Cuerpo amplio']};
  const hood={...base,ratio:.72,tags:['Capucha','Banda de cintura','Puño'],inferred:base.inferred.slice(1)};

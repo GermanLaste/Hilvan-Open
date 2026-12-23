@@ -93,7 +93,10 @@ function visibleEvidence(family,obj){
 }
 const visibleTraits=(family,obj)=>visibleEvidence(family,obj).map(t=>t.name);
 const distinctiveTraits=['Capucha','Raglán','Bolsillo canguro','Jogger'];
-const missingConstruction=(profile,query)=>distinctiveTraits.some(tag=>query.tags?.includes(tag)&&!profile.tags?.includes(tag));
+const missingConstruction=(profile,query)=>distinctiveTraits.some(tag=>query.tags?.includes(tag)&&!profile.tags?.includes(tag))||
+ // Un canguro cerrado puede compartir capucha, puños y banda con un buzo
+ // abierto. Evitar sugerirlo o ajustarlo si la lectura indica cierre.
+ (query.visual&&['BUZOS','CAMPERAS'].includes(query.family)&&query.tags?.includes('Cierre')&&!profile.tags?.includes('Cierre'));
 const incompatibleTraits=[
  ['Cuello redondo','Cuello alto','Cuello camisero','Escote en V'],
  ['Pierna amplia','Pierna angosta'],['Frente cerrado','Cartera'],['Frente cerrado','Cierre'],['Frente cerrado','Solapa']

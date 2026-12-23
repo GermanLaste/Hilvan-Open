@@ -608,6 +608,52 @@ function lotTorso(data,w,h){
 // Interfaz de la biblioteca
 // Solo se retienen proporciones de la referencia actual. El largo aparente de
 // una manga en la imagen orienta la búsqueda pero no determina su ajuste.
+// Segunda pista solo para una remera de manga incierta. Buscar dos extremos
+// por fuera del ruedo en una vista completa y con buen contraste. No medir
+// el largo físico ni reutilizar esta máscara para adaptar un molde.
+function sleeveOutline(data,w,h){
+ if(w<60||h<60||data.length!==w*h*4)return '';
+ const median=a=>a.sort((a,b)=>a-b)[a.length>>1];
+ const border=[];
+ for(let y=0;y<h;y++)border.push(y*w,y*w+w-1);
+ for(let x=1;x<w-1;x++)border.push(x,(h-1)*w+x);
+ const bg=[0,1,2].map(c=>median(border.map(i=>data[4*i+c])));
+ const delta=i=>Math.max(...bg.map((v,c)=>Math.abs(data[4*i+c]-v)));
+ const limit=Math.max(55,median(border.map(delta))*3);
+ if(limit>110||border.filter(i=>delta(i)>limit).length>border.length*.06)return '';
+ const rows=[];
+ for(let y=0;y<h;y++){
+  let left=w,right=-1,n=0;
+  for(let x=0;x<w;x++){
+   const i=y*w+x;
+   if(data[4*i+3]<200||delta(i)<=limit)continue;
+   left=Math.min(left,x);right=x;n++
+  }
+  if(n>w*.22)rows.push({left,right,y,n})
+ }
+ const length=rows.length;
+ if(length<h*.4||rows[0].y<2||rows.at(-1).y>=h-2||rows.at(-1).y-rows[0].y>length*1.04)return '';
+ const band=(a,b)=>rows.slice(Math.floor(a*length),Math.floor(b*length));
+ const hem=band(.9,.97),left=median(hem.map(r=>r.left)),right=median(hem.map(r=>r.right)),width=right-left;
+ if(width<w*.28||width>length*1.3||hem.some(r=>r.n<width*.8))return '';
+ const side=band(.28,.78);
+ if(side.some(r=>r.left<2||r.right>=w-2))return '';
+ // Ambos costados deben prolongarse hasta el tercio inferior. Un solo
+ // brazo separado o una franja ancha aislada no alcanzan.
+ const both=r=>r.left<left-width*.08&&r.right>right+width*.08&&r.n>width*.8;
+ return side.filter(both).length>side.length*.75&&band(.68,.78).every(both)?'larga':''
+}
+function sleeveFromPhoto(){
+ const img=$('picture');
+ if(!currentPhoto||img?.src!==currentPhoto||!img.complete||!img.naturalWidth||
+    $('garmentDetail').value.trim()||photoScan?.worn||photoScan?.uncertain)return '';
+ try{
+  const c=document.createElement('canvas'),f=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+  c.width=Math.round(img.naturalWidth*f);c.height=Math.round(img.naturalHeight*f);
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+  return sleeveOutline(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height)
+ }catch{return ''}
+}
 let photoScan=null;
 function scanPhoto(img){
  const w=img.naturalWidth,h=img.naturalHeight;

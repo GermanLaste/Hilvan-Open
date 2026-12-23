@@ -128,7 +128,7 @@ function photoReason(profile,query){
   compareTraits(profile,query).missing.length?'Revisá si hay que agregar esos detalles.':''].filter(Boolean).join('\n')
 }
 const sameMatchContext=(a,b)=>!!a&&a.every((value,i)=>value===b[i]);
-function showMatches(suggestion=null,local=null,alternatives=null,query=null,plan=catalogProposal,comparison=null,origin='Sugerida'){
+function showMatches(suggestion=null,local=null,alternatives=null,query=null,plan=catalogProposal,comparison=null,origin='Sugerida',variants=[]){
  if(params||!currentPhoto||!$('matches'))return;
  const selected=$('garment').value,label=readingLabel||selected,grid=$('matches');
  const family=garmentLotFamily(label);
@@ -147,6 +147,15 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   shortlist=photoShortlist(profiles,query,comparison,pick,origin==='Elegida por vos');
   own=shortlist.filter(r=>!r.profile.base).map(r=>r.profile);
   entries=shortlist.filter(r=>r.profile.base).map(r=>r.profile.base)
+ }
+ const extra=new Set();
+ for(const profile of variants){
+  if(!profile||entries.includes(profile.base))continue;
+  if(entries.length+own.length>=3){
+   if(!entries.length||entries.at(-1)===suggestion)continue;
+   entries.pop()
+  }
+  extra.add(profile.base);entries.push(profile.base)
  }
  $('pickTitle').textContent=own.length&&entries.length?'Catálogo y mis moldes · '+label:own.length?'Tus moldes · '+label:
   entries.length?'Elegí el molde más parecido':'¿Qué prenda de la foto querés trabajar?';
@@ -170,6 +179,8 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    'Ninguna base confirma la construcción. Revisá la lectura o elegí a mano en el catálogo.'
  }
  if(query?.preferWorkshop&&shortlist&&!shortlist.some(r=>r.local))$('pickHint').textContent+=' Sin base compatible del taller.';
+ if(extra.size)$('pickHint').textContent=query?$('pickHint').textContent+' La otra categoría se abre sin ajustes.':
+  'Largo de manga sin confirmar. Elegí una copia sin ajustes o indicá el tipo de remera.';
  grid.hidden=!entries.length&&!own.length;
  $('pickGarment').hidden=!$('dialog').hidden;
  $('pickGarment').value=selected;
@@ -230,7 +241,11 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
   const first=entry===suggestion&&!local?.preferred;
   if(first){button.className='recommended';name.textContent=origin+' · '+entry.name}
   button.append(name);button.append(detail);
-  if(query){
+  if(extra.has(entry)){
+   const note=document.createElement('span');note.className='traits';
+   const kind=garmentGroups.find(([,match])=>match.test(entry.name))?.[0];
+   note.textContent=(kind===teeTarget?'Manga corta':kind)+' · sin ajustes';button.append(note)
+  }else if(query){
    const note=document.createElement('span');note.className='traits';
    note.textContent=photoReason(catalogProfiles.get(entry),query);button.append(note)
   }
@@ -239,12 +254,14 @@ function showMatches(suggestion=null,local=null,alternatives=null,query=null,pla
    if(query&&pattern){photoPieceControls();draw()}
   };
   const row=comparison?.rows.get(catalogProfiles.get(entry));
-  if(query?.visual&&(!comparison||row?.plan)){
+  if(!extra.has(entry)&&query?.visual&&(!comparison||row?.plan)){
    const {changes,lines,partial}=row?.plan||plan(entry,query);
    cardProposal(button,(partial?'Aproximación parcial · ':'')+lines.join(' · '),
     ()=>applyGarment({source:presetSource(entry),changes,query}))
   }
-  addCard(button,catalogProfiles.get(entry),first)
+  if(extra.has(entry)){
+   button.onclick=choose(button.onclick);cards.push({button,score:3})
+  }else addCard(button,catalogProfiles.get(entry),first)
  }
  for(const card of cards.sort((a,b)=>a.score-b.score))grid.append(card.button);
  grid.scrollTop=0
@@ -308,13 +325,14 @@ function visualPrompt(label){
  const auto=label===autoTarget,family=garmentLotFamily(label),upper=auto||lotUpper(family);
  const schema={prenda:auto?null:label,visible:true,rasgos:null,dudas:null,espalda:null,proporcion:null,silueta:null,detalles:[],...(upper?{manga:null}:{}),zona:null,ajustes:{...(upper?{mangaCuerpo:null}:{}),ruedoMedio:null}};
  return JSON.stringify(schema)+'. '+(auto?'prenda en singular rioplatense. ':'Conservá prenda. ')+
-  'Si hay ambigüedad, visible=false y rasgos=null. rasgos: corte, largo y terminaciones. espalda: "visible" o null si oculta o dudosa. '+
-  (auto||label==='Campera'?'En camperas observá largo a cintura y ruedo ajustado. ':'')+
-  'dudas: lo oculto. Máx. 120 caracteres por texto. Omití opcionales dudosos.\n'+
+  'Si hay duda de prenda, visible=false y rasgos=null. rasgos: corte, largo y terminaciones. espalda: "visible" o null. '+
+  (auto?'Seguí ambas mangas hasta la boca. Cierre no implica campera. Indicá acolchado o forro visible, en buzo puños, banda y canguro. ':
+   label==='Campera'?'En camperas observá largo a cintura y ruedo ajustado. ':'')+
+  'dudas: lo oculto. Máx. 120 caracteres por texto.\n'+
   photoTraits(label,family)+
   'Solo sin proporcion y con límites visibles, zona=[izquierda,arriba,derecha,abajo] del cuerpo sin mangas ni manijas, 0–1000 sobre toda la imagen desde arriba izquierda.\n'+
   'Solo frente plano completo sin pose: silueta=[anchos al 35%,60%,90% del alto], máximo 100, sin mangas, manijas ni huecos. '+
-  (upper?'Torso de hombro a ruedo. Indicá cuello, raglán, cierre y paneles visibles. ':'')+
+  (upper?'Torso de hombro a ruedo. Indicá cuello, raglán, cierre y paneles. ':'')+
   (upper?'Opcional elementos (máx. 6): [{"tipo":"bolsillo_aplicado","vista":"frente","zona":"pecho","caja":[izq,arriba,der,abajo],"estado":"visible"}]. Para tipo recorte usá zona delantero y linea=[x1,y1,x2,y2] de cierre a panel. 0–1000 sobre frente plano sin mangas desde arriba izquierda. Ante duda, sombra o pliegue: estado dudoso y coordenadas null. ':'')+
   'ajustes decimales: solo sin silueta, ruedoMedio=ancho al 90%/ancho al 60%.'+
   (upper?' mangaCuerpo=manga extendida de hombro a boca/largo del cuerpo. Omití si está doblada u oculta.':'')
@@ -784,7 +802,10 @@ function chooseReadingBase(entries,name){
 }
 $('readingBase').onchange=()=>review();
 fillGarments($('readingType'),false);
-$('readingType').onchange=()=>{$('visualBase').value='';review()};
+$('readingType').onchange=()=>{
+ $('readingType').dataset.manual=$('readingType').value;
+ $('visualBase').value='';review()
+};
 $('visualBase').onchange=()=>review();
 $('visualOperation').onchange=()=>review();
 function readSleeve(value){
@@ -808,6 +829,54 @@ function detectedGarment(name,sleeve,details=[],traits=''){
  const first=type.split(' ')[0];
  if(Object.hasOwn(aliases,first))return aliases[first];
  return garmentGroups.find(([label])=>lotPlain(label)===first)?.[0]||''
+}
+// La lectura es evidencia, no una selección manual. Un cierre por sí solo
+// no distingue el abrigo. Conservar una opción de la otra familia si encaja.
+function upperReading(obj){
+ const name=lotPlain(obj.prenda),text=lotPlain([obj.prenda,obj.rasgos].join(', '));
+ const clear=text.split(/[,.;\n]/).filter(s=>!/\b(NO|SIN|POSIBLE|DUDOS[OA]|PARECE|QUIZAS|O|PODRIA)\b|\?/.test(s)).join(', ');
+ const result={label:detectedGarment(obj.prenda,obj.manga,obj.detalles,obj.rasgos)};
+ const long='Remera de manga larga';
+ if(/^(REMERA|CAMISETA|T-SHIRT)\b/.test(name)){
+  if(Object.hasOwn(sleeveTypes,readSleeve(obj.manga))||/MANGA (CORTA|LARGA)|SIN MANGAS?/.test(name)||result.label==='Remera raglán')return result;
+  const view=(text+', '+lotPlain(String(obj.dudas||''))).split(/[,.;\n]/)
+   .filter(s=>!s.includes('ESPALDA')||s.includes('MANGA')).join(' ');
+  const unclear=!!readSleeve(obj.manga)||/RECOGID|DOBLAD|ARREMANG|TAPAD|OCULT|CORTAD|FUERA DE|RECORTAD|POSE|PERSONA|PUESTA|PARCIAL|DUDOS|INCIERT/.test(view);
+  const hints=[...clear.matchAll(/\bMANGAS? (CORTA|LARGA)S?\b/g)].map(m=>m[1]);
+  if(!unclear&&hints.length&&new Set(hints).size===1){
+   result.label=hints[0]==='LARGA'?long:teeTarget;
+   result.note='Largo de manga tomado de la descripción.';
+   return result
+  }
+  if(!unclear&&!hints.length&&sleeveFromPhoto()){
+   return {label:long,other:teeTarget,note:'La silueta sugiere manga larga. Confirmá el largo antes de ajustar.'}
+  }
+  return {label:'',pending:true,note:'No se distingue el largo de manga. Elegí el tipo de remera o compará ambas opciones sin ajustes.'}
+ }
+ if(!['Buzo','Campera'].includes(result.label))return result;
+ const tags=visibleTraits('BUZOS',obj),has=t=>tags.includes(t);
+ const outer=/\b(ACOLCHAD[OA]|MATELASE|IMPERMEABLE|ROMPEVIENTO|FORR[OA]|PARKA|ANORAK|PLUMAS|TELA TECNICA)\b/.test(clear);
+ const knit=/\b(FRISA|FELPA|SUDADERA|HOODIE|BUZO DE PUNTO)\b/.test(clear)||has('Bolsillo canguro');
+ const zip=has('Cierre')||/\b(CON CIERRE|CIERRE COMPLETO|CIERRE ENTERO|CON CREMALLERA)\b/.test(clear);
+ if(has('Capucha')&&zip){
+  if(outer&&!knit)return {label:'Campera',note:'La descripción indica una capa exterior de abrigo.'};
+  const cuffs=has('Puño')&&has('Banda de cintura')&&!has('Panel lateral')&&!has('Cuello alto');
+  if(!outer&&(knit||cuffs))result.label='Buzo';
+  result.other=result.label==='Buzo'?'Campera':'Buzo';
+  result.note='Capucha y cierre se usan en ambas prendas. '+(knit&&!outer?'Revisá el tejido o el bolsillo canguro.':
+   cuffs&&!outer?'Los puños y la banda de cintura sugieren buzo. Confirmá el tejido.':'Compará el tejido, el forro y las terminaciones.');
+ }else if(result.label==='Buzo'&&!zip&&!has('Capucha')&&!knit&&!outer&&has('Cuello redondo')&&readSleeve(obj.manga)!=='corta'){
+  result.other=long;
+  result.note='Si el tejido es liviano, compará también la remera de manga larga.'
+ }
+ return result
+}
+// Nunca trasladar a la otra familia el ajuste, la escala ni los perfiles
+// de una base sugerida. La tarjeta abre sólo el original en una copia.
+function alternateProfile(label,tags){
+ const query={...garmentLotQuery(label,null),tags};
+ return lotRanking(photoCatalog(label),query).find(p=>!compareTraits(p,query).conflicts.length&&
+  !missingConstruction(p,query)&&(!tags.includes('Cierre')||p.tags.includes('Cierre')))
 }
 function visualQuery(label,obj,evidence){
  const n=typeof obj.proporcion==='string'?Number(obj.proporcion.trim().replace(',','.')):obj.proporcion;
@@ -850,14 +919,24 @@ function reviewVisual({obj,s},target,cards,proposal){
  const valid=t=>typeof t==='string'&&t.trim()&&t.length<=350;
  if(!valid(obj.prenda)||!valid(obj.rasgos)||obj.dudas!=null&&!valid(obj.dudas))
   throw Error('Revisá la prenda y los rasgos de la foto. Usá textos de hasta 350 caracteres.');
- const detected=detectedGarment(obj.prenda,obj.manga,obj.detalles,obj.rasgos),menu=$('readingType');
+ const menu=$('readingType'),auto=target===autoTarget;
+ const decision=auto?upperReading(obj):{label:detectedGarment(obj.prenda,obj.manga,obj.detalles,obj.rasgos)};
+ const detected=decision.label;
  const mismatch=target!==autoTarget&&target!==detected;
  $('readingTypeBox').hidden=false;
  if(!menu.value&&!mismatch)menu.value=detected;
  const label=menu.value;
  $('dialog').classList.toggle('ready',true);
  $('apply').dataset.visual='true';
- const info='\nLectura original · '+obj.rasgos+(obj.dudas?'\nPor revisar · '+obj.dudas:'');
+ const explain=auto&&!menu.dataset.manual&&decision.note;
+ const info=(explain?'\n'+explain:'')+'\nLectura original · '+obj.rasgos+(obj.dudas?'\nPor revisar · '+obj.dudas:'');
+ if(!label&&decision.pending){
+  const tags=visibleTraits('REMERAS',obj);
+  const variants=[teeTarget,'Remera de manga larga'].map(type=>alternateProfile(type,tags));
+  $('summary').textContent=decision.note+'\nLectura original · '+obj.rasgos;
+  cards(()=>showMatches(null,null,[],null,proposal,null,'',variants));
+  return
+ }
  if(!label){
   $('summary').textContent='La lectura dice «'+obj.prenda+'». Elegí el tipo de prenda para comparar.'+info;
   return
@@ -941,7 +1020,10 @@ function reviewVisual({obj,s},target,cards,proposal){
  const plan=comparison?row?.plan||{changes:{},lines:[]}:proposal(entry,query,same?params.tuning:{});
  const {changes,lines,hints}=plan;
  cards(()=>showMatches(entry,localWinner?{entry:localWinner,preferred:true}:null,
-  comparison?locals:query?lotRanking(locals,query).slice(0,6):null,query,proposal,comparison,manual?'Elegida por vos':active?'En edición':'Sugerida'));
+  comparison?locals:query?lotRanking(locals,query).slice(0,6):null,query,proposal,comparison,manual?'Elegida por vos':active?'En edición':'Sugerida',
+  explain&&decision.other&&label===detected&&query&&!manual&&!comparison&&!locals.length&&!query.elements?.length&&
+   !query.evidence.some(t=>t.origin==='corrección local')?
+   [alternateProfile(decision.other,query.tags)]:[]));
  const comparisonText=comparison?(row?'\nForma alcanzable de la copia · '+row.note:comparison.tie?
   '\nHay alternativas de forma muy cercana. Elegí una base para revisar.':
   '\nNo hay una coincidencia verificable. Revisá la construcción, la escala o las alternativas.'):'';

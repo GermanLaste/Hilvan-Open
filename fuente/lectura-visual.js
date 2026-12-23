@@ -4,6 +4,7 @@ const visualFacts=(()=>{
  let draft=null;
  function reset(){
   draft=null;
+  delete $('readingType').dataset.manual;
   $('correctFacts').open=false;
   $('preferWorkshop').checked=false
  }
@@ -11,10 +12,22 @@ const visualFacts=(()=>{
   $('visualBase').value='';
   review()
  }
- $('resetFacts').onclick=()=>{reset();changed()};
+ $('resetFacts').onclick=()=>{
+  reset();
+  if($('garment').value===autoTarget)$('readingType').value='';
+  changed()
+ };
  $('preferWorkshop').onchange=changed;
  $('factBack').onchange=()=>{draft.back=$('factBack').value;changed()};
- $('factSleeve').onchange=()=>{draft.sleeve=$('factSleeve').value;changed()};
+ $('factSleeve').onchange=()=>{
+  draft.sleeve=$('factSleeve').value;
+  const menu=$('readingType'),long='Remera de manga larga';
+  if($('garment').value===autoTarget&&[teeTarget,long].includes(menu.value)&&['larga','corta'].includes(draft.sleeve)){
+   menu.value=menu.dataset.manual=draft.sleeve==='larga'?long:teeTarget;
+   draft.key=JSON.stringify([menu.value,$('answer').value])
+  }
+  changed()
+ };
  function render(family){
   const list=$('factList');
   list.replaceChildren();
