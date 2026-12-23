@@ -388,3 +388,11 @@ No se añadieron componentes externos. Siguen vigentes las condiciones del inven
 Rama codex/evolucion-hilvan, referencia inicial 99d77aff, cuarta pasada a partir de 4be46cb y último cambio funcional en 482988b. El porcentaje estima cobertura, no precisión ni tiempo restante. Para ahorrar tiempo, mantener el selector automático por cambio y los commits separados. Ejecutar una sola compilación de cierre por bloque funcional y probar el HTML temporal en Edge mientras se comprueban las demás variantes. Antes de cerrar, cotejar el HTML resultante con el ensayado.
 
 El siguiente trabajo digital es conservar las referencias explícitas de las relaciones automáticas de catálogo y los recorridos divididos entre paños. Siguen pendientes guías de varios tramos y variantes con otras discretizaciones. Para validar el uso de taller se necesitan las 100 fotos autorizadas y anotadas, modelista, dispositivos físicos, Audaces y muestras. La IA real requiere autorización aparte. No sustituir esas pruebas por las cifras de casos ficticios.
+
+### Tiempo de compilación · Verificación en Windows
+
+Con cuatro o más procesadores lógicos se prueban las cuatro mesas en simultáneo. Cada una lee su propio archivo. El HTML sólo se actualiza cuando todas pasaron. En equipos con poca memoria se puede elegir `-Serie`. No se quitaron controles ni se agregaron dependencias. La ejecución paralela usa más memoria al mismo tiempo.
+
+En este equipo de 12 procesadores lógicos la última compilación secuencial llevó 353,36 s con Edge en paralelo. Las dos compilaciones paralelas llevaron 124,88 s y 113,76 s. Se comprobó la identidad de los cuatro HTML de las tres ejecuciones, incluido el autónomo ensayado en Edge. La última también reprodujo correctamente los acentos del informe. La carga concurrente fue distinta entre ensayos, por lo que la reducción observada del 68 % respecto de la ejecución anterior no se puede generalizar.
+
+Pasaron el selector, la revisión de sintaxis, el ensayo de los cuatro argumentos en una ruta temporal con espacios y el rechazo de un fallo deliberado de la variante de bases propias en ambos modos. Los resultados están en el protocolo de validación. Se conserva la estimación de alcance del 88 % y la lista de pendientes del bloque anterior.

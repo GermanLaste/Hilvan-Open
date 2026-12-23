@@ -1,4 +1,4 @@
-param([switch]$Empaquetar)
+param([switch]$Empaquetar,[switch]$Serie)
 $ErrorActionPreference='Stop'
 $src=$PSScriptRoot
 $dir=Split-Path $src
@@ -69,14 +69,35 @@ node "$src/test-recorte.js"
 if($LASTEXITCODE){throw 'Prueba de recorte plano'}
 Get-Content "$src/test-borrador.js" -Raw -Encoding UTF8 | node - "$dir/borrador"
 if($LASTEXITCODE){throw 'Prueba del borrador de ChatGPT'}
-Get-Content "$src\test.js" -Raw -Encoding UTF8 | node - "$t\Hilvan.html"
-if($LASTEXITCODE){throw 'Prueba de mesa'}
-Get-Content "$src\test.js" -Raw -Encoding UTF8 | node - "$t\resultado.html" nube
-if($LASTEXITCODE){throw 'Prueba de entrega'}
-Get-Content "$src\test.js" -Raw -Encoding UTF8 | node - "$t\propias.html" propias
-if($LASTEXITCODE){throw 'Prueba con bases propias'}
-Get-Content "$src\test.js" -Raw -Encoding UTF8 | node - "$t\dxf.html" dxfs
-if($LASTEXITCODE){throw 'Prueba con DXF y foto'}
+# Cada mesa sólo lee su HTML. Recuperar los informes en orden y exigir
+# cuatro salidas correctas antes de actualizar el HTML o preparar una entrega.
+$mesas=[ordered]@{'Hilvan.html'='';'resultado.html'='nube';'propias.html'='propias';'dxf.html'='dxfs'}
+$probarMesa={
+ param($src,$archivo,$modo,$enParalelo=$false)
+ $ErrorActionPreference='Stop'
+ if($enParalelo){[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)}
+ $opciones=@()
+ if($modo){$opciones+=$modo}
+ node "$src\test.js" $archivo @opciones
+ if($LASTEXITCODE -ne 0){throw "Falló la prueba de $archivo"}
+}
+$trabajos=@()
+try{
+ foreach($nombre in $mesas.Keys){
+  $argumentos=@($src,(Join-Path $t $nombre),$mesas[$nombre])
+  if($Serie -or [Environment]::ProcessorCount -lt 4){
+   & $probarMesa @argumentos
+  }else{
+   $trabajos+=Start-Job -ScriptBlock $probarMesa -ArgumentList ($argumentos+@($true))
+  }
+ }
+ foreach($trabajo in $trabajos){
+  Receive-Job -Job $trabajo -Wait -ErrorAction Stop
+  if($trabajo.State -ne 'Completed'){throw 'No se completaron las pruebas de mesa'}
+ }
+}finally{
+ foreach($trabajo in $trabajos){Remove-Job -Job $trabajo -Force}
+}
 if(-not $Empaquetar){
  Copy-Item -LiteralPath "$t\Hilvan.html" -Destination $dir -Force
  Write-Output 'OK. Pruebas completas y HTML local actualizado sin empaquetar.'

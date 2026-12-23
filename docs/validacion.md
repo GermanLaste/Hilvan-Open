@@ -79,6 +79,18 @@ La primera orden devuelve totales y resultados por categoría del modelista. La 
 | Precisión de detalles | Mismas coincidencias divididas por el total indicado por la mesa. |
 | Copia y tiempo | Copias editables sobre los 100 intentos. Mediana y percentil 90 en segundos sólo de los logrados. El percentil usa la posición superior entera. |
 
+### Comprobar la compilación en paralelo
+
+En un clon aislado ejecutá `./fuente/compilar.ps1 -Serie` y después `./fuente/compilar.ps1`. Guardá las rutas temporales que aparecen al inicio. Compará Hilvan.html, resultado.html, propias.html y dxf.html entre las dos carpetas. Usá la misma carga de máquina para comparar tiempos. Las cuatro variantes deben pasar antes de copiar el HTML local.
+
+Para reproducir el control de errores, en un directorio temporal con espacios copiá sólo el bloque de `compilar.ps1` que comienza en `$mesas=[ordered]` y termina antes de `if(-not $Empaquetar)`. Usá esa carpeta como `$src` y `$t`, activá `$ErrorActionPreference='Stop'` y probá con `$Serie` verdadero y falso. Como `test.js` temporal usá
+
+```js
+console.log("Puños · "+require("path").basename(process.argv[2])+"="+(process.argv[3]||""))
+```
+
+Comprobá que cada línea empiece con `Puños · ` y que se lean en orden `Hilvan.html=`, `resultado.html=nube`, `propias.html=propias` y `dxf.html=dxfs`. Agregá al final del archivo temporal `if(process.argv[3]==="propias")process.exit(7)` y repetí. Ambos modos deben detenerse señalando propias.html. Conservá intacto el test.js del proyecto.
+
 ## Verificaciones independientes
 
 Las pruebas locales se pueden repetir desde la raíz con Node, PowerShell 7, Edge y `playwright-core`. La compilación de Windows comprueba las cuatro variantes de mesa y el conector con respuestas simuladas. Las pruebas de Edge usan archivos de ensayo y la descarga de JSON.

@@ -47,6 +47,8 @@ Cuando hayas compilado, usá `node fuente/test-interfaz-edge.cjs Hilvan.html` pa
 ./fuente/compilar.ps1
 ```
 
+Con cuatro o más procesadores lógicos, las pruebas de las cuatro mesas se ejecutan en paralelo. Cada proceso lee una variante distinta. La compilación espera los cuatro resultados antes de actualizar el HTML. Si tenés poca memoria o querés aislar un error, usá `./fuente/compilar.ps1 -Serie`. Se ejecutan las mismas pruebas en el mismo orden de presentación.
+
 Usá un clon cuya carpeta superior no contenga `01_INVESTIGACION/INFORME.html`. Si ese archivo existe, el compilador puede incorporar fotos al HTML. En un clon aislado usa ilustraciones ficticias. Comprueba la mesa autónoma, la entrega, las bases propias y DXF con foto. También prueba el conector con respuestas simuladas. Los compilados quedan locales.
 
 ### Selección automática
