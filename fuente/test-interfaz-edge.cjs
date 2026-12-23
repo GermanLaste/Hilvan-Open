@@ -93,6 +93,7 @@ async function precisionDesk(page){
 async function practice(page,width){
  await page.setViewportSize({width,height:840});
  await checkLayout(page,'Inicio');
+ assert(await page.locator('#traceExample').isVisible());
  const direct=page.getByRole('button',{name:'Abrir campera raglán con paneles',exact:true});
  assert.equal(await direct.count(),1);
  await direct.click();
@@ -242,6 +243,21 @@ async function keyboard(page){
    console.log('OK interfaz · '+width+' px')
   }
   for(const file of new Set([compiled,path.join(__dirname,'plantilla.html')])){
+   for(const width of [320,1366])await run(file,async page=>{
+    await page.setViewportSize({width,height:780});
+    page.on('dialog',dialog=>dialog.accept());
+    await page.locator('#traceExample').press('Enter');
+    await page.waitForSelector('#acceptOutline');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'acceptOutline');
+    assert.equal(await page.inputValue('#traceLength'),'480');
+    assert(await page.evaluate(()=>!params));
+    await page.click('#acceptOutline');await page.click('#traceOpen');
+    await page.waitForFunction(()=>!!pattern&&!photoFocus);
+    assert(await page.evaluate(()=>scene.length===1&&Math.abs(box(points(scene[0].nodes)).w*mm-840)<8));
+    await page.click('#homeButton');await page.waitForSelector('#welcome');
+    assert.equal(await page.inputValue('#traceLength'),'');
+    assert(await page.evaluate(()=>!currentPhoto&&!params))
+   });
    for(const width of [960,961])await run(file,page=>initialDesk(page,width));
    await run(file,alternateDesk);
    console.log('OK mesa B · disposición alternativa, plegado y vuelta sin perder la cámara');

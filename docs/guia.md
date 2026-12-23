@@ -93,7 +93,7 @@ En **Ayuda**, buscá **Manga y puño** para volver a ver el ejemplo. **Anterior*
 
 ## Primera práctica con una campera
 
-1. En el inicio elegí **Abrir campera raglán con paneles**. Para usar tu referencia elegí **Empezar con una foto**. La remera ajustable, los ejemplos y el visor están en el menú desplegable del inicio.
+1. En el inicio elegí **Abrir campera raglán con paneles**. Para usar tu referencia elegí **Empezar con una foto**. Para practicar sin archivos, elegí **Probar el calco**. Mirá el borde punteado de la remera y pulsá **Usar como calco** y **Abrir calco editable**. La regla de 480 mm pertenece sólo al ejemplo. Al cargar otra foto tenés que marcar tu propia medida. La remera ajustable, los demás ejemplos y el visor están en el menú desplegable del inicio.
 2. En **Ajustar** mové una barra. **Sin recorte nuevo** significa que el delantero sigue entero. La base de ocho piezas ya incluye un panel lateral. En **Superponer**, la línea punteada muestra el contorno original.
 3. Tocá **Delantero · Definir alturas**. Ingresá los porcentajes en el cierre y en el panel. Con una foto, usá **Delantero · Buscar línea en foto**. Mirá la propuesta antes de descargarla. Esta prueba busca una línea en el frente de la campera compatible. No separa curvas de manga.
 4. Tocá **Abrir copia de 10 piezas** para ver la división directamente en la mesa. **Deshacer** vuelve al proyecto previo. También podés abrir la copia descargada desde **Abrir molde o edición**. Buscá **Copia con recorte** y entrá en **Piezas** para identificar el frente superior y el inferior. Hay nueve piezas si se dividió el delantero y diez si también se dividió el panel lateral.

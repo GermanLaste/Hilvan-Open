@@ -69,6 +69,33 @@ const referenceMarks=(()=>{
   paint();$('acceptOutline').focus()
  }
  $('detectOutline').onclick=()=>detect(false);
+ // La regla pertenece sólo al dibujo sintético. La silueta se calcula
+ // a partir de los píxeles con el mismo detector que usa una foto.
+ $('traceExample').onclick=async()=>{
+  if(params||currentPhoto||$('welcome').hidden||drag)return;
+  const id=++requestId;
+  try{
+   const canvas=document.createElement('canvas');
+   canvas.width=900;canvas.height=660;
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#f4f2ea';ctx.fillRect(0,0,900,660);
+   ctx.fillStyle='#206878';ctx.beginPath();
+   for(const {x,y} of $('practiceOutline').points)ctx.lineTo(3*x,3*y);
+   ctx.closePath();ctx.fill();
+   const src=canvas.toDataURL();
+   reference(src);
+   $('title').textContent='Calco de práctica';
+   $('origin').textContent='Dibujo de ejemplo';
+   $('desc').textContent='Revisá la silueta y elegí Usar como calco. La distancia de 480 mm sólo corresponde al dibujo de práctica.';
+   await image.decode();
+   if(id!==requestId||params||src!==currentPhoto)return;
+   marks=[{kind:'scale',a:[78/300,203/220],b:[222/300,203/220]}];
+   distances.set(marks[0],{traceLength:'480'});mode.value='trace';
+   $('pickTitle').textContent='Calco de práctica';
+   $('pickHint').textContent=$('desc').textContent;
+   setPhotoFocus(true);toggle(true);detect(false)
+  }catch(error){if(id===requestId)message(error.message)}
+ };
  $('detectLines').onclick=()=>detect(true);
  $('rejectOutline').onclick=()=>{
   proposal=cutTrial=null;paint();$(mode.value==='line'?'detectLines':'detectOutline').focus()
@@ -312,7 +339,8 @@ const referenceMarks=(()=>{
   }
   if(proposal){
    $('markHint').textContent=lines?'Líneas por revisar · '+proposal.length+'. Pueden ser sombras, pliegues o estampas. No se asumen costuras.':
-    'Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. Sin escala ni márgenes.';
+    'Silueta estimada · '+proposal.length+' puntos. Revisá el borde punteado antes de usarlo. '+
+     (calibration().factor?'Con referencia de escala. Sin márgenes.':'Sin escala ni márgenes.');
    return
   }
   $('markHint').textContent=(show?hints[mode.value]:'Activá Ver marcas para editar.')+' '+marks.length+(marks.length===1?' marca':' marcas')+' de sesión.'+
@@ -563,7 +591,7 @@ const referenceMarks=(()=>{
    const book=tracePairs(parts,model);
    const saved={format:'HilvanDXF1',mm:model.scale,ops:edits,photo:currentPhoto,walkBook:book,walks:book.at(-1)?.edges};
    if(openPattern(source,'',saved,currentPhoto)){
-    toggle(false);markEdited();message('Calco editable. Verificá la escala y los contornos antes de adaptar.')
+    toggle(false);setPhotoFocus(false);markEdited();message('Calco editable. Verificá la escala y los contornos antes de adaptar.')
    }
   }catch(e){$('markHint').textContent=e.message}
  };

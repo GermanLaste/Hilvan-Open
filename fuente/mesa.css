@@ -925,15 +925,31 @@ header:has(#actions) #deskLayout{color:var(--accent);border:1px solid var(--trac
 }
 /* Inicio. Las búsquedas y las prácticas comparten la escala de la mesa. */
 #welcome{max-width:1120px;margin:auto;padding:clamp(14px,4vh,42px) 18px;color:var(--ink)}
-#startCard{background:var(--panel);border:1px solid var(--rule);border-radius:4px;overflow-wrap:anywhere}
+#startCard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow-wrap:anywhere;box-shadow:0 8px 24px #10293f0a}
 #startCard :is(button,select,input){font-size:14px;border-radius:4px;min-width:0;max-width:100%;min-height:36px}
 #startCard button{white-space:normal;text-align:left;line-height:1.35}
 #startCard button:hover{background:var(--hover);color:var(--accent)}
 #startCard button:not(#sampleDrawing button) svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-#homeTitle{font-size:24.5px;line-height:1.25;margin-right:auto}
+#homeTitle{font-size:clamp(25px,3vw,34px);font-weight:650;line-height:1.15;letter-spacing:-.03em;color:inherit}
 #startCard h2{font-size:15.8px;margin-bottom:10px}
-.startBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--rule)}
-#startCard #photoStart{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+.startBar{display:grid;grid-template-columns:1.2fr 1fr;background:linear-gradient(110deg,#142d45,#104553);color:#fff;border-radius:13px 13px 0 0}
+.startIntro{padding:28px;align-self:center}
+.startBar p{color:#d5e8ef;font-size:15px;max-width:47ch;line-height:1.5;margin:10px 0 19px}
+.startActions,.startHeading{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#startCard .startBar button{background:#143449;color:white;border:1px solid #80aeba;padding:10px 14px;border-radius:7px;font-weight:600}
+#startCard .startBar #photoStart{background:#91ead5;border-color:#91ead5;color:#102d3b}
+#startCard .startBar button:hover,#startCard .startBar #photoStart:hover{background:#fff;color:#102d3b}
+#startCard .startBar button:focus-visible{outline:3px solid #ffcf81;outline-offset:3px}
+.startExample{display:flex;align-items:center;gap:14px;padding:14px 22px 14px 0;background-image:radial-gradient(#94d9db33 1px,transparent 1px);background-size:14px 14px}
+.startExample>svg{width:56%;max-width:262px;flex:none}
+.startExample strong{font-size:17px}
+.startExample p{font-size:14px;margin:6px 0 12px}
+#startCard #traceExample{background:#103343;border-color:#73d3c2;color:#abf5e7}
+#startCard #traceExample:hover{color:#143244;background:#adf2e3}
+.startHeading{justify-content:space-between;margin:0 0 10px}
+#startCard .startHeading h2{margin:0}
+#startCard #homeCatalog{color:var(--accent);border:0;font-weight:600;padding:3px 5px;background:transparent;min-height:28px}
+#startCard #homeCatalog:hover{text-decoration:underline}
 #homeError:not(:empty){padding:10px 18px;color:var(--error);font-weight:600;border-bottom:1px solid var(--rule)}
 .startWorkspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"catalog direct" "results tools"}
 .startWorkspace>div{min-width:0;padding:18px}
@@ -942,14 +958,17 @@ header:has(#actions) #deskLayout{color:var(--accent);border:1px solid var(--trac
 #homeSearch{flex:1 1 min(100%,10em);border-color:var(--track);color:var(--ink);background:var(--panel)}
 #searchCatalog,#homeJacket,#startLesson{color:var(--accent)}
 .startDirect{grid-area:direct}
+#startCard .startDirect h2{line-height:28px}
 .startDirect,.startTools{border-left:1px solid var(--rule)}
 #homeJacket{width:100%;justify-content:flex-start}
 .startWorkspace .startResults{grid-area:results;padding-top:0}
 #sampleCount,#startCard small{font-size:12.6px;color:var(--dim);font-weight:400}
 #sampleCount{margin-bottom:6px}
-#sampleDrawing{border-top:1px solid var(--rule)}
-#sampleDrawing button{display:grid;grid-template-columns:min(32%,138px) 1fr;gap:18px;justify-items:start;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0;font-weight:600}
-#sampleDrawing svg{width:100%;height:68px;padding:6px;background:var(--wash);border-radius:4px}
+#sampleDrawing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sampleDrawing button{display:grid;align-content:start;gap:10px;justify-items:start;width:100%;padding:8px 8px 12px;border:1px solid var(--rule);border-radius:9px;font-weight:600}
+#sampleDrawing button:hover{border-color:var(--accent)}
+#sampleDrawing svg{width:100%;height:120px;padding:10px;background:var(--wash);border-radius:5px}
+#sampleDrawing span{padding-inline:3px}
 #startCard small{display:block;margin-top:4px}
 .startWorkspace .startTools{grid-area:tools;padding-block:0 10px}
 .startPractice{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-block:14px;border-block:1px solid var(--rule)}
@@ -964,19 +983,29 @@ header:has(#actions) #deskLayout{color:var(--accent);border:1px solid var(--trac
 .startTools summary:hover{color:var(--accent);background:var(--hover)}
 #recentList{max-height:145px;overflow:auto}
 #recents small{margin:6px 4px}
+@media(max-width:990px){
+ .startBar{grid-template-columns:1fr 1fr}
+ .startIntro{padding:20px}
+ .startExample>svg{width:48%}
+}
 @media(max-width:820px){
  #welcome{padding:10px}
- .startBar,.startWorkspace>div{padding:14px}
- #homeTitle{flex-basis:100%}
- .startBar button{flex:1 1 auto}
+ .startBar{grid-template-columns:minmax(0,1fr)}
+ .startIntro,.startWorkspace>div{padding:14px}
+ .startExample{border-top:1px solid #ffffff30;padding:10px 14px;justify-content:center}
+ .startExample>svg{width:35%;max-width:160px}
+ .startExample p{margin:2px 0 6px}
+ .startIntro p{margin:6px 0 12px}
  .startWorkspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"catalog" "direct" "results" "tools"}
  .startDirect,.startTools{border-left:0}
  .startWorkspace .startDirect{padding-top:0}
 }
 @media(max-width:480px){
- .startBar{gap:6px}
- .startBar button{flex-basis:100%;justify-content:flex-start}
- #sampleDrawing button{gap:10px}
+ .startActions{gap:6px}
+ .startActions button{flex-basis:100%;justify-content:flex-start}
+ #sampleDrawing{grid-template-columns:minmax(0,1fr)}
+ #sampleDrawing button{grid-template-columns:32% minmax(0,1fr);align-items:center;padding:6px}
+ #sampleDrawing svg{height:68px;padding:6px}
 }
 
 .guideReading{display:flex;flex-direction:column;min-height:0;min-width:0}

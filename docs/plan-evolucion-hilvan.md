@@ -396,3 +396,9 @@ Con cuatro o más procesadores lógicos se prueban las cuatro mesas en simultán
 En este equipo de 12 procesadores lógicos la última compilación secuencial llevó 353,36 s con Edge en paralelo. Las dos compilaciones paralelas llevaron 124,88 s y 113,76 s. Se comprobó la identidad de los cuatro HTML de las tres ejecuciones, incluido el autónomo ensayado en Edge. La última también reprodujo correctamente los acentos del informe. La carga concurrente fue distinta entre ensayos, por lo que la reducción observada del 68 % respecto de la ejecución anterior no se puede generalizar.
 
 Pasaron el selector, la revisión de sintaxis, el ensayo de los cuatro argumentos en una ruta temporal con espacios y el rechazo de un fallo deliberado de la variante de bases propias en ambos modos. Los resultados están en el protocolo de validación. Se conserva la estimación de alcance del 88 % y la lista de pendientes del bloque anterior.
+
+## Quinta pasada · Acceso a las herramientas
+
+El inicio ahora presenta la mesa, la apertura de fotos y archivos, el catálogo y una práctica de calco. El botón Probar el calco utiliza el mismo detector que una foto sobre una ilustración propia. La distancia de 480 mm se conoce por construcción y está ligada a la marca del ejemplo. Se corrige la inicialización para conservarla al repintar y se borra al dejar la práctica. No se le asigna escala a una foto real.
+
+El selector en plantilla pasó con interfaz, temas y foto. En Edge se comprobó el inicio de 320 a 1440 px y la práctica con teclado, vista previa, aceptación, conversión y salida en 320 y 1366 px. Se conservan la importación y los accesos anteriores. Sigue el dibujo de control en la mesa antes de abrir un calco.
