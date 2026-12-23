@@ -1,6 +1,24 @@
 # Licencias y procedencia
 
-El [inventario de licencias](docs/inventario-licencias.md) incluye una selección traducida y adaptada del [vocabulario del consorcio Fashionpedia](https://fashionpedia.github.io/home/data_license.html), bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La correspondencia terminológica se limita a ese documento. No se distribuyen sus fotos, código ni pesos.
+El [inventario de licencias](docs/inventario-licencias.md) y el [análisis local](fuente/vision-local.js) incluyen una selección traducida y adaptada del [vocabulario de Fashionpedia Consortium © 2020](https://github.com/KMnP/fashionpedia-api/blob/1ef732050e15d446c38d58ef945ccadc28c59328/data/demo/category_attributes_descriptions.json), bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El informe conserva ese crédito. Se excluyen fotos, código y pesos del consorcio.
+
+## D3 Polygon
+
+Se adaptaron el nombre, el formato y el ámbito de [contains.js de d3-polygon 3.0.1](https://github.com/d3/d3-polygon/blob/be52ab24e723b5b0078e13f51003981839ad8134/src/contains.js) para las zonas de la campera. El archivo fuente y la mesa autónoma conservan el aviso ISC.
+
+Copyright 2010-2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
 
 ## Trabajo original de Hilván
 

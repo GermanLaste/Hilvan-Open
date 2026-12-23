@@ -1312,7 +1312,18 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </section>
 <div class="meta" id="meta"><strong id="origin"></strong><h1 id="title">Molde propuesto</h1><p id="desc"></p></div><p id="alert" role="status" hidden></p>
 <div id="dialog" hidden>
-<div class="between"><strong>Identificar la prenda con IA</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
+<div class="between"><strong>Identificar la prenda</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
+<section id="localVision" hidden>
+<div class="flex"><button id="scanJacket" class="main" aria-expanded="false" aria-controls="localJacketResult">Analizar campera sin conexión</button></div>
+<p id="jacketStatus" role="status" class="sub"></p>
+<div id="localJacketResult" hidden>
+<canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto"></canvas>
+<label>Inspeccionar zona<select id="jacketZone"></select></label>
+<p id="jacketMeasure" class="sub"></p>
+<fieldset><legend>Dejá marcados los detalles que ves</legend><div id="jacketFacts"></div></fieldset>
+<div class="flex"><button id="compareJacket" class="main">Comparar bases</button><button id="jacketReport">Guardar análisis sin foto</button></div>
+</div>
+</section>
 <button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>
 <details id="photoClue"><summary>Dar una pista o elegir prenda</summary><div id="targetFields">
 <label for="garment">¿Qué prenda querés analizar?</label>
@@ -1525,6 +1536,7 @@ const photos=[];
 <script src="construccion.js"></script>
 <script src="lectura-visual.js"></script>
 <script src="silueta.js"></script>
+<script src="vision-local.js"></script>
 <script src="foto-lote.js"></script>
 <script src="boceto-bolsillos.js"></script>
 <script src="boceto-color.js"></script>

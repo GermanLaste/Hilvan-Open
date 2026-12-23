@@ -239,6 +239,7 @@ $('reviewAll').onclick=()=>{reviewLayout(false);$('reviewDialog').scrollTop=0};
 function displayPhoto(src){
  foldReference(false);
  if(currentPhoto!==src){
+  localVision.clear();
   referenceMarks.clear();
   photoScan=null;photoChatRevision++;colorReview.clear();
   if(reviewCriteria)reviewCriteria.panels=null
@@ -419,6 +420,7 @@ $('base').onchange=changeBase;
 $('reset').onclick=()=>pattern?resetTuning():changeBase();
 // Un único formulario conserva la consigna, el ticket y los eventos de la extensión.
 function placeReading(){
+ localVision.refresh();
  const panel=$('dialog'),intro=$('photoIntro');
  const central=!params&&currentPhoto&&!panel.hidden&&!panel.classList.contains('ready');
  intro.hidden=!central;

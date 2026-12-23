@@ -646,6 +646,7 @@ function sketchReference(kind){
      if(kind==='Campera'&&trim.stripes)colors.rib=trim.rib
     }
    }
+   if(colors&&kind==='Campera'&&localVision.bands())colors.stripes=localVision.bands();
    sketchPalette.set(kind,colors)
   }catch{return}
  }

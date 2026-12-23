@@ -24,6 +24,12 @@ En [catalogo.js](../fuente/catalogo.js) hay metadatos y créditos para las dos f
 
 Las revisiones indicadas abajo identifican las referencias de la investigación previa. Se contrastaron con las páginas oficiales disponibles. No se descargaron los conjuntos ni se revisaron todas sus cabeceras. En los recursos descartados no hay archivos incorporados ni modificaciones.
 
+### Visión local de camperas · 23 de diciembre de 2026
+
+En [vision-local.js](../fuente/vision-local.js) se integró la prueba de pertenencia a un polígono de [d3-polygon 3.0.1, be52ab2](https://github.com/d3/d3-polygon/blob/be52ab24e723b5b0078e13f51003981839ad8134/src/contains.js), © Mike Bostock 2010–2021. Se modificaron nombre, ámbito y formato. La [licencia ISC](https://github.com/d3/d3-polygon/blob/be52ab24e723b5b0078e13f51003981839ad8134/LICENSE) permite uso comercial, cambio y redistribución conservando el aviso completo, incluido en el módulo, el HTML resultante y [NOTICE](../NOTICE.md). Sin dependencias.
+
+La descarga local HilvanZonas1 usa la selección traducida de la ontología indicada abajo. Expresa campera (4), capucha (27), cuello (28), manga (31), bolsillo (32), cierre (35) y el atributo raglán (206). «Bajo» es una distinción propia. El informe conserva el crédito, los cambios, el enlace de origen y la licencia. Las etiquetas proceden de los detalles revisados. La detección previa se conserva por separado. La aplicación no descarga bibliotecas, fotos ni modelos.
+
 ### Fashionpedia
 
 El [consorcio Fashionpedia](https://fashionpedia.github.io/home/data_license.html) permite adaptar y redistribuir comercialmente ontología y anotaciones bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Las fotos requieren revisar derechos de cada titular y sitio de origen. Excluir fotos y pesos de detector sin evidencia específica.

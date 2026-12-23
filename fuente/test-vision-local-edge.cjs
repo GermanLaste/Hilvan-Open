@@ -1,0 +1,66 @@
+// Una ilustración en memoria. La descarga nunca debe contener el raster.
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1366,height:820}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.stack));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  page.setDefaultTimeout(6000);
+  const url=pathToFileURL(path.resolve(process.argv[2]||'fuente/plantilla.html')).href;
+  const loc=id=>page.locator('#'+id),click=id=>loc(id).click();
+  const upload=async blank=>{
+   const data=await page.evaluate(empty=>{
+    const c=document.createElement('canvas');c.width=c.height=384;
+    const ctx=c.getContext('2d');ctx.fillStyle='#eee';ctx.fillRect(0,0,384,384);
+    if(!empty){
+     ctx.fillStyle='#283349';ctx.beginPath();
+     for(const [x,y] of [[165,20],[219,20],[219,38],[293,69],[314,335],[280,335],[266,186],[266,320],[118,320],[118,186],[104,335],[70,335],[91,69],[165,38]])ctx.lineTo(x,y);
+     ctx.closePath();ctx.fill();ctx.fillStyle='#bac2cd';ctx.fillRect(190,50,4,270);ctx.fillRect(120,288,144,3);
+     ctx.strokeStyle='#eee';ctx.lineWidth=3;
+     for(const s of [-1,1]){
+      ctx.beginPath();ctx.moveTo(192+s*39,52);ctx.lineTo(192+s*81,102);ctx.stroke();
+      for(let k=0;k<3;k++){
+       ctx.beginPath();ctx.moveTo(192+s*(96-7*k),80);ctx.lineTo(192+s*(114-7*k),304);ctx.stroke()
+      }
+     }
+    }
+    return c.toDataURL().split(',')[1]
+   },blank);
+   await page.setInputFiles('#file',{name:'taller-privado.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')});
+   await page.waitForSelector('#photoIntro #scanJacket');
+   await page.evaluate(()=>$('picture').decode())
+  };
+  await page.goto(url);await upload(false);await click('scanJacket');
+  assert(await loc('compareJacket').isVisible(),await loc('jacketStatus').innerText());
+  const preview=()=>page.evaluate(()=>$('jacketMap').toDataURL());
+  const all=await preview();await loc('jacketZone').selectOption({label:'Torso'});
+  assert.notEqual(all,await preview());
+  await page.locator('#jacketFacts input[value="Bolsillo"]').check();
+  const pending=page.waitForEvent('download');await click('jacketReport');
+  const raw=fs.readFileSync(await (await pending).path(),'utf8');
+  assert(!/data:image|base64|taller-privado/.test(raw));
+  const result=JSON.parse(raw);
+  assert.equal(result.version,'HilvanZonas1');
+  assert(result.fashionpedia.categorias.some(t=>t.id===32));
+  assert(result.deteccion.regions.some(t=>t.label==='Torso'));
+  assert(!result.deteccion.tags.includes('Bolsillo'));
+  await click('compareJacket');
+  assert.equal(await loc('error').textContent(),'');
+  assert.deepEqual(JSON.parse(await loc('answer').inputValue()),result.lecturaRevisada);
+  assert.match(await loc('matches').innerText(),/Campera/i);
+  assert(await loc('scanJacket').isHidden());
+  await page.goto(url);await page.setViewportSize({width:390,height:844});
+  await upload(false);await click('scanJacket');
+  assert(await loc('compareJacket').isVisible());
+  assert(await page.evaluate(()=>$('dialog').scrollWidth<=$('dialog').clientWidth+1));
+  await click('scanJacket');assert(await loc('compareJacket').isHidden());
+  await upload(true);await click('scanJacket');
+  assert.match(await loc('jacketStatus').textContent(),/No distinguí/);
+  assert.equal(await loc('answer').inputValue(),'');
+  assert.deepEqual(errors,[]);
+  console.log('OK · Campera local, zonas, revisión, categorías, descarga sin foto, celular y rechazo de fondo vacío')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

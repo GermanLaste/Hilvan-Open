@@ -1499,6 +1499,13 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 #photoIntro #dialog #photoPaths{display:flex;margin-top:8px}
 #dialog .flex{flex-wrap:wrap}
 #photoClue{margin:10px 0}
+#localVision{margin-block:12px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+#jacketMap{display:block;max-width:100%;max-height:36dvh;width:auto;height:auto;margin:10px auto;border-radius:8px}
+#localJacketResult fieldset{border:1px solid var(--rule);border-radius:8px;margin:10px 0;padding:8px;min-width:0}
+#jacketFacts{display:flex;gap:6px 12px;flex-wrap:wrap}
+#jacketFacts label{display:flex;align-items:center;gap:5px;margin:0;cursor:pointer}
+#jacketFacts input{width:auto;margin:0}
+#localVision button{white-space:normal}
 #photoClue summary{cursor:pointer;color:var(--accent)}
 #dialog #photoCopyStatus:empty,#dialog #apply:disabled:not([data-visual]){display:none}
 #dialog #pasteNotice{color:var(--steel)}

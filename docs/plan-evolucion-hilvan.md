@@ -592,3 +592,7 @@ Se corrigió la falsa contradicción entre «cierre delantero entero» y «frent
 ### Camperas 3 · Lectura de píxeles
 
 El detector local busca un frente aislado con manga larga, separación bilateral y un posible cierre. Mide zonas relativas y comprueba indicios de raglán, cuello, puño, cintura y franjas. Devuelve los tres anchos únicamente cuando hay evidencia suficiente. Pasaron en Edge diez ilustraciones y el banco de cien siluetas. Quedan pendientes la validación en prendas variadas y las posiciones poco visibles de los bolsillos.
+
+### Camperas 4 · Inspección, corrección y descarga local
+
+La pantalla de foto permite analizar una campera extendida sin consultar un servicio, aislar las zonas dentro del perímetro con D3, revisar rasgos y comparar el catálogo. El informe HilvanZonas1 conserva la detección y la lectura revisada con identificadores de Fashionpedia, sin la foto. Las franjas pasan al boceto. Pasaron el selector, test-comandos y Edge en escritorio y vista móvil. La primera verificación con una foto pública de frente reconoció cinco de seis rasgos de interés, con el bolsillo pendiente. No se incluyeron la foto ni sus archivos derivados.

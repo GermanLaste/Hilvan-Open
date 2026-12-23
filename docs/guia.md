@@ -520,7 +520,7 @@ Presioná **Esc** para cancelar. Si soltás fuera de la pieza o sin respetar la 
 
 Las incorporaciones incluyen buzos canguro de entrenamiento y de básquet, remeras de pádel y de trail, campera de running, musculosa de básquet, top largo, jogger de entrada en calor, short con calza y calza de trail con cierre.
 
-En **Explorar el catálogo → Deportiva** hay 74 bases. Filtrá por prenda y escribí un detalle, por ejemplo «canesú», «cierre» o «calza interna». Si ya tenés la imagen en la mesa, dejá marcado **Mantener la foto**.
+En **Explorar el catálogo → Deportiva** hay 75 bases. Filtrá por prenda y escribí un detalle, por ejemplo «canesú», «cierre» o «calza interna». Si ya tenés la imagen en la mesa, dejá marcado **Mantener la foto**.
 
 En las doce remeras de la colección de entrenamiento, **Pecho** es el ancho plano de axila a axila y **Largo** va desde la parte más alta del delantero hasta el ruedo. La remera de equipo arranca en 54 × 70 cm. Subí **Largo delantero** a +5 % para llevarlo a 73,5 cm. La mesa muestra los máximos del delantero. Si el ruedo se ensancha, el ancho máximo puede superar el de pecho. Medí cada recorrido en **Uniones**. En una raglán la manga empieza en el escote.
 
@@ -674,6 +674,14 @@ Usá solo geometría autorizada y evitá datos personales en el pedido. La ficha
 6. El tramo 1 va del inicio al rombo. El tramo 2 sigue hasta el final. La columna **B − A** muestra cuánto le sobra o falta a B en el dibujo. Por ejemplo, 100 + 100 mm frente a 105 + 95 mm da +5 y −5 mm aunque el total coincida. La tabla no aplica tolerancias ni embebido. En **Revisar molde**, la diferencia esperada del total se ingresa en el orden **A − B**.
 
 La edición JSON conserva el [par de recorridos](../fuente/uniones.js), sus marcas intermedias y el sentido de lectura. Volvé a **Uniones** después de retocar la pieza para ver la diferencia actualizada. Si el navegador inicia una descarga, comprobá el JSON en Descargas antes de pulsar **Ya lo verifiqué**. El aviso de cambios pendientes sigue activo hasta que confirmes.
+
+## Analizar una campera sin conexión
+
+1. Elegí **Empezar con una foto**. Usá el frente completo de una campera con cierre y manga larga, extendida sobre fondo uniforme. Dejá espacio entre las mangas y el torso. Trabajá con una sola prenda y sin una respuesta ya pegada.
+2. Pulsá **Analizar campera sin conexión**. El color señala zonas aproximadas dentro de la silueta. Las líneas amarillas muestran posibles recorridos del cierre y del raglán. Usá **Inspeccionar zona** para aislar una parte.
+3. Corregí las casillas según la foto. Si distinguís los bolsillos, podés marcarlos. El programa no puede confirmar la profundidad de la bolsa por el frente. **Guardar análisis sin foto** descarga un informe con el contorno, las zonas y la lectura revisada. Para guardar un proyecto editable usá **Guardar proyecto** desde la mesa.
+4. Pulsá **Comparar bases**. Revisá las diferencias de construcción y de proporción. Si faltan anchos fiables, elegí una tarjeta para abrir la base tal como está. Si hay una propuesta comprobable, revisala antes de aplicarla. En **Ver prenda** podés cambiar las franjas del boceto.
+5. En la [base raglán de cuello bajo](costuras.md#campera-raglán-de-cuello-bajo) ajustá puños, cuello, banda y bolsa, y verificá los recorridos. La foto no da centímetros. Antes del corte hacen falta medidas, revisión del modelista y una muestra.
 
 ## De una foto a una copia editable
 
