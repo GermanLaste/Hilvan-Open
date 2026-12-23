@@ -32,9 +32,17 @@ const localVision=(()=>{
  const categories={'Campera':4,'Capucha':27,'Cuello bajo':28,'Manga':31,'Bolsillo':32,'Cierre':35};
  const options=['Cierre','Raglán','Cuello bajo','Bolsillo','Puño','Banda de cintura','Capucha'];
  const help='Para una sola campera de frente, extendida sobre fondo parejo. La foto queda en este equipo.';
- let found=null,original=null,acceptedBands=0;
+ let found=null,original=null,acceptedBands=0,mouth=[],cursor=null;
+ const map=$('jacketMap');
+ function stopMark(){
+  cursor=null;map.tabIndex=-1;map.style.cursor='';
+  $('markMouth').setAttribute('aria-pressed','false');
+  $('clearMouth').hidden=!mouth.length;
+  $('mouthStatus').textContent=mouth.length===2?'Boca marcada a mano. Se guarda en el análisis como referencia visual.':''
+ }
  function clear(){
   found=original=null;acceptedBands=0;
+  mouth=[];stopMark();
   $('jacketMap').width=1;
   $('localJacketResult').hidden=true;
   $('jacketStatus').textContent=help;
@@ -45,20 +53,33 @@ const localVision=(()=>{
   $('localVision').hidden=!!params||!currentPhoto||!!$('answer').value.trim()||
    ![autoTarget,'Campera'].includes($('garment').value)||!!$('garmentDetail').value.trim()
  }
+ function zoneTest(){
+  const seams=found.lines.filter(l=>l.label==='Raglán').sort((l,r)=>l.a[0]-r.a[0]);
+  const torso=found.regions.find(r=>r.label==='Torso');
+  const side=(line,y,x)=>line.a[0]+(x-line.a[0])*clamp((y-line.a[1])/(line.b[1]-line.a[1]),0,1);
+  return (r,x,y)=>{
+   if(seams.length===2&&y>=torso.y&&y<seams[0].b[1]){
+    const a=side(seams[0],y,torso.x),b=side(seams[1],y,torso.x+torso.w);
+    if(r===torso)return x>=a&&x<b;
+    if(r.label.startsWith('Manga'))return r.x<torso.x?x<a:x>=b
+   }
+   return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h
+  }
+ }
  function paint(){
   const c=$('jacketMap'),ctx=c.getContext('2d'),w=c.width,h=c.height;
   const selected=found.regions[Number($('jacketZone').value)];
   const pixels=ctx.createImageData(w,h);
   pixels.data.set(original);
   // Recortar cada zona por el perímetro para excluir el fondo entre mangas y cuerpo.
-  const zones=selected?[selected]:found.regions;
+  const zones=selected?[selected]:found.regions,within=zoneTest();
   for(let i=0;i<w*h;i++){
    const x=(i%w+.5)/w,y=(Math.floor(i/w)+.5)/h;
-   const k=zones.findLastIndex(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
+   const k=zones.findLastIndex(r=>within(r,x,y));
    const inside=k>=0&&contains(found.outline,[x,y]);
    if(!inside&&!selected)continue;
    const color=!inside?[248,248,248]:[[20,211,190],[255,176,63],[98,166,255],[184,141,255]][k%4];
-   const opacity=inside?.43:.8;
+   const opacity=inside?(cursor ? .08 : .43):.8;
    for(let j=0;j<3;j++)pixels.data[i*4+j]=original[i*4+j]*(1-opacity)+color[j]*opacity
   }
   ctx.putImageData(pixels,0,0);
@@ -67,10 +88,62 @@ const localVision=(()=>{
    ctx.strokeStyle='#172432';ctx.lineWidth=3;ctx.stroke();
    ctx.strokeStyle='#ffed72';ctx.lineWidth=1.5;ctx.stroke()
   }
+  if(mouth.length===2){
+   ctx.beginPath();ctx.moveTo(mouth[0][0]*w,mouth[0][1]*h);ctx.lineTo(mouth[1][0]*w,mouth[1][1]*h);
+   ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#ae1569';ctx.lineWidth=1.5;ctx.stroke()
+  }
+  for(const [x,y] of cursor?[...mouth,cursor]:mouth){
+   ctx.fillStyle='#ae1569';ctx.strokeStyle='white';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(x*w,y*h,3.5,0,Math.PI*2);ctx.fill();ctx.stroke()
+  }
   $('jacketMeasure').textContent='Ancho de torso / largo ≈ '+found.ratio.toFixed(2).replace('.',',')+
    (found.widths?' · Perfil relativo '+found.widths.join(' / '):' · Perfil incompleto')+
-   (found.bands?' · '+found.bands+' franja(s) por manga en el boceto':'')+'. Sin escala.'
+   (found.bands?' · '+found.bands+(found.bands===1?' franja':' franjas')+' por manga en el boceto':'')+'. Sin escala.'
  }
+ function discard(){mouth=[];stopMark();paint()}
+ $('markMouth').onclick=()=>{
+  if(!found)return;
+  if(cursor)return discard();
+  const r=found.regions.find(r=>r.label==='Torso');
+  mouth=[];cursor=[r.x+r.w*.15,r.y+r.h*.6];
+  $('jacketZone').value='-1';$('markMouth').setAttribute('aria-pressed','true');
+  $('clearMouth').hidden=true;
+  $('mouthStatus').textContent='Marcá los dos extremos de una boca en el torso. También podés usar flechas y Enter. Escape cancela.';
+  map.tabIndex=0;map.style.cursor='crosshair';map.focus();paint()
+ };
+ function mark(p){
+  const torso=found.regions.find(r=>r.label==='Torso');
+  if(!contains(found.outline,p)||!zoneTest()(torso,...p)){
+   $('mouthStatus').textContent='Elegí un punto dentro del torso.';return
+  }
+  if(mouth.length&&dist(mouth[0],p)<.02){
+   $('mouthStatus').textContent='Los extremos están demasiado juntos.';return
+  }
+  mouth.push(p);
+  if(mouth.length===1){
+   cursor=p.slice();$('mouthStatus').textContent='Ahora marcá el otro extremo de la misma boca.'
+  }else{
+   $('jacketFacts').querySelector('input[value="Bolsillo"]').checked=true;
+   stopMark();$('clearMouth').focus({preventScroll:true})
+  }
+  paint()
+ }
+ map.onclick=e=>{
+  if(!cursor)return;
+  const b=map.getBoundingClientRect();
+  mark([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height])
+ };
+ map.onkeydown=e=>{
+  if(!cursor)return;
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!d&&!['Escape','Enter'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(d){cursor=cursor.map((n,i)=>clamp(n+d[i]*(e.shiftKey ? .03 : .005),0,1));paint()}
+  else if(e.key==='Enter')mark(cursor);
+  else{discard();$('markMouth').focus()}
+ };
+ $('clearMouth').onclick=()=>{discard();$('markMouth').focus()};
+ $('jacketFacts').onchange=e=>{if(e.target.value==='Bolsillo'&&!e.target.checked)discard()};
  function analyze(){
   if($('localVision').hidden)return;
   if(found){clear();return}
@@ -105,13 +178,13 @@ const localVision=(()=>{
   const tags=checked();
   return {version:visualVersion,prenda:'Campera',visible:true,manga:found.sleeve,toma:'plana',
    rasgos:'Análisis local · manga larga'+(tags.length?' · '+tags.join(', '):''),
-   detalles:tags,espalda:null,proporcion:found.ratio,silueta:found.widths}
+   detalles:tags,espalda:null,proporcion:+found.ratio.toFixed(3),silueta:found.widths}
  }
  $('jacketReport').onclick=()=>{
   if(!found||$('localVision').hidden)return;
   const selected=reading(),tags=selected.detalles;
   const report={version:'HilvanZonas1',coordenadas:'fracciones de la foto desde arriba a la izquierda',
-   deteccion:found,lecturaRevisada:selected,fashionpedia:{credito:credit,
+   deteccion:found,lecturaRevisada:selected,bocaManual:mouth.length===2?mouth:null,fashionpedia:{credito:credit,
     categorias:['Campera','Manga',...tags].filter(t=>Object.hasOwn(categories,t)).map(t=>({id:categories[t],nombre:t})),
     atributos:tags.includes('Raglán')?[{id:206,nombre:'Raglán'}]:[]}};
   download(JSON.stringify(report,null,2),'application/json','analisis-campera.json')
@@ -124,6 +197,6 @@ const localVision=(()=>{
   if(!$('error').textContent)$('matches').querySelector('button')?.focus()
  };
  $('scanJacket').onclick=analyze;
- $('jacketZone').onchange=()=>{if(found)paint()};
+ $('jacketZone').onchange=()=>{if(found){if(cursor)discard();else paint()}};
  return {clear,refresh,bands:()=>acceptedBands}
 })();

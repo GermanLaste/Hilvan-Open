@@ -600,3 +600,7 @@ La pantalla de foto permite analizar una campera extendida sin consultar un serv
 ### Camperas 5 · Compatibilidad de controles
 
 La integración encontró que la sugerencia del puño no alcanzaba el nuevo control de altura. Se vinculó al rasgo existente. El alto de banda de esta campera y la profundidad interior de la bolsa quedan manuales. La prueba comprueba ambas exclusiones y el mapeo de controles en el catálogo. No cambió el contrato del chat.
+
+### Camperas 6 · Corrección de zonas y guía manual
+
+Cuando ambas diagonales son visibles, el mapa distingue hombros y torso siguiendo el raglán. La boca del bolsillo puede indicarse con dos puntos por teclado o puntero. Se rechazan extremos fuera del torso y las marcas manuales quedan separadas en el informe, sin alterar la bolsa de la base. Se verificaron cancelar, borrar, corregir y descargar sin foto en Edge. La posición y profundidad reales requieren control en la prenda.

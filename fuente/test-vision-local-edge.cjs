@@ -38,12 +38,27 @@ const {pathToFileURL}=require('node:url');
   const preview=()=>page.evaluate(()=>$('jacketMap').toDataURL());
   const all=await preview();await loc('jacketZone').selectOption({label:'Torso'});
   assert.notEqual(all,await preview());
-  await page.locator('#jacketFacts input[value="Bolsillo"]').check();
+  await click('markMouth');
+  await loc('jacketMap').press('Escape');
+  assert.equal(await loc('markMouth').getAttribute('aria-pressed'),'false');
+  await click('markMouth');await loc('jacketMap').press('Enter');
+  await loc('jacketMap').press('Shift+ArrowDown');await loc('jacketMap').press('Enter');
+  assert(await page.locator('#jacketFacts input[value="Bolsillo"]').isChecked());
+  await click('clearMouth');assert(await loc('clearMouth').isHidden());
+  await click('markMouth');
+  const point=async(x,y)=>{
+   const box=await loc('jacketMap').boundingBox();
+   await loc('jacketMap').click({position:{x:x*box.width,y:y*box.height}})
+  };
+  await point(.02,.02);assert.match(await loc('mouthStatus').innerText(),/dentro/);
+  await point(.37,.59);await point(.36,.72);
   const pending=page.waitForEvent('download');await click('jacketReport');
   const raw=fs.readFileSync(await (await pending).path(),'utf8');
   assert(!/data:image|base64|taller-privado/.test(raw));
   const result=JSON.parse(raw);
   assert.equal(result.version,'HilvanZonas1');
+  assert.equal(result.bocaManual.length,2);
+  assert(Math.abs(result.bocaManual[1][1]-.72)<.01);
   assert(result.fashionpedia.categorias.some(t=>t.id===32));
   assert(result.deteccion.regions.some(t=>t.label==='Torso'));
   assert(!result.deteccion.tags.includes('Bolsillo'));

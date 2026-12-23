@@ -1319,6 +1319,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="localJacketResult" hidden>
 <canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto"></canvas>
 <label>Inspeccionar zona<select id="jacketZone"></select></label>
+<div class="flex"><button id="markMouth" aria-pressed="false">Marcar boca del bolsillo</button><button id="clearMouth" hidden>Borrar marca</button></div>
+<p id="mouthStatus" class="sub" role="status"></p>
 <p id="jacketMeasure" class="sub"></p>
 <fieldset><legend>Dejá marcados los detalles que ves</legend><div id="jacketFacts"></div></fieldset>
 <div class="flex"><button id="compareJacket" class="main">Comparar bases</button><button id="jacketReport">Guardar análisis sin foto</button></div>
