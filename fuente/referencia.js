@@ -502,7 +502,10 @@ const referenceMarks=(()=>{
    const segment=[a,mix(a,b,.5),b];
    const owners=[];
    for(const [i,border] of borders.entries()){
-    if(accessoryFits(segment,border)&&accessoryDistance(segment,border)*factor>.001)owners.push(i)
+    if(!accessoryFits(segment,border)||accessoryDistance(segment,border)*factor<=.001)continue;
+    if(reviewCurveContact(parts[i].nodes,factor,[a,b]))
+     throw Error('La guía puede tocar una curva. Separala del contorno antes de abrir.');
+    owners.push(i)
    }
    if(owners.length!==1)throw Error('La guía de '+layer.toLowerCase().replace('_',' ')+' debe quedar dentro de una sola pieza sin tocar el borde.');
    shapes.push({group:owners[0]+1,layer,closed:false,nodes:[{p:a},{p:b}]})

@@ -132,7 +132,7 @@ function reviewCrossing(lines){
 }
 // La envolvente de los controles contiene todo el arco. Si dos envolventes
 // siguen tocándose al subdividir, el muestreo visible no alcanza para certificar.
-function reviewCurveContact(nodes,scale){
+function reviewCurveContact(nodes,scale,guide=null){
  if(!nodes.some(n=>n.r))return null;
  const tolerance=.001/(scale||1);
  const segment=(p,i)=>({path:p,bounds:box(p),i});
@@ -149,6 +149,11 @@ function reviewCurveContact(nodes,scale){
   if(size(b)>size(a))return possible(b,a,depth);
   const halves=a.path.length===4?flatJoin.halve(a.path,.5):[[a.path[0],mix(...a.path,.5)],[mix(...a.path,.5),a.path[1]]];
   return halves.some(path=>possible(segment(path,a.i),b,depth+1))
+ }
+ if(guide){
+  const line=segment(guide,-1);
+  for(const edge of edges)if(edge.path.length===4&&possible(edge,line))return {i:edge.i,j:-1,uncertain:true};
+  return null
  }
  for(const [i,a] of edges.entries())for(let j=i+1;j<edges.length&&edges[j].bounds.x<=a.bounds.x+a.bounds.w;j++){
   const b=edges[j],gap=Math.abs(a.i-b.i);

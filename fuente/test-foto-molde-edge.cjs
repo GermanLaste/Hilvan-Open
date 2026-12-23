@@ -452,6 +452,14 @@ const {pathToFileURL}=require('node:url');
   const guideJSON=await page.evaluate(()=>JSON.stringify(saveState()));
   await page.reload();await page.setInputFiles('#load',{name:'guias.json',buffer:Buffer.from(guideJSON),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await guideState(),guides);
+  assert(await page.evaluate(()=>{
+   // El máximo cae entre dos muestras del polígono de 128 intervalos.
+   const a={p:[0,0],r:[330,-140]},b={p:[990,0],l:[660,-60]};
+   const ns=[a,b,{p:[990,200]},{p:[0,200]}];
+   const t=(440-Math.sqrt(440*440-4*240*140))/(2*240);
+   const [x,y]=curve(ns,0,t),segment=[[x-2,y+.0001],[x+2,y+.0001]];
+   return !!reviewCurveContact(ns,1,segment)&&!reviewCurveContact(ns,1,[[x-2,y+10],[x+2,y+10]])
+  }));
   await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},
