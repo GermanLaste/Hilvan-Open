@@ -5,7 +5,7 @@ const referenceMarks=(()=>{
  let marks=[],past=[],future=[],gesture=null,original=null,edges=null,open=false;
  const region=()=>marks.find(m=>m.kind==='region');
  const distances=new WeakMap();
- let cursor=null,keyboardStart=null,proposal=null;
+ let cursor=null,keyboardStart=null,proposal=null,cutTrial=null;
  function layout(w,h,[x,y]){
   if(!open)return;
   Object.assign(layer.style,{width:w+'px',height:h+'px',left:'calc(50% + '+(x-w/2)+'px)',top:'calc(50% + '+(y-h/2)+'px)'})
@@ -14,11 +14,12 @@ const referenceMarks=(()=>{
   open=on;tools.hidden=layer.hidden=!on;
   $('markPhoto').setAttribute('aria-expanded',String(on));
   if(on){renderPhoto();paint()}
-  else gesture=proposal=null
+  else gesture=proposal=cutTrial=null
  }
  function clear(){
   cursor=keyboardStart=null;
   $('markOverlay').checked=false;$('markLine').selectedIndex=0;
+  $('cutBend').value='0';
   marks=[];past=[];future=[];edges=original=null;
   mode.value='region';$('traceLength').value='';$('markEdges').checked=false;$('markShow').checked=true;
   toggle(false)
@@ -68,7 +69,7 @@ const referenceMarks=(()=>{
  $('detectOutline').onclick=()=>detect(false);
  $('detectLines').onclick=()=>detect(true);
  $('rejectOutline').onclick=()=>{
-  proposal=null;paint();$(mode.value==='line'?'detectLines':'detectOutline').focus()
+  proposal=cutTrial=null;paint();$(mode.value==='line'?'detectLines':'detectOutline').focus()
  };
  $('acceptOutline').onclick=()=>{
   if(!proposal||gesture)return;
@@ -108,7 +109,7 @@ const referenceMarks=(()=>{
    return {name:'Recorte de calco '+(i+1),edges}
   })
  }
- function divideTrace(a,b){
+ function divideTrace(a,b,focus){
   const {width:w,height:h}=layer.getBoundingClientRect();
   const hits=[];
   for(const part of contours(marks,image.naturalWidth,image.naturalHeight)){
@@ -123,13 +124,24 @@ const referenceMarks=(()=>{
   if(marks.length+2>120||marks.filter(m=>m.join).length>=pairLimit*2)throw Error('Sin espacio para otro recorte.');
   const source=reviewGeometry(nodes,0);
   if(source.cross||source.info.empty>=0||!source.info.direction)throw Error('Revisá el contorno antes de dividir.');
+  // La desviación al medio se expresa como fracción de la cuerda.
+  // Usar píxeles naturales para que la normal no dependa del encuadre.
+  const amount=Number($('cutBend').value),startPoint=nodes[i].p,endPoint=nodes[j].p;
+  const [dx,dy]=minus(endPoint,startPoint);
+  function control(t){
+   const [x,y]=mix(startPoint,endPoint,t),f=amount/75;
+   const point=[(x-dy*f)/image.naturalWidth,(y+dx*f)/image.naturalHeight];
+   if(point.some(n=>!Number.isFinite(n)||n<0||n>1))throw Error('La curva sale de la foto. Reducí su desvío.');
+   return point
+  }
+  const left=amount?control(1/3):nodes[i].mark.a,right=amount?control(2/3):nodes[j].mark.a;
   const join={};
   function panel(start,end){
    const path=nodes.concat(nodes).slice(start,(end>start?end:end+n)+1).map(({mark})=>({...mark,close:false}));
    const first=path[0],last=path.at(-1);
-   first.incoming=first.a;
+   first.incoming=start===i?left:right;
    last.incoming=last.incoming||mix(last.a,last.b,-1);
-   last.b=last.a;last.join=join;last.close=true;
+   last.b=end===i?left:right;last.join=join;last.close=true;
    const [shape]=contours(path,image.naturalWidth,image.naturalHeight);
    const {info,cross}=reviewGeometry(shape.nodes,0);
    if(cross||info.empty>=0||info.direction!==source.info.direction)
@@ -138,9 +150,15 @@ const referenceMarks=(()=>{
   }
   const originals=new Set(nodes.map(p=>p.mark)),result=marks.filter(m=>!originals.has(m));
   result.splice(marks.indexOf(nodes[0].mark),0,...panel(i,j),...panel(j,i));
-  proposal=[{kind:'divide',a:nodes[i].mark.a,b:nodes[j].mark.a,result}];
-  paint();$('acceptOutline').focus()
+  proposal=[{kind:'divide',a:nodes[i].mark.a,b:nodes[j].mark.a,result,left,right,amount}];
+  paint();if(focus)$('acceptOutline').focus()
  }
+ function previewDivision(focus){
+  proposal=null;paint();
+  if(!cutTrial)return;
+  try{divideTrace(...cutTrial,focus)}catch(error){$('markHint').textContent=error.message}
+ }
+ $('cutBend').oninput=()=>previewDivision(false);
  function insertPoint(p){
   const {width:w,height:h}=layer.getBoundingClientRect();
   const target=[w*p[0],h*p[1]],relative=([x,y])=>[x/w,y/h];
@@ -224,7 +242,11 @@ const referenceMarks=(()=>{
    ctx.save();ctx.setLineDash([14,7]);
    if(lines||divide){
     ctx.beginPath();
-    for(const {a,b} of proposal){ctx.moveTo(a[0]*w,a[1]*h);ctx.lineTo(b[0]*w,b[1]*h)}
+    for(const {a,b,left,right,amount} of proposal){
+     ctx.moveTo(a[0]*w,a[1]*h);
+     if(amount)ctx.bezierCurveTo(left[0]*w,left[1]*h,right[0]*w,right[1]*h,b[0]*w,b[1]*h);
+     else ctx.lineTo(b[0]*w,b[1]*h)
+    }
     ctx.lineWidth=9;ctx.strokeStyle='#102633';ctx.stroke();
     ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke()
    }else traceDrawing(proposal,ctx,w,h);
@@ -265,6 +287,8 @@ const referenceMarks=(()=>{
   Object.assign(hints,{trace:'Tocá para una recta o arrastrá para una curva. Cerrá antes de iniciar otra pieza.',scale:'Arrastrá entre los extremos de una distancia conocida.',fold:'Trazá el doblez.',dart:'Marcá los lados de la pinza.',seam:'Marcá la costura interna.'});
   const last=contours(marks,w,h).at(-1);
   $('markNature').hidden=mode.value!=='line';
+  $('cutBendRow').hidden=mode.value!=='divide';
+  $('cutBendValue').textContent=$('cutBend').value+' %';
   hints.line='Elegí el indicio y arrastrá. Para corregir una línea, tocá un extremo con el nuevo indicio.';
   hints.insert='Tocá un borde para dividirlo sin cambiar su forma.';
   hints.divide='Arrastrá entre dos anclas no vecinas de la misma pieza cerrada.';
@@ -276,7 +300,7 @@ const referenceMarks=(()=>{
   $('traceMirror').disabled=!last?.closed;
   $('traceOpen').disabled=!!proposal;
   if(divide){
-   $('markHint').textContent='Dos paños con una unión recta. Al abrir se guardan los recorridos A y B. Sin márgenes.';
+   $('markHint').textContent='Dos paños con una unión '+(proposal[0].amount?'curva':'recta')+'. Al abrir se guardan los recorridos A y B. Sin márgenes.';
    return
   }
   if(proposal){
@@ -303,7 +327,7 @@ const referenceMarks=(()=>{
   return hit
  }
  function save(next){
-  proposal=null;
+  proposal=cutTrial=null;
   past.push(marks);if(past.length>60)past.shift();
   future=[];marks=next;paint()
  }
@@ -384,8 +408,7 @@ const referenceMarks=(()=>{
   update(e);
   const {preview:next,kind,hit}=gesture;gesture=null;
   if(kind==='divide'){
-   proposal=null;paint();
-   try{divideTrace(next.at(-1).a,next.at(-1).b)}catch(error){$('markHint').textContent=error.message}
+   cutTrial=[next.at(-1).a,next.at(-1).b];previewDivision(true);
    return
   }
   if(kind==='line'&&dist(next.at(-1).a,next.at(-1).b)<.005){
@@ -397,8 +420,8 @@ const referenceMarks=(()=>{
   save(next)
  };
  layer.onlostpointercapture=layer.onpointercancel=()=>{if(gesture){gesture=null;paint()}};
- $('markUndo').onclick=()=>{if(past.length){proposal=null;future.push(marks);marks=past.pop();paint()}};
- $('markRedo').onclick=()=>{if(future.length){proposal=null;past.push(marks);marks=future.pop();paint()}};
+ $('markUndo').onclick=()=>{if(past.length){proposal=cutTrial=null;future.push(marks);marks=past.pop();paint()}};
+ $('markRedo').onclick=()=>{if(future.length){proposal=cutTrial=null;past.push(marks);marks=future.pop();paint()}};
  function editLast(action){
   const points=marks.filter(m=>m.kind==='trace');
   const piece=points.slice(points.slice(0,-1).findLastIndex(m=>m.close)+1);
@@ -511,7 +534,7 @@ const referenceMarks=(()=>{
   }catch(e){$('markHint').textContent=e.message}
  };
  $('markPhoto').onclick=()=>toggle(!open);
- mode.onchange=()=>{keyboardStart=proposal=null;paint()};
+ mode.onchange=()=>{keyboardStart=proposal=cutTrial=null;paint()};
  $('markShow').onchange=$('markEdges').onchange=$('markOverlay').onchange=paint;
  async function replace(src,restore){
   if(drag||!src)return;

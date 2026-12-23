@@ -239,3 +239,9 @@ Pasó el selector de foto, silueta e interfaz. Edge distinguió una diagonal int
 Se incorporó la separación de una pieza cerrada entre dos anclas no vecinas, con propuesta, confirmación y deshacer. Se comprueban los contornos y su orientación. Se conservan las curvas exteriores, se protegen los extremos compartidos y se asocia cada borde de unión mediante identidad. La pareja se escribe con los campos existentes walks y walkBook de HilvanDXF1. Sin cambios en los lectores ni en los originales.
 
 Pasó el selector de interfaz y foto a molde. En Edge se rechazaron anclas vecinas, se descartó y confirmó el mismo recorte, se verificó deshacer y rehacer, se contrastaron ambas longitudes contra la diagonal de un cuadrado de 600 mm y se reabrieron los dos trazados con el par guardado. Sigue el recorte curvo.
+
+### Unión curva
+
+El control de desvío modifica la propuesta sobre la foto. La normal se calcula en píxeles naturales y la curva se recorre en sentidos opuestos. Se comparten los puntos de control para evitar diferencias de longitud. La vista previa impide confirmar si un paño cruza el borde.
+
+Pasó el selector con interfaz y Edge. Se rechazó un desvío exterior del −20 % y se corrigió al 15 % sin repetir el gesto. Para 700 mm de cuerda se comprobaron los 105 mm centrales, 41 muestras emparejadas, largos y reapertura del proyecto. Sin dependencias nuevas. Sigue la comparación geométrica de guardados.

@@ -310,6 +310,30 @@ const {pathToFileURL}=require('node:url');
   await page.reload();
   await page.setInputFiles('#load',{name:'paños.json',buffer:Buffer.from(panels),mimeType:'application/json'});
   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await cutState(),divided);
+  await image();await click('markPhoto');await page.selectOption('#markMode','trace');
+  for(const [x,y] of [[.15,.15],[.85,.15],[.85,.25],[.85,.85],[.15,.85],[.15,.25]])await precise(x,y);
+  await click('traceClose');await page.selectOption('#markMode','divide');await precise(.15,.25,.85,.25);
+  const bend=amount=>page.evaluate(n=>{
+   $('cutBend').value=String(n);$('cutBend').dispatchEvent(new Event('input'))
+  },amount);
+  await bend(-20);assert(!await page.isVisible('#acceptOutline'));
+  assert.match(await page.innerText('#markHint'),/cruza|sale de/);
+  await bend(15);assert.match(await page.innerText('#markHint'),/unión curva/);
+  await click('acceptOutline');await page.selectOption('#markMode','scale');
+  await precise(.1,.9,.9,.9);await page.fill('#traceLength','800');await click('traceOpen');
+  const curved=await cutState();
+  assert(curved.lengths[0]>700&&Math.abs(curved.lengths[0]-curved.lengths[1])<.001);
+  assert(await page.evaluate(()=>{
+   const shapes=patternShapes(ops);
+   const [a,b]=walks.map(e=>({ns:shapes.find(p=>p.name===e.name).nodes,i:e.start}));
+   const p=curve(a.ns,a.i,.5),q=mix(a.ns[a.i].p,next(a.ns,a.i).p,.5);
+   return Math.abs(dist(p,q)*mm-105)<.001&&Array.from({length:41},(_,k)=>k/40).every(t=>
+    dist(curve(a.ns,a.i,t),curve(b.ns,b.i,1-t))*mm<.001)
+  }));
+  const curvedJSON=await page.evaluate(()=>JSON.stringify(saveState()));
+  await page.reload();
+  await page.setInputFiles('#load',{name:'curva.json',buffer:Buffer.from(curvedJSON),mimeType:'application/json'});
+  await page.waitForFunction(()=>!!pattern);assert.deepEqual(await cutState(),curved);
   await image();
   await read({prenda:'Camisa',visible:true,toma:'plana',manga:'larga',espalda:'visible',
    rasgos:'Puño y espalda visibles.',detalles:['Puño'],forma:{manga:1,puño:1,espalda:1,largo:0},

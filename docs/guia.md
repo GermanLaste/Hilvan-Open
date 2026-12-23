@@ -552,6 +552,8 @@ En **Línea a revisar**, elegí un indicio como sombra, estampa o costura y arra
 
 ### Calcar prenda
 
+Para un recorte curvo, en **Separar paños del calco** mové **Curva** antes o después de elegir los extremos. El porcentaje indica el desvío en el centro respecto de la distancia recta. El signo cambia el lado y depende del sentido del trazo. Volvé a cero para una recta. Si la curva cruza el borde, reducí el desvío. Los dos paños comparten la misma curva en sentidos opuestos.
+
 **Separar paños del calco** permite unir dos anclas no vecinas de una pieza cerrada. Insertá puntos primero si necesitás otros extremos. Arrastrá entre ellos y revisá la línea punteada antes de confirmar. Cada paño conserva sus curvas exteriores. Los extremos compartidos quedan protegidos en la foto. Si necesitás cambiarlos, deshacé el recorte. Al abrir el calco, el último par queda activo en **Uniones** y los pares se guardan en el JSON. Los paños se tocan en la línea de unión y podés separarlos en la mesa. Agregá los márgenes que correspondan después de verificar los recorridos.
 
 En **Línea a revisar → Detectar líneas**, se proponen hasta cuatro trazos rectos interiores por contraste de color en una silueta aislada. Revisá las líneas punteadas. Podés descartarlas o agregarlas como marcas temporales, corregir los extremos y clasificar cada una. Una arruga, sombra o estampa puede producir la misma señal que una costura.
