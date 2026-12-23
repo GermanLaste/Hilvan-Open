@@ -352,3 +352,9 @@ Pasó el selector con la prueba en Edge de dos paños y tres guías. El DXF cons
 Revisar molde vuelve a comprobar las guías rectas de doblez, pinza y costura interna sobre el contorno editado. La conversión y el informe comparten las pruebas de interior, distancia y posible contacto con una curva. Sin escala, con varios propietarios o si se supera el límite de cálculo, los trazos quedan pendientes. No se modifican los extremos ni se deduce la función por proximidad.
 
 Pasó el selector sobre plantilla. Edge verificó las tres guías iniciales, la advertencia restringida al paño deformado y el informe después de quitar y reabrir. Estimación global del 87 %. Sigue comparar piezas giradas y rectas con vértices adicionales.
+
+### Variantes con otra orientación
+
+Mis moldes compara cada contorno en un sistema de coordenadas propio, con escala física. Admite giros, cambio de sentido y vértices intermedios sobre una recta. Distingue la imagen especular de un paño asimétrico. Si hay más de ocho cuerdas empatadas se conserva la comparación por orientación. Las coincidencias de geometría se muestran al comparar y buscar variantes. No se usan para limpiar la biblioteca.
+
+Pasó el selector en plantilla con giro de un rectángulo, vértice adicional, orden inverso, unidades distintas, escala ausente, reflejo, cambio de tamaño y tiradores. En el índice de texto de 1500 fichas ficticias se midieron 5,10 ms y 0,76 ms en la repetición. Esos tiempos no corresponden al recorrido de contornos. Sigue ampliar la regresión de recortes sucesivos e integrar el bloque.

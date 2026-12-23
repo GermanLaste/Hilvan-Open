@@ -679,7 +679,7 @@ En Windows, elegí los JSON de base en el conector antes de elegir la foto. Con 
 
 ## Buscar en Mis moldes
 
-Al ampliar una miniatura, **Comparar con otro** fija la primera vista como A. Usá las flechas para cambiar B. Las vistas se encuadran por separado. Si ambos DXF declaran escala, Hilván compara anclas y tiradores de los contornos cerrados, redondeados a centésimas de mm, independientemente de la posición, punto inicial y sentido. Las rotaciones, puntos extra o redondeos pueden impedir una coincidencia. Los nombres, márgenes y marcas internas requieren revisión aparte. No se combinan ni eliminan archivos.
+Al ampliar una miniatura, **Comparar con otro** fija la primera vista como A. Usá las flechas para cambiar B. Las vistas se encuadran por separado. Si ambos DXF declaran escala, Hilván compara los contornos cerrados a centésimas de mm. Admite cambios de posición, giro, punto inicial, sentido y puntos intermedios en rectas. Los redondeos, distintas aproximaciones de una curva o muchas aristas iguales pueden impedir una coincidencia. Revisá aparte el hilo, los nombres, márgenes y marcas internas. No se combinan ni eliminan archivos.
 
 Con una referencia A de escala declarada podés **Buscar variantes** entre los resultados del filtro actual, incluidas las páginas siguientes. Se listan copias que comparten al menos un contorno cerrado y se indica cuántos coinciden. Una pieza pequeña en común no garantiza que se trate de la misma prenda. Elegí una fila para verla como B. La búsqueda se puede cancelar y se elimina al cerrar la vista.
 

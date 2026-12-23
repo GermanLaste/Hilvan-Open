@@ -882,10 +882,41 @@ function drawShelfPage(queue,dialog){
  if(!queue.length||!dialog.open)return;
  if(window.requestAnimationFrame)window.requestAnimationFrame(batch);else batch()
 }
-// Comparar contornos cerrados. Se conserva el tamaño en mm, se ignoran
-// el traslado, el primer vértice y el sentido. No se convierten cm estimados.
+// Una arista larga da una referencia de giro estable. Probar los empates
+// y ambos sentidos, sin reflejar la pieza ni cambiar su escala física.
 function outlineKey(nodes,scale){
  if(nodes.length<3||!scale)return '';
+ const path=nodes.filter((n,i)=>{
+  const a=nodes[(i+nodes.length-1)%nodes.length],b=next(nodes,i);
+  if(a.r||n.l||n.r||b.l)return true;
+  const dx=b.p[0]-a.p[0],dy=b.p[1]-a.p[1],x=n.p[0]-a.p[0],y=n.p[1]-a.p[1];
+  const dot=x*dx+y*dy;
+  return dot<=0||dot>=dx*dx+dy*dy||Math.abs(x*dy-y*dx)*scale>1e-6*Math.hypot(dx,dy)
+ });
+ if(path.length<3)return '';
+ const lengths=path.map((n,i)=>Math.round(dist(n.p,next(path,i).p)*scale*100));
+ const longest=Math.max(...lengths);
+ if(lengths.includes(0))return '';
+ // Acotar el trabajo con polígonos regulares y DXF muy densos.
+ if(lengths.filter(v=>v===longest).length>8)return fixedOutlineKey(path,scale);
+ let best='';
+ for(const [i,length] of lengths.entries())if(length===longest){
+  for(const step of [1,-1]){
+   const start=step===1?i:(i+1)%path.length;
+   const at=k=>path[(start+step*k+path.length)%path.length];
+   const [x,y]=at(0).p,[u,v]=at(1).p;
+   const k=100*scale/Math.hypot(u-x,v-y),dx=(u-x)*k,dy=(v-y)*k;
+   const point=p=>p?[Math.round((p[0]-x)*dx+(p[1]-y)*dy),Math.round((p[1]-y)*dx-(p[0]-x)*dy)]:null;
+   const key=JSON.stringify(path.map((_,j)=>{
+    const {p,l,r}=at(j);
+    return [point(p),point(step===1?l:r),point(step===1?r:l)]
+   }));
+   if(!best||key<best)best=key
+  }
+ }
+ return best
+}
+function fixedOutlineKey(nodes,scale){
  const bounds=box(nodes.map(n=>n.p));
  const position=p=>p?[Math.round((p[0]-bounds.x)*scale*100),Math.round((p[1]-bounds.y)*scale*100)]:null;
  const data=nodes.map(n=>[position(n.p),position(n.l),position(n.r)]);
@@ -993,7 +1024,7 @@ function showComparison(item){
   const report=a.source.text===b.source.text?'Contenido de archivo idéntico.':
    !a.scale||!b.scale?'Falta una escala declarada. Revisá el tamaño manualmente.':
    'Contornos coincidentes a 0,01 mm · '+common+'. Sin emparejar en A · '+(a.count-common)+' y en B · '+(b.count-common)+'.';
-  summary.textContent=report+' Las vistas se encuadran por separado. Abrir copia usa B.';
+  summary.textContent=report+' Se admiten giros y puntos intermedios en rectas. Revisá el hilo y las marcas. Las vistas se encuadran por separado. Abrir copia usa B.';
   drawing.hidden=true;pair.hidden=summary.hidden=false
  }catch(error){$('zoomError').textContent=error.message}
 }

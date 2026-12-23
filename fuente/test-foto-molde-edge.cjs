@@ -634,9 +634,26 @@ const {pathToFileURL}=require('node:url');
     text:zoomItems[1].text.replace(/(\$INSUNITS\s+70\s+)5\b/,(_,header)=>header+'0')};
    if(preparePattern(extra).scale)throw Error('Se necesita una variante sin unidad.');
    zoomItems.push(extra)
+   const points=[[0,0],[30,0],[60,0],[60,100],[0,100]];
+   const rotate=([x,y])=>[.8*x-.6*y+8,.6*x+.8*y-12];
+   const nodes=points.map(p=>({p:rotate(p)})).reverse();
+   zoomItems.push({name:'Giro.dxf',key:'Giro',text:drawDxf([{nodes,closed:true,label:'Paño',layer:'1',group:1}],1)});
+   const outline=[[0,0],[32,0],[25,44],[0,56]];
+   const key=points=>outlineKey(points.map(p=>({p})),1);
+   if(!key(outline)||key(outline)!==key(outline.map(rotate))||key(outline)===key(outline.map(([x,y])=>[-x,y]))||
+      key(outline)===key(outline.map(([x,y])=>[x*2,y*2])))throw Error('Rotación, espejo o escala');
+   const curve=outline.map(p=>({p}));
+   curve[0].r=[10,1];curve[1].l=[20,2];
+   const reversed=curve.slice().reverse().map(({p,l,r})=>({p:rotate(p),l:r&&rotate(r),r:l&&rotate(l)}));
+   if(outlineKey(curve,1)!==outlineKey(reversed,1))throw Error('Tiradores al invertir');
+   reversed[2].r=rotate([20,3]);
+   if(outlineKey(curve,1)===outlineKey(reversed,1))throw Error('Curva diferente');
   });
   await click('zoomVariants');await page.waitForSelector('#variantList');
-  assert.match(await page.innerText('#variantStatus'),/1 con contornos compartidos · 1 sin comparar/);
+  assert.match(await page.innerText('#variantStatus'),/2 con contornos compartidos · 1 sin comparar/);
+  await page.selectOption('#variantList','4');
+  assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 1/);
+  assert.equal(await page.innerText('#zoomName'),'Giro');
   await page.selectOption('#variantList','1');
   assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 1/);
   assert.equal(await page.innerText('#zoomName'),'Traslado');
