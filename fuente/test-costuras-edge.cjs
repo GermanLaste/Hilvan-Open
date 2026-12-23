@@ -20,6 +20,11 @@ const fs=require('fs'),path=require('path'),assert=require('assert'),{chromium}=
   await amount.fill('5');
   await amount.press('Enter');
   assert(await apply.isEnabled()&&await apply.isVisible());
+  const details=await page.textContent('#seamDetails');
+  assert.match(details,/Otras uniones en las piezas que cambian · \d+/);
+  const linked=Number(details.match(/Otras uniones en las piezas que cambian · (\d+)/)[1]);
+  assert.equal(details.split('\n').filter(line=>line.includes(' · A / B en mm · ')&&line.includes(' → ')).length,linked);
+  assert(!/NaN|Infinity/.test(details));
   const prior=await page.evaluate(index=>{
    const {part,start}=seamFit.options()[index].B[0];
    opFor(part.name,['cut',start,.37,0]);draw();

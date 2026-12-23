@@ -269,6 +269,8 @@ Las tarjetas indican qué forma se pudo comprobar en el dibujo y qué falta revi
 
 ## Costuras sugeridas
 
+En la vista previa de **Ajustar costuras en conjunto** buscá **Otras uniones en las piezas que cambian**. Cada fila muestra A y B en mm antes y después. Si la manga cambia por el puño, por ejemplo, revisá las otras uniones de esa manga que la base tenga identificadas. La lista conserva las proporciones de diseño, incluidos los factores de repetición. Una unión ausente del listado puede requerir control manual.
+
 En los moldes del catálogo, Hilván reconoce la base por su contenido y usa los extremos previstos para ese trazado cuando están disponibles. **De la base** identifica esos pares. **Sugerida** indica que se usaron los nombres y la geometría. En el delantal y el saco sastrero, revisá las uniones a mano. Las tres remeras ajustables tienen comparaciones propias.
 
 Si dos recorridos ya tienen largos distintos al abrir la base, aparecen en **Pendientes**. Cuando dos bordes se trazaron para medir lo mismo, Hilván avisa si pierden la coincidencia al editar. Para descartar el redondeo del dibujo, ignora hasta 0,01 mm en ese control automático. Ese valor no define una tolerancia de taller. Si indicás una variación máxima, el aviso usa ese límite respecto de la base.

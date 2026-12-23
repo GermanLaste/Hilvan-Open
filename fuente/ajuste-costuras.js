@@ -328,6 +328,16 @@ const seamFit=(()=>{
   return pattern.parts.filter(p=>names.has(p.name)).flatMap(part=>(ops[part.name]||[])
    .flatMap(([kind],operation)=>kind==='cut'?[{part,operation,id:part.name+' · '+(operation+1)}]:[]))
  }
+ // Medir desde la arista original aunque una marca haya subdividido el borde.
+ function pathMeasure(shapes){
+  const parts=new Map(shapes.map(p=>[p.name,p.nodes]));
+  return edges=>edges.reduce((sum,e)=>{
+   const ns=parts.get(e.part.name),at=edge=>e.manual?edge:ns.findIndex(n=>n.edge===edge);
+   const a=at(e.start),b=at(e.end);
+   check(a>=0&&b>=0&&a<ns.length&&b<ns.length,'Falta una referencia de la unión.');
+   return sum+walkLength(ns,a,b)*(e.weight||1)*mm
+  },0)
+ }
  function propose(pairs,index,percent,{policies={},locked=[],intervals=false}={}){
   const inputs=markInputs(pairs),requested=Object.keys(policies);
   if(!inputs.length&&!requested.length&&!intervals&&!params.placements?.length)
@@ -371,11 +381,7 @@ const seamFit=(()=>{
   }else plan=solveShape(pairs,index,percent,ops,locked);
   const candidate=patternShapes(plan.edits,false,params.tuning);
   if(requested.length){
-   const parts=new Map(candidate.map(p=>[p.name,p.nodes]));
-   const length=edges=>edges.reduce((sum,e)=>{
-    const ns=parts.get(e.part.name),at=edge=>ns.findIndex(n=>n.edge===edge);
-    return sum+walkLength(ns,at(e.start),at(e.end))*(e.weight||1)*mm
-   },0);
+   const length=pathMeasure(candidate);
    check(pairs.every(p=>Math.abs(length(p.B)-p.ratio*length(p.A))<=.001),'La copia con marcas alteró otra unión. Se conserva tu edición.')
   }
   const equal=(a,b)=>dist(a.p,b.p)*mm<.001;
@@ -446,7 +452,7 @@ const seamFit=(()=>{
  }
  // La base sigue el borde de catálogo. Los recorridos manuales usan los
  // índices de la copia, que incluyen las subdivisiones recreadas en la base.
- function describe(pair,plan,prior,marks,settings){
+ function describe(pair,plan,prior,marks,settings,pairs){
   const groups=[pair.A,pair.B],manual=pair.A[0].manual;
   const originals=manual&&originalWalkParts(prior);
   const base=groups.map(edges=>manual?originals&&walkLength(originals.find(p=>p.name===edges[0].name).nodes,
@@ -467,6 +473,13 @@ const seamFit=(()=>{
    (manual?' de la copia':' de la base')+'\nTotal A − B · '+diff(plan.initial)+' → '+diff(plan.lengths)+' mm';
   const details=['Cambian · '+names(plan.result),'Sin cambio · '+names(prior.filter(p=>!changed.includes(p.name))),
    'Fijadas · '+names(prior.filter(p=>settings.locked.includes(p.name))),...summary];
+  const from=pathMeasure(prior),to=pathMeasure(patternShapes(plan.edits,false,params.tuning));
+  const linked=pairs.filter(p=>p!==pair&&[...p.A,...p.B].some(e=>changed.includes(e.part.name)));
+  details.push('Otras uniones en las piezas que cambian · '+linked.length);
+  for(const p of linked){
+   const lengths=measure=>[p.A,p.B].map(edges=>collarNumber(measure(edges))).join(' / ');
+   details.push(p.title+' · A / B en mm · '+lengths(from)+' → '+lengths(to))
+  }
   const labels={fraction:'fracción desde el inicio',fractionEnd:'fracción desde el fin',start:'distancia desde el inicio',end:'distancia desde el fin'};
   details.push('Inserciones · '+(marks.map(({id})=>id+' ('+(labels[settings.policies[id]]||'sin traslado')+')').join(', ')||'ninguna'));
   if(manual&&walks.every(w=>w.via!==undefined)){
@@ -584,7 +597,7 @@ const seamFit=(()=>{
      label.textContent=part.label;card.append(label);drawing.append(card)
     }
     const pair=active[index];
-    describe(pair,plan,current,markInputs(active),settings);
+    describe(pair,plan,current,markInputs(active),settings,active);
     for(const [i,edges] of [pair.A,pair.B].entries()){
      const row=document.createElement('tr'),label=document.createElement('th');
      label.textContent='AB'[i]+' · '+[...new Set(edges.map(e=>e.part.label||e.part.name))].join(' + ');

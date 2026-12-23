@@ -74,3 +74,9 @@ Edge rechazó falta de escala y cruce. Una referencia de 300 mm quedó dentro de
 Se reconstruyen intervalos sobre la arista de origen y se advierte inversión de sentido o pérdida de correspondencia. Se unificó revisión de cruces entre calco e informe y se retiró checkAdsGuide después de determinar que sólo llamaba a checkGuide. Se migraron las dos llamadas de campera y las tres pruebas de rechazo sin cambiar formatos.
 
 Pasó el selector con intervalos de tres inserciones sucesivas, orientación, aviso de trazado, ficha, foto, archivos en mm y cm, medidas, 45/57 en dos anchos y ocho combinaciones de doble recorte en Edge. Sin dependencias nuevas. Queda ampliar identidad entre paños de topología diferente y representación de hilo y márgenes. Sigue la previsión de uniones relacionadas.
+
+### 6 · Adaptación relacionada
+
+Al ajustar una costura, se muestran las otras relaciones conocidas en las piezas afectadas y sus recorridos A y B previos y propuestos. Se comparte el cálculo por arista de origen, marca y ponderación con la validación de traslados. Aplicar, descartar y deshacer siguen usando una sola propuesta. No se agregaron recursos ni se igualaron largos.
+
+Pasaron referencia, costuras, dos bancos de 400 puños y las 123 bases en Edge con reapertura. Falta ampliar transformaciones combinadas fuera de las uniones reconocidas. Sigue la revisión de hipótesis.
