@@ -201,7 +201,28 @@ const {pathToFileURL}=require('node:url');
    await click('traceOpen');assert.match(await page.innerText('#markHint'),/escala/);
    await click('markUndo');assert.match(await page.innerText('#markHint'),/0 marcas/);
    await click('markRedo');assert(await page.isEnabled('#traceMirror'));
-   assert(!await page.evaluate(()=>!!params))
+   assert(!await page.evaluate(()=>!!params));
+   // El dibujo tiene una distancia ficticia de 480 mm en 480 px.
+   await click('photoMore');await page.selectOption('#markMode','scale');
+   await precise(.1,.9,.9,.9);await page.fill('#traceLength','480');
+   await page.selectOption('#markMode','checkScale');await precise(.05,.25,.05,.75);
+   await page.fill('#traceCheck','300');await page.fill('#traceTolerance','0');
+   await click('traceOpen');
+   assert(await page.evaluate(()=>!!pattern),await page.innerText('#markHint'));
+   const measured=()=>page.evaluate(()=>{
+    const part=patternShapes(ops)[0],bounds=box(points(part.nodes));
+    const mmGuide=readDxf(exportPattern('mm')),cmGuide=readDxf(exportPattern('cm'));
+    return {width:bounds.w*mm,height:bounds.h*mm,units:[mmGuide.units,cmGuide.units],
+     count:mmGuide.paths.length,path:contour(part.nodes),points:part.nodes.length,
+     cmWidth:box(cmGuide.paths[0].pts).w*10}
+   });
+   const autoShape=await measured();
+   assert.equal(autoShape.count,1);assert.deepEqual(autoShape.units,[4,5]);
+   assert(Math.abs(autoShape.width-380)<4&&Math.abs(autoShape.height-420)<4,JSON.stringify(autoShape));
+   assert(Math.abs(autoShape.width-autoShape.cmWidth)<.001);
+   const saved=await page.evaluate(()=>JSON.stringify(saveState()));
+   await page.reload();await page.setInputFiles('#load',{name:'silueta.json',buffer:Buffer.from(saved),mimeType:'application/json'});
+   await page.waitForFunction(()=>!!pattern);assert.deepEqual(await measured(),autoShape)
   }
   await image();
   const full=await page.evaluate(()=>currentPhoto);

@@ -307,3 +307,7 @@ Pasaron el selector y test-validar-fotos con listas ficticias en orden distinto,
 ### Guías y continuidad
 
 Se ordenó la guía por recorrido de uso, se actualizó el mapa para desarrollo y se documentaron el origen de los ensayos, los límites de comparación física y el manejo de curvas y guías. La revisión de documentación y la sintaxis de los 95 archivos pasaron. No hay nuevas obligaciones de atribución por las implementaciones propias. En el autónomo recompilado pasaron los ensayos de detalles, recortes por color, diseño por foto, pares manuales y tramos entre paños. Pendiente registrar la compilación completa y la última regresión integral.
+
+### Flujo integral desde la silueta
+
+Se verificó sobre plantilla y autónomo una prenda ficticia de 380 × 420 píxeles con detalle interior. Tras aceptar el contorno, cambiar el zoom y comprobar las referencias ficticias de 480 y 300 mm, se obtuvo una sola pieza sin hueco por la estampa. El tamaño quedó a menos de 4 mm del previsto para esta imagen y coincidió a menos de 0,001 mm entre unidades. El JSON reabierto reprodujo el contorno, medidas, cantidad de puntos y unidades de exportación. No es una tolerancia de confección ni una medición de exactitud fotográfica.
