@@ -933,11 +933,75 @@ function fixedOutlineKey(nodes,scale){
  const backward=JSON.stringify([rotated[0],...rotated.slice(1).reverse()].map(([p,l,r])=>[p,r,l]));
  return forward<backward?forward:backward
 }
+// Búsqueda orientativa entre polilíneas con distinta cantidad de vértices.
+// Fijar origen en la esquina más marcada y conservar el tamaño y la cara.
+function contourSamples(nodes,scale){
+ if(!scale||nodes.length<3||nodes.some(n=>n.l||n.r))return null;
+ const lengths=nodes.map((n,i)=>dist(n.p,next(nodes,i).p));
+ if(lengths.some(n=>!(n*scale>.001)))return null;
+ const length=lengths.reduce((a,b)=>a+b,0);
+ const signed=nodes.reduce((a,{p:[x,y]},i)=>{
+  const [u,v]=next(nodes,i).p;return a+x*v-y*u
+ },0);
+ if(!signed||!Number.isFinite(length)||length*scale<20)return null;
+ const turn=nodes.map((n,i)=>{
+  const j=(i+nodes.length-1)%nodes.length;
+  const [x,y]=minus(n.p,nodes[j].p),[u,v]=minus(next(nodes,i).p,n.p);
+  return (x*u+y*v)/(lengths[j]*lengths[i])
+ });
+ const min=Math.min(...turn);
+ const starts=[];
+ turn.forEach((v,i)=>{if(v-min<.00001)starts.push(i)});
+ if(starts.length>6)return null;
+ const step=signed>0?1:-1;
+ const samples=starts.map(start=>{
+  const origin=nodes[start].p;
+  let i=start,base=0;
+  const points=[];
+  for(let k=0;k<64;k++){
+   const target=k*length/64;
+   let j=(i+step+nodes.length)%nodes.length;
+   while(base+lengths[step>0?i:j]<target){
+    base+=lengths[step>0?i:j];i=j;j=(i+step+nodes.length)%nodes.length
+   }
+   const t=(target-base)/lengths[step>0?i:j];
+   points.push(minus(mix(nodes[i].p,nodes[j].p,t),origin))
+  }
+  const [x,y]=points.reduce((a,b)=>Math.hypot(...a)>=Math.hypot(...b)?a:b);
+  const unit=scale/Math.hypot(x,y);
+  return points.map(([u,v])=>[(u*x+v*y)*unit,(v*x-u*y)*unit])
+ });
+ return {length:length*scale,count:nodes.length,samples}
+}
+function similarOutlines(a,b){
+ // Descontar coincidencias exactas primero, incluso en piezas repetidas.
+ const remaining=b.outlines.slice(),pending=[];
+ for(const p of a.outlines){
+  const index=remaining.findIndex(q=>q.key===p.key);
+  if(index<0)pending.push(p);else remaining.splice(index,1)
+ }
+ if(!remaining.length||!pending.length)return 0;
+ const profile=p=>p.profile??=contourSamples(p.nodes,p.scale)||false;
+ let matches=0;
+ for(const part of pending){
+  const p=profile(part);
+  if(!p)continue;
+  const index=remaining.findIndex(candidate=>{
+   if(candidate.nodes.length===p.count)return false;
+   const q=profile(candidate);
+   if(!q||Math.abs(p.length-q.length)>.5)return false;
+   return p.samples.some(x=>q.samples.some(y=>x.every((v,k)=>dist(v,y[k])<=.5)))
+  });
+  if(index>=0){matches++;remaining.splice(index,1)}
+  if(!remaining.length)break
+ }
+ return matches
+}
 function shelfGeometry(item,draw=true){
  const source=shelfItemSource(item),model=preparePattern(source);
  const parts=model.parts.filter(p=>p.closed),scale=model.ads?0:model.scale;
- const keys=scale?parts.map(p=>outlineKey(p.nodes,scale)).filter(Boolean):[];
- return {keys,count:parts.length,scale,source,svg:draw?presetPreview(parts):''}
+ const outlines=scale?parts.map(({nodes})=>({key:outlineKey(nodes,scale),nodes,scale})).filter(p=>p.key):[];
+ return {keys:outlines.map(p=>p.key),outlines,count:parts.length,scale,source,svg:draw?presetPreview(parts):''}
 }
 function sharedOutlines(a,b){
  const counts=new Map();
@@ -977,7 +1041,8 @@ $('zoomVariants').onclick=()=>{
     if(!candidate.keys.length)skipped++;
     else{
      const common=sharedOutlines(reference.geometry,candidate);
-     if(common)results.push({i,common,count:candidate.count})
+     const similar=similarOutlines(reference.geometry,candidate);
+     if(common||similar)results.push({i,common,similar,count:candidate.count})
     }
    }catch{skipped++}
    if(performance.now()-start>=7)break
@@ -986,15 +1051,17 @@ $('zoomVariants').onclick=()=>{
    status.textContent='Revisando '+index+' de '+items.length;
    requestAnimationFrame(batch);return
   }
-  results.sort((a,b)=>b.common-a.common||a.count-b.count||a.i-b.i);
+  results.sort((a,b)=>b.common-a.common||b.similar-a.similar||a.count-b.count||a.i-b.i);
   const prompt=document.createElement('option');prompt.value='';prompt.textContent='Elegí una variante';list.append(prompt);
-  for(const {i,common,count} of results){
+  for(const {i,common,similar,count} of results){
    const option=document.createElement('option');
    option.value=String(i);
-   option.textContent=common+' de '+count+' · '+(items[i].path||items[i].key);
+   option.textContent=(common?common+' de '+count+' · ':'')+(similar?'Parecidos · '+similar+' · ':'')+(items[i].path||items[i].key);
    list.append(option)
   }
-  status.textContent=results.length+' con contornos compartidos · '+skipped+' sin comparar por escala o lectura.';
+  const exact=results.filter(r=>r.common).length;
+  status.textContent=exact+' con contornos compartidos · '+skipped+' sin comparar por escala o lectura.'+
+   (results.length>exact?' Sólo parecidos · '+(results.length-exact)+'. Revisá las curvas.':'');
   $('variantPicker').hidden=!results.length;$('zoomVariants').textContent='Cerrar búsqueda';
   list.onchange=()=>{if(job===variantJob&&list.value!=='')zoomShelf(Number(list.value))}
  }
@@ -1021,10 +1088,12 @@ function showComparison(item){
    figure.append(label);pair.append(figure)
   }
   const common=sharedOutlines(a,b);
+  const similar=similarOutlines(a,b);
   const report=a.source.text===b.source.text?'Contenido de archivo idéntico.':
    !a.scale||!b.scale?'Falta una escala declarada. Revisá el tamaño manualmente.':
    'Contornos coincidentes a 0,01 mm · '+common+'. Sin emparejar en A · '+(a.count-common)+' y en B · '+(b.count-common)+'.';
-  summary.textContent=report+' Se admiten giros y puntos intermedios en rectas. Revisá el hilo y las marcas. Las vistas se encuadran por separado. Abrir copia usa B.';
+  summary.textContent=report+(similar?' Entre los restantes hay '+similar+' con forma parecida al comparar 64 puntos y perímetro a 0,5 mm. Verificá el recorrido completo.':'')+
+   ' Se admiten giros y puntos intermedios en rectas. Revisá el hilo y las marcas. Las vistas se encuadran por separado. Abrir copia usa B.';
   drawing.hidden=true;pair.hidden=summary.hidden=false
  }catch(error){$('zoomError').textContent=error.message}
 }

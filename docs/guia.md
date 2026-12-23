@@ -691,6 +691,8 @@ Al ampliar una miniatura, **Comparar con otro** fija la primera vista como A. Us
 
 Con una referencia A de escala declarada podés **Buscar variantes** entre los resultados del filtro actual, incluidas las páginas siguientes. Se listan copias que comparten al menos un contorno cerrado y se indica cuántos coinciden. Una pieza pequeña en común no garantiza que se trate de la misma prenda. Elegí una fila para verla como B. La búsqueda se puede cancelar y se elimina al cerrar la vista.
 
+**Parecidos** ayuda a encontrar curvas exportadas con otra cantidad de vértices. Se comparan 64 puntos a lo largo del contorno y el perímetro, con una diferencia de hasta 0,5 mm en cada control. Puede haber diferencias entre los puntos. El resultado orienta la búsqueda y no define una tolerancia de taller. Verificá la curva completa, el hilo y las marcas. Estas sugerencias no intervienen en la limpieza de duplicados.
+
 En **Carpeta ADS**, combiná características como «buzo manga larga puño talle M». La manga se busca según lo que indica la ficha o el nombre del archivo. Una manga sin identificar requiere revisar el dibujo. El índice de búsqueda se prepara en memoria y se actualiza si cambian los datos. La búsqueda en **Guardados** conserva el filtro por nombre que también se usa al limpiar.
 
 **Contenido repetido** aparece si dos o más guardados tienen exactamente el mismo contenido, aunque sus nombres difieran. Buscá por nombre dentro del grupo para revisar cada original. Una diferencia en el archivo, incluso de formato, puede dejarlo fuera. La detección no borra nada y la limpieza en bloque no aparece en esa vista. El principal sigue protegido.

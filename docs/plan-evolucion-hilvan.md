@@ -450,3 +450,9 @@ Pasó el selector con cien anotaciones ficticias, órdenes distintos, inversione
 La compilación completa de Windows terminó en 150,17 s. El autónomo coincide con el HTML de las pruebas de Edge. Pasaron recortes por color, recorridos entre paños, avisos, ficha técnica, piezas, pares, medidas y diseño por foto. El informe de DXF en mm y cm registró una diferencia máxima de perímetro de 0,05218 mm en esta muestra.
 
 Se documentaron la práctica, los límites de las guías y las referencias de HilvanDXF9. La ilustración de la remera se dibujó para Hilván y no requiere créditos de terceros adicionales. Sin cambios de licencia, consultas ni dependencias. La revisión de documentos y sintaxis de 95 archivos pasó. Sigue la comparación de polilíneas con distinta cantidad de vértices.
+
+### Curvas con distinta cantidad de vértices
+
+En Mis moldes las coincidencias estrictas aparecen primero. Para los contornos de distinta cantidad de puntos que quedan sin emparejar, se revisan el perímetro y 64 posiciones del recorrido con escala declarada. Las sugerencias se señalan como Parecidos. Los 0,5 mm de esta búsqueda no son tolerancia de costura. No intervienen en la limpieza de duplicados ni en la edición.
+
+El selector en Edge confirmó que un arco representado con 16 segmentos y otro con 32 aparecen como parecidos incluso al girar y cambiar el sentido. El reflejo y una desviación local de 4 mm quedaron fuera en este ejemplo. Los 300 dibujos del banco anterior conservan sus resultados. Faltan ensayos con geometrías de taller, que podrían diferir entre las muestras.

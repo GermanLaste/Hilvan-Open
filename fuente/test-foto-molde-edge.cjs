@@ -666,6 +666,27 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(()=>{$('zoomVariants').click();$('zoomVariants').click()});
   assert(await page.evaluate(()=>!variantJob&&!$('variantList').children.length));
   await click('zoomClose');await page.waitForFunction(()=>!zoomPinned&&!zoomItems.length);
+  await page.evaluate(()=>{
+   const curve=(key,n,mirror=1,shift=0)=>{
+    const pts=[[0,0],[130,0],[120,82]];
+    for(let k=1;k<=n;k++){
+     const a=k*Math.PI/(2*n);
+     pts.push([80+40*Math.cos(a),82+40*Math.sin(a)+(k===n/2?shift:0)])
+    }
+    pts.push([12,113]);
+    const nodes=pts.map(([x,y])=>({p:n===16?[140-y,mirror*x+5]:[x,y]}));
+    if(n===16)nodes.reverse();
+    return {name:key+'.dxf',key,text:drawDxf([{nodes,closed:true,label:'Paño',layer:'1',group:1}],1)}
+   };
+   zoomItems=[curve('Arco',32),curve('Menos vértices',16),curve('Reflejo',16,-1),curve('Desvío',16,1,4)];
+   zoomShelf(0)
+  });
+  await click('zoomPin');await click('zoomVariants');await page.waitForSelector('#variantList');
+  assert.equal(await page.locator('#variantList option').count(),2);
+  assert.match(await page.innerText('#variantStatus'),/Sólo parecidos · 1/);
+  await page.selectOption('#variantList','1');
+  assert.match(await page.innerText('#zoomComparison'),/0,01 mm · 0.*64 puntos/);
+  await click('zoomClose');await page.waitForFunction(()=>!zoomPinned&&!zoomItems.length);
   const geometryBench=await page.evaluate(()=>{
    const source=[[0,0],[251,0],[221,232],[146,371],[0,400]];
    function sample(i,variant){
