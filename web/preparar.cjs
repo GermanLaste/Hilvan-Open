@@ -29,15 +29,17 @@ const styles = ['tipografia.css','mesa.css']
 for (const file of [...modules,...styles]) copy('../fuente/'+file,'app/'+file)
 for (const file of styles) html = html.replace('href="'+file+'"','href="/app/'+file+'"')
 copy('practica.js','app/practica.js')
+// La política de la mesa solo admite imágenes embebidas o generadas en la sesión.
+const icon = fs.readFileSync(path.join(__dirname,'recursos/marca.svg'),'base64')
 html = html.replaceAll('<script src="','<script src="/app/')
-  .replace('<title>', '<link rel="icon" href="/recursos/marca.svg"><title>')
+  .replace('<title>', '<link rel="icon" href="data:image/svg+xml;base64,'+icon+'"><title>')
   .replace('<li id="productFolder">','<li id="productFolder">La extensión requiere la versión local. <a href="https://github.com/GermanLaste/Hilvan-Open/archive/refs/tags/v0.24.0-beta.1.zip">Descargá el ZIP</a>, extraelo y abrí Abrir Hilván.html. ')
   .replace('</html>', '<script src="/app/practica.js"></script></html>')
 fs.writeFileSync(path.join(out,'app/index.html'),html)
 // Atajo local con las mismas fuentes de la web, sin iniciar un servidor.
 if(ref==='main'){
  const demo=html.replace('<html lang="es">','<html lang="es" data-practica="buzo">')
-   .replaceAll('="/app/','="./app/').replace('="/recursos/','="./recursos/')
+   .replaceAll('="/app/','="./app/')
  fs.writeFileSync(path.join(out,'demo-buzo.html'),demo)
 }
 console.log('Mesa preparada con '+modules.length+' módulos en '+out)

@@ -23,7 +23,10 @@ async function run(){
  }
  const p=await browser.newPage(), errors=[]
  p.setDefaultTimeout(8500)
- async function checkFonts(){
+ async function checkAssets(){
+  const icon=await p.getAttribute('link[rel="icon"]','href')
+  assert.match(icon,/^data:image\/svg\+xml;base64,/)
+  assert.equal(Buffer.from(icon.split(',')[1],'base64').toString(),fs.readFileSync(path.join(__dirname,'recursos/marca.svg'),'utf8'))
   const missing=await p.evaluate(async()=>{
    const fonts=['IBM Plex Sans','IBM Plex Mono','Lora'], missing=[]
    for(const family of fonts){
@@ -86,8 +89,8 @@ async function run(){
  assert.deepEqual(await p.locator('a[href$=".zip"]').evaluateAll(links=>links.map(link=>link.href)),downloads)
  assert.deepEqual(await p.locator('#practicas a[href^="/app/"]').evaluateAll(links=>links.map(link=>link.search)),['?practica=buzo','?practica=campera','?practica=camisa','?practica=pantalon'])
  await p.click('.intro a.btn')
- await p.waitForSelector('#homeJacket')
- await checkFonts()
+ await p.waitForSelector('#homeJacket',{timeout:server?8500:30000})
+ await checkAssets()
  console.log('OK portadas ES/EN, menú, comparación y entrada a la mesa')
  await p.setViewportSize({width:1380,height:880})
  await p.goto(base)
@@ -139,7 +142,7 @@ async function run(){
  if(server&&ref==='main'){
   await p.goto(require('node:url').pathToFileURL(path.resolve(input,'demo-buzo.html')).href)
   await p.waitForSelector('#photoFacts')
-  await checkFonts()
+  await checkAssets()
   assert.match(await p.locator('#matches').innerText(),/Buzo canguro de entrenamiento/)
   console.log('OK demo local sin servidor')
  }
