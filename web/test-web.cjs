@@ -23,6 +23,17 @@ async function run(){
  }
  const p=await browser.newPage(), errors=[]
  p.setDefaultTimeout(8500)
+ async function checkFonts(){
+  const missing=await p.evaluate(async()=>{
+   const fonts=['IBM Plex Sans','IBM Plex Mono','Lora'], missing=[]
+   for(const family of fonts){
+    const faces=await document.fonts.load('16px "'+family+'"')
+    if(!faces.length)missing.push(family)
+   }
+   return missing
+  })
+  assert.deepEqual(missing,[],'Faltan tipografías en '+p.url()+' · '+missing.join(', '))
+ }
  p.on('pageerror',e=>errors.push(e.message))
  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
  await p.addInitScript(()=>{window.showSaveFilePicker=undefined})
@@ -76,6 +87,7 @@ async function run(){
  assert.deepEqual(await p.locator('#practicas a[href^="/app/"]').evaluateAll(links=>links.map(link=>link.search)),['?practica=buzo','?practica=campera','?practica=camisa','?practica=pantalon'])
  await p.click('.intro a.btn')
  await p.waitForSelector('#homeJacket')
+ await checkFonts()
  console.log('OK portadas ES/EN, menú, comparación y entrada a la mesa')
  await p.setViewportSize({width:1380,height:880})
  await p.goto(base)
@@ -127,6 +139,7 @@ async function run(){
  if(server&&ref==='main'){
   await p.goto(require('node:url').pathToFileURL(path.resolve(input,'demo-buzo.html')).href)
   await p.waitForSelector('#photoFacts')
+  await checkFonts()
   assert.match(await p.locator('#matches').innerText(),/Buzo canguro de entrenamiento/)
   console.log('OK demo local sin servidor')
  }

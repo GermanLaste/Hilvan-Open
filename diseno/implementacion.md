@@ -1,6 +1,8 @@
 # Hilván · Plan de implementación de la interfaz
 
-Rama `codex/interfaz-hilvan-etapa-5` · Etapas 1 a 4 aprobadas · Etapa 5 implementada para revisión.
+Las cinco etapas están aprobadas e integradas en `main`. Las etapas 1 a 3 se publicaron juntas en `52869f2`, la etapa 4 en `bca60be` y la etapa 5 en `79e622f`.
+
+En la integración se corrigió la carga de las tipografías de la mesa en la versión web y en la demo sin servidor. Para comprobar ambas entradas en Edge, ejecutá `node fuente/test-rapido.cjs --auto web/preparar.cjs web/test-web.cjs`. Los [recorridos de la etapa 5](etapa-5/recorridos.md) detallan las pruebas de escritorio y las validaciones externas pendientes.
 
 | Etapa | Alcance | Estado |
 | --- | --- | --- |
