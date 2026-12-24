@@ -99,10 +99,10 @@ function aiProposal(text){
  if(!mm)throw Error('Usá Medir para definir la escala y copiá otra ficha.');
  if(text.length>12000)throw Error('La respuesta es demasiado larga.');
  let data;
- try{data=parseResponse(text,12000).obj}catch{throw Error('Pegá solo el JSON de cambios, sin explicaciones.')}
+ try{data=parseResponse(text,12000).obj}catch{throw Error('Copiá la respuesta completa y volvé a pegarla sin explicaciones.')}
  const exact=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k));
  if(!exact(data,['cambios','format','ref','unidad'])||data.format!=='HilvanCambios1'||data.unidad!=='mm')
-  throw Error('Se necesita una propuesta HilvanCambios1 en mm.');
+  throw Error('Pedí los cambios en milímetros con el formato de la ficha.');
  if(data.ref!==aiReference(part))throw Error('La ficha no coincide. Revisá la pieza, la capa y la edición actual.');
  if(!Array.isArray(data.cambios)||!data.cambios.length||data.cambios.length>24)
   throw Error('La propuesta debe mover entre 1 y 24 puntos.');
@@ -220,7 +220,7 @@ $('aiCopy').onclick=async()=>{
  const valid=()=>$('aiTools').open&&aiBody()===body;
  try{
   await navigator.clipboard.writeText(body);
-  if(valid())$('aiCopied').textContent='JSON copiado. Pegalo con Ctrl + V en tu asistente.'
+  if(valid())$('aiCopied').textContent='Ficha copiada. Pegala con Ctrl + V en tu asistente.'
  }catch{
   if(!valid())return;
   const field=$('aiManual');field.value=body;field.hidden=false;field.focus();field.select();
@@ -318,6 +318,6 @@ for(const kind of ['piece','photo']){
    if(kind==='photo')photoChatUsed=ticket;else pieceChatUsed=ticket;
    fetchButton.hidden=true;
    status.textContent='Respuesta recibida. Revisá la propuesta antes de aplicar.'
-  }catch(error){status.textContent=error instanceof SyntaxError?'Revisá el JSON en ChatGPT.':error.message}
+  }catch(error){status.textContent=error instanceof SyntaxError?'Revisá la respuesta en ChatGPT.':error.message}
  })
 }

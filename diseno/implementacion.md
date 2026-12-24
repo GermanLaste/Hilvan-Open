@@ -1,6 +1,6 @@
 # Hilván · Plan de implementación de la interfaz
 
-Rama local `codex/interfaz-hilvan` · Etapas 1 a 3 aprobadas · Etapa 4 implementada para revisión.
+Rama `codex/interfaz-hilvan-etapa-5` · Etapas 1 a 4 aprobadas · Etapa 5 implementada para revisión.
 
 | Etapa | Alcance | Estado |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Rama local `codex/interfaz-hilvan` · Etapas 1 a 3 aprobadas · Etapa 4 implemen
 | 2 | Mesa, ajustes y avanzado | Aprobada. Se compactó la barra inferior y se redujeron textos repetidos. |
 | 3 | Datos del taller | [Guardado en el proyecto](etapa-3/guardado.md), ficha y aviso de faltantes implementados. |
 | 4 | Inicio y biblioteca | [Recorridos integrados](etapa-4/recorridos.md). Incluye el acceso Foto desde Inicio. |
-| 5 | Foto a molde, revisión, exportación y ayuda | Pendiente. Incluye identificación con IA, comparación de bases, contorno con SAM 2 y corrección manual. |
+| 5 | Foto a molde, revisión, exportación y ayuda | [Recorridos integrados](etapa-5/recorridos.md). Incluye identificación con IA, comparación de bases, contorno con SAM 2 y corrección manual. |
 
 El [inventario](inventario.md) registra 158 capturas. Este plan reemplaza el orden anterior. Cada fila tiene una etapa responsable de integrar la pantalla. Un componente compartido puede prepararse antes. Las capturas son referencias de lo que Hilván ya hace. La aprobación de la base visual no implica que se hayan aprobado las demás pantallas.
 
@@ -119,6 +119,8 @@ Las capturas locales con prefijos `prenda`, `app-actual`, `archivo`, `avanzado` 
 - Probar búsqueda y favoritos, lote anterior ante error, preferido protegido, desvinculación, escala individual y de lote, reapertura y regreso a la mesa.
 
 ### 5 · Foto, revisión, exportación y ayuda
+
+Implementada sobre las vistas aprobadas de Foto y Revisión. La salida y la guía reutilizan los cuadros de la mesa. El [informe](../fuente/test-informe-edge.cjs) y la [prueba de salida](../fuente/test-salida-edge.cjs) comprueban el cambio de unidad sin alterar el proyecto. Ver [decisiones, estados y límites de las pruebas](etapa-5/recorridos.md).
 
 La persona puede elegir la base y corregir el contorno sin IA. Al pedir ayuda, distinguir identificar la prenda, sugerir bases y separar el contorno. Mostrar qué se envía antes de compartir datos y qué queda en la PC. La segmentación no establece medidas físicas. Esta etapa rediseña los controles y la revisión de resultados. Cambiar la precisión del detector o las reglas de ajuste requiere una decisión aparte.
 

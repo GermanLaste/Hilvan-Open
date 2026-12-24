@@ -1579,19 +1579,21 @@ $('openExports').onclick=()=>{
  $('exportRows').replaceChildren();
  $('exportList').open=false;
  const factor=dxfScale();
+ $('exportOptions').classList.toggle('noScale',!factor);
  $('exportList').hidden=!factor||shapes.length<2;
  $('exportTitle').textContent=mode==='base'?'Exportar la edición, con tus cambios':'Exportar copia';
  if(factor&&part){
   const b=box(points(part.nodes));
-  const cm=n=>(n*factor/10).toFixed(2).replace('.',',');
-  $('exportSize').textContent=pieceLabel(part)+' · '+cm(b.w)+' × '+cm(b.h)+' cm';
-  $('exportHint').textContent='Elegí DXF para Audaces (cm). Al importar, usá centímetros y comprobá el ancho y el alto máximos de esta pieza.';
-  $('exportCount').textContent='Ver '+shapes.length+' contornos de la vista · ancho × alto en cm';
+  const measure=n=>(n*factor/(viewUnit==='cm'?10:1)).toFixed(2).replace('.',',');
+  const dimensions=b=>measure(b.w)+' × '+measure(b.h);
+  $('exportSize').textContent=pieceLabel(part)+' · '+dimensions(b)+' '+viewUnit;
+  $('exportHint').textContent='Al importar el DXF, elegí la unidad del archivo y comprobá estas medidas.';
+  $('exportCount').textContent='Ver '+shapes.length+' contornos · ancho × alto en '+viewUnit;
   for(const shape of shapes){
    const bounds=box(points(shape.nodes)),row=document.createElement('div');
    const label=document.createElement('span'),size=document.createElement('span');
    label.textContent=pieceLabel(shape);
-   size.textContent=cm(bounds.w)+' × '+cm(bounds.h);
+   size.textContent=dimensions(bounds);
    row.append(label);row.append(size);$('exportRows').append(row)
   }
  }else{
@@ -1600,12 +1602,12 @@ $('openExports').onclick=()=>{
  }
  if(sharedAdsScale())$('exportHint').textContent='DXF con escala del lote · referencia CADZ '+lotScale.version+'. Esta pieza no se calibró por separado. Revisá las medidas al importar. El SVG queda sin escala física.';
  $('exportHelp').textContent=pattern?.ads?'Solo contornos experimentales del ADS. Sin piquetes, líneas internas ni progresión. El DXF aproxima curvas con segmentos. No usar para corte.':pattern?
-  'El DXF incluye todas las capas y aproxima las curvas con segmentos. Omite textos y puntos sueltos. El SVG incluye los contornos de la capa elegida. Las indicaciones x2 o x4 no duplican los dibujos.':
-  'El DXF aproxima curvas con segmentos. El SVG guarda los contornos. Para retomar el trabajo en Hilván, usá Guardar proyecto.';
+  'El DXF incluye todas las capas, aproxima curvas con segmentos y omite textos y puntos sueltos. El SVG usa la capa actual. Los rótulos x2 y x4 no duplican dibujos.':
+  'El DXF aproxima las curvas con segmentos. El SVG guarda los contornos.';
  if(pattern?.ads&&factor){
   const sizes=shapes.map(s=>points(s.nodes).length);
   if(sizes.some(n=>n>maxEditPart)||sizes.reduce((s,n)=>s+n,0)>maxEditPoints)
-   $('exportHelp').textContent+=' Por la cantidad de puntos, este DXF se abre solo en el visor de Hilván. Guardá la edición JSON para retocarlo.'
+   $('exportHelp').textContent+=' Por la cantidad de puntos, este DXF se abre solo en el visor de Hilván. Guardá el proyecto para retocarlo.'
  }
  checkWorkshopExport();
  $('exports').showModal()

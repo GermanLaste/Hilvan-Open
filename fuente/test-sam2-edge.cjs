@@ -30,6 +30,10 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
    assert(await loc('scanJacket').isHidden());
    await page.evaluate(()=>$('scanJacket').click());assert(await loc('localJacketResult').isHidden());
    await click('manualJacket');await page.locator('#samPanel summary').click();
+   assert(await loc('confirmJacket').isHidden());
+   assert(await loc('cancelJacket').isVisible());
+   assert.doesNotMatch(await loc('samPanel').innerText(),/JSON|HilvanSAM/);
+   assert.equal(await loc('samPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
    await point(.1,.1);await click('samExport');assert(await loc('samRequest').isDisabled());
    await point(.9,.9);await point(.4,.4);
    await loc('samMode').selectOption('0');await point(.14,.14);
@@ -42,6 +46,9 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
    const read=async value=>{
     await loc('samFile').setInputFiles({name:'mask.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))})
    };
+   await loc('samFile').setInputFiles({name:'incompleta.json',mimeType:'application/json',buffer:Buffer.from('{')});
+   await page.waitForFunction(()=>$('samStatus').textContent.includes('No se pudo leer la máscara'));
+   assert(await loc('samUse').isHidden());
    for(const bad of [{id:'viejo'},{width:401},{outline:[[0,0],[1,1],[1,0],[0,1]]},{outline:[[0,0],[1,0],[1,1],[0,1]]},{outline:[[1,1],[1,2],[0,0]]}]){
     await read({...mask,...bad});assert(await loc('samUse').isHidden())
    }

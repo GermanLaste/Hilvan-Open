@@ -29,7 +29,10 @@ const {pathToFileURL}=require('node:url');
   await page.setViewportSize({width:1366,height:768});
   for(const auto of [true,false]){
    await page.goto(url);await photo('paste');
-   assert(await page.isHidden('#backPhoto'));assert(await page.isHidden('#startTrace'));
+   assert(await page.isHidden('#backPhoto'));assert(await page.isVisible('#startTrace'));
+   assert.equal(await focused(),'manualPhoto');
+   await key('Tab');assert.equal(await focused(),'startTrace');
+   await key('Tab');assert.equal(await focused(),'identifyPhoto');
    await key('Enter');assert(await page.isHidden('#morePhoto'));
    assert.equal(await page.locator('#dialog input[type=checkbox]:visible').count(),0);
    if(!auto){
@@ -58,7 +61,11 @@ const {pathToFileURL}=require('node:url');
    await page.evaluate(large=>applyTextSize(large),width===1366);
    await photo(kind);
    await page.waitForSelector('#photoIntro #manualPhoto');
-   assert.equal(await focused(),'identifyPhoto');
+   assert.equal(await focused(),'manualPhoto');
+   assert.deepEqual(await page.locator('#photoRoutes button:visible').evaluateAll(list=>list.map(b=>b.id)),
+    ['manualPhoto','startTrace','identifyPhoto']);
+   if(width>=1024)assert(await page.evaluate(()=>$('photoBox').clientWidth>innerWidth*.4));
+   assert(await page.evaluate(()=>$('photoBox').getBoundingClientRect().bottom<=$('photoFit').getBoundingClientRect().top));
    for(const id of ['copy','answer','sewReview','photoInstall','scanJacket'])assert(!await page.isVisible('#'+id));
    await capture('foto-'+width);
    await click('identifyPhoto');await page.waitForSelector('#photoIntro #copy');
@@ -71,7 +78,7 @@ const {pathToFileURL}=require('node:url');
    }
    assert.equal(await page.isVisible('#pasteNotice'),kind==='paste');
    if(width===1093||width===911){
-    await click('backPhoto');assert.equal(await focused(),'identifyPhoto');
+    await click('backPhoto');assert.equal(await focused(),'manualPhoto');
     await page.locator('#manualPhoto').press('Enter');
     assert.equal(await focused(),'pickGarment');
     assert(!await page.isVisible('#dialog'));
@@ -102,10 +109,11 @@ const {pathToFileURL}=require('node:url');
   }
   for(const width of [390,1366]){
    await page.setViewportSize({width,height:820});await page.goto(url);
-   await photo('paste');await click('morePhoto');await click('startTrace');
+   await photo('paste');await click('startTrace');
    const layer=page.locator('#photoLayer'),tool=name=>page.locator('#traceShortcuts [data-mark="'+name+'"]');
    assert.equal(await tool('trace').getAttribute('aria-pressed'),'true');
    assert(await page.isVisible('#draftIntro'));assert(await page.isHidden('#traceOpen'));
+   assert(await page.isVisible('#photoBox #photoFit'));assert(await page.isHidden('#chat'));
    assert(await page.isHidden('#markMode'));assert(await page.isHidden('#traceLength'));
    await click('traceOptions');assert(await page.isVisible('#markMode'));
    await click('traceOptions');assert(await page.isHidden('#markMode'));

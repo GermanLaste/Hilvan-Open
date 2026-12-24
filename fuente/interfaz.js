@@ -448,6 +448,9 @@ function placeReading(){
  if(!$('readingDetails').hidden&&($('apply').disabled||params||!$('readingTypeBox').hidden&&$('matches').hidden))
   $('readingDetails').open=true;
  intro.hidden=!central;
+ // Al elegir el camino, dejá libre el borde inferior de la foto.
+ const zoomBar=$('photoZoomBar'),holder=central?$('refActions'):$('photoBox');
+ if(zoomBar.parentElement!==holder)holder.append(zoomBar);
  $('photoHeading').textContent=panel.classList.contains('ready')?'Revisá la propuesta':
   central&&panel.classList.contains('photoStart')?'De la foto al molde':'Identificar con IA';
  if(central){
@@ -472,7 +475,7 @@ $('manualChatToggle').onclick=()=>{
 function showPhotoStep(open){
  photoOptionsOpen(open);
  $('photoIntro').scrollTop=0;
- $(open?($('photoChat').hidden?'copy':'photoDraft'):'identifyPhoto').focus({preventScroll:true})
+ $(open?($('photoChat').hidden?'copy':'photoDraft'):'manualPhoto').focus({preventScroll:true})
 }
 $('identifyPhoto').onclick=()=>showPhotoStep(true);
 $('backPhoto').onclick=()=>showPhotoStep(false);
@@ -544,7 +547,7 @@ $('copy').onclick=async()=>{
  catch(e){if($('prompt').value!==text)return;if($('prompt').hidden)$('showPrompt').onclick();$('prompt').select();$('copy').textContent='Usá Ctrl + C'}
 };
 function parseResponse(str,limit=2500){
- if(str.length>limit)throw Error('Pegá solo el objeto JSON de la consigna.');
+ if(str.length>limit)throw Error('La respuesta es demasiado larga. Pegá solo los datos pedidos en la consigna.');
  const raw=str.trim(),block=raw.match(/^```(?:json)?\s*([\s\S]+?)\s*```$/i);
  const s=block?block[1]:raw;
  const obj=JSON.parse(s);
@@ -856,7 +859,7 @@ async function loadPhoto(f,pasted=false){
  if(!params){
   $('garment').value=autoTarget;toggleReading(true);
   photoOptionsOpen(false);$('photoIntro').scrollTop=0;
-  $('identifyPhoto').focus({preventScroll:true})
+  $('manualPhoto').focus({preventScroll:true})
  }
  }catch(e){if(id===requestId)message(e.message)}
 };

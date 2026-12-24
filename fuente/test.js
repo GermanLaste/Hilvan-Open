@@ -1860,7 +1860,7 @@ async function asyncChecks(){
    for(const id of ['dxfCm','dxf']){
     $('openExports').onclick();
     assert(!$(id).disabled);
-    assert($('exportSize').textContent.endsWith(' cm'));
+    assert($('exportSize').textContent.endsWith(' '+viewUnit));
     await $(id).onclick();
    }
   }finally{download=previous}
@@ -2482,7 +2482,8 @@ async function asyncChecks(){
  assert($('pieceDrawing').innerHTML.includes('100 mm'));
  assert.equal($('partsList').children[0].children[2].textContent,'100 × 40');
  const cmGuide=await checkDxfButtons();
- assert.equal($('exportSize').textContent,'Manga · 10,00 × 4,00 cm');
+ assert.equal($('exportSize').textContent,'Manga · 100,00 × 40,00 mm');
+ assert($('exportCount').textContent.endsWith('en mm'));
  const cmBox=box(readDxf(cmGuide).paths[0].pts);
  assert.equal(cmBox.w,10);assert.equal(cmBox.h,4);
  const reopened=preparePattern({name:'cm.dxf',text:cmGuide});
@@ -3463,6 +3464,8 @@ async function asyncChecks(){
  }
  const findGuide=q=>{$('guideSearch').value=q;$('guideSearch').oninput()};
  findGuide('CURVAS vertice');assert(guidePage.innerHTML.includes('Puntos y curvas'));
+ findGuide('SAM 2');assert(guidePage.innerHTML.includes('Interpretar foto'));
+ findGuide('Avanzado');assert(guidePage.innerHTML.includes('La mesa'));
  findGuide('audaces cm');assert(guidePage.innerHTML.includes('100 mm'));
  findGuide('verifiqué descarga');assert(guidePage.innerHTML.includes('Guardar y exportar'));
  findGuide('<img src=x>');assert(guidePage.innerHTML.includes('Sin resultados'));assert(!guidePage.innerHTML.includes('<img'));
@@ -3473,7 +3476,7 @@ async function asyncChecks(){
  $('guideClose').onclick();$('guide').onclick();
  assert.equal(topics.children.length,12);assert(guidePage.innerHTML.includes('bermuda'));
  $('guideClose').onclick();assert.deepEqual(saveState(),untouched);
- console.log('OK ayuda · once temas ilustrados, búsqueda, reapertura y edición intacta');
+ console.log('OK ayuda · doce temas ilustrados, búsqueda, reapertura y edición intacta');
  function syntheticAds(prefix,gap=0){
   const bytes=startupAdsBytes(prefix,gap);
   return {name:'Ensayo.ads',size:bytes.length,slice:(a,b)=>({arrayBuffer:async()=>bytes.slice(a,b).buffer}),arrayBuffer:async()=>bytes.buffer}

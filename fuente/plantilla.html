@@ -368,9 +368,32 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="reviewContent">
 <button id="reviewAll" hidden>Ver toda la revisión</button>
 <p id="reviewScope"></p>
+<div class="reviewReport">
+<section class="reviewChecks" aria-label="Controles">
+<h2>Controles</h2>
+<details id="reviewSettings">
+<summary>Criterios de revisión</summary>
+<p id="reviewHint"></p>
+<div class="reviewFields">
+<label>Variación frente a la base (± <span class="reviewUnit">mm</span>)<input id="reviewBase" inputmode="decimal" placeholder="Sin límite" maxlength="14"></label>
+<label>Piezas o detalles esperados<input id="reviewDetails" placeholder="Capucha, bolsillo, puño" maxlength="500"></label>
+<label id="reviewExpectedField">Diferencia esperada A − B (<span class="reviewUnit">mm</span>)<input id="reviewExpected" inputmode="decimal" maxlength="14"></label>
+<label id="reviewMarginField">Tolerancia del total (± <span class="reviewUnit">mm</span>)<input id="reviewMargin" inputmode="decimal" placeholder="Sin definir" maxlength="14"></label>
+</div>
+<div id="reviewSpec" class="reviewFields">
+<label>Pieza de la ficha<select id="reviewPart"></select></label>
+<label>Medida del dibujo<select id="reviewAxis"><option value="w">Ancho máximo</option><option value="h">Alto máximo</option><option value="p">Perímetro</option></select></label>
+<label>Valor de la ficha (<span class="reviewUnit">mm</span>)<input id="reviewGoal" inputmode="decimal" maxlength="14" placeholder="Opcional"></label>
+<label>Tolerancia de la ficha (± <span class="reviewUnit">mm</span>)<input id="reviewLimit" inputmode="decimal" maxlength="14" placeholder="Sin definir"></label>
+</div>
+<button class="main" id="reviewRun">Actualizar revisión</button>
+<p role="alert" id="reviewError"></p>
+</details>
 <button id="sampleOpen" aria-haspopup="dialog">Ficha técnica · PDF</button>
-<p id="samplePending">Revisá márgenes por borde, piquetes, hilo y cantidades de corte.</p>
+<p id="samplePending">Revisá márgenes, piquetes, hilo y cantidades de corte.</p>
 <p id="seamSummary" hidden></p>
+</section>
+<div class="reviewResults">
 <section id="reviewColors" aria-labelledby="colorReviewTitle" hidden>
 <h3 id="colorReviewTitle">Paneles de la foto</h3>
 <p id="colorHint"></p>
@@ -379,10 +402,12 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="reviewFilters" role="group" aria-label="Filtrar resultados"></div>
 <div id="reviewAdded" hidden><strong role="status"></strong><button>Ver pieza</button></div>
 <div id="reviewRows" aria-live="polite"></div>
+</div>
+</div>
 <details id="multiReview" hidden><summary>Recorridos entre paños</summary><div id="multiList"></div></details>
 <details id="accessoryReview" hidden>
 <summary id="accessoryTitle">Ubicación de accesorios</summary>
-<p>Marcá el centro como porcentaje del ancho y alto de la pieza, desde arriba a la izquierda. El ángulo gira hacia la derecha desde la horizontal. Es una referencia en el JSON. Revisá el encaje antes de trasladarla al DXF.</p>
+<p>Marcá el centro desde arriba a la izquierda, en porcentaje del ancho y alto. El ángulo gira hacia la derecha desde la horizontal. La marca queda en el proyecto. Revisá el encaje antes de trasladarla al DXF.</p>
 <div class="reviewFields">
 <label>Accesorio<select id="accessoryPart"></select></label>
 <label>Sobre la pieza<select id="accessoryTarget"></select></label>
@@ -444,24 +469,6 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <summary>Construcción probable</summary>
 <p>Contrastá la foto con las piezas y uniones de la base. Las decisiones quedan en esta sesión. No modifican la geometría.</p>
 <div id="assemblyList"></div>
-</details>
-<details id="reviewSettings">
-<summary>Criterios de revisión</summary>
-<p id="reviewHint"></p>
-<div class="reviewFields">
-<label>Variación máxima frente a la base (± mm)<input id="reviewBase" inputmode="decimal" placeholder="Sin límite" maxlength="14"></label>
-<label>Detalle o pieza esperada, separados por coma<input id="reviewDetails" placeholder="Capucha, bolsillo, puño" maxlength="500"></label>
-<label id="reviewExpectedField">Diferencia total esperada A − B (mm)<input id="reviewExpected" placeholder="Ej. −3" maxlength="14"></label>
-<label id="reviewMarginField">Tolerancia del total (± mm)<input id="reviewMargin" inputmode="decimal" placeholder="Sin definir" maxlength="14"></label>
-</div>
-<div id="reviewSpec" class="reviewFields">
-<label>Pieza de la ficha<select id="reviewPart"></select></label>
-<label>Medida del dibujo<select id="reviewAxis"><option value="w">Ancho máximo</option><option value="h">Alto máximo</option><option value="p">Perímetro</option></select></label>
-<label>Valor de la ficha (mm)<input id="reviewGoal" inputmode="decimal" maxlength="14" placeholder="Opcional"></label>
-<label>Tolerancia de la ficha (± mm)<input id="reviewLimit" inputmode="decimal" maxlength="14" placeholder="Sin definir"></label>
-</div>
-<button class="main" id="reviewRun">Actualizar revisión</button>
-<p role="alert" id="reviewError"></p>
 </details>
 <details id="collarReview">
 <summary>Objetivos de cuello y tapacierre</summary>
@@ -967,13 +974,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 </section>
 <div id="exportOptions">
-<p id="exportPurpose">DXF y SVG conservan los contornos. Para volver a editar el proyecto en Hilván, usá Guardar.</p>
+<p id="exportPurpose">Exportá los contornos. Para seguir editando en Hilván, usá <b>Guardar</b>.</p>
 <div class="exportCheck">
 <strong id="exportSize"></strong>
 <p id="exportHint"></p>
 <details id="exportList"><summary id="exportCount"></summary><div id="exportRows"></div></details>
 </div>
-<div class="flex"><button id="dxfCm" class="main">DXF para Audaces (cm)</button><button id="dxf">DXF (mm)</button><button id="export">SVG</button></div>
+<div class="flex" id="exportFormats" role="group" aria-label="Formato y unidad de la copia">
+<button id="dxfCm" class="main">DXF para Audaces (cm)</button><button id="dxf">DXF (mm)</button><button id="export">SVG</button>
+</div>
 <p id="exportResult" role="status"></p>
 <p class="sub" id="exportHelp"></p>
 </div>
@@ -1000,15 +1009,15 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="aiRequest">
 <div class="flex"><button class="main" id="aiCopy">Copiar ficha</button><button id="aiSave">Descargar ficha</button></div>
 <p class="sub" id="aiCopied" role="status"></p>
-<textarea hidden id="aiManual" rows="3" readonly aria-label="Ficha JSON para copiar manualmente"></textarea>
-<p class="aiDirections">A mano, pegá la ficha en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a> y traé el JSON a Respuesta.</p>
+<textarea hidden id="aiManual" rows="3" readonly aria-label="Ficha para copiar a mano"></textarea>
+<p class="aiDirections">Pegá la ficha en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>. Después volvé al paso <b>Respuesta</b>.</p>
 <div id="pieceInstall"></div>
-<p class="sub">Se incluyen el pedido y la geometría de esta pieza. La foto y el archivo original quedan afuera. Compartí solo información autorizada.</p>
+<p class="sub">La ficha incluye solo el pedido y el contorno de esta pieza. Compartila si tenés permiso.</p>
 </div>
 <div id="aiForm" hidden>
 <label for="aiText">Pegá la respuesta de la IA</label>
 <textarea id="aiText" rows="4" maxlength="12000" spellcheck="false" placeholder="Pegá la propuesta de cambios"></textarea>
-<button id="aiReview" class="main">Vista previa</button>
+<button id="aiReview" class="main">Ver cambios</button>
 <div id="aiCheck" hidden>
 <div id="aiList"></div>
 <p class="sub">Revisá forma y uniones. Solo cambia esta pieza. Podés deshacer con Ctrl + Z.</p>
@@ -1198,8 +1207,8 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <path d="M166 30L181 110H24" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
 <circle cx="24" cy="110" r="5"/><circle cx="24" cy="30" r="5"/><circle cx="72" cy="14" r="5"/><circle cx="118" cy="14" r="5"/><circle cx="166" cy="30" r="5"/>
 </svg>
-<p>Hacé clic en la foto para marcar el borde de una pieza. Arrastrá para dibujar una curva.</p>
-<p>Con tres puntos o más, podés cerrar el dibujo y editarlo. Si querés todas las piezas de la prenda, elegí <b>Identificar con IA</b>.</p>
+<p>Marcá el borde sobre la foto. Arrastrá para trazar una curva.</p>
+<p>Con tres puntos ya podés cerrar la pieza y editarla.</p>
 </div>
 <canvas id="draftCanvas" aria-label="Contornos del calco sin la foto"></canvas>
 <strong id="draftSummary"></strong>
@@ -1260,7 +1269,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <div id="manualReference" hidden>Las cotas indican el ancho y el alto máximos de la pieza.</div>
 <div class="photo" id="photoBox" title="Rueda para acercar · Arrastrá para recorrer · Doble clic para encuadrar"><img id="picture" draggable="false" alt="Referencia elegida">
-<canvas hidden id="photoLayer" tabindex="0" aria-label="Marcas sobre la referencia" aria-describedby="markKeys"></canvas><div class="photoZoom">
+<canvas hidden id="photoLayer" tabindex="0" aria-label="Marcas sobre la referencia" aria-describedby="markKeys"></canvas><div class="photoZoom" id="photoZoomBar">
 <button id="photoLess" aria-label="Alejar foto">−</button>
 <button id="photoFit" title="Encuadrar foto">100%</button>
 <button id="photoMore" aria-label="Acercar foto">+</button>
@@ -1318,7 +1327,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <label id="traceCheckRow" hidden>Control real (mm) <input id="traceCheck" type="number" min="1" max="10000" step="any"></label>
 <label id="traceToleranceRow" hidden>Tolerancia (mm) <input id="traceTolerance" type="number" min="0" step="any"></label>
 <small id="traceResult" hidden role="status"></small>
-<label id="traceGuideRow" hidden><input type="checkbox" id="traceGuides"> Conservar guías interiores en JSON y DXF</label>
+<label id="traceGuideRow" hidden><input type="checkbox" id="traceGuides"> Conservar guías interiores en el proyecto y en el DXF</label>
 <button id="traceOpen" class="main">Abrir calco editable</button>
 <small id="traceWarning">Verificá escala, perspectiva y márgenes antes de usar el dibujo.</small>
 <div id="traceJacket" hidden>
@@ -1396,19 +1405,20 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="dialog" hidden>
 <div class="between"><strong id="photoHeading">Identificar la prenda</strong><button id="close" aria-label="Cerrar interpretación">×</button></div>
 <div id="photoRoutes">
-<button id="identifyPhoto" class="main"><strong>Identificar con IA</strong><span>Usá ChatGPT para reconocer la prenda y encontrar un molde editable.</span></button>
-<button id="manualPhoto"><strong>Elegir un molde</strong><span>Buscá una prenda parecida y ajustá la copia.</span></button>
+<p>Elegí cómo empezar. La foto queda como referencia.</p>
+<button id="manualPhoto" class="main"><strong>Elegir un molde</strong><span>Buscá una base parecida y ajustá la copia.</span></button>
+<button id="startTrace"><strong>Dibujar una pieza</strong><span>Calcá el borde sobre la foto y definí el tamaño.</span></button>
+<button id="identifyPhoto"><strong>Identificar con IA</strong><span>Opcional. Confirmás antes de compartir la foto.</span></button>
 </div>
 <button id="morePhoto" aria-expanded="false" aria-controls="photoTools">Otras herramientas</button>
+<p class="photoToolsHint">Delimitar campera a mano o con SAM 2.</p>
 <div id="photoTools" hidden>
-<button id="startTrace">Dibujar una pieza sobre la foto</button>
-<p class="sub">Calcá el borde para abrirlo como pieza editable. Podés darle tamaño después.</p>
 <section id="localVision" hidden>
 <button id="scanJacket" class="main" hidden aria-expanded="false" aria-controls="localJacketResult">Analizar campera con SAM 2</button>
 <p id="jacketStatus" role="status" class="sub"></p>
 <button id="manualJacket">Delimitar campera a mano</button>
 <div id="localJacketResult" hidden>
-<canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto"></canvas>
+<canvas id="jacketMap" aria-label="Zonas estimadas y líneas sobre la foto" aria-describedby="jacketStatus selectionStatus"></canvas>
 <div id="jacketSelection" hidden>
 <div class="flex">
 <button id="undoJacket">Quitar último punto</button>
@@ -1418,18 +1428,18 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <p id="selectionStatus" class="sub" role="status"></p>
 <details id="samPanel">
-<summary>Separar con SAM 2 · opcional</summary>
-<p class="sub">Marcá dos esquinas opuestas o usá la foto completa. Podés agregar puntos sobre la prenda y el fondo.</p>
+<summary>Separar con SAM 2 por archivos</summary>
+<p class="sub">Marcá dos esquinas opuestas o usá toda la foto. Si hace falta, indicá puntos de prenda y fondo.</p>
 <label>Marcar en la foto<select id="samMode">
 <option value="box">Recuadro</option><option value="1">Prenda (+)</option><option value="0">Fondo (−)</option>
 </select></label>
-<div class="flex"><button id="samUndo">Deshacer marca SAM</button><button id="samReset">Limpiar marcas SAM</button></div>
+<div class="flex"><button id="samUndo">Deshacer marca</button><button id="samReset">Borrar marcas</button></div>
 <button id="samRefine" hidden class="main">Recalcular con SAM 2</button>
 <div id="samFiles">
-<p class="sub">El PNG contiene la foto completa. Guardá ambos archivos en privado. Ejecutá segmentar.py en tu equipo e importá su resultado acá.</p>
+<p class="sub">Guardá la foto completa y el pedido en privado. Ejecutá <b>segmentar.py</b> en tu equipo y abrí la máscara.</p>
 <div class="flex">
-<button id="samExport">1. Guardar PNG</button><button id="samRequest" disabled>2. Guardar pedido JSON</button>
-<button id="samImport" disabled>3. Abrir máscara JSON</button>
+<button id="samExport">1. Guardar imagen</button><button id="samRequest" disabled>2. Guardar pedido</button>
+<button id="samImport" disabled>3. Abrir máscara</button>
 <input id="samFile" hidden type="file" accept=".json,application/json">
 </div>
 </div>
@@ -1458,7 +1468,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </div>
 <button id="backPhoto">← Volver</button>
 <button id="readPhoto" aria-haspopup="dialog" title="Ampliar foto de referencia" hidden><img id="readThumb" alt="Foto de referencia"><span>Ampliar foto ↗</span></button>
-<details id="photoClue"><summary>Dar una pista o elegir prenda</summary><div id="targetFields">
+<details id="photoClue"><summary>Indicar qué prenda buscar · opcional</summary><div id="targetFields">
 <label for="garment">¿Qué prenda querés analizar?</label>
 <select id="garment"><option value="">Elegí una prenda de la foto</option></select>
 <label for="garmentDetail">¿Cuál de la foto? <span class="sub">(opcional)</span></label>
@@ -1472,6 +1482,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="photoHint" class="sub"></div>
 </div>
 <button id="reuseReading" hidden>Usar la lectura de esta foto</button>
+<p class="sub" id="readingInfo">Al adjuntar la foto, la compartís con ChatGPT. Usá solo imágenes autorizadas. La edición guardada también incluye la foto.</p>
 <div id="askChat">
 <div id="photoChat" class="chatTools" hidden>
 <div class="flex"><button id="photoDraft" class="main">Preparar en ChatGPT ↗</button><button id="photoFetch" hidden>Traer respuesta de ChatGPT</button></div>
@@ -1481,20 +1492,20 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div id="lotPrompt">
 <button id="manualChatToggle" aria-expanded="false" aria-controls="manualSteps">Copiar y pegar a mano</button>
 <div id="manualSteps">
-<p class="manualChat"><b>1.</b> Copiá la consigna y pegala en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
+<p class="manualChat"><b>1</b> Pegá la consigna en <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>.</p>
 <div class="flex manualChat"><button id="copy">Copiar consigna</button><button id="showPrompt">Ver texto</button></div>
-<p class="manualChat"><b>2.</b> Copiá la foto, pegala en ese mismo mensaje y envialo.</p>
+<p class="manualChat"><b>2</b> Agregá la foto al mismo mensaje y envialo.</p>
 <div class="flex manualChat"><button id="copyPhoto">Copiar foto</button><span id="pasteNotice" class="sub" hidden>La podés volver a copiar acá.</span></div>
 <p id="photoCopyStatus" class="sub" role="status"></p>
 <textarea id="prompt" rows="4" hidden readonly aria-label="Consigna"></textarea>
-<p class="manualChat"><b>3.</b> Pegá la respuesta abajo para elegir un molde.</p>
+<p class="manualChat"><b>3</b> Pegá la respuesta para elegir un molde.</p>
 </div></div>
 </div>
 <button id="editAnswer">Revisar respuesta</button>
 <textarea id="answer" aria-label="Respuesta de ChatGPT" placeholder="Pegá acá la respuesta de ChatGPT" rows="3"></textarea>
 <details id="sewReview">
-<summary>Ver piezas de un archivo externo (JSON)</summary>
-<p class="sub">Solo para comparar con una predicción de SewFormer que ya tengas. Esta vista sin escala no crea un molde editable.</p>
+<summary>Ver predicción de SewFormer</summary>
+<p class="sub">Abrí una predicción para comparar. Es una vista sin escala y no se puede editar.</p>
 <div class="flex"><input id="sewFile" type="file" accept=".json,application/json" hidden><button id="sewOpen">Abrir predicción</button><button id="sewClear" hidden>Quitar vista</button></div>
 <p id="sewStatus" role="status" class="sub"></p>
 <div id="sewPreview" hidden>
@@ -1553,7 +1564,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 </select></details>
 </div>
 <div id="photoPaths" class="flex"><button id="photoHelp">Ayuda</button><button id="photoOpen">Abrir un molde</button></div>
-<p class="sub" id="readingInfo">Al adjuntarla, ChatGPT puede recibir la foto. La edición guardada también la incluye.</p><div id="photoInstall"></div></div>
+<div id="photoInstall"></div></div>
 <section id="patternDetails" aria-label="Piezas de la copia" hidden>
 <div class="partsBar"><h2>Piezas <span id="partsTitle"></span></h2><label id="layerField"><select id="editLayer" aria-label="Capa para editar"></select></label></div>
 <div id="pieceActions" hidden role="group" aria-label="Acciones de piezas">
@@ -1659,7 +1670,7 @@ header .btn[for=load],#myPatterns,#mainShortcut,#startCard #homeMain{color:var(-
 <div class="guideHead between"><h1 id="guideTitle">Guía visual de Hilván 0.24</h1><button id="guideClose">Cerrar <kbd>Esc</kbd></button></div>
 <div class="guideBody">
 <nav aria-label="Temas de ayuda">
-<input id="guideSearch" type="search" placeholder="Buscar en la guía" aria-label="Buscar en la guía" autocomplete="off">
+<input id="guideSearch" type="search" placeholder="Buscar un tema" aria-label="Buscar en la guía" autocomplete="off" autofocus>
 <div id="guideTopics"></div>
 </nav>
 <div class="guideReading">

@@ -127,7 +127,7 @@ const sampleSheet=(()=>{
   $('sampleView').setAttribute('aria-pressed',String(show));
   $('sampleDialog').scrollTop=0
  }
- function open(result){
+ function open(result,reviewRows){
   layout();
   preview(false);
   const factor=dxfScale(),pieces=currentShapes(),scope=$('reviewScope').textContent;
@@ -198,11 +198,16 @@ const sampleSheet=(()=>{
   add(page,'h3','Costuras y revisión');
   add(page,'p',$('seamSummary').textContent);
   const labels={warn:'Revisar',pending:'Pendiente',change:'Cambio',suggest:'Unión',info:'Dato'};
-  for(const {level,title,body} of result.rows){
-   const entry=add(page,'div','','sampleRow');
-   add(entry,'strong',labels[level]+' · '+title);
-   add(entry,'p',body)
+  const report=add(page,'div','');
+  function renderReview(items){
+   report.replaceChildren();
+   for(const {level,title,body} of items){
+    const entry=add(report,'div','','sampleRow');
+    add(entry,'strong',labels[level]+' · '+title);
+    add(entry,'p',body)
+   }
   }
+  renderReview(result.rows);
   if(pattern?.publication)add(page,'p',creditLines(pattern.publication).join(' · '));
   const current=()=>rows[select.selectedIndex];
   function pendingField(data){
@@ -243,7 +248,7 @@ const sampleSheet=(()=>{
    return row.lengths.map(v=>number(factor&&viewUnit==='cm'?v/10:v)+' '+(factor?viewUnit:'u'))
   }
   function refresh(){
-   sheetScope.textContent=scope.replace('Medidas en mm','Medidas en '+viewUnit);
+   sheetScope.textContent=scope.replace(/Medidas en (?:mm|cm)/,'Medidas en '+viewUnit);
    let missing=0,edges=0;
    for(const row of rows){
     const {data,notes,margin,state,button}=row;
@@ -374,6 +379,7 @@ const sampleSheet=(()=>{
   $('sampleUnit').onchange=()=>{
    $('deskUnit').value=$('sampleUnit').value;
    $('deskUnit').onchange();
+   renderReview(reviewRows());
    showEdge();refresh();
    const {prior}=current();
    if(prior)$('samplePrior').querySelector('p').textContent='Cantidad · '+(prior.count||pending)+' / Hilo · '+(prior.grain||pending)+' / Piquetes · '+(prior.notches||pending)+' / Márgenes · '+margins(prior.values)

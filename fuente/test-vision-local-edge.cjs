@@ -113,6 +113,7 @@ const {pathToFileURL}=require('node:url');
    assert.doesNotMatch(status,/campera puesta/i);
    await loc('jacketMap').press('Enter');await loc('jacketMap').press('Escape');
    assert(await loc('localJacketResult').isHidden());
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'manualJacket');
    await click('manualJacket');
    await point(.2,.2);await point(.8,.8);await point(.2,.8);await point(.8,.2);
    await click('confirmJacket');assert(await loc('compareJacket').isHidden());

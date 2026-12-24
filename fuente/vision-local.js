@@ -105,7 +105,7 @@ const localVision=(()=>{
     }
     $('undoJacket').disabled=$('resetJacket').disabled=!path.length;
     $('confirmJacket').disabled=path.length<3;
-    $('selectionStatus').textContent=samMask.active()?'Modo SAM 2. Cerrá el desplegable para seguir el trazado manual.':
+    $('selectionStatus').textContent=samMask.active()?'Marcá en la imagen de arriba. Cerrá SAM 2 para volver al trazo manual.':
      found.source?'Confirmá el borde o corregilo con las herramientas de abajo.':
      path.length+' puntos. Tocá el borde en orden o usá flechas y Enter. Escape cancela.';
     samMask.draw(ctx,w,h)
@@ -201,8 +201,7 @@ const localVision=(()=>{
   $('jacketSelection').hidden=!on;$('zoneReview').hidden=on;
   if(on){
    cursor=[.5,.5];map.tabIndex=0;map.style.cursor='crosshair';
-   $('jacketStatus').textContent=(found.view==='puesta'?'Campera detectada. ':'Vista parcial. ')+
-    'Rodeá solo la campera. Dejá afuera manos, cara y pantalón. No marques franjas ni escudos como costuras.';
+   $('jacketStatus').textContent='Rodeá solo la campera. Dejá afuera manos, cara y pantalón. Las franjas y los escudos no indican costuras.';
    map.focus()
   }else{
    stopMark();
@@ -219,7 +218,7 @@ const localVision=(()=>{
   found={manual:true,view:photoScan?.worn?'puesta':'parcial',outline:[],tags:[],lines:[],regions:[],bands:0};
   if(path){found.outline=path;found.source='SAM 2'}
   showResult();selection(true);
-  if(path)$('jacketStatus').textContent='SAM 2 · '+(found.view==='puesta'?'Campera detectada. ':'Vista parcial. ')+'Revisá el contorno propuesto. No se ajustan proporciones.'
+  if(path)$('jacketStatus').textContent='Revisá el contorno de SAM 2. No se ajustan las proporciones.'
  }
  function validateOutline(path){
   const pair=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1);
@@ -234,7 +233,7 @@ const localVision=(()=>{
   found.outline.pop();if(found.source)found.source='SAM 2 con corrección manual';paint()
  };
  $('resetJacket').onclick=()=>{found.outline=[];delete found.source;paint()};
- $('cancelJacket').onclick=()=>{clear();$('scanJacket').focus()};
+ $('cancelJacket').onclick=()=>{clear();$(scanButton.hidden?'manualJacket':'scanJacket').focus()};
  $('correctJacket').onclick=()=>selection(true);
  $('confirmJacket').onclick=()=>{
   try{validateOutline(found.outline)}catch(e){$('selectionStatus').textContent=e.message;return}

@@ -142,13 +142,13 @@ const samMask=(()=>{
    if(ticket!==revision)return;
    request=data;
    download(png,'image/png','sam2-'+data.id+'.png');
-   $('samRequest').disabled=false;status.textContent='Guardá el pedido para este PNG.'
+   $('samRequest').disabled=false;status.textContent='Guardá el pedido de esta imagen.'
   }catch(e){if(ticket===revision)status.textContent=e.message}
  };
  $('samRequest').onclick=()=>{
   if(!request)return;
   download(JSON.stringify(request),'application/json','sam2-'+request.id+'.json');
-  $('samImport').disabled=false;status.textContent='Esperando la máscara del adaptador local.'
+  $('samImport').disabled=false;status.textContent='Abrí la máscara que generaste en tu equipo.'
  };
  $('samImport').onclick=()=>file.click();
  file.onchange=async()=>{
@@ -162,7 +162,7 @@ const samMask=(()=>{
    if(ticket!==revision)return;
    candidate=checked(JSON.parse(text),request);$('samActions').hidden=false;
    status.textContent='Revisá el borde amarillo antes de reemplazar el contorno manual.';localVision.showMask()
-  }catch(e){if(ticket===revision)status.textContent=e instanceof SyntaxError?'JSON de máscara ilegible.':e.message}
+  }catch(e){if(ticket===revision)status.textContent=e instanceof SyntaxError?'No se pudo leer la máscara. Abrí el resultado de este pedido.':e.message}
  };
  $('samDiscard').onclick=()=>{
   candidate=null;$('samActions').hidden=true;status.textContent='Máscara descartada.';localVision.showMask()

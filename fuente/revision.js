@@ -195,7 +195,7 @@ function reviewValue(text,signed=false){
  if(!text.trim())return null;
  const value=Number(text.trim().replace(',','.'));
  if(!/^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text.trim())||!Number.isFinite(value)||(!signed&&value<0))
-  throw Error('Indicá un número en mm. Las tolerancias deben ser cero o positivas.');
+  throw Error('Indicá un número válido. Las tolerancias deben ser cero o positivas.');
  return value
 }
 function guideContainment(nodes,border,a,b,factor){
@@ -239,15 +239,28 @@ function reviewGuides(shapes,factor,push){
  }
  if(pending)push('pending','Trazos abiertos',pending+' fuera del control de contornos cerrados. Pueden ser guías internas.')
 }
-function reviewPattern(criteria){
- const physical=!!dxfScale(),factor=dxfScale()||1,unitName=physical?'mm':'u';
+// Las comparaciones y los criterios de sesión siguen expresados en milímetros.
+// Desplazar la coma como texto evita redondear una tolerancia al reabrirla.
+function reviewDecimal(text,toCm){
+ const match=/^(-?)(\d*)(?:[.,](\d*))?$/.exec(text.trim());
+ if(!match||!match[2]&&!match[3])return text;
+ const [,sign,whole,fraction='']=match;
+ const digits=whole+fraction,point=whole.length+(toCm?-1:1);
+ const left=digits.padEnd(point,'0').slice(0,Math.max(0,point)).replace(/^0+/,'')||'0';
+ const right=('0'.repeat(Math.max(0,-point))+digits.slice(Math.max(0,point))).replace(/0+$/,'');
+ return sign+left+(right?','+right:'')
+}
+function reviewPattern(criteria,displayUnit='mm'){
+ const physical=!!dxfScale(),factor=dxfScale()||1,unitName=physical?displayUnit:'u';
  const allowed=physical?reviewValue(criteria.base):null;
  const target=physical?reviewValue(criteria.expected,true):null,margin=physical?reviewValue(criteria.margin):null;
  const goal=physical?reviewValue(criteria.goal):null,limit=physical?reviewValue(criteria.limit):null;
- if(goal===0||goal===null&&limit!==null)throw Error('Indicá una medida de ficha mayor que cero en mm.');
+ if(goal===0||goal===null&&limit!==null)throw Error('Indicá una medida de ficha mayor que cero en '+unitName+'.');
  const rows=[],push=(level,title,body,action)=>rows.push({level,title,body,action});
  const fmt=n=>String(+n.toFixed(3)).replace('.',',');
- const measure=n=>fmt(n*factor)+' '+unitName;
+ const length=n=>unitName==='cm'?reviewDecimal(fmt(n),true):fmt(n);
+ const labeled=n=>length(n)+' '+unitName;
+ const measure=n=>labeled(n*factor);
  const delta=n=>(n*factor>=.0005?'+':'')+measure(n);
  const actual=currentShapes(),original=currentShapes(true);
  const references=traceAdvice.sources(actual);
@@ -270,7 +283,7 @@ function reviewPattern(criteria){
  const label=p=>p.label&&p.label!==p.name?p.label+' · '+p.name:p.name;
  let complete=0,changed=0,symmetric=0,symmetryLost=0;
  if(!physical)push('pending','Falta confirmar la escala','Las diferencias se muestran en unidades de dibujo (u). En Medir, usá una distancia conocida y comprobá otra.',{tool:'measure'});
- else if(sharedAdsScale())push('pending','Escala compartida del lote','Comprobá una distancia de esta copia antes de interpretar los milímetros.',{tool:'measure'});
+ else if(sharedAdsScale())push('pending','Escala compartida del lote','Comprobá una distancia de esta copia antes de usar las medidas.',{tool:'measure'});
  for(const part of actual){
   const {name,nodes}=part,base=byName.get(name),title=label(part),action={name};
   const {info,cross}=reviewGeometry(nodes,physical?factor:0);
@@ -278,9 +291,9 @@ function reviewPattern(criteria){
    const axis=criteria.axis,caption={w:'Ancho máximo',h:'Alto máximo',p:'Perímetro'}[axis];
    const value=(axis==='p'?info.perimeter:info.bounds[axis])*factor;
    const level=limit===null?'pending':Math.abs(value-goal)>limit+1e-7?'warn':'info';
-   const tolerance=limit===null?' · falta tolerancia':' ± '+fmt(limit)+' mm';
-   push(level,'Ficha · '+title,caption+' '+fmt(value)+' mm · pedido '+fmt(goal)+' mm'+tolerance+
-    ' · desvío '+fmt(value-goal)+' mm',action)
+   const tolerance=limit===null?' · falta tolerancia':' ± '+labeled(limit);
+   push(level,'Ficha · '+title,caption+' '+labeled(value)+' · pedido '+labeled(goal)+tolerance+
+    ' · desvío '+labeled(value-goal),action)
   }
   const altered=base&&reviewChanged(nodes,base.nodes);
   const origin=base&&!altered?' Ya aparece en la base.':'';
@@ -323,7 +336,7 @@ function reviewPattern(criteria){
    const old=key==='p'?prev.perimeter:prev.bounds[key],now=key==='p'?info.perimeter:info.bounds[key];
    if(Math.abs(now-old)<1e-7)continue;
    const over=allowed!==null&&Math.abs(now-old)*factor>allowed+1e-7;
-   diffs.push({over,text:description+' '+fmt(old*factor)+' → '+measure(now)+' ('+delta(now-old)+')'+(over?' · excede ±'+fmt(allowed)+' mm':'')})
+   diffs.push({over,text:description+' '+length(old*factor)+' → '+measure(now)+' ('+delta(now-old)+')'+(over?' · excede ±'+labeled(allowed):'')})
   }
   push(diffs.some(d=>d.over)?'warn':'change',title,diffs.map(d=>d.text).join('\n')||'Cambió el trazado o la cantidad de puntos sin cambiar las medidas globales.',action)
  }
@@ -353,7 +366,7 @@ function reviewPattern(criteria){
    const describe=(items,len)=>items.map(e=>e.part.label).join(' + ')+' · '+measure(len);
    const heading=title+(pattern.layers.length>1?' · Capa '+layer:'');
    const details=['A · '+describe(A,a),'B · '+describe(B,b),
-    'A − B '+delta(a-b)+' · Base '+delta(base)+' · Variación '+delta(change)+(over?' · excede ±'+fmt(allowed)+' mm':'')];
+    'A − B '+delta(a-b)+' · Base '+delta(base)+' · Variación '+delta(change)+(over?' · excede ±'+labeled(allowed):'')];
    if(pair.divided)details.push('Recorrido del catálogo trasladado a los paños del recorte. Verificá el orden y los márgenes.');
    if(mismatch)details.push('Estos bordes se trazaron con el mismo largo. Revisá el ajuste.');
    else if(initialGap)details.push(baseSeamNote(pattern.shape.preset,pair));
@@ -408,7 +421,7 @@ function reviewPattern(criteria){
    const value=(a-b)*factor,ready=target!==null&&margin!==null;
    const over=ready&&Math.abs(value-target)>margin+1e-7;
    const lines=pair.map((p,i)=>(i?'B':'A')+' · '+label(p)+' · '+measure(i?b:a));
-   lines.push('A − B = '+delta(a-b)+(ready?' · esperado '+fmt(target)+' ± '+fmt(margin)+' mm · desvío '+fmt(value-target)+' mm':'. Falta definir diferencia esperada y tolerancia con escala.'));
+   lines.push('A − B = '+delta(a-b)+(ready?' · esperado '+length(target)+' ± '+labeled(margin)+' · desvío '+labeled(value-target):'. Falta definir diferencia esperada y tolerancia con escala.'));
    push(!ready?'pending':over?'warn':'info',!ready?'Total de la unión marcada':over?'Total fuera de tolerancia':'Total dentro de tolerancia',lines.join('\n'),{tool:'seam'})
   }else if(walks.some(Boolean)||!found.length)push('pending','Comparar costuras',walks.some(Boolean)?'Falta elegir el segundo recorrido manual.':'No se reconoció un par claro. Podés comparar dos bordes en Uniones.',{tool:'seam'});
   if(pattern.ads)push('pending','Lectura ADS parcial','Solo se recuperan contornos. Revisá piquetes, líneas internas, márgenes y progresión de talles en el original.');
@@ -531,7 +544,7 @@ function showReviewResult(result,added){
  render(added?.filter&&rows.some(r=>matches(r,added.filter))?added.filter:'',added);
  const layer=pattern&&deskLayer()?' · Capa '+deskLayer():'';
  $('reviewScope').textContent='Edición frente a la base · '+result.count+' contorno'+(result.count===1?'':'s')+layer+' · '+
-  (result.physical?'Medidas en mm':'Sin calibrar · unidades de dibujo');
+  (result.physical?'Medidas en '+result.unitName:'Sin calibrar · unidades de dibujo');
 }
 function accessoryParts(model){
  return model?.parts.filter(p=>(model.shape.preset||p.kitId)&&pieceKit.active(model,p)&&/bolsillo|refuerzo|canguro/i.test(p.label))||[]
@@ -766,23 +779,26 @@ function openReview(task,added){
   select.append(option)
  }
  $('reviewSpec').hidden=!dxfScale();
- for(const [key,id] of Object.entries(fields))$(id).value=criteria[key];
+ const measurements=['base','expected','margin','goal','limit'];
+ const fieldValue=(key,value,toCm)=>viewUnit==='cm'&&measurements.includes(key)?reviewDecimal(value,toCm):value;
+ for(const label of document.querySelectorAll('#reviewSettings .reviewUnit'))label.textContent=viewUnit;
+ for(const [key,id] of Object.entries(fields))$(id).value=fieldValue(key,criteria[key],true);
  const linked=pattern&&walks.every(Boolean);
  $('reviewBase').disabled=!dxfScale();
  for(const key of ['reviewExpected','reviewMargin']){
   $(key+'Field').hidden=!linked;
   $(key).disabled=!dxfScale()
  }
- $('reviewHint').textContent=(dxfScale()?'El límite compara ancho, alto, perímetro y cambios de diferencia entre costuras frente a la base.':'Calibrá con Medir para usar tolerancias.')+
-  ' Los detalles se buscan por nombre. Los criterios duran mientras trabajás en esta copia.';
+ $('reviewHint').textContent=(dxfScale()?'Se comparan ancho, alto, perímetro y diferencias entre costuras.':'Calibrá con Medir para usar tolerancias.')+
+  ' Separá los nombres con comas. Los criterios duran esta sesión.';
  function run(){
   const nextCriteria={...criteria};
-  for(const [key,id] of Object.entries(fields))nextCriteria[key]=$(id).value;
+  for(const [key,id] of Object.entries(fields))nextCriteria[key]=fieldValue(key,$(id).value,false);
   try{
-   const results=reviewPattern(nextCriteria);
+   const results=reviewPattern(nextCriteria,viewUnit);
    showReviewResult(results,added);added=null;reviewCriteria=nextCriteria;
    $('reviewError').textContent='';settings.open=false;
-   settings.querySelector('summary').textContent='Criterios de revisión'+(nextCriteria.base&&dxfScale()?' · ±'+nextCriteria.base+' mm':'')+(nextCriteria.goal&&dxfScale()?' · Con ficha':'')+(nextCriteria.details.trim()?' · Con detalles':'');
+   settings.querySelector('summary').textContent='Criterios de revisión'+(nextCriteria.base&&dxfScale()?' · ±'+$('reviewBase').value+' '+viewUnit:'')+(nextCriteria.goal&&dxfScale()?' · Con ficha':'')+(nextCriteria.details.trim()?' · Con detalles':'');
    return results
   }catch(e){
    $('reviewError').textContent=e.message;$('reviewAdded').hidden=true;
@@ -804,7 +820,7 @@ function openReview(task,added){
    if(fromExport)$('openExports').click();
    else{openReview(task);$('sampleOpen').focus()}
   },{once:true});
-  sampleSheet.open(result);
+  sampleSheet.open(result,()=>reviewPattern(reviewCriteria,viewUnit).rows);
   showSaveState();
   if(fromExport)sampleSheet.next()
  }
@@ -970,7 +986,7 @@ function openCollarReview(){
      params.tuning=tuning;params.collarGoals=goals;
      if(mode==='base')mode='new';
      mark=[];walkStart=null;compareProject();draw();
-     showReviewResult(reviewPattern(reviewCriteria||reviewDefaults()))
+     showReviewResult(reviewPattern(reviewCriteria||reviewDefaults(),viewUnit))
     }
     reset()
    }

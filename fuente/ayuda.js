@@ -12,34 +12,34 @@
    '<rect x="34" y="15" width="432" height="128" rx="8" stroke="var(--measure)"/><path d="M34 42H466M308 42V143" stroke="var(--measure)"/>'+
    label(170,35,'Molde')+label(386,35,'Foto o pieza')+shape(shirt,126,93,.85)+shape(shorts,233,93,.7)+
    '<rect x="344" y="57" width="86" height="70" rx="5" stroke="var(--proposal)"/><path d="m345 112 26-25 17 14 15-25 26 33"/><circle cx="366" cy="73" r="6" fill="var(--proposal)"/>',
-   ['Buscá una prenda en el inicio. Para cambiar la distribución de la pantalla, abrí <b>Más herramientas</b> y elegí <b>Mesa anterior</b> o <b>Mesa B</b>. Con <b>Ctrl + K</b> buscá por nombre o atajo, por ejemplo D para Medir o U para Uniones. Elegí con las flechas y Enter. Cada resultado indica si activa una herramienta o te lleva al control.',
-    'Agregá una foto en el panel de referencia. Para crear una remera, ver ejemplos o abrir el visor, usá <b>Archivo</b>.',
-    'Tocá el nombre de una pieza para acercarla. Con una imagen cargada, alterná entre <b>Foto</b> y <b>Pieza</b> en el panel de referencia.'],
-   'Usá la rueda para acercarte y la herramienta Vista para recorrer la mesa. En pantallas chicas, buscá el panel debajo del dibujo.'],
+   ['En Inicio, elegí <b>Base</b>, <b>Foto</b> o <b>Archivo</b>. En <b>Biblioteca</b> encontrás las bases incluidas y tus moldes.',
+    'Elegí una pieza a la izquierda. Ajustá la forma a la derecha. Para ver más controles, activá <b>Avanzado</b>.',
+    'Acercá el dibujo con la rueda. <b>Todas</b> vuelve a encuadrar el molde. Usá <b>Foto</b> para comparar con la referencia.'],
+   'Buscá herramientas con Ctrl + K. Elegí con las flechas y Enter. D activa Medir y U abre Uniones.'],
   ['Manga y puño','Ajustá dos piezas a la vez','La boca de manga pasa de 220 a 231 mm y el puño de 196 a 205,8 mm',
    '<path d="M92 16h38q8 28 44 42l-34 65H82L48 58Q82 42 92 16Z" fill="var(--ok-bg)" stroke="var(--proposal)"/>'+
    '<path d="M80 123h62M300 55h146v41H300Z" stroke="var(--mark)" stroke-width="4"/>'+
    arrow+label(110,148,'220 → 231 mm')+label(373,125,'196 → 205,8 mm'),
-   ['En el inicio abrí <b>Prácticas, ejemplos y visor</b>. Elegí la práctica de campera y tocá <b>Iniciar tutorial</b>. También podés practicar con camisa o pantalón. Si ya tenés el molde abierto, elegí <b>Revisar → Ajustar bordes que se cosen juntos</b>.',
+   ['En <b>Prácticas y ejemplos</b>, elegí Campera e iniciá el tutorial. Con el molde abierto, usá <b>Revisar → Ajustar bordes que se cosen juntos</b>.',
     'En <b>Boca de manga y puño</b>, probá <b>+5 %</b>. Revisá en la tabla qué cambia. El puño mantiene la proporción de la base.',
-    'Tocá <b>Aplicar a la copia</b>. Compará con <b>Original</b> y usá <b>Guardar proyecto</b> para conservar el JSON.'],
+    'Tocá <b>Aplicar a la copia</b>. Compará con <b>Original</b> y usá <b>Guardar</b> para conservar el proyecto.'],
    'Para volver atrás, usá Ctrl + Z. Al cambiar el porcentaje, esperá la nueva comparación antes de aplicar.'],
   ['Agregar foto','Usá una captura o una imagen','Una captura se pega en la mesa con Ctrl + V',
    '<rect x="66" y="18" width="118" height="120" rx="8" stroke-dasharray="6 6"/>'+shape(shirt,125,78,.8)+arrow+card(376,'Ctrl + V'),
    ['En Windows, presioná <kbd>Win + Mayús + S</kbd> y recortá la prenda en pantalla.',
-    'Volvé a Hilván y pegá con <kbd>Ctrl + V</kbd> fuera de los campos de texto. También podés arrastrar una imagen o tocar <b>Agregar foto</b>. Se admite PNG, JPG o WebP de hasta 8 MB.',
-    'Tocá <b>Elegir un molde</b> y elegí la prenda. Tocá una tarjeta para abrir una copia con los cambios indicados. Podés deshacerlos con <kbd>Ctrl + Z</kbd>.'],
-   'En Windows, pegá los ADS en <b>Agregar moldes</b> y abrí <b>Abrir Hilvan con moldes</b>. Buscalos por nombre o talle en <b>Biblioteca → Carpeta ADS</b>. En <b>Gestionar carpeta</b> podés revisar omisiones y elegir otra carpeta.'],
+    'En Inicio, elegí <b>Foto</b>, arrastrá la imagen o pegala con <kbd>Ctrl + V</kbd> fuera de un campo de texto. Se admite PNG, JPG o WebP de hasta 8 MB.',
+    'Con <b>Elegir un molde</b> podés buscar una base parecida. Para calcar, elegí <b>Dibujar una pieza</b> y marcá el borde.'],
+   'En <b>Marcar</b> podés detectar un contorno sobre fondo uniforme. Con Ctrl + K buscá <b>Superponer pieza</b> o <b>Calcar prenda</b>. En <b>Probar el calco</b>, los 480 mm son solo del ejemplo.'],
   ['Interpretar foto','Elegí qué prenda querés copiar','En una foto con dos prendas se selecciona la bermuda',
    shape(shirt,124,43,.69)+shape(shorts,124,108,.7)+'<rect x="76" y="76" width="96" height="65" rx="7" stroke="var(--proposal)" stroke-dasharray="6 4"/>'+arrow+shape(shorts,376,63)+label(376,128,'Bermuda'),
-   ['En Inicio, <b>Probar el calco</b> propone la silueta de una remera de práctica. Elegí <b>Usar como calco</b> y <b>Abrir calco editable</b>. Los 480 mm sólo corresponden al dibujo de ejemplo. Con tu propia foto, en <b>Marcar</b> elegí una zona y probá <b>Detectar contorno</b> con fondo uniforme. Con Ctrl + K buscá <b>Superponer pieza</b> para comparar sin escala o <b>Calcar prenda</b> para dibujar. Para una curva arrastrá o usá Mayús + Enter, flechas y Enter. Podés insertar puntos o separar paños. Después de tres puntos, elegí Cerrar y editar. Para exportar, marcá una distancia real.',
-    'Pegá la imagen con Ctrl + V y elegí <b>Identificar con IA</b>. Con la extensión, tocá <b>Preparar en ChatGPT</b>, enviá el mensaje y volvé a <b>Traer respuesta de ChatGPT</b>. A mano, usá <b>Copiar consigna</b>, pegala junto a la foto autorizada y pegá la respuesta en Hilván.',
-    'La consigna incluye los controles públicos disponibles. Tus moldes se comparan en tu equipo. Elegí una tarjeta para abrir la copia editable.'],
+   ['Para una campera, abrí <b>Otras herramientas</b>. Delimitá la prenda a mano o usá SAM 2. Revisá el borde antes de aceptarlo.',
+    'Para buscar una base con ayuda, elegí <b>Identificar con IA</b>. Con la extensión, prepará el mensaje, revisalo y envialo. Volvé a <b>Traer respuesta de ChatGPT</b>.',
+    'También podés copiar la consigna al chat con una foto autorizada y pegar la respuesta en Hilván. Las bases se comparan en tu equipo.'],
    'Una foto sin escala sirve para comparar formas. Las medidas reales y las partes ocultas quedan por comprobar.'],
   ['Ajustes de forma','Ajustá la prenda o una sola pieza','La cintura queda fija mientras cambia el largo de la bermuda',
    shape(shorts,125,72,1.15)+arrow+shape('M-46 -39H46L58 60 8 62 0 5 -8 62 -58 60Z',375,72)+
    '<path d="M320 111l47 2m16 0 47-2" stroke-dasharray="5 5"/><path d="M452 33v101m-5-101h10m-10 101h10" stroke="var(--proposal)"/>',
-   ['Abrí una bermuda desde el catálogo. En el panel <b>Forma</b> usá + o −. El turquesa indica qué piezas cambian. Doble clic en la barra restaura ese ajuste. Con escala, tocá un valor en cm o mm para escribir la diferencia. Podés plegar la referencia para ganar espacio. Probá largo, cintura, tiro, ancho de pierna o alto de pretina.',
+   ['Abrí una bermuda. En <b>Forma</b>, usá − o + para ajustar el tiro, la cintura, el largo, el ancho de pierna o la pretina. Con escala, tocá el valor para escribir la diferencia. Doble clic en la barra restaura ese ajuste.',
     'Para retocar solo un bloque, elegí <b>Ajustar pieza</b>. Volvé a <b>Ajustar prenda</b> para trabajar con el conjunto.',
     'En los moldes DXF, <b>Restaurar</b> lleva a cero las barras visibles y conserva los retoques de puntos. Usá <kbd>Ctrl + Z</kbd> para deshacer el último cambio.'],
    'En <b>Medidas por pieza</b> compará el ancho y el alto máximos de la edición con el original. Revisá las costuras después de ajustar.'],
@@ -47,7 +47,7 @@
    '<path d="M65 105Q250 -45 435 105" stroke="var(--proposal)" stroke-width="4"/><path d="M65 105 157 30" stroke="var(--mark)" stroke-dasharray="5 5"/><circle cx="157" cy="30" r="7" fill="var(--mark)"/>'+
    node(65,105)+node(435,105)+label(105,134,'Punto')+label(210,28,'Tirador'),
    ['Usá <b>Mover</b> para arrastrar una pieza completa. En <b>Puntos</b>, hacé clic dentro de una pieza y presioná <kbd>F</kbd> para acercarla. Volvé con <b>Todas</b>.',
-    'Arrastrá un cuadrado para mover un vértice o un círculo naranja para cambiar una curva. En Mesa B elegí el ancla por número y usá Entrada o Salida para distinguir tiradores cercanos. Afiná con las flechas o con X e Y. La Y crece hacia abajo.',
+    'Arrastrá un cuadrado para mover un vértice o un círculo para ajustar una curva. Elegí el ancla por número y usá Entrada o Salida. Afiná con las flechas o con X e Y. La Y crece hacia abajo.',
     'Con <b>Insertar</b>, tocá el borde para sumar un punto. En Puntos, elegí el inicio del tramo para ver su recorrido o convertirlo en recta o curva.'],
    'Imán alinea a la cuadrícula. Espejo mueve también el punto o tirador simétrico si encuentra un par exacto en la misma pieza.'],
   ['Uniones','Compará dos costuras','Dos extremos en cada borde delimitan los recorridos A y B',
@@ -65,28 +65,28 @@
    'Si usás un lote de Bases de remera, cargalo antes de interpretar la foto. Revisá la base y elegí Aplicar propuesta. Hilvan-Nube.exe permite automatizar la lectura.'],
   ['Visor ADS','Editar una copia de un ADS','Los ADS compatibles se abren directamente en Hilván',
    card(125,'ADS')+arrow+card(375,'Copia'),
-   ['Abrí un ADS desde <b>Abrir molde o edición</b>. Para explorar una carpeta entrá en <b>Visor ADS / DXF</b> y activá <b>Solo ADS editables</b>.',
+   ['Usá <b>Archivo → Abrir molde o edición</b>. Para ver un lote, entrá en <b>Biblioteca → Carpeta ADS</b>. En el visor podés filtrar por <b>Solo ADS editables</b>.',
     'Compará la miniatura con los contornos. Si coinciden, tocá <b>Editar copia del ADS</b>. Si solo hay una imagen o una cabecera, podés asociar un DXF.',
     'Si ves <b>cm estimados</b>, usá <b>Medir</b> en un original sin retoques e ingresá la distancia real en cm. Comprobá otra medida. <b>Escala del lote</b> permite compartir la unidad para exportar DXF de referencia o quitarla. Cada calibración individual tiene prioridad.'],
    'Lectura experimental sin progresión, piquetes ni líneas internas. Comprobá el talle y la escala con una medida conocida. No usar para corte.'],
-  ['Modificar con IA','Pedí un cambio en una pieza','La ficha JSON lleva la geometría y el pedido al asistente',
-   card(125,'{ JSON }')+arrow+shape(shirt,375,78,.95)+'<path d="M342 121h66" stroke="var(--proposal)" stroke-width="4"/>',
+  ['Modificar con IA','Pedí un cambio en una pieza','La ficha lleva la geometría y el pedido al asistente',
+   card(125,'Ficha')+arrow+shape(shirt,375,78,.95)+'<path d="M342 121h66" stroke="var(--proposal)" stroke-width="4"/>',
    ['Seleccioná una pieza en Edición o Propuesta. Abrí <b>Modificar con IA</b> y escribí un pedido concreto, por ejemplo «Alargá el ruedo 20 mm».',
-    'Revisá el pedido y la pieza antes de compartir. Podés copiar el JSON a mano o preparar un borrador sin enviar. La ficha incluye la geometría de esa pieza y tu pedido.',
+    'La ficha incluye el contorno de esa pieza y tu pedido. Revisala antes de copiarla o preparar un borrador sin enviar.',
     'Pegá los cambios en mm en <b>Respuesta</b>. Revisá la <b>Vista previa</b> y los recorridos antes de aplicar a la copia.'],
    'Compartí solo datos autorizados. Para volver a abrir la edición completa, usá Guardar proyecto.'],
   ['Medidas por pieza','Compará original y edición','La misma distancia en cm y mm',
    card(125,'10 cm')+label(250,85,'=')+card(375,'100 mm'),
-   ['Elegí cm o mm junto al título. La escala y la exportación se conservan.',
+   ['Elegí cm o mm en la barra superior. Cambia la unidad visible y se conserva la escala.',
     'Cada fila compara el ancho y alto máximos. Tocá una pieza para verla en la mesa.',
     'Si falta calibrar, usá Medir sobre una distancia conocida del molde.'],
    'Las medidas estimadas del ADS requieren comprobación.'],
   ['Guardar y exportar','Comprobá la escala antes de exportar','Una distancia de 100 milímetros equivale a 10 centímetros',
    card(125,'100 mm')+label(250,85,'=')+card(375,'10 cm'),
-   ['<b>Biblioteca → Guardados</b> conserva la base original sin retoques ni foto. <b>Guardar</b> (Ctrl + S) crea el proyecto editable. Archivo indica si incluye la foto. La referencia de sesión queda afuera.',
-    'Si el navegador descarga el JSON, verificá el archivo en Descargas antes de tocar <b>Ya lo verifiqué</b>. Cancelar otro guardado conserva el estado anterior. Para reabrir usá <b>Archivo → Abrir molde o edición</b>.',
-    'Para entregar contornos, elegí <b>Exportar</b> en Archivo o en la barra superior. Revisá las medidas. Elegí <b>DXF para Audaces (cm)</b>, DXF (mm) o SVG. Comprobá la unidad al importar.'],
-   'Si falta escala, usá Medir con una distancia real conocida. La mesa trabaja en mm. El DXF aproxima las curvas con segmentos. Si la escala no coincide, frená y revisala con el modelista.']
+   ['<b>Guardar</b> (Ctrl + S) conserva el proyecto con su ficha de taller. Archivo indica si incluye la foto. <b>Biblioteca → Guardados</b> conserva el original.',
+    'Si el navegador descarga el proyecto, buscalo en Descargas antes de tocar <b>Ya lo verifiqué</b>. Para reabrirlo usá <b>Archivo → Abrir molde o edición</b>.',
+    'En <b>Exportar</b>, revisá los datos pendientes. Elegí <b>DXF para Audaces (cm)</b>, DXF (mm) o SVG. Al importar, comprobá la unidad y las medidas.'],
+   'Si falta escala, usá Medir con una distancia conocida. El DXF aproxima las curvas con segmentos. Si las medidas no coinciden, frená y revisalas con el modelista.']
  ];
  const search=$('guideSearch'),list=$('guideTopics'),page=$('guidePage');
  const simplify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -102,6 +102,7 @@
   }
   for(const button of list.children)button.setAttribute('aria-current',String(button.topic===i));
   if(i<0){
+   page.scrollTop=0;
    page.innerHTML='<h2>Sin resultados</h2><p>Probá con foto, cintura o DXF. Borrá la búsqueda para ver todos los temas.</p>';
    return
   }
@@ -190,7 +191,7 @@ const jacketLesson=(()=>{
  function applied(title){
   if(!active()||title!==lesson.pair)return;
   $('lessonReview').hidden=true;
-  step(3,'Conservá tu práctica','Compará el dibujo con Original. Podés deshacer con Ctrl + Z. Guardá la copia en JSON y recuperala desde Archivo → Abrir molde o edición.','Guardar proyecto',()=>$('save').click())
+  step(3,'Conservá tu práctica','Compará el dibujo con Original. Podés deshacer con Ctrl + Z. Guardá el proyecto y recuperalo desde Archivo → Abrir molde o edición.','Guardar proyecto',()=>$('save').click())
  }
  $('lessonEnd').onclick=()=>{stop();$('simpleShape').focus()};
  $('startLesson').onclick=()=>{
